@@ -1,0 +1,9 @@
+# Journal des versions
+
+## 0.1.0 · 18/12/2026
+
+- **Reprise de `prototype-ui` 2.7.0** (dépôt `fpasquet/skills`), sous le nom `ui-prototype`. Le format du prototype ne change pas : `<projet>/prototype/src/`, `prototype.json`, `PROTOTYPE.md`, fiches, `site/.published.json`, `src/specs-sync.json`. Un prototype de `prototype-ui` se reprend tel quel ; à son premier build, chaque page et `proto.js` changent de commentaires (le skill y est nommé `ui-prototype`), et la publication suivante les renvoie une fois. Vérifié sur un projet de test : les deux builds ne diffèrent que par ces commentaires.
+- **Specs lues dans `ui-specs`** : `build.mjs` et `drift.mjs` cherchent les specs dans `prototype.json` → `specs`, sinon dans `../ui`. Le repli sur `../specs-ui` (disposition 1.x) est retiré, comme le renvoi à `migrate-layout.mjs`.
+- **Références locales** : `emplacement.md`, `publication.md` et `claude-ai.md` sont des copies de `shared/`, au lieu de renvois au skill `specs-ui`. `daisyui.mjs`, `bundle.mjs` et `pack.mjs` aussi : le chat claude.ai n'a plus besoin des scripts d'un autre skill pour la version autonome et l'archive du projet.
+- **Rôles des modèles** : « modèle intermédiaire » et « modèle rapide », avec Sonnet et Haiku comme exemples chez Claude.
+- **`prepare-publish.mjs`** : le message de fin donne le vrai chemin du prototype à passer à `--confirm`.
