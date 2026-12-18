@@ -1,0 +1,19 @@
+// L'exemple complet, tel que la documentation le publie : specs (avec la vue des écarts), prototype et accueil.
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { run, tempDir } from './helpers.mjs';
+
+test("build-example construit et assemble l'exemple Orbe", { timeout: 60_000 }, (t) => {
+  const out = join(tempDir(t), 'galerie');
+  const { code, output } = run('scripts/build-example.mjs', [out]);
+  assert.equal(code, 0, output);
+  assert.doesNotMatch(output, /WARNING/, output);
+  assert.match(output, /Staged .*orbe in .+: Specs UI, Prototype/);
+  for (const path of ['index.html', 'ui/index.html', 'ui/propositions.html', 'ui/demandes/e1.html', 'ui/_status/index.html', 'prototype/index.html', 'prototype/e1.html']) {
+    assert.ok(existsSync(join(out, path)), `${path} absent\n${output}`);
+  }
+  const home = readFileSync(join(out, 'index.html'), 'utf8');
+  assert.match(home, /Orbe/);
+});
