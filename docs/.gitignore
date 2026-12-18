@@ -1,0 +1,17 @@
+# Généré au build : pages tirées des README et des schémas (scripts/generate-pages.mjs), galerie de l'exemple
+# (npm run gallery), index de fumadocs-mdx
+/content/docs/skills/
+/content/docs/reference/
+/public/galerie/
+/.source/
+
+# Dépendances et sorties de Next.js
+/node_modules/
+/.next/
+/out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Divers
+.DS_Store
+.env*.local

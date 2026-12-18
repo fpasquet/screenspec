@@ -2,6 +2,8 @@
 
 > Skills d'agents pour concevoir une interface **avant de la développer** : directions d'identité, specs UI maquettées, prototype cliquable et audit UX.
 
+📖 **Documentation** : [fpasquet.github.io/screenspec](https://fpasquet.github.io/screenspec/), avec la méthode, chaque skill, la galerie (exemple Orbe) et le format des projets. Pour un agent : [`llms.txt`](https://fpasquet.github.io/screenspec/llms.txt).
+
 **En construction.** Ce dépôt reprend `specs-ui` (3.15.0) et `prototype-ui` (2.7.0) de [`fpasquet/skills`](https://github.com/fpasquet/skills). La migration suit [`PLAN.md`](PLAN.md) ; d'ici la version 1.0.0, les skills s'installent toujours depuis `fpasquet/skills`.
 
 ## 📦 Skills
@@ -33,45 +35,7 @@ npx skills add fpasquet/screenspec --skill ui-directions ui-specs ui-prototype -
 npx skills update
 ```
 
-### Versions épinglées, CI
-
-Une installation en portée projet écrit un `skills-lock.json` à la racine du projet. C'est lui qu'on commite, et non les copies (`.claude/skills/`, `.agents/` sont à ignorer dans git) : toute l'équipe et la CI réinstallent les mêmes versions. Pour figer une version, épingler un tag ou un commit dans la source ; le lock garde alors une `ref` par skill :
-
-```bash
-npx skills add fpasquet/screenspec#v1.0.0 --skill ui-directions ui-specs ui-prototype -a claude-code -y --copy
-```
-
-Pour réinstaller depuis le lock (clone neuf, CI), `npx skills experimental_install` ne remplit que `.agents/skills/`. Un agent qui lit son propre dossier, comme Claude Code (`.claude/skills/`), passe par un petit script du projet qui relance `add` pour chaque source épinglée :
-
-```js
-// scripts/install-skills.mjs : skills de skills-lock.json, aux versions épinglées, dans .claude/skills/
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
-
-const { skills } = JSON.parse(readFileSync('skills-lock.json', 'utf8'));
-const groups = new Map();
-for (const [name, { source, ref }] of Object.entries(skills)) {
-  if (!ref) throw new Error(`${name} : pas de ref dans skills-lock.json, épingler un commit`);
-  const key = `${source}#${ref}`;
-  groups.set(key, [...(groups.get(key) ?? []), name]);
-}
-for (const [source, names] of groups) {
-  const args = ['-y', 'skills', 'add', source, '--skill', ...names, '-a', 'claude-code', '-y', '--copy'];
-  execFileSync('npx', args, { stdio: 'inherit' });
-}
-```
-
-Le lancer avant toute commande qui appelle un script de skill (par exemple en tête de `npm run specs:build`, ou dans la CI qui déploie le site des specs). Pour ne pas recloner à chaque appel, noter l'empreinte (`computedHash`) des skills installés et ne réinstaller que lorsqu'elle diffère du lock.
-
-### Dans le chat claude.ai
-
-Les skills s'utilisent aussi depuis le chat claude.ai, sans Claude Code. Chaque skill s'importe en ZIP : Paramètres → Personnaliser → Skills → Ajouter → Importer un Skill. L'exécution de code doit être activée (Paramètres → Capacités).
-
-```bash
-cd skills && for s in ui-directions ui-specs ui-prototype; do zip -rq "../$s.zip" "$s"; done
-```
-
-Dans le chat, le projet se garde dans une archive `specs.zip`, à télécharger en fin de conversation et à joindre à la suivante, et chaque livrable est un fichier HTML autonome (`claude-ai.md`, dans les références de chaque skill).
+Versions épinglées (`skills-lock.json`), réinstallation en CI et import dans le chat claude.ai : voir [Installation](https://fpasquet.github.io/screenspec/docs/demarrage/installation/) dans la documentation.
 
 ## 🔗 Avec les autres skills de `fpasquet/skills`
 
@@ -90,6 +54,7 @@ npm run sync              # recopie shared/ dans les skills (npm run sync:check 
 npm run lint:md
 npm test                  # schémas et scripts des skills sur l'exemple examples/orbe
 npm run example           # construit l'exemple pour la galerie (docs/public/galerie/)
+cd docs && npm ci && npm run dev   # documentation en local (npm run build : site complet, avec la galerie)
 npm run lint:commits      # messages des commits de la branche
 ```
 

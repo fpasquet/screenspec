@@ -1,0 +1,31 @@
+---
+title: "Cahier des charges"
+description: "Le skill requirements-doc de fpasquet/skills tire des specs un cahier des charges pour l'équipe de développement."
+---
+
+Le cahier des charges n'est pas dans screenspec : le skill [`requirements-doc`](https://github.com/fpasquet/skills/tree/main/skills/requirements-doc) du dépôt `fpasquet/skills` le produit à partir du projet de specs, et du prototype s'il existe.
+
+```bash
+npx skills add fpasquet/skills --skill requirements-doc
+```
+
+## Ce qu'il lit
+
+Le [format des projets](/docs/reference/format-projet), qui est un contrat :
+
+- `<projet>/ui/sources/site.json` et le `lot.json` de chaque lot : titres, écrans, statuts d'implémentation ;
+- les sources des écrans et des index de lot : règles fonctionnelles (et leur identifiant `data-rf`), points ouverts, parcours ;
+- `<projet>/ui/tokens.css` pour l'identité visuelle ;
+- `prototype.json` pour les scénarios, s'il y a un prototype.
+
+## Ce qu'il produit
+
+Dans `<projet>/requirements/`, à côté de `ui/` et `prototype/` : un cahier des charges en Markdown, publié comme page HTML lisible (sommaire, recherche par identifiant, diagrammes), qui couvre les spécifications fonctionnelles et UI par lot avec critères d'acceptation (`CA-DEMA-03`), les exigences non fonctionnelles, l'architecture, la stack, l'infrastructure, le découpage chiffré, le planning et les risques.
+
+- **Sur une branche**, `build.mjs --changes` dit ce qui a changé, identifiant par identifiant : la PR de specs se relit avec la vue des changements des specs et celle du cahier des charges. `stage.mjs` de `ui-specs` l'ajoute au site statique.
+- **Les tests du code citent les critères** (`CA-DEMA-03`), et la CI de l'application mesure leur couverture.
+- **Depuis un dépôt de specs**, l'application reçoit un **export** (`docs/requirements/`) : règles et critères par groupe, exigences non fonctionnelles, architecture et stack, sans chiffrage. Dans l'application, le code lit le cahier des charges sur place.
+
+## Quand les specs changent
+
+Un écran modifié, une règle ajoutée ou un écart tranché se reporte d'abord dans les specs, puis le cahier des charges se réextrait. Les identifiants des écrans et des règles ne changent pas ([Identifiants](/docs/methode/identifiants)) : les critères et les tests qui les citent restent justes. Après un changement de découpage (`regroup.mjs`), `requirements-doc` a son propre `regroup.mjs`.

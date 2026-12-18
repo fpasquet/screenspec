@@ -269,6 +269,16 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 - **Évaluations** : `evals/declenchement.json` se lance à la main, avec un agent ; `tests/evals.test.mjs` n'en contrôle que la forme (skills du dépôt, phrases uniques, cinq cas au moins par skill et sans skill).
 - **CI** : job « Tests », ajouté aux contrôles requis du ruleset. Le contrôle du prototype charge Tailwind, Alpine et Lucide depuis un CDN : il demande le réseau.
 
+### Phase 4 : écarts avec ce plan
+
+- **Gabarit** `+next+fuma-docs-mdx+static` (export statique et recherche statique déjà réglés), sans les images Open Graph. `trailingSlash` : une page par dossier, sans quoi GitHub Pages répond 404 sur `/docs` à côté du dossier `docs/`.
+- **Interface en français** par le pack `@fumadocs/language/fr` (`defineTranslations().extend(uiTranslations()).preset(fr())`), au lieu de traductions écrites à la main.
+- **`docs/scripts/generate-pages.mjs`** au lieu de `sync-skills.mjs` : il génère aussi `reference/format-projet` (depuis `schemas/`) et `reference/scripts` (en-têtes des scripts, les copies de `shared/` une seule fois). `skills/` et `reference/` sont entièrement générés et ignorés par git.
+- **Pages en plus** : `equipe/emplacement.mdx` (où vivent les specs), à laquelle renvoient les autres pages d'équipe. `chaine/` décrit `requirements-doc` et `design-system` depuis le format qu'ils lisent, sans dupliquer leur documentation.
+- **Galerie** : propositions, accueil des specs, E1, vue « À développer et écarts » et accueil du prototype, intégrés en `iframe`. La vue des changements n'y est pas : elle demande une branche à comparer.
+- **README** : l'installation détaillée (versions épinglées, CI, chat claude.ai) part dans la documentation ; le README garde les commandes et un lien.
+- **Déploiement** : `actions/upload-pages-artifact` et `actions/deploy-pages` sont référencées par leur tag `v4`, pas par un commit comme les autres actions. GitHub Pages doit être activé (Settings → Pages → Source : GitHub Actions) avant le premier déploiement.
+
 ## 11. Points à trancher
 
 1. Les réflexions, dossiers et calculateurs : vers `requirements-doc`, ou abandon.

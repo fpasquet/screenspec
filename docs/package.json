@@ -1,0 +1,39 @@
+{
+  "name": "screenspec-docs",
+  "private": true,
+  "description": "Site de documentation de screenspec (Fumadocs, export statique). Les pages des skills et la référence sont générées : scripts/generate-pages.mjs.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "pages": "node scripts/generate-pages.mjs",
+    "gallery": "node ../scripts/build-example.mjs public/galerie",
+    "predev": "npm run pages",
+    "dev": "next dev",
+    "prebuild": "npm run pages && npm run gallery",
+    "build": "next build",
+    "types:check": "npm run pages && next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@fumadocs/language": "0.2.22",
+    "cn": "^0.5.2",
+    "fumadocs-core": "17.0.2",
+    "fumadocs-mdx": "16.1.5",
+    "fumadocs-ui": "17.0.2",
+    "next": "16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2"
+  }
+}
