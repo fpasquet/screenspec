@@ -255,6 +255,12 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 - **Taille** : `ui-specs/SKILL.md` fait 26 Ko (objectif 20 Ko non atteint), `ui-directions/SKILL.md` 15 Ko.
 - **À reprendre** : sur un site statique, `propositions.html` ne paraît qu'au premier build des specs (`build.mjs` le copie dans `site/`). `stage.mjs` pourrait le publier seul quand `ui/site/` n'existe pas encore (phase 2 ou 3).
 
+### Phase 2 : écarts avec ce plan
+
+- **Copies de `shared/` en plus** : `bundle.mjs` et `pack.mjs`, que `claude-ai.md` demande à chaque skill (version autonome, archive du projet), en plus de `daisyui.mjs`.
+- **`prepare-publish.mjs`** du prototype : son message de fin donne le vrai chemin à passer à `--confirm` (il affichait « <<projet>/prototype> »).
+- Vérifié sur un projet de test : un prototype issu de `prototype-ui` se construit à l'identique, aux commentaires près (nom du skill), et `drift.mjs` le relie à ses specs.
+
 ## 11. Points à trancher
 
 1. Les réflexions, dossiers et calculateurs : vers `requirements-doc`, ou abandon.

@@ -10,7 +10,7 @@
 |---|---|---|
 | [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; ou l'identité d'un site existant | 0.1.0 (phase 1) |
 | [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind : écrans desktop et mobile annotés, parcours, règles, points ouverts, publiées comme un site | 0.1.0 (phase 1) |
-| `ui-prototype` | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | Phase 2 |
+| [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 0.1.0 (phase 2) |
 | `ui-audit` | Audit UX et accessibilité d'une interface existante : captures, contrôles automatiques, grille de qualité | Phase 7 |
 
 Un _skill_ est un ensemble d'instructions réutilisables qui étend les capacités d'un agent : un dossier, un fichier `SKILL.md`, et au besoin des références, des gabarits et des scripts. Ces skills suivent la [spécification Agent Skills](https://agentskills.io) et s'installent avec le CLI [`skills`](https://github.com/vercel-labs/skills) vers la plupart des agents de code (Claude Code, Cursor, Codex, opencode…).
@@ -68,7 +68,7 @@ Le lancer avant toute commande qui appelle un script de skill (par exemple en t�
 Les skills s'utilisent aussi depuis le chat claude.ai, sans Claude Code. Chaque skill s'importe en ZIP : Paramètres → Personnaliser → Skills → Ajouter → Importer un Skill. L'exécution de code doit être activée (Paramètres → Capacités).
 
 ```bash
-cd skills && for s in ui-directions ui-specs; do zip -rq "../$s.zip" "$s"; done
+cd skills && for s in ui-directions ui-specs ui-prototype; do zip -rq "../$s.zip" "$s"; done
 ```
 
 Dans le chat, le projet se garde dans une archive `specs.zip`, à télécharger en fin de conversation et à joindre à la suivante, et chaque livrable est un fichier HTML autonome (`claude-ai.md`, dans les références de chaque skill).
