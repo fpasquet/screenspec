@@ -243,7 +243,7 @@ const home = `<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6" x-data="protoSc
   <section class="mt-10">
     <h2 class="font-display text-lg font-semibold">Tous les écrans</h2>
     <div class="mt-3 grid gap-4 md:grid-cols-2">
-      ${[...byLot].map(([lot, list]) => `<div><p class="text-sm font-medium text-muted">${lot}</p><ul class="mt-1 text-sm">${list.map((p) => `<li><a class="hover:text-primary" href="${p.screen}.html"><span class="font-mono text-xs text-muted">${p.screen.toUpperCase()}</span> ${p.title}</a></li>`).join('')}</ul></div>`).join('\n      ')}
+      ${[...byLot].map(([lot, list]) => `<div><p class="text-sm font-medium text-muted">${lot}</p><ul class="mt-1 text-sm">${list.map((p) => `<li><a class="inline-block py-1 hover:text-primary" href="${p.screen}.html"><span class="font-mono text-xs text-muted">${p.screen.toUpperCase()}</span> ${p.title}</a></li>`).join('')}</ul></div>`).join('\n      ')}
     </div>
   </section>
 </main>`;
