@@ -16,6 +16,7 @@
  * Produit :
  *   <out>/index.html                  accueil : livrables et vues de revue présents
  *   <out>/ui/                         site des specs (site/ sans ses fichiers de suivi), avec _changes/ et _status/
+ *   <out>/ui/propositions.html        propositions seules (ui-directions), tant que les specs ne sont pas construites
  *   <out>/prototype/                  prototype (prototype/site/), s'il est construit
  *   <out>/requirements/index.html     cahier des charges (page locale, diagrammes rendus), et changes.html s'il existe
  *   <out>/dossiers/, <out>/calculateurs/  une page par sujet, avec un bandeau (retour à l'accueil, date, code lu)
@@ -136,6 +137,15 @@ if (existsSync(join(project, 'ui', 'sources'))) {
     if (existsSync(join(uiSite, '_changes', 'index.html'))) views.push({ href: 'ui/_changes/index.html', label: 'Changements des specs', text: 'Seuls les états d\'écran ajoutés, modifiés ou retirés, avec leur version d\'avant.' });
     if (existsSync(join(uiSite, '_status', 'index.html'))) views.push({ href: 'ui/_status/index.html', label: 'À développer et écarts', text: 'Les états d\'écran qui ne sont pas encore livrés, et les écarts.' });
   }
+}
+// Propositions seules (skill ui-directions) : tant que les specs ne sont pas construites, build.mjs ne les a pas
+// encore copiées dans site/
+const propositions = join(project, 'ui', 'propositions.html');
+if (!existsSync(join(uiSite, 'index.html')) && existsSync(propositions)) {
+  mkdirSync(join(out, 'ui'), { recursive: true });
+  copyFileSync(propositions, join(out, 'ui', 'propositions.html'));
+  copied++;
+  deliverables.push({ href: 'ui/propositions.html', label: "Propositions d'interface", text: 'Trois propositions qui diffèrent par la disposition et le thème, et la décision retenue.' });
 }
 // Prototype
 const prototypeSite = join(project, 'prototype', 'site');

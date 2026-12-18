@@ -1,25 +1,23 @@
 # screenspec
 
-> Skills d'agents pour concevoir une interface **avant de la développer** : directions d'identité, specs UI maquettées, prototype cliquable et audit UX.
+> Skills d'agents pour concevoir une interface **avant de la développer** : directions d'identité, specs UI maquettées et prototype cliquable.
 
 📖 **Documentation** : [fpasquet.github.io/screenspec](https://fpasquet.github.io/screenspec/), avec la méthode, chaque skill, la galerie (exemple Orbe) et le format des projets. Pour un agent : [`llms.txt`](https://fpasquet.github.io/screenspec/llms.txt).
 
-**En construction.** Ce dépôt reprend `specs-ui` (3.15.0) et `prototype-ui` (2.7.0) de [`fpasquet/skills`](https://github.com/fpasquet/skills). La migration suit [`PLAN.md`](PLAN.md) ; d'ici la version 1.0.0, les skills s'installent toujours depuis `fpasquet/skills`.
+Ces skills reprennent `specs-ui` (3.15.0) et `prototype-ui` (2.7.0) de [`fpasquet/skills`](https://github.com/fpasquet/skills), sous de nouveaux noms : un projet existant se reprend tel quel, le format des projets ne change pas. La migration suit [`PLAN.md`](PLAN.md).
 
 ## 📦 Skills
 
 | Skill | Rôle | État |
 |---|---|---|
-| [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; ou l'identité d'un site existant | 0.1.0 (phase 1) |
-| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind : écrans desktop et mobile annotés, parcours, règles, points ouverts, publiées comme un site | 0.1.0 (phase 1) |
-| [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 0.1.0 (phase 2) |
-| `ui-audit` | Audit UX et accessibilité d'une interface existante : captures, contrôles automatiques, grille de qualité | Phase 7 |
+| [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; ou l'identité d'un site existant | 1.0.0 |
+| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind : écrans desktop et mobile annotés, parcours, règles, points ouverts, publiées comme un site | 1.0.0 |
+| [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 1.0.0 |
+| `ui-audit` | Audit UX et accessibilité d'une interface existante : captures, contrôles automatiques, grille de qualité | À venir |
 
 Un _skill_ est un ensemble d'instructions réutilisables qui étend les capacités d'un agent : un dossier, un fichier `SKILL.md`, et au besoin des références, des gabarits et des scripts. Ces skills suivent la [spécification Agent Skills](https://agentskills.io) et s'installent avec le CLI [`skills`](https://github.com/vercel-labs/skills) vers la plupart des agents de code (Claude Code, Cursor, Codex, opencode…).
 
 ## ⚡ Installation
-
-Dès la version 1.0.0 :
 
 ```bash
 # Lister les skills disponibles sans rien installer

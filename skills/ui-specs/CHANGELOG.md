@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.0.0 · 18/12/2026
+
+- **Première version stable**, installée depuis `fpasquet/screenspec` (`npx skills add fpasquet/screenspec --skill ui-directions ui-specs`). Le format des projets est décrit par les schémas JSON du dépôt (format 1) et vérifié par ses tests sur l'exemple Orbe ; [documentation](https://fpasquet.github.io/screenspec/).
+- **`stage.mjs`** publie `ui/propositions.html` seul tant que les specs ne sont pas construites : un site statique montre les propositions dès l'étape du skill `ui-directions`, puis le site des specs prend le relais à son premier build.
+- **`publication.md`** (copie de `shared/`) le dit.
+
 ## 0.1.0 · 18/12/2026
 
 - **Reprise de `specs-ui` 3.15.0** (dépôt `fpasquet/skills`), sous le nom `ui-specs`. Le format des projets ne change pas : `<projet>/ui/`, `sources/site.json`, `lot.json`, `tokens.css`, `site/.published.json`, attributs `data-rf`, statuts, clé des retours dans le navigateur. Un projet de `specs-ui` se reprend tel quel ; à son premier build, toutes les pages changent d'une ligne (le commentaire d'en-tête nomme `ui-specs`), et la publication suivante les renvoie toutes une fois. Vérifié sur un projet de test : les deux builds ne diffèrent que par ce commentaire.

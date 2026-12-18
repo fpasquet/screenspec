@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.0.0 · 18/12/2026
+
+- **Première version stable**, installée depuis `fpasquet/screenspec` (`npx skills add fpasquet/screenspec --skill ui-directions ui-specs`) ; [documentation](https://fpasquet.github.io/screenspec/).
+- **Site statique** : tant que les specs ne sont pas construites, `stage.mjs` du skill `ui-specs` publie `propositions.html` seul, au lieu d'attendre le premier build des specs (étape « Publier », `publication.md`).
+
 ## 0.1.0 · 18/12/2026
 
 - **Premier skill extrait de `specs-ui` 3.15.0** (dépôt `fpasquet/skills`) : étapes 1A (trois propositions qui diffèrent par la disposition et le thème, combinables en direct) et 1B (reprise de l'identité d'un site ou d'un code existant). Produit `tokens.css`, `propositions.html` et la décision, que le skill `ui-specs` reprend.

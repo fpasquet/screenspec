@@ -12,7 +12,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # Directions d'interface : disposition + thème
@@ -137,7 +137,7 @@ Selon `CONTEXTE.md` → « Publication » (`publication.md` §1) ; les fichiers 
   ```
 
   Passer la copie préparée à l'outil Artifact, titre de deux à quatre mots, et noter l'URL dans `CONTEXTE.md`. Dans le chat claude.ai : version autonome (`claude-ai.md` §3).
-- **Site statique** : `propositions.html` y paraît dès le premier build des specs, qui le copie dans `site/`. D'ici là, le publier comme document isolé ou le faire ouvrir en local (`bundle.mjs` pour une version sans réseau).
+- **Site statique** : tant que les specs ne sont pas construites, `stage.mjs` du skill `ui-specs` publie `propositions.html` seul ; ensuite, `build.mjs` le copie dans le site des specs. Sans `ui-specs`, le publier comme document isolé ou le faire ouvrir en local (`bundle.mjs` pour une version sans réseau).
 
 Terminer par le chemin, le lien, un résumé court des trois propositions (ou de l'identité reprise) et le choix attendu.
 
