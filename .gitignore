@@ -21,3 +21,9 @@ skills-lock.json
 # ils vivent dans le dossier du projet concerné, jamais dans ce dépôt (sauf examples/)
 *-workspace/
 /specs/
+
+# Exemple : seules les sources se commitent, le site se reconstruit (scripts/build-example.mjs)
+examples/*/ui/site/
+
+# Galerie de la documentation, construite depuis examples/ (scripts/build-example.mjs)
+docs/public/galerie/
