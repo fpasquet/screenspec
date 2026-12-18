@@ -88,9 +88,12 @@ npm ci
 npm run validate          # structure, frontmatter, versions, copies de shared/, syntaxe des scripts
 npm run sync              # recopie shared/ dans les skills (npm run sync:check pour vérifier)
 npm run lint:md
+npm run lint:commits      # messages des commits de la branche
 ```
 
-Les règles pour les agents qui modifient ce dépôt sont dans [`AGENTS.md`](AGENTS.md).
+L'outillage demande Node 22.12 ou plus ; les scripts des skills, Node 18 ou plus.
+
+Chaque changement passe par une branche et une PR fusionnée en squash. Les commits sont atomiques et suivent [Conventional Commits](https://www.conventionalcommits.org/) (`feat(ui-specs): …`), contrôlés par commitlint à chaque commit et en CI, comme le titre de la PR. Le détail, pour les personnes comme pour les agents, est dans [`AGENTS.md`](AGENTS.md).
 
 ## 📄 Licence
 

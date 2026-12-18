@@ -60,7 +60,7 @@ Ne jamais supprimer ni déplacer un espace de travail existant sans accord : ses
 - Ne pas committer de `skills-lock.json`, `.claude/skills/` ni `.agents/skills/` : ce sont des artefacts des projets qui installent les skills.
 - Ne rien ajouter au `package.json` de la racine qui ne serve pas à valider le dépôt.
 - Ne pas créer de `CONTRIBUTING.md` : `README.md` et la documentation pour les humains, ce fichier pour les agents.
-- Ne pas coder en dur un nom de skill dans `scripts/validate-skills.mjs` ni dans `scripts/sync-shared.mjs` : le premier boucle sur les skills découverts, le second lit `shared/manifest.json`.
+- Ne pas coder en dur un nom de skill dans `scripts/validate-skills.mjs`, `scripts/sync-shared.mjs` ni `commitlint.config.mjs` : le premier et le dernier lisent les skills de `skills/`, le deuxième lit `shared/manifest.json`.
 - Ne pas reprendre ce que `PLAN.md` écarte : export vers Claude Design, outils de migration des anciennes dispositions, hébergement Google Cloud dans les skills (il va dans la documentation).
 
 ## Validation
@@ -70,12 +70,20 @@ npm run validate          # structure, frontmatter, nommage, versions, copies de
 npm run sync:check        # copies de shared/ seules
 npx skills add . --list   # découverte réelle par le CLI
 npm ci && npm run lint:md # lint Markdown, version figée par le lockfile
+npm run lint:commits      # messages des commits de la branche (Conventional Commits)
 ```
 
 Après toute modification d'une règle du validateur, la vérifier par un échec provoqué.
 
-## Commits
+## Commits, branches et PR
 
-[Conventional Commits](https://www.conventionalcommits.org/), en anglais, avec la portée du skill concerné : `feat(ui-specs): …`, `fix(ui-prototype): …` ; `docs: …` pour le site de documentation, `ci: …`, `chore: …`. Identité git : `fpasquet <fab.pasquet@gmail.com>`, sans ligne `Co-Authored-By`.
+- **[Conventional Commits](https://www.conventionalcommits.org/)**, en anglais : `type(portée): sujet`, sujet en minuscules, à l'impératif, sans point final. Types de `@commitlint/config-conventional` : `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `style`, `revert`.
+- **Portée** : le skill concerné (`feat(ui-specs): …`, `fix(ui-prototype): …`), `shared` pour `shared/`, `deps` pour les dépendances de l'outillage ; aucune portée pour un changement transverse (`ci: …`, `docs: …` pour le site de documentation). `commitlint.config.mjs` lit les skills dans `skills/` : une portée inconnue est refusée.
+- **Commits atomiques** : un commit, un changement logique, qui passe `npm run check` à lui seul. Ne pas mêler un refactor et une fonctionnalité, ni deux skills sans lien. La modification d'un skill monte sa version et ajoute l'entrée du CHANGELOG dans le même commit (invariant 5).
+- **Contrôles** : le hook `commit-msg` (husky, posé par `npm ci`) lance commitlint à chaque commit ; `npm run lint:commits` vérifie ceux de la branche ; la CI (workflow `Commits`) vérifie chaque commit de la PR et son titre.
+- **Branches** : `<type>/<sujet-court>`, partie de `main` (`feat/phase-2-ui-prototype`, `fix/capture-timeout`). Aucun commit direct sur `main`.
+- **PR** : le titre suit Conventional Commits, car il devient le message du commit de squash sur `main` (suivi de « (#<numéro>) »), et les messages des commits de la PR en forment le corps. Fusion en squash uniquement ; GitHub supprime la branche après la fusion.
+- **`main` est protégée** (ruleset) : PR obligatoire, conversations résolues, contrôles requis à jour avec `main` (Structure, Découverte par le CLI, Lint Markdown, Conventional Commits), historique linéaire, ni force-push ni suppression.
+- **Identité git** : `fpasquet <fab.pasquet@gmail.com>`, sans ligne `Co-Authored-By`.
 
 `git push` et toute écriture distante nécessitent une confirmation explicite.
