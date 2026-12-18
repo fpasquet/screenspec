@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Specs UI maquettées en Tailwind

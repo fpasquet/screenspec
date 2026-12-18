@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.0.1 · 18/12/2026
+
+- **Contraste des badges d'écran** dans l'habillage clair (template 3.1.5) : `--doc-new` passe à `#05674b` et `--doc-changed` à `#924400`. Sur leur fond teinté, « Nouveau » et « Livré » tombaient à 4,1:1 et « Modifié » à 4,3:1, sous le seuil AA de 4,5:1 ; ils passent au-dessus de 4,9:1. Relevé par un audit d'accessibilité de l'exemple Orbe. Au build suivant, toutes les pages changent (couleurs et version du template).
+
 ## 1.0.0 · 18/12/2026
 
 - **Première version stable**, installée depuis `fpasquet/screenspec` (`npx skills add fpasquet/screenspec --skill ui-directions ui-specs`). Le format des projets est décrit par les schémas JSON du dépôt (format 1) et vérifié par ses tests sur l'exemple Orbe ; [documentation](https://fpasquet.github.io/screenspec/).
