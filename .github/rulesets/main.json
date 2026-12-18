@@ -51,6 +51,10 @@
             "integration_id": 15368
           },
           {
+            "context": "Tests",
+            "integration_id": 15368
+          },
+          {
             "context": "Conventional Commits",
             "integration_id": 15368
           }
