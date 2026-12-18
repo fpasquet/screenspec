@@ -1,9 +1,9 @@
 // Scripts du skill ui-specs sur une copie de l'exemple : build et vues de revue, regroupement, publication, assemblage.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { copyExample, git, readJson, run, schema, tempDir, validate } from './helpers.mjs';
+import { EXAMPLE, copyExample, git, readJson, run, schema, tempDir, validate } from './helpers.mjs';
 
 const script = (name) => `skills/ui-specs/scripts/${name}.mjs`;
 
@@ -137,4 +137,15 @@ test('stage assemble les specs et leurs vues de revue, sans les fichiers de suiv
     assert.ok(existsSync(join(out, path)), `${path} absent\n${output}`);
   }
   assert.ok(!existsSync(join(out, 'ui', '.published.json')), 'les fichiers de suivi ne sont pas copiés');
+});
+
+test('stage publie les propositions seules tant que les specs ne sont pas construites', (t) => {
+  const project = join(tempDir(t), 'orbe');
+  mkdirSync(join(project, 'ui'), { recursive: true });
+  for (const file of ['propositions.html', 'tokens.css']) cpSync(join(EXAMPLE, 'ui', file), join(project, 'ui', file));
+  const out = join(tempDir(t), 'public');
+  const { code, output } = run(script('stage'), [project, out]);
+  assert.equal(code, 0, output);
+  assert.ok(existsSync(join(out, 'ui', 'propositions.html')), output);
+  assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /href="ui\/propositions\.html"/);
 });

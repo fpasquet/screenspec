@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.0.0 · 18/12/2026
+
+- **Première version stable**, installée depuis `fpasquet/screenspec` (`npx skills add fpasquet/screenspec --skill ui-specs ui-prototype`). Le format du prototype (`prototype.json`) est décrit par le schéma JSON du dépôt et vérifié par ses tests sur l'exemple Orbe ; [documentation](https://fpasquet.github.io/screenspec/).
+- **`publication.md`** (copie de `shared/`) : `stage.mjs` publie les propositions seules tant que les specs ne sont pas construites.
+
 ## 0.1.0 · 18/12/2026
 
 - **Reprise de `prototype-ui` 2.7.0** (dépôt `fpasquet/skills`), sous le nom `ui-prototype`. Le format du prototype ne change pas : `<projet>/prototype/src/`, `prototype.json`, `PROTOTYPE.md`, fiches, `site/.published.json`, `src/specs-sync.json`. Un prototype de `prototype-ui` se reprend tel quel ; à son premier build, chaque page et `proto.js` changent de commentaires (le skill y est nommé `ui-prototype`), et la publication suivante les renvoie une fois. Vérifié sur un projet de test : les deux builds ne diffèrent que par ces commentaires.
