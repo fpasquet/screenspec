@@ -1,0 +1,126 @@
+# Publier : artifact claude.ai ou site statique
+
+Consignes communes aux skills de screenspec. Les livrables construits (propositions, specs, prototype, et le cahier des charges du skill `requirements-doc` s'il y en a un) sont des fichiers HTML statiques : ils se lisent dans un **artifact** claude.ai, sur un **site statique** déployé par la CI, ou les deux. Rien dans les sources ne dépend de l'un ou de l'autre.
+
+## 1. Choisir
+
+| | Artifact claude.ai | Site statique |
+|---|---|---|
+| Qui publie | l'agent, avec l'outil Artifact (`prepare-publish.mjs`) | la CI, à chaque fusion et pour chaque PR |
+| Qui lit | les comptes claude.ai de l'organisation, ou un lien public | qui l'hébergement laisse passer : IAP, SSO, réseau interne, ou tout le monde (site public) |
+| Revue d'une PR | non : une seule version en ligne | preview par PR, vue des changements, résumé en commentaire |
+| Retours | bouton « Retours » (copier l'export), commentaires de l'artifact | bouton « Retours » (copier ou télécharger l'export) |
+| Sans Claude | non | oui : n'importe quel agent, ou personne |
+
+Les deux se cumulent : un artifact pour le client, le site pour l'équipe. Le choix se note dans la mémoire du projet (`CONTEXTE.md` → « Publication »), et les adresses dans les fichiers de configuration :
+
+- **artifact** : `sources/site.json` → `artifact`, `prototype.json` → `artifact`, `requirements.json` → `artifacts.requirements` ;
+- **site statique** : `sources/site.json` → `url` (adresse du site des specs, par exemple `https://specs.orbe.dev/main/ui/`), `prototype.json` → `url`, `requirements.json` → `url`. Le cahier des charges et son export renvoient alors chaque écran à sa page sur le site, au lieu de l'artifact.
+
+Sans outil Artifact (autre agent que Claude, CI), le site statique est la seule publication : l'agent construit, et la CI déploie au push.
+
+## 2. Ce qui se construit et se déploie
+
+| Usage | Commandes (depuis la racine du dépôt, `<projet>` = `specs` dans l'application) |
+|---|---|
+| Site principal (branche par défaut) | `build.mjs <projet>/ui --status`, `build.mjs <projet>/prototype` et `build.mjs <projet>/requirements` s'ils existent, puis `stage.mjs` |
+| Preview d'une PR de specs | `build.mjs <projet>/ui --changes origin/<base> --status`, `build.mjs <projet>/requirements --changes origin/<base>` s'il existe, puis `stage.mjs … --url <adresse de la preview> --changes origin/<base>` |
+| Ce qui reste à développer | `build.mjs <projet>/ui --status` (défaut `gap,change,doing,todo` ; `--status gap` pour les seuls écarts) |
+
+- **Vues de revue** (skill `ui-specs`, `build.mjs`) : `site/_changes/` montre seulement les états d'écran ajoutés, modifiés (maquette, composant partagé, statut), déplacés ou retirés, chacun avec sa version d'avant et la liste des textes retirés et ajoutés, puis les sections modifiées des index de groupe (règles, points ouverts, journal) ; `site/_status/` montre les états non livrés, par statut. Elles renvoient au site complet, à côté d'elles, et ne vont jamais dans l'artifact.
+- **Changements du cahier des charges** (skill `requirements-doc` du dépôt `fpasquet/skills`, `build.mjs --changes`) : `changes.html` et `changes.md`, identifiant par identifiant (RF, CA, NF, DT, RQ : ajouté, modifié avec avant et après, retiré), et le texte modifié hors identifiants.
+- La référence se compare depuis le point de départ de la branche (merge-base), comme le diff d'une PR, et les modifications non commitées comptent : la vue se construit aussi en local, avant d'ouvrir la PR. La CI récupère tout l'historique (`fetch-depth: 0`).
+- **`stage.mjs <projet> <out> [--url <adresse>] [--changes [<ref>]]`** (skill `ui-specs`) assemble ce qui est construit : `index.html` (livrables, dossiers, calculateurs et vues de revue), `ui/`, `prototype/`, `requirements/index.html` et `requirements/changes.html`, `dossiers/` et `calculateurs/` (pages copiées avec un bandeau commun), et `changes.md`, résumé pour le commentaire de PR (liens absolus avec `--url` ; avec `--changes`, les dossiers et calculateurs ajoutés, modifiés ou retirés depuis le point de départ de la branche). Les fichiers de suivi (`.published.json`) n'y vont pas.
+- Les pages chargent Tailwind, les polices et les icônes depuis un CDN (jsdelivr, Google Fonts) : le navigateur du lecteur doit y accéder. Pour une lecture hors ligne, la version autonome (`bundle.mjs`) reste disponible.
+
+## 3. CI : déployer le site et les previews
+
+La CI construit les livrables et assemble le site à chaque push sur la branche principale (dossier `main`) et pour chaque PR de specs (preview `pr-<n>`), puis publie le résumé `changes.md` en commentaire de la PR. Elle récupère tout l'historique (`fetch-depth: 0`) : les vues de revue comparent avec la branche de base. Les sites construits ne se commitent jamais : la CI les reconstruit en quelques secondes.
+
+- **Skills** : la CI les installe aux versions de `skills-lock.json` (script `install-skills.mjs`, README de screenspec).
+- **Portée** (specs dans l'application) : `pr-scope.mjs` du skill `ui-specs` refuse une PR qui mêle specs et code, et seule une PR de specs a une preview (`developpements.md` §3). Dans un dépôt de specs, retirer cette étape.
+- **Hébergement** : n'importe quel hébergement de fichiers statiques, derrière une authentification s'il le faut. L'exemple ci-dessous utilise Cloudflare Pages ; la documentation de screenspec décrit aussi Google Cloud (bucket privé, Cloud Run et IAP, avec GitHub Actions ou Cloud Build). Le skill ne crée aucune infrastructure.
+
+### Cloudflare Pages
+
+Un projet Cloudflare Pages reçoit le dossier de `stage.mjs` tel quel, sans serveur ni bucket. Le site est **public** par défaut ; pour le réserver, Cloudflare Access (Zero Trust) se pose sur le domaine personnalisé **et** sur `*.<projet>.pages.dev`, sans quoi les previews restent ouvertes.
+
+- **Un projet par site**, distinct de celui d'un éventuel site de documentation : branche de production `main`. Le déploiement de `--branch=main` est le site principal, celui d'une autre branche une preview servie sur `<branche>.<sous-domaine>`, où `<sous-domaine>` vaut `<projet>.pages.dev`, ou un nom suffixé (`orbe-specs-a1b.pages.dev`) si le nom était pris : le lire sur Cloudflare plutôt que le supposer.
+- **Deux secrets** dans le dépôt : un jeton d'API avec la permission « Account › Cloudflare Pages › Edit », et l'identifiant du compte. Le projet se crée au premier déploiement (`wrangler pages project create <projet> --production-branch=main`, qui répond « already exists » ensuite).
+- **Domaine personnalisé** : une seule fois, dans **Workers & Pages › <projet> › Custom domains**. Si la zone DNS est sur le même compte, Cloudflare propose de créer l'enregistrement.
+- **Previews** : la branche `pr-<n>` donne l'adresse stable `pr-<n>.<sous-domaine>`, que le commentaire de la PR donne une fois pour toutes. Les déploiements restent dans l'historique du projet : rien à effacer à la fermeture de la PR.
+- `wrangler` s'appelle par `npx -y wrangler@<version exacte>` : pas besoin d'installer les dépendances du dépôt pour déployer.
+
+Exemple pour des specs dans l'application (`<projet>` = `specs`) :
+
+```yaml
+# .github/workflows/specs.yml
+name: Specs
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ['specs/**']
+permissions:
+  contents: read
+  pull-requests: write   # commentaire de la preview
+concurrency:
+  group: specs-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  specs:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_PAGES_PROJECT: orbe-specs
+      SITE_URL: https://specs.orbe.dev
+      SKILLS: .claude/skills
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # les vues comparent avec la branche de base
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/install-skills.mjs
+      - id: scope                  # PR mélangée refusée ; seule une PR de specs a une preview
+        if: github.event_name == 'pull_request'
+        run: node $SKILLS/ui-specs/scripts/pr-scope.mjs specs --base origin/${{ github.base_ref }} --strict
+      - name: Destination
+        id: dest
+        if: github.event_name != 'pull_request' || steps.scope.outputs.scope == 'specs'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ "${{ github.event_name }}" != pull_request ]; then
+            echo "branch=main" >> "$GITHUB_OUTPUT"; echo "url=$SITE_URL" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          branch="pr-${{ github.event.number }}"
+          subdomain=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$CLOUDFLARE_PAGES_PROJECT" \
+            | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).result.subdomain))')
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"; echo "url=https://$branch.$subdomain" >> "$GITHUB_OUTPUT"
+      - id: build
+        if: steps.dest.outcome == 'success'
+        run: |
+          CHANGES=""
+          [ "${{ github.event_name }}" = pull_request ] && CHANGES="--changes origin/${{ github.base_ref }}"
+          node $SKILLS/ui-specs/scripts/build.mjs specs/ui $CHANGES --status
+          [ -d specs/prototype ] && node $SKILLS/ui-prototype/scripts/build.mjs specs/prototype
+          [ -d specs/requirements ] && node $SKILLS/requirements-doc/scripts/build.mjs specs/requirements $CHANGES
+          node $SKILLS/ui-specs/scripts/stage.mjs specs "$RUNNER_TEMP/site" --url "${{ steps.dest.outputs.url }}/" $CHANGES
+      - if: steps.build.outcome == 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          npx -y wrangler@4.164.0 pages deploy "$RUNNER_TEMP/site" --project-name="$CLOUDFLARE_PAGES_PROJECT"
+          --branch="${{ steps.dest.outputs.branch }}" --commit-hash="${{ github.event.pull_request.head.sha || github.sha }}" --commit-dirty=true
+      - if: steps.build.outcome == 'success' && github.event_name == 'pull_request'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -f "$RUNNER_TEMP/site/changes.md" ] || exit 0
+          { echo "Preview : ${{ steps.dest.outputs.url }}/"; echo; cat "$RUNNER_TEMP/site/changes.md"; } > "$RUNNER_TEMP/comment.md"
+          gh pr comment ${{ github.event.number }} --body-file "$RUNNER_TEMP/comment.md" --edit-last --create-if-none
+```
+
+- Sans les secrets (PR depuis un fork), le site se construit sans se déployer : un avertissement suffit, la CI passe.
+- Le projet Pages se crée avant de lire son sous-domaine : au tout premier passage d'une PR, la création précède l'étape « Destination ».

@@ -1,3 +1,18 @@
 {
-  "files": {}
+  "files": {
+    "scripts/bundle.mjs": ["ui-directions", "ui-specs"],
+    "scripts/capture.mjs": ["ui-directions", "ui-specs"],
+    "scripts/check-contrast.mjs": ["ui-directions", "ui-specs"],
+    "scripts/daisyui.mjs": ["ui-specs"],
+    "scripts/extract-identity.mjs": ["ui-directions"],
+    "scripts/pack.mjs": ["ui-directions", "ui-specs"],
+    "scripts/prepare-publish.mjs": ["ui-directions", "ui-specs"],
+    "references/claude-ai.md": ["ui-directions", "ui-specs"],
+    "references/emplacement.md": ["ui-directions", "ui-specs"],
+    "references/publication.md": ["ui-directions", "ui-specs"],
+    "references/qualite-ui.md": ["ui-directions", "ui-specs"],
+    "references/tokens.md": ["ui-directions", "ui-specs"],
+    "templates/contexte.md": ["ui-directions", "ui-specs"],
+    "templates/tokens.css": ["ui-directions", "ui-specs"]
+  }
 }
