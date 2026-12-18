@@ -23,7 +23,7 @@ Les livrables d'un projet vivent dans `<projet>/` : le dossier `specs/` d'une ap
 - l'attribut `data-rf` des règles et les statuts d'implémentation (`todo`, `doing`, `done`, `change`, `gap`) ;
 - les identifiants techniques `<meta name="specs-ui-template">`, `<meta name="specs-ui-site">` et la clé `specs-ui:retours:<site>` du navigateur (la renommer ferait perdre les retours déjà saisis).
 
-Une évolution du format passe par `schemas/` et une nouvelle version du format.
+Les schémas JSON de `schemas/` (format 1) décrivent ce contrat ; `examples/orbe/` le montre sur un projet complet. Une évolution du format passe par `schemas/` et une nouvelle version du format. Un script qui écrit `site.json`, `lot.json`, `prototype.json` ou `.published.json` doit produire un fichier valide : `tests/schemas.test.mjs` le vérifie.
 
 ## Invariants
 
@@ -52,6 +52,8 @@ Le CLI parse le frontmatter en YAML et, en cas d'erreur, **ignore le skill sans 
 
 Les projets produits par les skills vivent hors de ce dépôt, **jamais dans ce dépôt**, sauf l'exemple de `examples/`. Pour tester un skill, travailler dans un dossier à part. Le `.gitignore` exclut `*-workspace/` par sécurité.
 
+`examples/orbe/` est un projet produit avec les skills, sources seules (les `site/` construits sont ignorés) : `npm run example` le construit et l'assemble pour la galerie de la documentation, et les tests en travaillent une copie. Une évolution d'un gabarit ou d'un script qui change ce qu'écrit un projet se reporte dans l'exemple (reconstruire, puis `drift.mjs --mark` côté prototype).
+
 Ne jamais supprimer ni déplacer un espace de travail existant sans accord : ses fichiers `.published.json` et les URL d'artifacts de sa mémoire de projet permettent de mettre à jour les artifacts déjà publiés.
 
 ## À ne pas faire
@@ -71,9 +73,15 @@ npm run sync:check        # copies de shared/ seules
 npx skills add . --list   # découverte réelle par le CLI
 npm ci && npm run lint:md # lint Markdown, version figée par le lockfile
 npm run lint:commits      # messages des commits de la branche (Conventional Commits)
+npm test                  # schémas, scripts des skills sur une copie de l'exemple, fichier des évaluations
+npm run check             # validate, lint:md et test
 ```
 
 Après toute modification d'une règle du validateur, la vérifier par un échec provoqué.
+
+Les tests (`tests/*.test.mjs`, `node --test`, sans dépendance) lancent les scripts des skills sur une copie temporaire de `examples/orbe/`. Un script qui change de comportement ou de message se reflète dans son test, dans le même commit. Le contrôle du prototype dans Chrome est sauté si Chrome est absent (`CHROME_PATH` pour l'indiquer) ; la CI l'a.
+
+`evals/declenchement.json` liste des demandes et le skill qui doit se déclencher (`null` : aucun). Il se lance à la main, avec un agent qui ne voit que les descriptions des skills, après toute modification d'une `description` : un cas qui change de skill est une régression. Un nouveau skill s'y ajoute avec au moins cinq cas, et des cas proches des skills voisins.
 
 ## Commits, branches et PR
 
@@ -83,7 +91,7 @@ Après toute modification d'une règle du validateur, la vérifier par un échec
 - **Contrôles** : le hook `commit-msg` (husky, posé par `npm ci`) lance commitlint à chaque commit ; `npm run lint:commits` vérifie ceux de la branche ; la CI (workflow `Commits`) vérifie chaque commit de la PR et son titre.
 - **Branches** : `<type>/<sujet-court>`, partie de `main` (`feat/phase-2-ui-prototype`, `fix/capture-timeout`). Aucun commit direct sur `main`.
 - **PR** : le titre suit Conventional Commits, car il devient le message du commit de squash sur `main` (suivi de « (#<numéro>) »), et les messages des commits de la PR en forment le corps. Fusion en squash uniquement ; GitHub supprime la branche après la fusion.
-- **`main` est protégée** par le ruleset `.github/rulesets/main.json` (appliqué par un administrateur : `gh api -X POST repos/fpasquet/screenspec/rulesets --input .github/rulesets/main.json`, ou `PUT …/rulesets/<id>` pour le mettre à jour) : PR obligatoire, conversations résolues, contrôles requis à jour avec `main` (Structure, Découverte par le CLI, Lint Markdown, Conventional Commits), historique linéaire, ni force-push ni suppression. Un job renommé se renomme aussi dans ce fichier, sinon la PR attend un contrôle qui n'arrive jamais.
+- **`main` est protégée** par le ruleset `.github/rulesets/main.json` (appliqué par un administrateur : `gh api -X POST repos/fpasquet/screenspec/rulesets --input .github/rulesets/main.json`, ou `PUT …/rulesets/<id>` pour le mettre à jour) : PR obligatoire, conversations résolues, contrôles requis à jour avec `main` (Structure, Découverte par le CLI, Lint Markdown, Tests, Conventional Commits), historique linéaire, ni force-push ni suppression. Un job renommé se renomme aussi dans ce fichier, sinon la PR attend un contrôle qui n'arrive jamais.
 - **Identité git** : `fpasquet <fab.pasquet@gmail.com>`, sans ligne `Co-Authored-By`.
 
 `git push` et toute écriture distante nécessitent une confirmation explicite.
