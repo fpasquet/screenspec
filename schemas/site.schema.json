@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/site.schema.json",
+  "title": "Site des specs (ui/sources/site.json)",
+  "description": "Format 1 des projets de screenspec. Lu par build.mjs et stage.mjs (ui-specs), ui-prototype, et requirements-doc et design-system (fpasquet/skills). Les clés inconnues sont tolérées.",
+  "type": "object",
+  "required": ["title", "lots"],
+  "properties": {
+    "title": { "type": "string", "minLength": 1, "description": "Titre du site (onglet, accueil)." },
+    "heading": { "type": "string", "description": "Titre affiché sur l'accueil, s'il diffère de title." },
+    "intro": {
+      "description": "Introduction de l'accueil : un texte ou une liste de paragraphes.",
+      "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
+    },
+    "artifact": { "type": "string", "description": "URL de l'artifact claude.ai, vide tant qu'il n'est pas publié." },
+    "url": { "type": "string", "description": "Adresse du site statique déployé (par exemple https://specs.orbe.dev/main/ui/)." },
+    "lots": {
+      "type": "array",
+      "description": "Dossiers de sources/, dans l'ordre d'affichage.",
+      "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+      "uniqueItems": true
+    },
+    "implementation": { "type": "boolean", "description": "Affiche le statut d'implémentation (lot.json → status)." },
+    "assets": { "type": "string", "description": "Dossier des images du produit, relatif à ui/ (défaut : ui/assets/)." },
+    "grouping": { "enum": ["lots", "features"], "description": "Découpage affiché : par lots (défaut) ou par fonctionnalités." },
+    "daisyui": {
+      "description": "Le produit emploie daisyUI : version exacte, ou version et écarts du thème.",
+      "oneOf": [
+        { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        {
+          "type": "object",
+          "required": ["version"],
+          "properties": {
+            "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+            "theme": { "type": "object", "additionalProperties": { "type": "string" } }
+          },
+          "additionalProperties": false
+        }
+      ]
+    }
+  }
+}

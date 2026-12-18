@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/published.schema.json",
+  "title": "Pages publiées dans l'artifact (site/.published.json)",
+  "description": "Format 1 des projets de screenspec. Écrit par prepare-publish.mjs --confirm (specs et prototype) : chemin publié → empreinte SHA-1 du fichier. Commité avec les sources.",
+  "type": "object",
+  "propertyNames": { "pattern": "^[^/][^\\\\]*$" },
+  "additionalProperties": { "type": "string", "pattern": "^[0-9a-f]{40}$" }
+}
