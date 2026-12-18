@@ -261,6 +261,14 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 - **`prepare-publish.mjs`** du prototype : son message de fin donne le vrai chemin à passer à `--confirm` (il affichait « <<projet>/prototype> »).
 - Vérifié sur un projet de test : un prototype issu de `prototype-ui` se construit à l'identique, aux commentaires près (nom du skill), et `drift.mjs` le relie à ses specs.
 
+### Phase 3 : écarts avec ce plan
+
+- **Schémas** : les clés inconnues sont tolérées (les projets existants en ont), sauf dans les étapes des scénarios, que le moteur du prototype lit telles quelles. Les `$id` pointent vers les fichiers de `main` sur GitHub, en attendant les URL du site de documentation.
+- **Tests** : plus larges que prévu. `build.mjs --changes` (qui appelle `views.mjs`) dans un dépôt git temporaire, `--status`, `split.mjs --new`, `regroup.mjs --plan`, `--dry-run` puis application et reconstruction, `prepare-publish.mjs` (`--all`, `--confirm`, `--check`), `stage.mjs`, et côté prototype `build.mjs`, `drift.mjs`, `outline.mjs` et `check.mjs` dans Chrome (sauté sans Chrome ; la CI l'a). Ce que `split.mjs` et `scaffold.mjs` écrivent est validé par les schémas.
+- **Exemple** : E2 reste statique dans le prototype (`data-proto-static`) et porte un écart dans `lot.json`, pour que la galerie montre la vue « À développer et écarts » et qu'un prototype en cours de câblage reste représentatif. `scripts/build-example.mjs` (`npm run example`) construit et assemble l'exemple ; la phase 4 l'appelle avant le build de la documentation.
+- **Évaluations** : `evals/declenchement.json` se lance à la main, avec un agent ; `tests/evals.test.mjs` n'en contrôle que la forme (skills du dépôt, phrases uniques, cinq cas au moins par skill et sans skill).
+- **CI** : job « Tests », ajouté aux contrôles requis du ruleset. Le contrôle du prototype charge Tailwind, Alpine et Lucide depuis un CDN : il demande le réseau.
+
 ## 11. Points à trancher
 
 1. Les réflexions, dossiers et calculateurs : vers `requirements-doc`, ou abandon.

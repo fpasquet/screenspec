@@ -88,8 +88,12 @@ npm ci
 npm run validate          # structure, frontmatter, versions, copies de shared/, syntaxe des scripts
 npm run sync              # recopie shared/ dans les skills (npm run sync:check pour vérifier)
 npm run lint:md
+npm test                  # schémas et scripts des skills sur l'exemple examples/orbe
+npm run example           # construit l'exemple pour la galerie (docs/public/galerie/)
 npm run lint:commits      # messages des commits de la branche
 ```
+
+[`schemas/`](schemas/) décrit le format des projets (`site.json`, `lot.json`, `prototype.json`, `.published.json`) et [`examples/orbe/`](examples/orbe/) en montre un, produit avec les trois skills. [`evals/declenchement.json`](evals/declenchement.json) liste des demandes et le skill attendu, pour vérifier les descriptions à la main.
 
 L'outillage demande Node 22.12 ou plus ; les scripts des skills, Node 18 ou plus.
 

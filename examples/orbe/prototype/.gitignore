@@ -1,0 +1,6 @@
+node_modules/
+.check/
+.build-tmp/
+# Site construit par build.mjs ; on garde ce qui est publié
+site/*
+!site/.published.json

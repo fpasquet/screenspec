@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/lot.schema.json",
+  "title": "Lot ou fonctionnalité (ui/sources/<lot>/lot.json)",
+  "description": "Format 1 des projets de screenspec. Lu par build.mjs (ui-specs), ui-prototype, et requirements-doc et design-system (fpasquet/skills). Les clés inconnues sont tolérées.",
+  "type": "object",
+  "properties": {
+    "label": { "type": "string", "description": "Libellé complet (« Lot 2 · Projets et dépôts »)." },
+    "title": { "type": "string", "description": "Titre de la page d'index du lot." },
+    "fonts": { "type": "string", "description": "URL de la feuille Google Fonts des pages du lot." },
+    "summary": { "type": "string", "description": "Description de la carte du lot sur l'accueil (lot sans écran, par exemple)." },
+    "screens": {
+      "type": "object",
+      "description": "Titre court de chaque écran.",
+      "propertyNames": { "pattern": "^e[0-9]+$" },
+      "additionalProperties": { "type": "string" }
+    },
+    "status": {
+      "type": "object",
+      "description": "Statut d'implémentation d'un écran ou d'un état (site.json → implementation).",
+      "propertyNames": { "pattern": "^e[0-9]+[a-z]*$" },
+      "additionalProperties": {
+        "oneOf": [
+          { "$ref": "#/$defs/status" },
+          {
+            "type": "object",
+            "required": ["status"],
+            "properties": { "status": { "$ref": "#/$defs/status" }, "note": { "type": "string" } },
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "status": { "enum": ["todo", "doing", "done", "change", "gap"] }
+  }
+}

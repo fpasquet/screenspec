@@ -82,3 +82,18 @@ jobs:
 
       - name: markdownlint
         run: npm run lint:md
+
+  # Schémas, scripts des skills sur l'exemple examples/orbe (build, vues de revue, regroupement, publication,
+  # assemblage, prototype contrôlé dans Chrome) et fichier des évaluations de déclenchement. Aucune dépendance.
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Run tests
+        run: npm test

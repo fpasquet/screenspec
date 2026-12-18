@@ -1,0 +1,40 @@
+{
+  "description": "Demandes de personnes et skill qui doit se déclencher (null : aucun skill de screenspec). Les cas proches vérifient qu'une description ne prend pas la demande d'un voisin.",
+  "skills": ["ui-directions", "ui-specs", "ui-prototype"],
+  "cases": [
+    { "prompt": "Propose-moi trois directions graphiques pour notre outil de gestion des stocks avant de maquetter.", "expected": "ui-directions" },
+    { "prompt": "On n'a pas encore de charte : quelles couleurs et quelle typo pour l'appli de réservation ?", "expected": "ui-directions" },
+    { "prompt": "Je veux choisir entre une navigation latérale et des onglets en haut pour le back-office, montre-moi des pistes.", "expected": "ui-directions" },
+    { "prompt": "Reprends le style de notre site vitrine https://exemple.fr pour la future application client.", "expected": "ui-directions" },
+    { "prompt": "Fais-moi des propositions de thème, plutôt sobre, pour un tableau de bord interne.", "expected": "ui-directions" },
+    { "prompt": "Quelle identité visuelle pour une app de suivi de chantiers ? Je veux comparer quelques options.", "expected": "ui-directions" },
+    { "prompt": "La charte de la marque est dans ce PDF, applique-la pour définir le thème de l'application.", "expected": "ui-directions", "note": "charte fournie : tokens et décision avant les specs" },
+
+    { "prompt": "Maquette-moi l'écran de connexion et le mot de passe oublié, en desktop et mobile.", "expected": "ui-specs" },
+    { "prompt": "J'ai besoin de wireframes pour le parcours d'inscription d'un nouveau client.", "expected": "ui-specs" },
+    { "prompt": "Rédige les specs fonctionnelles avec écrans pour la gestion des factures.", "expected": "ui-specs" },
+    { "prompt": "Ajoute un écran d'export CSV dans les specs du lot Reporting.", "expected": "ui-specs" },
+    { "prompt": "On veut une nouvelle fonctionnalité de commentaires sur notre produit existant, spécifie-la avec des maquettes.", "expected": "ui-specs" },
+    { "prompt": "L'écran E4 est développé mais l'historique manque : note l'écart dans les specs.", "expected": "ui-specs", "note": "statut d'implémentation" },
+    { "prompt": "Prépare la vue des changements des specs pour la PR de la branche feat/agenda.", "expected": "ui-specs" },
+    { "prompt": "Les retours de la réunion sont dans cet export JSON, intègre-les aux maquettes.", "expected": "ui-specs" },
+    { "prompt": "Passe nos specs d'un découpage par lots à un découpage par fonctionnalités.", "expected": "ui-specs" },
+
+    { "prompt": "Fais un prototype cliquable du parcours de commande à partir des specs.", "expected": "ui-prototype" },
+    { "prompt": "Je voudrais une maquette cliquable pour la démo client de jeudi.", "expected": "ui-prototype", "note": "proche de ui-specs : « maquette », mais cliquable" },
+    { "prompt": "Prépare un scénario de test utilisateur sur la prise de rendez-vous, qu'on puisse faire passer à cinq personnes.", "expected": "ui-prototype" },
+    { "prompt": "Les maquettes sont validées : on peut avoir une version qu'on peut cliquer ?", "expected": "ui-prototype" },
+    { "prompt": "Les specs de l'écran E3 ont changé, mets le prototype à jour.", "expected": "ui-prototype" },
+    { "prompt": "Câble le formulaire de création de demande dans le prototype, avec les erreurs de saisie.", "expected": "ui-prototype" },
+    { "prompt": "Une démo interactive de l'onboarding, avec des données fictives qu'on peut réinitialiser.", "expected": "ui-prototype" },
+
+    { "prompt": "Rédige le cahier des charges pour l'équipe de développement à partir des specs.", "expected": null, "note": "requirements-doc, hors de screenspec" },
+    { "prompt": "Implémente l'écran de connexion en React avec notre API.", "expected": null, "note": "code de production" },
+    { "prompt": "Mets en place le design system de l'application : tokens, composants shadcn et Storybook.", "expected": null, "note": "design-system, hors de screenspec" },
+    { "prompt": "Crée un logo pour notre startup.", "expected": null },
+    { "prompt": "Corrige le bug d'alignement du bouton dans le header de notre site en production.", "expected": null },
+    { "prompt": "Estime le coût de développement du lot 2.", "expected": null, "note": "chiffrage : requirements-doc" },
+    { "prompt": "Fais une présentation de 10 slides sur la refonte pour le comité.", "expected": null },
+    { "prompt": "Écris les tests end-to-end Playwright du parcours d'achat.", "expected": null }
+  ]
+}
