@@ -1,0 +1,81 @@
+# AGENTS.md
+
+Instructions pour les agents qui modifient ce dépôt. La documentation destinée aux humains est dans [`README.md`](README.md) et sur le site de documentation (`docs/`) : ne pas la dupliquer ici.
+
+## Nature du dépôt
+
+Skills d'agents pour concevoir une interface avant de la développer, installés avec le CLI [`skills`](https://github.com/vercel-labs/skills) (`npx skills add`). Les skills suivent la [spécification Agent Skills](https://agentskills.io/specification) et ne dépendent d'aucun agent en particulier.
+
+| Skill | Rôle |
+|---|---|
+| `ui-directions` | Trois propositions (disposition et thème), ou identité reprise d'un site existant ; produit `tokens.css` |
+| `ui-specs` | Specs maquettées : écrans desktop et mobile annotés, parcours, règles, site de specs |
+| `ui-prototype` | Prototype cliquable tiré des specs, avec scénarios de test |
+| `ui-audit` | Audit UX et accessibilité d'une interface existante |
+
+Ces skills viennent de `specs-ui` et `prototype-ui` du dépôt `fpasquet/skills`. La migration suit [`PLAN.md`](PLAN.md), phase par phase.
+
+Les livrables d'un projet vivent dans `<projet>/` : le dossier `specs/` d'une application, ou un dépôt de specs. On y trouve `ui/` (directions et specs), `prototype/` et `audit/`. Ils se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI : aucun des deux ne doit devenir obligatoire.
+
+**Le format des projets est un contrat.** `requirements-doc` et `design-system`, dans `fpasquet/skills`, le lisent. Ne jamais renommer ni changer le sens de :
+
+- les chemins `<projet>/ui/`, `<projet>/prototype/`, `sources/site.json`, `sources/<lot>/lot.json`, `tokens.css`, `site/.published.json` ;
+- l'attribut `data-rf` des règles et les statuts d'implémentation (`todo`, `doing`, `done`, `change`, `gap`) ;
+- les identifiants techniques `<meta name="specs-ui-template">`, `<meta name="specs-ui-site">` et la clé `specs-ui:retours:<site>` du navigateur (la renommer ferait perdre les retours déjà saisis).
+
+Une évolution du format passe par `schemas/` et une nouvelle version du format.
+
+## Invariants
+
+1. **Emplacement** : `skills/<skill>/SKILL.md`, un seul niveau sous `skills/`. Un `SKILL.md` ailleurs n'est pas découvert par le CLI.
+2. **Trois documents par skill** :
+   - `SKILL.md` s'adresse à l'agent ;
+   - `README.md` aux humains (ce que fait le skill, installation, exemples, contenu) ; le site de documentation en tire la page du skill ;
+   - `CHANGELOG.md` trace les versions.
+
+   Ne pas dupliquer une règle entre `SKILL.md` et `README.md` : deux copies finissent toujours par diverger.
+3. **`name` identique au nom du dossier**, 64 caractères au plus, `[a-z0-9-]` uniquement, ni tiret en début ou fin, ni `--`.
+4. **Frontmatter en liste blanche** : `name`, `description`, `allowed-tools`, `license`, `compatibility`, `metadata`, et rien d'autre. Toute autre donnée va sous `metadata` (map de chaînes). `license: MIT` dans chaque skill.
+5. **Version** : `metadata.version` (chaîne quotée, SemVer) est égale à la première entrée de `CHANGELOG.md` (`## X.Y.Z · date`). Toute modification d'un skill ajoute une entrée au CHANGELOG et monte la version dans le même commit.
+6. **Langue** :
+   - documentation, instructions, gabarits et textes produits en français, avec guillemets « » ;
+   - code des scripts en anglais (identifiants, options, noms de fichiers générés), commentaires en français.
+7. **Aucune dépendance pour les scripts des skills** : Node 18+ suffit. Les dépendances éventuelles (Tailwind, Alpine…) s'installent dans le projet de la personne, jamais dans ce dépôt. Le site de documentation a les siennes, dans `docs/package.json`.
+8. **Économie de tokens** : chaque skill commence par sa section « Économiser… », garde une mémoire de projet courte (`CONTEXTE.md`, `PROTOTYPE.md`, `AUDIT.md`), fournit des résumés avant lecture et publie de façon incrémentale. Tout ajout doit respecter ces règles.
+9. **Code partagé** : `shared/` est la seule source du code, des références et des gabarits communs à plusieurs skills. `npx skills add` ne copie que le dossier d'un skill : `scripts/sync-shared.mjs` recopie chaque fichier de `shared/` dans les skills que désigne `shared/manifest.json`, au même chemin relatif. Ne jamais modifier une copie : modifier `shared/`, lancer `npm run sync`, puis monter la version de chaque skill qui la reçoit.
+
+## Piège YAML
+
+Le CLI parse le frontmatter en YAML et, en cas d'erreur, **ignore le skill sans aucun message**. Le cas le plus fréquent : un `:` suivi d'un espace dans un scalaire simple non quoté. Toujours écrire `description` en bloc plié (`>` ou `>-`).
+
+## Espaces de travail
+
+Les projets produits par les skills vivent hors de ce dépôt, **jamais dans ce dépôt**, sauf l'exemple de `examples/`. Pour tester un skill, travailler dans un dossier à part. Le `.gitignore` exclut `*-workspace/` par sécurité.
+
+Ne jamais supprimer ni déplacer un espace de travail existant sans accord : ses fichiers `.published.json` et les URL d'artifacts de sa mémoire de projet permettent de mettre à jour les artifacts déjà publiés.
+
+## À ne pas faire
+
+- Ne pas introduire de `.claude-plugin/`, `plugin.json` ou `marketplace.json` : ces formats lient le dépôt à un agent unique.
+- Ne pas committer de `skills-lock.json`, `.claude/skills/` ni `.agents/skills/` : ce sont des artefacts des projets qui installent les skills.
+- Ne rien ajouter au `package.json` de la racine qui ne serve pas à valider le dépôt.
+- Ne pas créer de `CONTRIBUTING.md` : `README.md` et la documentation pour les humains, ce fichier pour les agents.
+- Ne pas coder en dur un nom de skill dans `scripts/validate-skills.mjs` ni dans `scripts/sync-shared.mjs` : le premier boucle sur les skills découverts, le second lit `shared/manifest.json`.
+- Ne pas reprendre ce que `PLAN.md` écarte : export vers Claude Design, outils de migration des anciennes dispositions, hébergement Google Cloud dans les skills (il va dans la documentation).
+
+## Validation
+
+```bash
+npm run validate          # structure, frontmatter, nommage, versions, copies de shared/, syntaxe des scripts
+npm run sync:check        # copies de shared/ seules
+npx skills add . --list   # découverte réelle par le CLI
+npm ci && npm run lint:md # lint Markdown, version figée par le lockfile
+```
+
+Après toute modification d'une règle du validateur, la vérifier par un échec provoqué.
+
+## Commits
+
+[Conventional Commits](https://www.conventionalcommits.org/), en anglais, avec la portée du skill concerné : `feat(ui-specs): …`, `fix(ui-prototype): …` ; `docs: …` pour le site de documentation, `ci: …`, `chore: …`. Identité git : `fpasquet <fab.pasquet@gmail.com>`, sans ligne `Co-Authored-By`.
+
+`git push` et toute écriture distante nécessitent une confirmation explicite.

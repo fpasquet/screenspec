@@ -1,0 +1,247 @@
+# Plan de migration · `specs-ui` et `prototype-ui` vers `screenspec`
+
+Ce plan déplace la conception d'interface de `fpasquet/skills` vers un dépôt dédié, avec une documentation Fumadocs. Il est écrit fichier par fichier, à partir de `specs-ui` 3.15.0 et `prototype-ui` 2.7.0.
+
+## 1. Décisions
+
+| Sujet | Décision |
+|---|---|
+| Dépôt | `fpasquet/screenspec` |
+| Langue | Français, comme aujourd'hui : documentation, instructions, gabarits et textes produits en français, avec guillemets « » ; code en anglais, commentaires en français |
+| Skills | `ui-directions`, `ui-specs`, `ui-prototype`, puis `ui-audit` (nouveau) |
+| Restent dans `fpasquet/skills` | `requirements-doc`, `design-system`, `github-tickets` |
+| Format des projets | **Inchangé** : `<projet>/ui/`, `<projet>/prototype/`, `sources/site.json`, `lot.json`, `tokens.css`, `data-rf`, statuts, `.published.json`. Les projets existants s'ouvrent sans migration, et `requirements-doc` et `design-system` continuent de les lire |
+| Identifiants techniques | **Gardés tels quels** : `<meta name="specs-ui-template">`, `<meta name="specs-ui-site">`, clé `specs-ui:retours:<site>` du navigateur. Les renommer ferait perdre les retours déjà saisis par les personnes qui relisent |
+| Versions | Chaque skill repart en `1.0.0`. Son CHANGELOG renvoie à l'historique de `fpasquet/skills` |
+| Code partagé | `shared/` est la seule source. `scripts/sync-shared.mjs` le recopie dans chaque skill, et la CI refuse une copie qui diverge (`npx skills add` ne copie que le dossier d'un skill) |
+| Documentation | Fumadocs (Next.js, export statique) dans `docs/`, publiée sur GitHub Pages ; en français seul (interface traduite, recherche statique) ; `llms.txt` |
+| Licence | MIT (`fpasquet/skills` n'en a pas) |
+
+## 2. Arborescence cible
+
+```text
+screenspec/
+├── AGENTS.md                  # instructions pour les agents (CLAUDE.md : lien vers ce fichier)
+├── README.md                  # présentation, installation, liens vers la documentation
+├── LICENSE
+├── package.json               # validation du dépôt seulement (docs/ a son propre package.json)
+├── .github/workflows/         # ci.yml, docs.yml
+├── scripts/                   # validate-skills.mjs, sync-shared.mjs, build-example.mjs
+├── shared/                    # code et références communs, recopiés dans les skills
+├── schemas/                   # JSON Schema du format des projets
+├── skills/
+│   ├── ui-directions/         # trois propositions, ou identité reprise d'un site existant
+│   ├── ui-specs/              # écrans annotés, parcours, règles, site de specs
+│   ├── ui-prototype/          # prototype cliquable, scénarios de test
+│   └── ui-audit/              # audit UX et accessibilité d'une interface (phase 6)
+├── examples/orbe/             # projet d'exemple : sources seules, construit en CI
+├── tests/                     # node --test, sans dépendance
+├── evals/                     # phrases de déclenchement et skill attendu
+└── docs/                      # site Fumadocs
+```
+
+## 3. Racine du dépôt
+
+| Fichier de `fpasquet/skills` | Destination | Action |
+|---|---|---|
+| `AGENTS.md` | `AGENTS.md` | Adapter : nature du dépôt (quatre skills, format partagé avec `fpasquet/skills`), invariants 1 à 8 repris, nouvel invariant « `shared/` est la seule source du code commun », `docs/` |
+| `CLAUDE.md` (lien) | `CLAUDE.md` | Reprendre le lien symbolique |
+| `README.md` | `README.md` | Réécrire : promesse, les quatre skills, installation, lien vers la documentation et la galerie. Plus de tableau de versions écrit à la main |
+| `package.json`, `package-lock.json` | idem | Reprendre ; ajouter `sync`, `sync:check`, `test` (`node --test tests/`) |
+| `.gitignore` | `.gitignore` | Reprendre ; ajouter `docs/.next/`, `docs/out/`, `docs/.source/`, `docs/content/docs/skills/` (pages générées) |
+| `.markdownlint-cli2.jsonc` | idem | Reprendre ; ignorer `docs/` et `shared/templates/` |
+| `.github/workflows/ci.yml` | idem | Reprendre ; ajouter `sync-shared.mjs --check`, `node --test`, construction de `examples/orbe` |
+| `scripts/validate-skills.mjs` | idem | Reprendre ; contrôler `license` dans le frontmatter, et que chaque fichier de `shared/manifest.json` est présent et identique dans les skills qui le reçoivent |
+| — | `LICENSE` | Nouveau |
+| — | `scripts/sync-shared.mjs` | Nouveau : copie `shared/` selon `shared/manifest.json`, avec un en-tête « Copie de shared/…, ne pas modifier ici » ; `--check` pour la CI |
+| — | `scripts/build-example.mjs` | Nouveau : construit `examples/orbe` (specs, propositions, prototype) dans `docs/public/galerie/` |
+| — | `.github/workflows/docs.yml` | Nouveau : exemple, puis Fumadocs, puis GitHub Pages |
+
+## 4. `shared/`
+
+| Fichier | Origine | Reçu par |
+|---|---|---|
+| `manifest.json` | nouveau | — (dit quel fichier va dans quel skill) |
+| `scripts/capture.mjs` | `specs-ui/scripts/capture.mjs` | directions, specs, audit |
+| `scripts/check-contrast.mjs` | `specs-ui/scripts/check-contrast.mjs` | directions, specs, audit |
+| `scripts/extract-identity.mjs` | `specs-ui/scripts/extract-identity.mjs` | directions, audit |
+| `scripts/daisyui.mjs` | `specs-ui/scripts/daisyui.mjs`, fusionné avec la copie de `prototype-ui`, qui a déjà divergé | specs, prototype |
+| `scripts/bundle.mjs` | `specs-ui/scripts/bundle.mjs` | directions, specs, prototype |
+| `scripts/pack.mjs` | `specs-ui/scripts/pack.mjs` | directions, specs, prototype |
+| `scripts/prepare-publish.mjs` | `specs-ui/scripts/prepare-publish.mjs` | directions (document isolé), specs |
+| `references/qualite-ui.md` | `specs-ui/references/qualite-ui.md` | directions, specs, audit |
+| `references/tokens.md` | `specs-ui/references/tailwind.md` §1 et §2 | directions, specs |
+| `references/claude-ai.md` | `specs-ui/references/claude-ai.md` | tous |
+| `references/emplacement.md` | `specs-ui/references/depot-specs.md` §1, §2, §7, §9 | directions, specs, prototype |
+| `references/publication.md` | `specs-ui/references/hebergement.md` §1, §2, §4, §6 | directions, specs, prototype |
+| `templates/contexte.md` | `specs-ui/templates/contexte.md` | directions, specs |
+| `templates/tokens.css` | `specs-ui/templates/tokens.css` | directions, specs |
+
+Modifications au passage :
+
+- `daisyui.mjs` : cache dans `~/.cache/screenspec/daisyui/`, en relisant l'ancien dossier s'il existe.
+- `bundle.mjs` : le mode « page seule » ne nomme plus le cahier des charges, il vaut pour toute page.
+- `pack.mjs` : exclure tout dossier `publish/`, et plus seulement `requirements/publish/`.
+- `emplacement.md` et `publication.md` : « commun aux skills de screenspec » ; une ligne dit que d'autres outils (cahier des charges, design system) lisent le même format.
+
+## 5. `skills/specs-ui/` (40 fichiers)
+
+### Documents
+
+| Fichier | Destination | Action |
+|---|---|---|
+| `SKILL.md` | `ui-specs/SKILL.md`, `ui-directions/SKILL.md` | Découper (détail ci-dessous) ; viser moins de 20 Ko chacun |
+| `README.md` | `ui-specs/README.md`, `ui-directions/README.md` | Réécrire à partir des parties concernées ; la chaîne de travail va dans la documentation |
+| `CHANGELOG.md` | — | Non repris. Chaque skill a un CHANGELOG neuf (« 1.0.0 · reprend specs-ui 3.15.0 de fpasquet/skills ») |
+
+Découpage de `SKILL.md` :
+
+| Section actuelle | Destination |
+|---|---|
+| Frontmatter | Deux descriptions aux déclencheurs distincts : identité et propositions → `ui-directions` ; écrans, parcours, règles → `ui-specs`. « Prototype d'interface » sort des déclencheurs de `ui-specs` |
+| Économiser le contexte, règles 1 à 7 | `ui-specs` en entier ; `ui-directions` garde les règles 1, 3 et 5 |
+| Répartir le travail entre modèles | Les deux. Rôles nommés « modèle principal », « rédacteur » et « exécution », avec les modèles Claude en exemple |
+| Table « Tâche / À lire » | Partagée selon les références de chaque skill |
+| Fichiers produits | `ui-specs`. Retirer `reflexions/`, `dossiers/`, `calculateurs/` ; `requirements/` devient « autres dossiers du projet, produits par d'autres outils » |
+| Ressources du skill | Une table par skill |
+| Où poser les questions | Les deux |
+| Étape 0 · Cadrer, points 1 et 3 | `ui-directions` |
+| Étape 0, point 2 (reprise) | Les deux, réduit à la reprise par `CONTEXTE.md`. Les reprises 1.x, `migrate-layout.mjs` et `recover.mjs` ne sont pas reprises |
+| Étape 0, point 4 (besoin fonctionnel) | `ui-specs` |
+| Étape 1A · Trois propositions | `ui-directions`. La disposition retenue est notée dans la décision et dans `CONTEXTE.md` ; `ui-specs` crée `shells.html` à son premier lot |
+| Étape 1B · Site existant | Identité → `ui-directions` ; page « E0 · Existant » → `ui-specs` |
+| Étape 2 · Inventaire | `ui-specs` ; « Changer de découpage » → `ui-specs/references/regroupement.md` |
+| Étapes 3 et 4 | `ui-specs` ; le détail de la publication renvoie à `publication.md` |
+| Étape 5 · Itérer | `ui-specs`. Réflexions, dossiers et calculateurs non repris (voir §10) ; « Retours de relecture » → `ui-specs/references/retours.md` |
+| Option · Design System Claude Design | Non reprise |
+| Étape 6 · Passer aux développements | `ui-specs`, réduite : copie de `tokens.css`, prototype, outils qui lisent le format |
+| Étape 7 · Maintenir | `ui-specs/references/developpements.md` |
+| Ce que ce skill ne fait pas | Les deux |
+
+### Références
+
+| Fichier | Destination | Action |
+|---|---|---|
+| `claude-ai.md` | `shared/references/claude-ai.md` | Partager |
+| `depot-specs.md` | §1, §2, §7, §9 → `shared/references/emplacement.md` ; §3 à §6 → `ui-specs/references/developpements.md` ; §8 → documentation, page « Changer d'emplacement » | Découper |
+| `hebergement.md` | §1, §2, §4, §6 → `shared/references/publication.md` ; §3 et §5 (Google Cloud, IAP, Cloud Build) → documentation, recette | Découper |
+| `propositions.md` | `ui-directions/references/propositions.md` | Déplacer |
+| `qualite-ui.md` | `shared/references/qualite-ui.md` | Partager |
+| `redaction-specs.md` | `ui-specs/references/redaction-specs.md` ; §7 → `developpements.md` | Déplacer et découper |
+| `site-existant.md` | Identité → `ui-directions/references/identite-existante.md` ; E0 et nouvelle fonctionnalité → `ui-specs/references/site-existant.md` | Découper |
+| `tailwind.md` | §1 et §2 → `shared/references/tokens.md` ; §3 à §9 → `ui-specs/references/tailwind.md` | Découper |
+
+### Scripts
+
+| Fichier | Destination | Action |
+|---|---|---|
+| `build.mjs` | `ui-specs/scripts/` | Déplacer |
+| `site.mjs` | `ui-specs/scripts/` | Déplacer |
+| `views.mjs` | `ui-specs/scripts/` | Déplacer |
+| `typography.mjs` | `ui-specs/scripts/` | Déplacer |
+| `split.mjs` | `ui-specs/scripts/` | Garder `--new` seul ; retirer le découpage d'un document 1.x et l'import de `upgrade.mjs` |
+| `regroup.mjs` | `ui-specs/scripts/` | Garder `data-rf` ; message final générique (« les outils qui lisent les specs se rangent ensuite ») |
+| `stage.mjs` | `ui-specs/scripts/` | Rendre générique : `ui/` et `prototype/`, plus tout autre dossier construit du projet (`requirements/`, `dossiers/`, `calculateurs/`), pour que `requirements-doc` continue d'y être publié |
+| `capture.mjs`, `check-contrast.mjs`, `extract-identity.mjs`, `daisyui.mjs`, `bundle.mjs`, `pack.mjs`, `prepare-publish.mjs` | `shared/scripts/` | Partager (§4) |
+| `pr-scope.mjs` | — | Non repris ; la convention de PR de specs et de PR de code va dans la documentation, page « Specs dans l'application » |
+| `migrate-layout.mjs`, `upgrade.mjs`, `recover.mjs` | — | Non repris : outils de reprise d'anciens projets, qui restent disponibles par une version épinglée de `fpasquet/skills` |
+| `export-design-system.mjs`, `design-sync-package.mjs` | — | Non repris (export vers Claude Design) |
+
+### Gabarits
+
+| Fichier | Destination | Action |
+|---|---|---|
+| `specs.html` | `ui-specs/templates/` | Déplacer ; garder les identifiants techniques (§1) |
+| `propositions.html` | `ui-directions/templates/` | Déplacer |
+| `contexte.md`, `tokens.css` | `shared/templates/` | Partager ; `contexte.md` garde la ligne « Emplacement » et perd « Implémentation », qui passe dans `developpements.md` |
+| `design-system.html`, `design-system-daisyui.html`, `design-sync/build.mjs`, `design-sync/conventions.md`, `design-sync/notes.md` | — | Non repris (Claude Design) |
+
+## 6. `skills/prototype-ui/` (19 fichiers) → `skills/ui-prototype/`
+
+| Fichier | Action |
+|---|---|
+| `SKILL.md` | Déplacer. `specs-ui` → `ui-specs` ; les renvois à `claude-ai.md`, `depot-specs.md` et `hebergement.md` du skill `specs-ui` deviennent les copies locales `claude-ai.md`, `emplacement.md` et `publication.md` ; retirer `migrate-layout.mjs` ; rôles des modèles comme `ui-specs` |
+| `README.md` | Réécrire |
+| `CHANGELOG.md` | Non repris ; neuf en 1.0.0 (« reprend prototype-ui 2.7.0 ») |
+| `references/alpine.md`, `references/redacteur.md`, `references/scenarios.md` | Déplacer |
+| `scripts/build.mjs`, `scripts/drift.mjs` | Déplacer ; retirer la recherche de `../specs-ui` (disposition 1.x) |
+| `scripts/check.mjs`, `scripts/outline.mjs`, `scripts/prepare-publish.mjs` | Déplacer ; `prepare-publish.mjs` reste propre au prototype, qui publie aussi son socle (`data.js`, `proto.js`) |
+| `scripts/scaffold.mjs` | Déplacer ; les commentaires générés citent `ui-specs` (rien ne les relit) |
+| `scripts/daisyui.mjs` | Remplacé par la copie de `shared/` |
+| `templates/assemble.js`, `check-hook.js`, `chrome.html`, `fiche.md`, `prototype.md`, `store.js` | Déplacer |
+
+## 7. Nouveaux fichiers
+
+| Fichier | Contenu |
+|---|---|
+| `skills/ui-directions/{SKILL,README,CHANGELOG}.md` | Issus du découpage (§5) |
+| `skills/ui-specs/references/developpements.md` | Statut d'implémentation, écarts, PR de specs et vue des changements, ce que reçoit le code |
+| `skills/ui-specs/references/retours.md` | Le bouton « Retours » et le traitement d'un export |
+| `skills/ui-specs/references/regroupement.md` | Changer de découpage avec `regroup.mjs` |
+| `skills/ui-audit/SKILL.md`, `README.md`, `CHANGELOG.md` | Audit d'une interface existante (URL ou dossier) : captures desktop et mobile, contrôles automatiques, grille de qualité ; rapport dans `<projet>/audit/`, mémoire `AUDIT.md` |
+| `skills/ui-audit/references/grille-audit.md` | Grille de `qualite-ui.md` §9, élargie à l'accessibilité (WCAG AA), au mobile et aux états |
+| `skills/ui-audit/scripts/audit.mjs` | Captures d'une URL ou d'un dossier, contraste, cibles tactiles, texte coupé, images sans texte alternatif ; s'appuie sur `capture.mjs` et `extract-identity.mjs` |
+| `skills/ui-audit/templates/rapport.md`, `templates/audit.md` | Rapport d'audit, mémoire courte |
+| `schemas/site.schema.json`, `lot.schema.json`, `prototype.schema.json`, `published.schema.json` | Le format des projets, version 1 ; c'est le contrat que lisent `requirements-doc` et `design-system` |
+| `examples/orbe/ui/`, `examples/orbe/prototype/` | Projet d'exemple produit avec les skills (sources seules) : galerie et test de bout en bout |
+| `tests/*.test.mjs` | `build.mjs`, `views.mjs --changes`, `regroup.mjs --dry-run`, `stage.mjs` et `ui-prototype/build.mjs` sur l'exemple ; validation des JSON par les schémas |
+| `evals/declenchement.json` | Phrases et skill attendu, dont les cas proches (« maquette cliquable » → `ui-prototype`, « charte » → `ui-directions`) |
+
+## 8. Documentation (`docs/`)
+
+Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`, puis :
+
+- `output: 'export'` dans `next.config.mjs`, et le préfixe de chemin de la page de projet GitHub (`basePath`) ;
+- recherche statique (`staticGET` de `createFromSource`, langue `french`) ;
+- interface en français (`defineTranslations().extend(uiTranslations())`), sans routage par langue ;
+- `npx @fumadocs/cli feature llms` : `/llms.txt`, `/llms-full.txt`, une page Markdown par page ;
+- `docs/scripts/sync-skills.mjs` (avant le build) : une page par skill tirée de son `README.md` et de son frontmatter (version, description). Le README reste la seule source.
+
+| Page (`docs/content/docs/`) | Source |
+|---|---|
+| `index.mdx` · La méthode | Nouveau : directions → specs → prototype, audit à part ; schéma |
+| `demarrage/installation.mdx` | `README.md` actuel (démarrage rapide, portée, `skills-lock.json`, script d'installation, ZIP pour claude.ai) ; installation par `llms.txt` |
+| `demarrage/premier-projet.mdx` | Nouveau : d'un brief à un premier lot publié |
+| `skills/*.mdx` | Générées par `sync-skills.mjs` |
+| `methode/memoire-projet.mdx` | `CONTEXTE.md`, `PROTOTYPE.md` : à quoi ils servent, ce qu'on y lit en premier |
+| `methode/identifiants.mdx` | Écrans, états, règles (`data-rf`), numérotation stable |
+| `galerie/index.mdx` | L'exemple Orbe construit en CI, intégré : propositions, specs, prototype, vue des changements |
+| `reference/format-projet.mdx` | `schemas/` |
+| `reference/scripts.mdx` | En-têtes des scripts (options) |
+| `publication/artifact.mdx`, `publication/site-statique.mdx` | `publication.md` |
+| `publication/recette-google-cloud-iap.mdx` | `hebergement.md` §3 et §5 |
+| `equipe/specs-dans-l-application.mdx` | `depot-specs.md` §3 et `pr-scope.mjs` (exemple de contrôle en CI) |
+| `equipe/changer-d-emplacement.mdx` | `depot-specs.md` §8 |
+| `chaine/cahier-des-charges.mdx`, `chaine/design-system.mdx` | Comment `requirements-doc` et `design-system` de `fpasquet/skills` se branchent sur le format |
+
+## 9. Transition dans `fpasquet/skills`
+
+À faire une fois `screenspec` publié en 1.0.0, dans une seule PR :
+
+| Fichier | Action |
+|---|---|
+| `skills/specs-ui/`, `skills/prototype-ui/` | Supprimer. Les projets qui épinglent un commit dans `skills-lock.json` gardent leurs versions |
+| `skills/requirements-doc/SKILL.md`, `README.md`, `references/*.md` | `specs-ui` → `ui-specs` (dépôt `screenspec`), `prototype-ui` → `ui-prototype` ; renvois à `depot-specs.md`, `hebergement.md`, `claude-ai.md` → `emplacement.md`, `publication.md`, `claude-ai.md` de `ui-specs` ; `regroup.mjs` et `stage.mjs` de `ui-specs` ; retirer `migrate-layout.mjs`. Version majeure (3.0.0) |
+| `skills/requirements-doc/` | Reçoit, à confirmer, les réflexions, dossiers et calculateurs (étape 5 de `specs-ui`) : ils servent l'architecture et le chiffrage |
+| `skills/design-system/SKILL.md`, `README.md`, `references/*.md`, commentaires de `scripts/tokens.mjs`, `project.mjs`, `scaffold.mjs` | `specs-ui` → `ui-specs` ; `check-contrast.mjs` de `ui-specs`. Version mineure |
+| `README.md` | Tableau des skills, chaîne de travail et démarrage rapide : renvoi à `screenspec` pour la conception d'interface |
+| `AGENTS.md` | « Nature du dépôt » : `requirements-doc` et `design-system` lisent le format des projets de `screenspec` |
+| `scripts/validate-skills.mjs`, `.github/workflows/ci.yml` | Rien : ils bouclent sur les skills découverts |
+
+## 10. Ordre des PR
+
+| Phase | Contenu | Terminé quand |
+|---|---|---|
+| 0 | Racine, CI, `validate-skills.mjs`, `sync-shared.mjs`, licence, `AGENTS.md` | `npm run validate` passe sur un dépôt sans skill |
+| 1 | `shared/`, `ui-specs`, `ui-directions` (découpage de `specs-ui`) | Un projet existant (`specs/ui`) se construit à l'identique avec `ui-specs/scripts/build.mjs` ; `npx skills add . --list` trouve deux skills |
+| 2 | `ui-prototype` | Un prototype existant se construit à l'identique ; `drift.mjs` le relie à ses specs |
+| 3 | `schemas/`, `examples/orbe`, `tests/`, `evals/` | La CI construit l'exemple et passe les tests |
+| 4 | Documentation Fumadocs, `docs.yml`, `llms.txt` | Le site est en ligne avec la galerie |
+| 5 | Version 1.0.0 des trois skills, release GitHub | `npx skills add fpasquet/screenspec --list` trouve trois skills |
+| 6 | Transition dans `fpasquet/skills` (§9) | `requirements-doc` et `design-system` fonctionnent avec `ui-specs` installé depuis `screenspec` |
+| 7 | `ui-audit` | Audit de la galerie Orbe et d'un site réel |
+
+## 11. Points à trancher
+
+1. Les réflexions, dossiers et calculateurs : vers `requirements-doc`, ou abandon.
+2. `design-system` : rester dans `fpasquet/skills` (proposé), ou rejoindre `screenspec` plus tard.

@@ -1,0 +1,20 @@
+{
+  "name": "screenspec",
+  "private": true,
+  "description": "Outillage de validation du dépôt. Aucun code n'est publié : les skills s'installent avec npx skills.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "validate": "node scripts/validate-skills.mjs",
+    "sync": "node scripts/sync-shared.mjs",
+    "sync:check": "node scripts/sync-shared.mjs --check",
+    "lint:md": "markdownlint-cli2",
+    "lint:md:fix": "markdownlint-cli2 --fix",
+    "check": "npm run validate && npm run lint:md"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "0.23.2"
+  }
+}

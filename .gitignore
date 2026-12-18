@@ -1,0 +1,23 @@
+# Éditeurs et système
+.idea/
+.vscode/
+.DS_Store
+
+# Outillage
+node_modules/
+
+# Site de documentation (docs/) : sorties de build et pages générées depuis les README des skills
+docs/.next/
+docs/out/
+docs/.source/
+docs/content/docs/skills/
+
+# Artefacts des projets consommateurs, générés par `npx skills add` en portée projet
+skills-lock.json
+.claude/skills/
+.agents/skills/
+
+# Espaces de travail produits par les skills (specs, prototype, audit) ou par leurs évaluations :
+# ils vivent dans le dossier du projet concerné, jamais dans ce dépôt (sauf examples/)
+*-workspace/
+/specs/
