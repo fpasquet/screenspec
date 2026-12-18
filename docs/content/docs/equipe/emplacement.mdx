@@ -1,0 +1,63 @@
+---
+title: "Où vivent les specs"
+description: "Dans l'application ou dans un dépôt de specs : choisir, et la structure commune aux deux."
+---
+
+Les livrables d'un projet vivent dans un dossier du dépôt, `<projet>` dans les consignes des skills. Deux emplacements, et les skills fonctionnent de la même façon dans les deux :
+
+- **dans l'application** : un dossier `specs/` à la racine de son dépôt. Les specs se relisent dans leur propre PR, et le code suit dans une PR à part ([Specs dans l'application](/docs/equipe/specs-dans-l-application)) ;
+- **dans un dépôt de specs**, séparé du code : dédié à un projet, ou partagé entre plusieurs. L'application en reçoit une copie des tokens et, s'il y a un cahier des charges, son export.
+
+## Choisir
+
+| | Dans l'application (`specs/`) | Dépôt de specs |
+|---|---|---|
+| Revue | PR de specs dans le dépôt de l'application, preview et vue des changements ; PR de code empilée dessus | PR dans le dépôt de specs ; l'application reçoit ensuite l'export |
+| Agents de code | lisent `specs/` directement | clone voisin ou export (`docs/requirements/`) |
+| Droits de lecture | ceux du code | réglés à part : un client ou une autre équipe sans accès au code |
+| Projet | une application | sans code encore, ou plusieurs projets dans un dépôt partagé |
+
+**Dans l'application** pour un produit dont le code existe et dont l'équipe de développement relit les specs ; **dépôt de specs** avant tout code, quand le client relit le dépôt, ou pour regrouper plusieurs projets. Un projet passe de l'un à l'autre avec son historique ([Changer d'emplacement](/docs/equipe/changer-d-emplacement)).
+
+## Structure
+
+```text
+orbe-app/                     specs dans l'application : <projet> vaut specs
+├── apps/…, packages/…        le code
+└── specs/
+    ├── README.md             livrables, adresses de lecture, commandes
+    ├── ui/                   propositions et specs (ui-directions, ui-specs) : sources, CONTEXTE.md, site/.published.json
+    ├── prototype/            prototype (ui-prototype), facultatif
+    └── requirements/         cahier des charges (requirements-doc, dépôt fpasquet/skills), facultatif
+
+orbe-specs/                   dépôt de specs dédié : <projet> vaut .
+├── README.md, ui/, prototype/, requirements/
+
+specs/                        dépôt de specs partagé : <projet> vaut orbe, atlas…
+├── README.md                 index : projets, adresses de lecture, dépôts des applications
+├── orbe/                     ui/, prototype/, requirements/
+└── atlas/…
+```
+
+- **Les scripts se lancent depuis la racine du dépôt**, avec le dossier du livrable : `build.mjs specs/ui` dans l'application, `build.mjs ui` dans un dépôt dédié, `build.mjs orbe/ui` dans un dépôt partagé.
+- **Les skills** s'installent dans ce dépôt (portée projet, avec `skills-lock.json`) ou globalement.
+
+Le `.gitignore` écarte ce qui se reconstruit (préfixe `specs/` dans l'application, `**/` dans un dépôt de specs) :
+
+```gitignore
+specs/ui/site/*
+!specs/ui/site/.published.json
+specs/prototype/site/*
+!specs/prototype/site/.published.json
+specs/prototype/node_modules/
+specs/requirements/requirements.html
+specs/requirements/publish/
+specs/requirements/changes.*
+```
+
+## Dans un dépôt de specs
+
+- **Clones côte à côte** (`~/www/orbe-specs` et `~/www/orbe-app`) : les chemins relatifs vers l'application le supposent (export du cahier des charges, images du produit).
+- **Depuis l'application**, un agent trouve les specs par une ligne de son `AGENTS.md` : « Specs, prototype et cahier des charges : dépôt de specs `<dépôt>`, dossier `<projet>` ; exigences exportées dans `docs/requirements/` (voir son README), à ne pas modifier ici. »
+- **Images du produit** : `site.json` → `assets` peut viser le clone de l'application, mais le build en dépend alors. Pour un dépôt de specs qui se construit seul, copier les images citées dans `<projet>/ui/assets/`.
+- **Version figée** : à chaque validation, un tag (`v1.0`, `specs/v1.0` dans l'application, `orbe/v1.0` dans un dépôt partagé).

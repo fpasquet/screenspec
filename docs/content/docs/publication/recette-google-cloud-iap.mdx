@@ -1,13 +1,11 @@
 ---
-title: Recette · Google Cloud avec IAP
-description: Servir le site des specs depuis un bucket privé, derrière Cloud Run et IAP, déployé par GitHub Actions ou Cloud Build.
+title: "Recette · Google Cloud avec IAP"
+description: "Servir le site des specs depuis un bucket privé, derrière Cloud Run et IAP, déployé par GitHub Actions ou Cloud Build."
 ---
 
-<!-- Repris de hebergement.md §3 à §5 (specs-ui 3.15.0, fpasquet/skills). Mise en forme du site : phase 4 de PLAN.md. -->
+Les commandes du site (`build.mjs`, `stage.mjs`) et les principes de la CI sont dans [Site statique](/docs/publication/site-statique). Cette recette ne décrit que l'hébergement sur Google Cloud.
 
-Les commandes du site (`build.mjs`, `stage.mjs`) et les principes de la CI sont dans `publication.md` des skills de screenspec. Cette recette ne décrit que l'hébergement sur Google Cloud.
-
-## 3. Google Cloud : bucket privé, Cloud Run et IAP
+## Bucket privé, Cloud Run et IAP
 
 IAP ne protège pas un bucket servi directement : le site se sert depuis un service Cloud Run (image nginx) qui monte le bucket en lecture seule, et IAP s'active sur ce service. C'est le montage décrit par Google dans « [Enable IAP for Cloud Storage buckets](https://cloud.google.com/iap/docs/enabling-gcs-cloud-run) » : s'y reporter pour les commandes à jour, celles-ci donnent l'ordre des étapes.
 
@@ -42,7 +40,7 @@ gcloud beta iap web add-iam-policy-binding --region=europe-west1 --resource-type
 - **Previews** : une règle de cycle de vie du bucket supprime les objets de `pr-` après quelques semaines (`matchesPrefix`). Comme elle compte l'âge de chaque objet, une preview se **redépose en entier** à chaque push (supprimer le dossier, puis copier) : une synchronisation ne réécrirait pas les pages inchangées, qui disparaîtraient d'une PR encore active.
 - Ailleurs, même principe : n'importe quel hébergement de fichiers derrière une authentification (S3 + CloudFront, GitHub Pages privé, serveur interne). Le skill ne crée aucune infrastructure.
 
-## 4. CI : déployer le site et les previews (GitHub Actions)
+## CI : GitHub Actions
 
 Exemple pour des specs dans l'application (`<projet>` = `specs`) ; dans un dépôt de specs, remplacer `specs` par le dossier du projet et retirer `pr-scope.mjs`. Les skills s'installent aux versions de `skills-lock.json` (script `install-skills.mjs` du README de screenspec). L'authentification à Google Cloud passe par Workload Identity Federation : aucun secret de compte de service dans le dépôt.
 
@@ -136,12 +134,12 @@ jobs:
 
 - Le compte de déploiement a `roles/storage.objectAdmin` sur le bucket, et rien d'autre.
 - Une PR ouverte depuis un fork n'obtient pas de jeton d'identité : pas de preview, le reste de la CI passe.
-- La PR de code empilée sur la PR de specs (`developpements.md` §3 du skill `ui-specs`) a pour base la branche de specs : `pr-scope.mjs` répond `code`, et elle n'a pas de preview de specs.
+- La PR de code empilée sur la PR de specs ([Specs dans l'application](/docs/equipe/specs-dans-l-application)) a pour base la branche de specs : `pr-scope.mjs` répond `code`, et elle n'a pas de preview de specs.
 - Les sites construits ne se commitent jamais : la CI les reconstruit (quelques secondes).
 
-## 5. CI : Cloud Build
+## CI : Cloud Build
 
-Quand les déploiements de l'application passent déjà par Cloud Build, le site des specs peut y passer aussi : deux déclencheurs, un pipeline, un compte de service. Le pipeline reprend les étapes du §4 ; ce qui change :
+Quand les déploiements de l'application passent déjà par Cloud Build, le site des specs peut y passer aussi : deux déclencheurs, un pipeline, un compte de service. Le pipeline reprend les étapes de GitHub Actions ; ce qui change :
 
 | Déclencheur | Événement | Dépose |
 |---|---|---|
@@ -152,6 +150,6 @@ Quand les déploiements de l'application passent déjà par Cloud Build, le site
 - **Le clone n'a qu'un commit**, sans branche de base : `pr-scope.mjs` et `--changes` n'ont rien à comparer. Le build récupère l'historique et la base (`git fetch --unshallow <dépôt> +refs/heads/<base>:refs/remotes/origin/<base>`), avec un jeton en lecture (`contents: read`) d'une application GitHub. Le jeton passe par des variables d'environnement (`GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_0=http.https://github.com/.extraHeader`, `GIT_CONFIG_VALUE_0=Authorization: Basic <base64 de x-access-token:jeton>`), jamais dans `.git/config` ni dans le journal. Ajouter `safe.directory` pour le dossier du build.
 - **Substitutions** : `_PR_NUMBER` et `_BASE_BRANCH` n'existent que pour une PR ; `substitutionOption: ALLOW_LOOSE` laisse le même pipeline servir aux deux déclencheurs.
 - **Commentaire** : Cloud Build n'a pas de jeton GitHub. L'application GitHub, avec `pull_requests: write`, crée ou met à jour un seul commentaire, retrouvé par un marqueur caché (`<!-- specs-preview -->`).
-- **Fermeture d'une PR** : Cloud Build n'a pas d'événement pour elle ; la règle de cycle de vie (§3) efface seule la preview.
+- **Fermeture d'une PR** : Cloud Build n'a pas d'événement pour elle ; la règle de cycle de vie du bucket efface seule la preview.
 - **Compte de service du build** : `roles/storage.objectAdmin` sur le bucket, `roles/logging.logWriter`, l'accès au secret de l'application GitHub. Qui déclare les déclencheurs (Terraform, chaîne de déploiement) doit pouvoir agir en tant que ce compte (`roles/iam.serviceAccountUser`).
 - Un premier dépôt du site principal se lance à la main après la création du déclencheur (`gcloud builds triggers run <déclencheur> --branch=main`).

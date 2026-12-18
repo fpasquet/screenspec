@@ -1,0 +1,39 @@
+---
+title: "Identifiants"
+description: "Écrans, états, règles et statuts, numérotés une fois pour toutes, parce que le code, les tests et le cahier des charges les citent."
+---
+
+Les specs se citent : dans une demande à l'agent (« sur E4, ajoute un état vide »), dans un retour de relecture, dans le code et ses tests, dans le cahier des charges. Leurs identifiants ne changent donc jamais.
+
+## Écrans et états
+
+- **Écran** : `E` suivi d'un numéro (`E1`, `E12`), unique dans tout le projet, quel que soit le lot. En minuscules dans les fichiers et les ancres : `sources/demandes/020-e1.html`, `demandes/e1.html#e1`.
+- **État** d'un écran : une lettre après le numéro (`E2b`, `E2c`). Le premier état porte l'identifiant de l'écran.
+- **Nouvel écran** : le numéro libre suivant, même s'il s'insère au milieu d'un parcours. L'ordre d'affichage vient du nom du fichier (`025-e7.html`), pas du numéro.
+- **Écran retiré** : son identifiant reste réservé, il n'est jamais réattribué.
+
+## Règles fonctionnelles
+
+Les règles d'un lot sont numérotées par leur rang (« règle 3 ») : une nouvelle règle va à la fin de la liste, une règle abandonnée reste, marquée « Retirée ». Leur identifiant stable (`DEMA-03` : les quatre premières lettres du lot et le rang) est repris par le cahier des charges, et gardé dans l'attribut `data-rf` quand les écrans changent de groupe (`regroup.mjs`).
+
+## Statuts d'implémentation
+
+Activés par `"implementation": true` dans `sources/site.json`, tenus dans le `lot.json` de chaque lot, par écran ou par état :
+
+| Statut | Sens |
+|---|---|
+| `todo` | À développer (par défaut) |
+| `doing` | En cours |
+| `done` | Livré |
+| `change` | À faire évoluer : livré, mais des états ajoutés ou retouchés restent à développer |
+| `gap` | Écart : l'application diffère des specs ; la note dit en quoi |
+
+```json title="ui/sources/demandes/lot.json"
+"status": { "e1": "done", "e2": { "status": "gap", "note": "L'historique n'affiche pas encore les notes internes." } }
+```
+
+Le détail des fichiers est dans le [format des projets](/docs/reference/format-projet).
+
+## Identifiants techniques
+
+Quelques noms gardent l'ancien nom des skills (`specs-ui`) parce que des projets existants en dépendent : `<meta name="specs-ui-template">`, `<meta name="specs-ui-site">` et la clé `specs-ui:retours:<site>` du navigateur, où le bouton « Retours » garde les commentaires en cours. Les renommer ferait perdre les retours déjà saisis.

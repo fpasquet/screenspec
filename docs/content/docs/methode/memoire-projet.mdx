@@ -1,0 +1,33 @@
+---
+title: "Mémoire de projet"
+description: "CONTEXTE.md et PROTOTYPE.md, les fichiers courts que l'agent lit en premier à chaque reprise."
+---
+
+Un projet de specs grossit vite : des dizaines d'écrans, des centaines de lignes de HTML chacun. Relire tout cela à chaque demande coûterait du temps et du contexte. Chaque livrable a donc une **mémoire courte**, que l'agent lit en premier et tient à jour à la fin de chaque étape.
+
+| Fichier | Livrable | Créé par |
+|---|---|---|
+| `ui/CONTEXTE.md` | propositions et specs | `ui-directions` (ou `ui-specs` s'il démarre seul) |
+| `prototype/PROTOTYPE.md` | prototype | `ui-prototype` |
+
+## Ce qu'on y trouve
+
+`CONTEXTE.md` reste sous 200 lignes et renvoie vers les sources plutôt que de les recopier :
+
+- **État** : emplacement, publication (URL des artifacts, adresse du site), tableau des lots avec leur itération, prochaine étape ;
+- **Décisions** datées et **hypothèses en cours** ;
+- **Identité et disposition** : thème, coquilles, polices ;
+- **Personas et fil rouge** : l'exemple suivi d'écran en écran ;
+- **Faits du fil rouge en chaînes exactes** : identifiants, libellés, chiffres. Un écran qui affiche la demande `#4821` l'affiche partout de la même façon ;
+- **Inventaire** : chaque écran avec ses états, ses ancres et son statut. C'est la référence de la numérotation ([Identifiants](/docs/methode/identifiants)) ;
+- conventions propres au projet, préférences de la personne, résumé des points ouverts.
+
+`PROTOTYPE.md` décrit l'état du câblage : parcours couverts, modèle de données simulées, coquilles, actions, scénarios de test, écarts avec les specs et ce qui reste à valider.
+
+## Pourquoi c'est important
+
+- **Reprendre une conversation** : une nouvelle session (ou un autre agent) lit la mémoire, puis seulement les sources qu'elle désigne.
+- **Garder la cohérence** : les chaînes exactes et l'inventaire évitent qu'un nom, un chiffre ou un identifiant varie d'un écran à l'autre.
+- **Relire en équipe** : la mémoire est commitée avec les sources ; elle dit où en est le projet mieux qu'un historique de PR.
+
+L'exemple Orbe en a une complète : [`examples/orbe/ui/CONTEXTE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/ui/CONTEXTE.md) et [`examples/orbe/prototype/PROTOTYPE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/prototype/PROTOTYPE.md).

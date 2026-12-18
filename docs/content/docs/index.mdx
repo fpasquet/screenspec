@@ -1,0 +1,33 @@
+---
+title: "La méthode"
+description: "Concevoir une interface avant de la développer, en trois skills qui se passent la main par des fichiers."
+---
+
+screenspec réunit des skills d'agents qui conçoivent une interface **avant** son développement. Ils suivent la [spécification Agent Skills](https://agentskills.io) : Claude Code, Cursor, Codex et les autres agents de code les chargent d'eux-mêmes quand la demande s'y prête (« maquette-moi l'écran de connexion », « fais un prototype cliquable du parcours de commande »).
+
+## Trois étapes, trois skills
+
+| Étape | Skill | Produit |
+|---|---|---|
+| 1. Choisir l'identité et la disposition | [`ui-directions`](/docs/skills/ui-directions) | `propositions.html` (trois propositions à comparer, à combiner), puis `tokens.css` et une décision écrite |
+| 2. Maquetter et spécifier | [`ui-specs`](/docs/skills/ui-specs) | un site de specs : écrans desktop et mobile annotés, parcours, règles, points ouverts, journal ; puis le statut d'implémentation pendant les développements |
+| 3. Faire cliquer | [`ui-prototype`](/docs/skills/ui-prototype) | un prototype en HTML, Tailwind et Alpine.js, avec données simulées et scénarios de test guidés |
+
+Chaque étape lit ce que la précédente a écrit : les specs partent de `tokens.css`, le prototype part des écrans des specs, et `drift.mjs` dit quand les specs ont bougé depuis. On peut s'arrêter après n'importe laquelle : des specs sans prototype sont un livrable complet, et `ui-specs` part aussi d'une charte fournie ou d'un site existant.
+
+## Des fichiers, pas une plateforme
+
+- **Tout vit dans un dossier du dépôt** : `specs/` dans l'application, ou un dépôt de specs à part ([Où vivent les specs](/docs/equipe/emplacement)). Les sources sont du HTML et du Tailwind découpés par écran, relus dans des PR comme du code.
+- **Les sites se reconstruisent** en quelques secondes par des scripts Node, sans dépendance ; ils ne se commitent pas.
+- **Ils se lisent** dans un artifact claude.ai, sur un site statique déployé par la CI, ou les deux ([Publier](/docs/publication/artifact)). Une PR de specs a sa preview et la vue de ses seuls changements.
+- **Une mémoire courte** par projet (`CONTEXTE.md`, `PROTOTYPE.md`) évite à l'agent de relire tout le projet à chaque demande ([Mémoire de projet](/docs/methode/memoire-projet)).
+- **Des identifiants stables** pour les écrans, les états et les règles : le code, les tests et le cahier des charges les citent ([Identifiants](/docs/methode/identifiants)).
+
+## Pour aller plus loin
+
+<Cards>
+  <Card title="Installer les skills" href="/docs/demarrage/installation" />
+  <Card title="Premier projet" description="D'un brief à un premier lot publié" href="/docs/demarrage/premier-projet" />
+  <Card title="Galerie" description="L'exemple Orbe, construit par la CI" href="/docs/galerie" />
+  <Card title="Format des projets" description="Le contrat que lisent les autres outils" href="/docs/reference/format-projet" />
+</Cards>
