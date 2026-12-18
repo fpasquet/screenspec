@@ -19,8 +19,8 @@ npx skills add fpasquet/screenspec --skill ui-directions ui-specs ui-prototype -
 npx skills update
 ```
 
-<Callout title="Avant la version 1.0.0">
-  Pendant la migration, les skills s'installent toujours depuis `fpasquet/skills` (`specs-ui`, `prototype-ui`).
+<Callout title="Depuis specs-ui et prototype-ui">
+  `ui-directions` et `ui-specs` remplacent `specs-ui`, `ui-prototype` remplace `prototype-ui` (dépôt `fpasquet/skills`). Un projet existant se reprend tel quel : installer les skills de screenspec à la place des anciens, puis reconstruire. Le premier build change le commentaire d'en-tête de chaque page, et la publication suivante renvoie toutes les pages une fois.
 </Callout>
 
 ## Versions épinglées, CI

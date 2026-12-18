@@ -279,6 +279,12 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 - **README** : l'installation détaillée (versions épinglées, CI, chat claude.ai) part dans la documentation ; le README garde les commandes et un lien.
 - **Déploiement** : `actions/upload-pages-artifact` et `actions/deploy-pages` sont référencées par leur tag `v4`, pas par un commit comme les autres actions. GitHub Pages doit être activé (Settings → Pages → Source : GitHub Actions) avant le premier déploiement.
 
+### Phase 5 : écarts avec ce plan
+
+- **`stage.mjs`** publie `ui/propositions.html` seul tant que les specs ne sont pas construites : le point « À reprendre » de la phase 1 est réglé dans la version 1.0.0 (`ui-specs`, `ui-directions` et `publication.md`).
+- **Release** : tag `v1.0.0` sur le commit de fusion et release GitHub, que la documentation d'installation cite pour épingler une version.
+- **README** : l'accroche ne cite plus l'audit, qui attend la phase 7.
+
 ## 11. Points à trancher
 
 1. Les réflexions, dossiers et calculateurs : vers `requirements-doc`, ou abandon.
