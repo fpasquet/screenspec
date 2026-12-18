@@ -8,6 +8,8 @@ on:
 
 env:
   NODE_VERSION: 24
+  # Pas de hooks git sur les runners (npm ci lance husky)
+  HUSKY: 0
 
 jobs:
   # Structure, frontmatter, nommage, versions, copies de shared/, syntaxe des scripts.
