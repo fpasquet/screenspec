@@ -9,7 +9,9 @@
  *   { "files": { "scripts/capture.mjs": ["ui-directions", "ui-specs"] } }
  *   → shared/scripts/capture.mjs copié dans skills/ui-directions/scripts/capture.mjs et skills/ui-specs/scripts/capture.mjs
  *
- * Chaque copie porte un en-tête qui renvoie à sa source (sauf les fichiers JSON, qui n'ont pas de commentaires).
+ * Chaque copie porte un en-tête qui renvoie à sa source, sauf les fichiers JSON (pas de commentaires) et les gabarits
+ * (templates/) : un gabarit est recopié dans le projet de la personne, où cet en-tête n'aurait pas de sens. Leurs
+ * copies restent contrôlées par --check, au contenu près.
  * Aucun nom de skill n'est codé ici. Aucune dépendance : Node 18+ suffit.
  *
  *   node scripts/sync-shared.mjs           écrit les copies manquantes ou en retard
@@ -30,8 +32,9 @@ const problems = [];
 let written = 0;
 let upToDate = 0;
 
-// L'en-tête d'une copie, selon le type de fichier. null : pas d'en-tête possible (JSON).
+// L'en-tête d'une copie, selon le type de fichier. null : pas d'en-tête (JSON, gabarit).
 function header(file) {
+  if (file.startsWith('templates/')) return null;
   const text = `${MARKER}${file} : ne pas modifier ici, modifier la source puis lancer npm run sync.`;
   switch (extname(file)) {
     case '.mjs':

@@ -1,0 +1,9 @@
+# Journal des versions
+
+## 0.1.0 · 18/12/2026
+
+- **Premier skill extrait de `specs-ui` 3.15.0** (dépôt `fpasquet/skills`) : étapes 1A (trois propositions qui diffèrent par la disposition et le thème, combinables en direct) et 1B (reprise de l'identité d'un site ou d'un code existant). Produit `tokens.css`, `propositions.html` et la décision, que le skill `ui-specs` reprend.
+- **`identite-existante.md`** reprend les sections 1 à 3 de `site-existant.md` (obtenir, extraire, traduire en tokens). La reproduction d'une page en E0 et les options d'intégration restent dans les specs.
+- **Étape « Figer la décision »** à part : thème dans `tokens.css` avec contrastes revérifiés, disposition décrite dans `CONTEXTE.md`, encadré « Décision » dans `propositions.html`, jamais supprimé.
+- **Publication** de `propositions.html` comme document isolé (`prepare-publish.mjs <fichier> <copie>`) tant que le site des specs n'existe pas.
+- **Fichiers partagés** avec `ui-specs` : `capture.mjs`, `check-contrast.mjs`, `extract-identity.mjs`, `bundle.mjs`, `pack.mjs`, `prepare-publish.mjs`, les références `qualite-ui.md`, `tokens.md`, `claude-ai.md`, `emplacement.md`, `publication.md` et les gabarits `tokens.css`, `contexte.md` (copies de `shared/`).

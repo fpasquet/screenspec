@@ -1,0 +1,97 @@
+# ui-specs
+
+Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécifications UI maquettées en HTML + Tailwind CSS** : écrans desktop et mobile annotés, parcours, règles fonctionnelles, points ouverts et journal des itérations, pour valider le fonctionnement et le rendu d'une application avant de la développer.
+
+## Ce que fait ce skill
+
+1. **Cadre** le projet : où vivent les specs (dans l'application ou dans un dépôt de specs), comment elles se lisent (artifact claude.ai, site statique), d'où vient l'identité.
+2. **Part d'une identité** : celle choisie avec le skill [`ui-directions`](../ui-directions/README.md) (trois propositions, ou reprise d'un site existant), une charte fournie, ou un produit existant reproduit en écran « E0 · Existant ».
+3. **Inventorie** les écrans et les parcours, par lots ou par fonctionnalités, et les fait valider avant de dessiner.
+4. **Rédige les specs** en sources par écran (`<projet>/ui/sources/`), construites par `build.mjs` en un site multi-pages (une page par écran). Chaque écran a une maquette desktop (1280 × 820) et mobile (390 × 844), une note, le flux (Depuis / Ensuite) et des annotations numérotées. S'y ajoutent les règles fonctionnelles, les parcours, les points ouverts et le journal des itérations.
+5. **Itère** sur les retours, sans toucher aux écrans déjà validés. Les relecteurs annotent directement les pages publiées : bouton « Retours », clic sur un point d'une maquette ou d'un texte, puis export Markdown à coller dans la conversation, qui cite l'écran, l'état et le fichier source.
+6. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome.
+7. **Se relit par ses changements** : la vue des changements d'une branche ne montre que les états d'écran ajoutés, modifiés ou retirés, chacun avec sa version d'avant, et un résumé pour la PR.
+8. **Suit l'implémentation** : chaque écran porte son statut (À développer, En cours, À faire évoluer, Livré, Écart) ; un écart se tranche, puis se reporte dans les specs. Une vue ne montre que ce qui reste à développer et les écarts.
+
+La mémoire du projet, `<projet>/ui/CONTEXTE.md`, permet de reprendre le travail sans relire les specs : les agents lisent et modifient de petits fichiers plutôt que des documents de 300 Ko.
+
+Les tokens (`tokens.css`, bloc `@theme` Tailwind v4) et les classes des maquettes sont repris tels quels pendant les développements. Pour un produit sous daisyUI, déclaré dans `sources/site.json`, les maquettes emploient ses classes (`btn btn-primary`), réglées par un thème pointé sur les tokens, comme dans l'application.
+
+```text
+orbe-app/specs/        dans l'application : <projet> vaut specs
+├── ui/                specs (ce skill) et propositions (ui-directions)
+└── prototype/         prototype (skill ui-prototype)
+
+orbe-specs/            dépôt de specs dédié : <projet> vaut .
+├── ui/, prototype/
+└── requirements/      cahier des charges (skill requirements-doc de fpasquet/skills)
+```
+
+## Structure
+
+```text
+ui-specs/
+├── SKILL.md                     workflow
+├── references/
+│   ├── redaction-specs.md       inventaire, anatomie d'un écran, états, itérations
+│   ├── tailwind.md              cadres, annotations, catalogue de composants, images, daisyUI
+│   ├── site-existant.md         écran E0, options d'intégration, badges
+│   ├── developpements.md        statuts, écarts, PR de specs et PR de code, passage aux développements
+│   ├── retours.md               traiter l'export du bouton « Retours »
+│   ├── regroupement.md          passer des lots aux fonctionnalités
+│   ├── delegation.md            répartir le travail entre modèles, fiche d'écran
+│   ├── tokens.md                chargement et vocabulaire des tokens (partagé)
+│   ├── qualite-ui.md            principes de qualité UI et grille de revue (partagé)
+│   ├── emplacement.md           où vivent les specs : application ou dépôt de specs (partagé)
+│   ├── publication.md           artifact ou site statique, vues de revue, CI et previews (partagé)
+│   └── claude-ai.md             chat claude.ai : archive du projet, version autonome (partagé)
+├── templates/
+│   ├── specs.html               document de specs (deux écrans d'exemple)
+│   ├── tokens.css               identité du produit (partagé)
+│   └── contexte.md              mémoire du projet (partagé)
+└── scripts/
+    ├── build.mjs                construit le site depuis ses sources ; vues --changes et --status
+    ├── site.mjs, views.mjs      modules du build : compilation du site, vues de revue
+    ├── typography.mjs           typographie française
+    ├── daisyui.mjs              daisyUI dans les pages (partagé)
+    ├── split.mjs                crée un lot
+    ├── regroup.mjs              regroupe les écrans (lots → fonctionnalités), identifiants inchangés
+    ├── stage.mjs                assemble les livrables d'un projet en un site statique
+    ├── pr-scope.mjs             specs dans l'application : la branche touche-t-elle les specs, le code, les deux ?
+    ├── capture.mjs              contrôles et captures (partagé)
+    ├── check-contrast.mjs       contrôle WCAG AA des tokens (partagé)
+    ├── prepare-publish.mjs      pages à publier dans l'artifact (partagé)
+    ├── bundle.mjs               version autonome en un seul fichier HTML (partagé)
+    └── pack.mjs                 archive le projet en .zip et le restaure (partagé)
+```
+
+Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine du dépôt, communes à plusieurs skills : ils se modifient là, puis `npm run sync`.
+
+## Prérequis
+
+- **Node.js 18+** pour les scripts (aucune dépendance).
+- **Chrome ou Chromium** (facultatif) pour la vérification du rendu. Chemin personnalisé : variable `CHROME_PATH` ; options en plus : `CHROME_ARGS` (`--no-sandbox` dans un conteneur).
+- Navigateur avec accès à `cdn.jsdelivr.net` et Google Fonts pour afficher les maquettes (Tailwind et Lucide sont chargés depuis le CDN). La version autonome (`bundle.mjs`) s'ouvre sans réseau.
+
+## Exemples de demandes
+
+- « L'identité est validée : maquette le lot 1, la liste des abonnements et la fiche abonné. »
+- « Voici notre charte (bleu #003b71, police Marianne) : maquette le parcours de dépôt de dossier, desktop et mobile. »
+- « Ajoute une page "Mes alertes" à notre espace client, dans le style du site. »
+- « Sur E3, remplace la modale par un panneau latéral et ajoute un filtre par auteur. »
+- « Voici l'export des retours de l'équipe, traite-les. »
+- « E5 est livré, E6 est en cours ; sur E3 le code n'affiche pas Codex, note l'écart. »
+- « Ouvre la PR de specs pour le nouvel écran d'export, puis la PR de code par-dessus. »
+- « Montre-moi seulement ce qui a changé dans les specs sur cette branche. »
+
+## Installation
+
+```bash
+npx skills add fpasquet/screenspec --skill ui-directions ui-specs
+```
+
+Le README du dépôt décrit les autres modes (global, versions épinglées, CI, chat claude.ai).
+
+## Reprendre un projet de `specs-ui`
+
+Le format des projets est le même : un projet de `specs-ui` 3.x (`fpasquet/skills`) se reprend tel quel avec `ui-specs`. Les documents plus anciens, en un seul fichier sans sources, se migrent d'abord avec `specs-ui` (`upgrade.mjs`, `split.mjs`).

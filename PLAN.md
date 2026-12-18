@@ -53,7 +53,7 @@ screenspec/
 | `.github/workflows/ci.yml` | idem | Reprendre ; ajouter `sync-shared.mjs --check`, `node --test`, construction de `examples/orbe` |
 | `scripts/validate-skills.mjs` | idem | Reprendre ; contrôler `license` dans le frontmatter, et que chaque fichier de `shared/manifest.json` est présent et identique dans les skills qui le reçoivent |
 | — | `LICENSE` | Nouveau |
-| — | `scripts/sync-shared.mjs` | Nouveau : copie `shared/` selon `shared/manifest.json`, avec un en-tête « Copie de shared/…, ne pas modifier ici » ; `--check` pour la CI |
+| — | `scripts/sync-shared.mjs` | Nouveau : copie `shared/` selon `shared/manifest.json`, avec un en-tête « Copie de shared/…, ne pas modifier ici » (sauf JSON et gabarits, recopiés dans les projets) ; `--check` pour la CI |
 | — | `scripts/build-example.mjs` | Nouveau : construit `examples/orbe` (specs, propositions, prototype) dans `docs/public/galerie/` |
 | — | `.github/workflows/docs.yml` | Nouveau : exemple, puis Fumadocs, puis GitHub Pages |
 
@@ -240,6 +240,20 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 | 5 | Version 1.0.0 des trois skills, release GitHub | `npx skills add fpasquet/screenspec --list` trouve trois skills |
 | 6 | Transition dans `fpasquet/skills` (§9) | `requirements-doc` et `design-system` fonctionnent avec `ui-specs` installé depuis `screenspec` |
 | 7 | `ui-audit` | Audit de la galerie Orbe et d'un site réel |
+
+### Phase 1 : écarts avec ce plan
+
+- **Versions** : les skills restent en `0.x` pendant la migration ; la phase 5 les passe en 1.0.0.
+- **`pr-scope.mjs`** est gardé dans `ui-specs` : `publication.md` §3 (CI) et `developpements.md` §3 s'en servent pour refuser une PR qui mêle specs et code.
+- **`stage.mjs`** garde `requirements/`, `dossiers/` et `calculateurs/` tels quels, sans les nommer dans les consignes.
+- **Étapes** : `ui-specs` garde la numérotation 0 à 7 (l'étape 1 devient « Identité et disposition », qui renvoie à `ui-directions`), pour que les renvois existants restent justes ; `ui-directions` a les étapes 0, 1A, 1B, « Publier », 2 (figer la décision) et 3 (passer aux specs).
+- **Répartition entre modèles** : détail dans `ui-specs/references/delegation.md` ; `ui-directions` n'en garde qu'une règle courte, ses propositions se conçoivent par le modèle principal.
+- **`depot-specs.md` §4** (dépôt de specs) va dans `emplacement.md` §3. `depot-specs.md` §8 et `hebergement.md` §3 et §5 attendent la phase 4 dans `docs/content/docs/` (`.md`, à convertir en `.mdx`).
+- **`contexte.md`** garde « Implémentation » : l'étape 7 de `ui-specs` s'en sert.
+- **Gabarits partagés** (`templates/`) : copiés sans en-tête « Copie de shared/… », puisqu'ils sont recopiés dans les projets ; `--check` les compare toujours.
+- **`capture.mjs`** ne contrôle la version d'une page que si le skill a le gabarit correspondant (`specs.html`, `propositions.html`).
+- **Taille** : `ui-specs/SKILL.md` fait 26 Ko (objectif 20 Ko non atteint), `ui-directions/SKILL.md` 15 Ko.
+- **À reprendre** : sur un site statique, `propositions.html` ne paraît qu'au premier build des specs (`build.mjs` le copie dans `site/`). `stage.mjs` pourrait le publier seul quand `ui/site/` n'existe pas encore (phase 2 ou 3).
 
 ## 11. Points à trancher
 
