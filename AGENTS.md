@@ -83,7 +83,7 @@ Après toute modification d'une règle du validateur, la vérifier par un échec
 - **Contrôles** : le hook `commit-msg` (husky, posé par `npm ci`) lance commitlint à chaque commit ; `npm run lint:commits` vérifie ceux de la branche ; la CI (workflow `Commits`) vérifie chaque commit de la PR et son titre.
 - **Branches** : `<type>/<sujet-court>`, partie de `main` (`feat/phase-2-ui-prototype`, `fix/capture-timeout`). Aucun commit direct sur `main`.
 - **PR** : le titre suit Conventional Commits, car il devient le message du commit de squash sur `main` (suivi de « (#<numéro>) »), et les messages des commits de la PR en forment le corps. Fusion en squash uniquement ; GitHub supprime la branche après la fusion.
-- **`main` est protégée** (ruleset) : PR obligatoire, conversations résolues, contrôles requis à jour avec `main` (Structure, Découverte par le CLI, Lint Markdown, Conventional Commits), historique linéaire, ni force-push ni suppression.
+- **`main` est protégée** par le ruleset `.github/rulesets/main.json` (appliqué par un administrateur : `gh api -X POST repos/fpasquet/screenspec/rulesets --input .github/rulesets/main.json`, ou `PUT …/rulesets/<id>` pour le mettre à jour) : PR obligatoire, conversations résolues, contrôles requis à jour avec `main` (Structure, Découverte par le CLI, Lint Markdown, Conventional Commits), historique linéaire, ni force-push ni suppression. Un job renommé se renomme aussi dans ce fichier, sinon la PR attend un contrôle qui n'arrive jamais.
 - **Identité git** : `fpasquet <fab.pasquet@gmail.com>`, sans ligne `Co-Authored-By`.
 
 `git push` et toute écriture distante nécessitent une confirmation explicite.
