@@ -1,6 +1,6 @@
 ---
 title: "Galerie"
-description: "L'exemple Orbe, produit avec les trois skills et reconstruit par la CI à chaque version de la documentation."
+description: "L'exemple Orbe, produit avec les skills de screenspec et reconstruit par la CI à chaque version de la documentation."
 ---
 
 **Orbe** est un outil de traitement des demandes clients pour une équipe support. Le projet ne contient que ses sources, dans [`examples/orbe/`](https://github.com/fpasquet/screenspec/tree/main/examples/orbe) ; les pages ci-dessous sont construites par les scripts des skills à chaque déploiement de la documentation (`npm run example`). Les tests du dépôt passent sur ce même exemple.
@@ -35,8 +35,14 @@ La file est câblée (la ligne de la demande #4821 ouvre son détail), le détai
 
 <GaleriePreview path="prototype/index.html" title="ui-prototype · accueil et scénarios" height={640} />
 
+## Audit
+
+Le prototype audité avant ses tests utilisateurs : contrôles automatiques en desktop et en mobile, captures relues avec la grille, quatre constats dont deux majeurs (une demande ne s'ouvre pas au clavier, la priorité n'a pas de nom en desktop). Les constats restent ouverts, pour montrer un audit et sa suite.
+
+<GaleriePreview path="audit/index.html" title="ui-audit · rapport" height={720} />
+
 ## Tout parcourir
 
 - <GalerieLink path="index.html">Accueil de l'exemple</GalerieLink> : les livrables et les vues de revue, tels que `stage.mjs` les assemble pour un site statique.
-- Mémoires du projet : [`CONTEXTE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/ui/CONTEXTE.md), [`PROTOTYPE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/prototype/PROTOTYPE.md).
+- Mémoires du projet : [`CONTEXTE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/ui/CONTEXTE.md), [`PROTOTYPE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/prototype/PROTOTYPE.md), [`AUDIT.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/audit/AUDIT.md).
 - Sources d'un écran : [`020-e1.html`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/ui/sources/demandes/020-e1.html), et sa page câblée dans le prototype : [`e1.html`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/prototype/src/pages/e1.html).
