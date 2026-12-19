@@ -59,7 +59,7 @@ Nouveaux écrans : numéro libre suivant (E3) ou lettre pour un état (`E2b`).
 
 ## Conventions propres au projet
 
-- Écrans modèles à copier : `020-e1.html` (liste avec indicateurs et onglets), `030-e2.mdx` et ses maquettes `e2/desktop.html`, `e2/mobile.html` (détail avec historique)
+- Écrans modèles à copier : `020-e1.mdx` et ses maquettes `e1/desktop.html`, `e1/mobile.html` (liste avec indicateurs et onglets), `030-e2.mdx` et ses maquettes `e2/desktop.html`, `e2/mobile.html` (détail avec historique)
 
 ## Points ouverts (résumé)
 

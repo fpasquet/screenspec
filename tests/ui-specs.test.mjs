@@ -41,8 +41,14 @@ test('--status ne garde que les écrans à développer ou en écart', (t) => {
   assert.deepEqual(pages.filter((p) => /^e\d/.test(p)), ['e2.html'], 'E1 est livré, E2 a un écart');
 });
 
-test('--changes compare la branche à son point de départ, comme une PR', (t) => {
+test('--changes compare la branche à son point de départ, comme une PR', async (t) => {
+  const { loadFrames, parseMdx, renderMdx } = await import('../skills/ui-specs/scripts/mdx.mjs');
   const project = copyExample(t);
+  // E1 écrit en HTML, tel que le rendu de sa source MDX : la vue compare aussi les sources HTML
+  const dir = join(project, 'ui', 'sources', 'demandes');
+  const doc = parseMdx(readFileSync(join(dir, '020-e1.mdx'), 'utf8'), 'demandes/020-e1.mdx');
+  writeFileSync(join(dir, '020-e1.html'), `${renderMdx(doc, loadFrames(doc, dir, 'demandes/020-e1.mdx'))}\n`);
+  rmSync(join(dir, '020-e1.mdx'));
   git(project, 'init', '-q', '-b', 'main');
   git(project, 'add', '-A');
   git(project, 'commit', '-qm', 'init');
@@ -59,7 +65,9 @@ test('--changes compare la branche à son point de départ, comme une PR', (t) =
 test('source MDX : texte et maquettes à part, rendus comme une source HTML', (t) => {
   const { site } = builtExample(t);
   const e2 = readFileSync(join(site, 'demandes', 'e2.html'), 'utf8');
-  assert.match(e2, /<section data-source="demandes\/030-e2\.mdx" id="e2"/);
+  assert.match(e2, /<section data-source="demandes\/030-e2\.mdx" id="e2" class="mt-16 /);
+  const e1 = readFileSync(join(site, 'demandes', 'e1.html'), 'utf8');
+  assert.match(e1, /<section data-source="demandes\/020-e1\.mdx" id="e1" class="mt-10 /, 'premier état du lot moins espacé, comme dans le gabarit');
   assert.match(e2, /Desktop · 1280 × 820<\/p>/, 'la taille vient de la maquette');
   assert.match(e2, /data-frame="e2-desktop"[\s\S]*data-frame="e2-mobile"/);
   assert.match(e2, /<b class="text-doc-fg">Réponse au client<\/b>/, 'Markdown en ligne rendu avec les classes du document');

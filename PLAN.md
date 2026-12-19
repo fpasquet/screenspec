@@ -240,7 +240,7 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 | 5 | Version 1.0.0 des trois skills, release GitHub | `npx skills add fpasquet/screenspec --list` trouve trois skills |
 | 6 | Transition dans `fpasquet/skills` (§9) | `requirements-doc` et `design-system` fonctionnent avec `ui-specs` installé depuis `screenspec` |
 | 7 | `ui-audit` | Audit de la galerie Orbe et d'un site réel |
-| 8 | Sources MDX : texte des specs en MDX, maquettes dans des fichiers à part (essai sur E2, puis tout le format) | Orbe entièrement en MDX, site identique au build HTML sauf `data-source` ; `requirements-doc` lit les deux formats |
+| 8 | Sources MDX : texte des specs en MDX, maquettes dans des fichiers à part (essai sur E1 et E2, puis tout le format) | Orbe entièrement en MDX, site identique au build HTML sauf `data-source` ; `requirements-doc` lit les deux formats |
 
 ### Phase 1 : écarts avec ce plan
 
@@ -307,10 +307,10 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 
 **But** : le MDX devient la seule source des specs, le HTML construit ne se commite pas (il sert à l'aperçu, au site déployé et à l'artifact). Le texte et les maquettes sont dans des fichiers séparés, pour qu'une PR de specs se relise ligne à ligne et que la vue `--changes` dise ce qui a changé.
 
-**Essai (fait)** : un état d'écran peut s'écrire `NNN-<id>.mdx` avec ses maquettes dans `<id>/desktop.html` et `<id>/mobile.html`. E2 d'Orbe est converti.
+**Essai (fait)** : un état d'écran peut s'écrire `NNN-<id>.mdx` avec ses maquettes dans `<id>/desktop.html` et `<id>/mobile.html`. E1 et E2 d'Orbe sont convertis.
 
 - `shared/scripts/mdx.mjs` lit un sous-ensemble strict de MDX sans dépendance : frontmatter (`id`, `title`, `badge`, `from`, `next`), note, `<Frame src />`, liste « Annotations », remarques. Tout écart arrête le build avec le fichier et la ligne.
-- Le build rend la même section qu'une source HTML : le site d'Orbe est identique octet pour octet, sauf `data-source`. Passer un état de HTML à MDX ne fait rien apparaître dans `--changes`.
+- Le build rend la même section qu'une source HTML : le site d'Orbe est identique octet pour octet, sauf `data-source`. Le premier état d'un lot garde l'espacement du gabarit (`mt-10`, puis `mt-16`). Passer un état de HTML à MDX ne fait rien apparaître dans `--changes`.
 - `--changes` nomme la raison (« annotations 3, 4 · maquette mobile »). Les textes se comparent par champ : un texte retouché s'affiche avant et après, mots changés surlignés, même renuméroté.
 - `scaffold.mjs` (`ui-prototype`) donne la même page ; `drift.mjs` compte les fichiers de maquette.
 - `regroup.mjs` déplace les sources MDX et leurs dossiers.
@@ -331,4 +331,4 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 
 1. ~~Les réflexions, dossiers et calculateurs : vers `requirements-doc`, ou abandon.~~ Vers `requirements-doc` 3.0.0 (phase 6).
 2. `design-system` : rester dans `fpasquet/skills` (proposé), ou rejoindre `screenspec` plus tard.
-3. Sources MDX (phase 8) : adopter le format pour tout le projet après l'essai sur E2, et où vit le statut d'un état.
+3. Sources MDX (phase 8) : adopter le format pour tout le projet après l'essai sur E1 et E2, et où vit le statut d'un état.
