@@ -48,7 +48,7 @@ La CI construit les livrables et assemble le site à chaque push sur la branche 
 Un projet Cloudflare Pages reçoit le dossier de `stage.mjs` tel quel, sans serveur ni bucket. Le site est **public** par défaut ; pour en restreindre l'accès, activer Cloudflare Access (Zero Trust) sur le domaine personnalisé **et** sur `*.<projet>.pages.dev`, faute de quoi les previews restent ouvertes.
 
 - **Un projet par site**, distinct de celui d'un éventuel site de documentation, avec `main` pour branche de production. Le déploiement avec `--branch=main` est le site principal ; celui d'une autre branche est une preview servie sur `<branche>.<sous-domaine>`, où `<sous-domaine>` vaut `<projet>.pages.dev`, ou un nom suffixé (`orbe-specs-a1b.pages.dev`) si le nom était déjà pris : le lire sur Cloudflare plutôt que de le supposer.
-- **Deux secrets** dans le dépôt : un jeton d'API avec la permission « Account › Cloudflare Pages › Edit », et l'identifiant du compte. Le projet est créé au premier déploiement (`wrangler pages project create <projet> --production-branch=main`, qui répond ensuite « already exists »).
+- **Deux secrets** dans le dépôt : un jeton d'API avec la permission « Account › Cloudflare Pages › Edit », et l'identifiant du compte. Le projet est créé au premier passage de la CI (`wrangler pages project create <projet> --production-branch=main`, qui répond ensuite « already exists »).
 - **Domaine personnalisé** : à déclarer une seule fois, dans **Workers & Pages › <projet> › Custom domains**. Si la zone DNS est sur le même compte, Cloudflare propose de créer l'enregistrement.
 - **Previews** : la branche `pr-<n>` est servie à l'adresse stable `pr-<n>.<sous-domaine>`, que le commentaire de la PR indique une fois pour toutes. Les déploiements restent dans l'historique du projet : rien à effacer à la fermeture de la PR.
 - `wrangler` s'appelle avec `npx -y wrangler@<version exacte>` : inutile d'installer les dépendances du dépôt pour déployer.
@@ -76,6 +76,7 @@ jobs:
       CLOUDFLARE_PAGES_PROJECT: orbe-specs
       SITE_URL: https://specs.orbe.dev
       SKILLS: .claude/skills
+      WRANGLER: wrangler@4.164.0
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }   # les vues comparent avec la branche de base
@@ -85,21 +86,38 @@ jobs:
       - id: scope                  # PR mélangée refusée ; seule une PR de specs a une preview
         if: github.event_name == 'pull_request'
         run: node $SKILLS/ui-specs/scripts/pr-scope.mjs specs --base origin/${{ github.base_ref }} --strict
-      - name: Destination
-        id: dest
+      - name: Cloudflare           # secrets présents ? le projet se crée au premier passage
+        id: cf
         if: github.event_name != 'pull_request' || steps.scope.outputs.scope == 'specs'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ "${{ github.event_name }}" != pull_request ]; then
-            echo "branch=main" >> "$GITHUB_OUTPUT"; echo "url=$SITE_URL" >> "$GITHUB_OUTPUT"; exit 0
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::warning::Cloudflare secrets are missing: the site is built but not deployed."
+            echo "ready=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          branch="pr-${{ github.event.number }}"
-          subdomain=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$CLOUDFLARE_PAGES_PROJECT" \
-            | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).result.subdomain))')
-          echo "branch=$branch" >> "$GITHUB_OUTPUT"; echo "url=https://$branch.$subdomain" >> "$GITHUB_OUTPUT"
+          out=$(npx -y $WRANGLER pages project create "$CLOUDFLARE_PAGES_PROJECT" --production-branch=main 2>&1) \
+            || grep -qiE 'already exists|8000002' <<< "$out" || { echo "$out"; exit 1; }
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Destination          # sans secrets, l'adresse du site principal sert aux liens du résumé
+        id: dest
+        if: steps.cf.outcome == 'success'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          branch=main; url=$SITE_URL
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            branch="pr-${{ github.event.number }}"
+            if [ "${{ steps.cf.outputs.ready }}" = true ]; then
+              subdomain=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+                "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$CLOUDFLARE_PAGES_PROJECT" \
+                | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).result.subdomain))')
+              url="https://$branch.$subdomain"
+            fi
+          fi
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"; echo "url=$url" >> "$GITHUB_OUTPUT"
       - id: build
         if: steps.dest.outcome == 'success'
         run: |
@@ -109,14 +127,14 @@ jobs:
           [ -d specs/prototype ] && node $SKILLS/ui-prototype/scripts/build.mjs specs/prototype
           [ -d specs/requirements ] && node $SKILLS/requirements-doc/scripts/build.mjs specs/requirements $CHANGES
           node $SKILLS/ui-specs/scripts/stage.mjs specs "$RUNNER_TEMP/site" --url "${{ steps.dest.outputs.url }}/" $CHANGES
-      - if: steps.build.outcome == 'success'
+      - if: steps.build.outcome == 'success' && steps.cf.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: >-
-          npx -y wrangler@4.164.0 pages deploy "$RUNNER_TEMP/site" --project-name="$CLOUDFLARE_PAGES_PROJECT"
+          npx -y $WRANGLER pages deploy "$RUNNER_TEMP/site" --project-name="$CLOUDFLARE_PAGES_PROJECT"
           --branch="${{ steps.dest.outputs.branch }}" --commit-hash="${{ github.event.pull_request.head.sha || github.sha }}" --commit-dirty=true
-      - if: steps.build.outcome == 'success' && github.event_name == 'pull_request'
+      - if: steps.build.outcome == 'success' && steps.cf.outputs.ready == 'true' && github.event_name == 'pull_request'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           [ -f "$RUNNER_TEMP/site/changes.md" ] || exit 0
@@ -124,5 +142,5 @@ jobs:
           gh pr comment ${{ github.event.number }} --body-file "$RUNNER_TEMP/comment.md" --edit-last --create-if-none
 ```
 
-- Sans les secrets (PR depuis un fork), le site se construit sans se déployer : un avertissement suffit, la CI passe.
-- Le projet Pages se crée avant de lire son sous-domaine : au tout premier passage d'une PR, la création précède l'étape « Destination ».
+- Sans les secrets (PR depuis un fork), l'étape « Cloudflare » émet un avertissement : le site se construit, sans déploiement ni commentaire, et la CI passe.
+- L'étape « Cloudflare » crée le projet Pages avant que « Destination » ne lise son sous-domaine, même au tout premier passage d'une PR ; ensuite, Cloudflare répond « already exists ».
