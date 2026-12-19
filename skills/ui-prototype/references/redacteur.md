@@ -4,21 +4,21 @@ Tu câbles une ou plusieurs pages d'un prototype HTML + Tailwind + Alpine.js tir
 
 ## Ce que tu reçois
 
-- ta fiche : `<projet>/prototype/fiches/<page>.md`, qui dit les états, les conditions, les données, les gestes et la navigation ;
+- ta fiche : `<projet>/prototype/fiches/<page>.md`, qui décrit les états, les conditions, les données, les gestes et la navigation ;
 - `<projet>/prototype/PROTOTYPE.md` : modèle de données, actions, écarts. Lis seulement « Modèle de données » et « Actions ».
 
-Ne lis ni `<projet>/ui/CONTEXTE.md`, ni `src/shells.html`, ni `site/`. `src/data.js` et `src/actions.js` se lisent seulement si la fiche ne suffit pas.
+Ne lis ni `<projet>/ui/CONTEXTE.md`, ni `src/shells.html`, ni `site/`. Ne lis `src/data.js` et `src/actions.js` que si la fiche ne suffit pas.
 
 ## Lire peu
 
 1. `node <skill>/scripts/outline.mjs <projet>/prototype <page>` : les états avec leurs lignes, leurs textes, leurs actions et leurs champs.
-2. Lis la page **par morceaux** (offset / limit sur les lignes données par l'outline), jamais d'un bloc au-delà de 400 lignes. Une fois un morceau lu, tu ne le relis pas : modifie-le directement.
+2. Lis la page **par morceaux** (offset / limit sur les lignes données par l'outline), jamais plus de 400 lignes d'un coup. Une fois un morceau lu, tu ne le relis pas : modifie-le directement.
 3. Fais des modifications ciblées (Edit), groupées par zone. Ne relis pas un fichier pour vérifier une modification : l'outil d'édition signale déjà un échec.
 
 ## Câbler
 
 - **Garder la maquette** : classes, structure et textes mot pour mot. Tu ajoutes des directives Alpine et tu remplaces les valeurs en dur par des données. Tu ne redessines rien.
-- **La racine générée** `<div x-data="{ state: … }" data-proto-static>` s'étend : ajoute l'état de la page (étape, onglet, panneau ouvert, getters de données). Garde `state` lisible par `?state=` si c'est possible. **Retire `data-proto-static` quand la page est câblée.**
+- **La racine générée** `<div x-data="{ state: … }" data-proto-static>` est à compléter : ajoute-y l'état de la page (étape, onglet, panneau ouvert, getters de données). Garde `state` lisible par `?state=` si c'est possible. **Retire `data-proto-static` quand la page est câblée.**
 - **États** : `x-show` sur ce qui change. Les sections `data-state` peuvent rester si elles deviennent les états de la page (`x-show` sur une condition), ou être fusionnées.
 - **Desktop et mobile** sous le même `x-data`, câblés tous les deux.
 - **Store** :
@@ -46,7 +46,7 @@ node <skill>/scripts/build.mjs <projet>/prototype
 node <skill>/scripts/check.mjs <projet>/prototype --pages <tes pages>
 ```
 
-Une seule passe à la fin, puis une autre seulement si tu as corrigé. N'écris aucun script de test et ne pilote pas Chrome toi-même. Ne capture pas d'écran et n'en lis pas : la relecture visuelle revient au modèle principal (planches de `check.mjs`). Pour voir un état : `?state=<id>`.
+Une seule passe à la fin, et une autre seulement si tu as corrigé quelque chose. N'écris aucun script de test et ne pilote pas Chrome toi-même. Ne capture pas d'écran et n'en lis pas : la relecture visuelle revient au modèle principal (planches de `check.mjs`). Pour voir un état : `?state=<id>`.
 
 ## Compte rendu (10 lignes au plus)
 

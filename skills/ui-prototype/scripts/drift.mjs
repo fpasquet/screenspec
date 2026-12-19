@@ -8,7 +8,7 @@
  *
  * L'empreinte d'un écran couvre ses fichiers sources dans les specs (sources/<lot>/NNN-eN*.html) ;
  * l'identité (tokens.css) et les coquilles partagées sont suivies à part. Les empreintes reprises sont
- * dans src/specs-sync.json, à commiter. Après un scaffold, ou après avoir reporté les changements des
+ * dans src/specs-sync.json, à versionner. Après un scaffold, ou après avoir reporté les changements des
  * specs dans une page (SKILL.md, « Suivre les specs »), lancer --mark sur les écrans concernés.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';

@@ -13,7 +13,7 @@ Le document de specs sert deux publics. Le métier y valide le fonctionnement, l
 
 ## 1. Inventaire avant maquettes
 
-Avant de dessiner, proposer dans la conversation la liste des écrans et des parcours, puis la faire valider. Corriger une ligne de tableau coûte moins cher que refaire une maquette.
+Avant de dessiner, proposer dans la conversation la liste des écrans et des parcours, puis la faire valider. Corriger une ligne de tableau coûte moins cher que de refaire une maquette.
 
 ```
 | ID  | Écran                         | Objectif                              | États distincts            |
@@ -29,14 +29,14 @@ Questions avant de commencer : (2 ou 3 au maximum)
 
 Pour les règles et les cas limites, demander ce qui manque vraiment (volumes, droits, cas d'erreur métier). Pour le reste, faire des hypothèses explicites : les lister sous l'inventaire, puis les reporter dans les annotations et les points ouverts du document à l'étape 3.
 
-**L'inventaire validé fait référence** pour la numérotation et le découpage : le relire (section « À valider » des propositions, ou tête du premier document) avant chaque nouveau lot, et ne jamais le reconstituer de mémoire. Un écran ajouté en cours de route prend une lettre (`E5c`) ou le numéro libre suivant, et l'inventaire est mis à jour.
+**L'inventaire validé fait référence** pour la numérotation et le découpage : le relire (section « À valider » des propositions, ou début du premier document) avant chaque nouveau lot, et ne jamais le reconstituer de mémoire. Un écran ajouté en cours de route prend une lettre (`E5c`) ou le numéro libre suivant, et l'inventaire est mis à jour.
 
 **Brief en plusieurs groupes.** Quand le brief couvre plusieurs fonctionnalités (connexion, projets, sessions…), regrouper les écrans en groupes cohérents : des **lots** (étapes de livraison d'un produit à construire) ou des **fonctionnalités** (espaces d'un produit existant ou livré, `site.json` → `"grouping": "features"`), selon le découpage choisi au cadrage (SKILL.md, étape 2) :
 
 - un dossier de sources par groupe (`<projet>/ui/sources/connexion/`, `<projet>/ui/sources/sessions/`…), tous avec le même `tokens.css` et les mêmes coquilles ;
 - une numérotation **unique pour tout le projet** (E1 à E16 répartis entre les groupes), pour qu'un « E12 » cité dans un ticket ou une conversation ne soit jamais ambigu ;
 - un lien « Depuis / Ensuite » vers un écran d'un autre groupe s'écrit comme les autres (`#e12`) : `build.mjs` le fait pointer vers la bonne page, et l'accueil du site relie les groupes ;
-- l'inventaire présente les groupes comme des intertitres du tableau ; des lots s'accompagnent d'un ordre de réalisation, des fonctionnalités n'en ont pas.
+- l'inventaire présente les groupes comme des intertitres du tableau ; les lots s'accompagnent d'un ordre de réalisation, les fonctionnalités n'en ont pas.
 
 ## 2. Structure du document
 
@@ -70,7 +70,7 @@ Celle de `templates/specs.html`, dans cet ordre :
 
 **Annotations** : chacune explique un comportement ou une décision, pas ce qui se voit déjà. Bonnes candidates : règle de gestion, condition d'activation d'un bouton, provenance d'une donnée, validation et message d'erreur, différence avec l'existant, ce qui reste à valider (« **À valider avec** … »), ce qui est hors périmètre. Une annotation peut citer un ticket ou un document de référence (PROJ-142), jamais un élément de code (voir « Specs fonctionnelles, sans code »).
 
-**Fond d'un calque** : un panneau ou une modale posé sur un autre écran montre le même instant que ce fond. Choisir l'objet du calque d'après l'état visible derrière (si S-1042 est « en attente » sur le tableau, le panneau « en cours » montre une autre session), ou préparer une variante du fond.
+**Fond d'un calque** : un panneau ou une modale posés sur un autre écran montre le même instant que ce fond. Choisir l'objet du calque d'après l'état visible derrière (si S-1042 est « en attente » sur le tableau, le panneau « en cours » montre une autre session), ou préparer une variante du fond.
 
 **Inventaire à plusieurs dimensions** (« liste globale et onglet de projet × standard, vide ») : choisir les maquettes de sorte que chaque contexte et chaque état apparaissent au moins une fois, annoter les combinaisons non maquettées, et noter la répartition dans le journal.
 
@@ -80,7 +80,7 @@ Celle de `templates/specs.html`, dans cet ordre :
 
 ## 4. États à couvrir
 
-Passer cette liste pour chaque écran. Tous ne méritent pas une maquette, mais chacun doit être dessiné ou mentionné dans une annotation :
+Parcourir cette liste pour chaque écran. Tous ne méritent pas une maquette, mais chacun doit être dessiné ou mentionné dans une annotation :
 
 - **Premier usage / vide** : expliquer et proposer l'action, jamais une liste vide sans explication.
 - **Standard** : le cas le plus fréquent, avec des données réalistes.
@@ -92,7 +92,7 @@ Passer cette liste pour chaque écran. Tous ne méritent pas une maquette, mais 
 
 **Plusieurs cadres pour un même état** (une variante qui ne mérite pas un état à part, par exemple GitHub Issues et Jira) : un cadre par variante dans la même section, nommés `data-frame="e4c-desktop"` et `data-frame="e4c-jira-desktop"`, avec une légende au-dessus de chacun.
 
-**Mobile simplifié** (quand la personne l'a accepté pour les écrans de configuration) : une maquette mobile de l'état principal, puis une annotation par état qui n'est pas maquetté. Ajouter un paragraphe « Mobile : » qui dit ce qu'on peut faire au téléphone (consulter, revérifier, révoquer…) et ce qui renvoie vers l'ordinateur (saisir un jeton, créer un projet), avec la maquette du message de renvoi s'il existe.
+**Mobile simplifié** (quand la personne l'a accepté pour les écrans de configuration) : une maquette mobile de l'état principal, puis une annotation par état qui n'est pas maquetté. Ajouter un paragraphe « Mobile : » qui indique ce qu'on peut faire sur téléphone (consulter, revérifier, révoquer…) et ce qui renvoie vers l'ordinateur (saisir un jeton, créer un projet), avec la maquette du message de renvoi s'il existe.
 
 Un état qui change l'écran de façon importante devient un écran à lui seul (`E2a`, `E2b`). Un détail (message d'erreur sous un champ) tient dans une annotation.
 
@@ -108,11 +108,11 @@ Un état qui change l'écran de façon importante devient un écran à lui seul 
 
 Chaque retour de la personne (« E3 : ajoute un filtre par auteur », « on ne veut plus de modale ») suit ce cycle :
 
-1. Modifier **seulement** les fichiers sources des écrans concernés (`sources/<lot>/NNN-<id>.html`), plus ceux que le changement impacte (parcours, liens « Depuis / Ensuite », règles, annexe), puis reconstruire avec `build.mjs`. Ne pas réécrire le reste : la personne a déjà validé ces écrans et ne doit pas tout relire, et relire tout le document coûte cher.
+1. Modifier **seulement** les fichiers sources des écrans concernés (`sources/<lot>/NNN-<id>.html`), plus ceux que le changement touche (parcours, liens « Depuis / Ensuite », règles, annexe), puis reconstruire avec `build.mjs`. Ne pas réécrire le reste : la personne a déjà validé ces écrans et ne doit pas tout relire, et relire tout le document coûte cher.
 2. Incrémenter le badge d'itération, mettre à jour la date.
 3. Ajouter une entrée en tête du journal : ce qui a changé, écran par écran, avec des liens.
 4. Mettre à jour les points ouverts : retirer ceux qui sont tranchés (et reporter la décision dans la règle ou l'annotation concernée), ajouter les nouveaux.
-5. Vérifier le rendu (`capture.mjs --sheet --ids` les écrans touchés), republier au même endroit.
+5. Vérifier le rendu (`capture.mjs --sheet --ids` avec les écrans touchés), republier au même endroit.
 6. Mettre à jour `CONTEXTE.md` (état, décisions, points ouverts, prochaine étape).
 7. Résumer en quelques lignes dans la conversation ce qui a changé, et poser les questions encore ouvertes.
 
@@ -134,8 +134,8 @@ Chaque retour de la personne (« E3 : ajoute un filtre par auteur », « on ne v
 
 Un concept technique se dit avec les mots de l'interface : « dépend de l'outil playwright-run » et non `requires: tool:playwright-run` ; « empreinte de configuration » et non `fingerprint` ; « si l'élément n'est pas pris en charge par le harness : avertir ou bloquer » et non `onUnsupported`. Ce que l'interface affiche réellement à l'utilisateur reste tel quel (une commande à copier dans un parcours guidé, un nom de branche, un nom de secret) : c'est du contenu d'écran, pas une mention de code. Les classes Tailwind du balisage ne sont pas concernées : elles servent la maquette, pas le texte.
 
-**Retouche de maintenance** d'un lot déjà validé (liens vers un nouveau lot, coquille corrigée, coquille de texte, mise à niveau du template) : pas de nouvelle itération, mais une entrée « Maintenance · date » dans le journal qui dit ce qui a été touché. Toute modification d'un écran ou d'une règle reste une itération.
+**Retouche de maintenance** d'un lot déjà validé (liens vers un nouveau lot, coquille corrigée, faute de frappe, mise à niveau du template) : pas de nouvelle itération, mais une entrée « Maintenance · date » dans le journal qui indique ce qui a été modifié. Toute modification d'un écran ou d'une règle reste une itération.
 
-Une décision qui touche l'identité (couleur, police, rayon) se fait dans `tokens.css`, puis on reconstruit les documents, jamais par une classe isolée dans un écran.
+Une décision qui touche l'identité (couleur, police, rayon) s'applique dans `tokens.css`, puis les documents sont reconstruits ; jamais par une classe isolée dans un écran.
 
-**Badges d'écran** : ils disent l'état par rapport au produit en service, pas l'itération. Nouveau = n'existe pas encore dans le produit (tous les écrans d'un produit à créer) ; Modifié = écran existant qui change ; Existant = reproduit pour contexte. Ce qui a changé d'une itération à l'autre se lit dans le journal.
+**Badges d'écran** : ils indiquent l'état par rapport au produit en service, pas l'itération. Nouveau = n'existe pas encore dans le produit (tous les écrans d'un produit à créer) ; Modifié = écran existant qui change ; Existant = reproduit pour contexte. Ce qui a changé d'une itération à l'autre se lit dans le journal.

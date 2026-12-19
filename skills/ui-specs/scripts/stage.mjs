@@ -251,7 +251,7 @@ if (args.includes('--changes')) {
     const git = (...a) => execFileSync('git', a, { cwd: top, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }).trim();
     const prefix = relative(top, project).split('\\').join('/');
     const paths = COLLECTIONS.map(({ dir }) => (prefix ? `${prefix}/${dir}` : dir));
-    // Commits de la branche et modifications non commitées, comme les vues de revue
+    // Commits de la branche et modifications pas encore dans un commit, comme les vues de revue
     const lines = git('diff', '--name-status', '--no-renames', base.sha, '--', ...paths).split('\n').filter(Boolean);
     const untracked = git('ls-files', '--others', '--exclude-standard', '--', ...paths).split('\n').filter(Boolean);
     const entries = [...lines.map((l) => l.split('\t')), ...untracked.map((f) => ['A', f])]

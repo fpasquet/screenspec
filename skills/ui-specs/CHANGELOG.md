@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.1.1 · 19/12/2026
+
+- **Relecture du français**, sens inchangé : `SKILL.md`, `README.md`, `redaction-specs.md`, `tailwind.md`, `developpements.md` (liste « Ordre » réparée), `delegation.md`, `retours.md`, `regroupement.md`, `site-existant.md`, commentaires de `build.mjs`, `regroup.mjs` et `stage.mjs`, et les copies de `shared/` (`claude-ai.md`, `emplacement.md`, `publication.md`, `qualite-ui.md`, `tokens.md`, `templates/contexte.md`, `prepare-publish.mjs`).
+
 ## 1.1.0 · 19/12/2026
 
 - **Sources MDX (essai)** : un état d'écran peut s'écrire `NNN-<id>.mdx` (frontmatter, note, `<Frame src="…" />`, liste « Annotations ») avec ses maquettes à part dans `<id>/desktop.html` et `<id>/mobile.html`. Le build rend la même section qu'une source HTML : passer un état d'un format à l'autre ne change rien au site, sinon `data-source`. Le format est un sous-ensemble strict, lu sans dépendance par `scripts/mdx.mjs` (copie de `shared/`) ; un écart (composant inconnu, clé inconnue, annotation hors d'ordre, pastille sans annotation, cadre mal nommé) arrête le build avec le fichier et la ligne.

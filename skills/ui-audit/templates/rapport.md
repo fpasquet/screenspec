@@ -24,15 +24,15 @@ En trois à cinq phrases : ce que l'interface fait bien, les trois problèmes qu
 
 **Bloquant** · Accessibilité · WCAG 2.1.1 · Panier, paiement · desktop · Effort S
 
-Ce qu'on voit, où, et ce que ça empêche. Une mesure quand il y en a une (« contraste 2,3:1 au lieu de 4,5:1 »).
+Ce qu'on voit, où, et ce que cela empêche. Une mesure quand il y en a une (« contraste 2,3:1 au lieu de 4,5:1 »).
 
 ![Paiement, desktop : le bouton « Payer » n'est pas atteint à la touche Tab](captures/paiement-desktop.png)
 
 **Recommandation** : la correction, assez précise pour être estimée et reprise dans un ticket.
 
-### AUD-02 · Titre court qui dit le problème
+### AUD-02 · Titre court qui énonce le problème
 
-**Majeur** · Usage · grille §2 · Accueil · mobile · Effort M
+**Majeur** · Usage · grille §3 · Accueil · mobile · Effort M
 
 …
 

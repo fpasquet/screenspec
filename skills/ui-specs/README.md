@@ -15,7 +15,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécific
 
 La mémoire du projet, `<projet>/ui/CONTEXTE.md`, permet de reprendre le travail sans relire les specs : les agents lisent et modifient de petits fichiers plutôt que des documents de 300 Ko.
 
-Les tokens (`tokens.css`, bloc `@theme` Tailwind v4) et les classes des maquettes sont repris tels quels pendant les développements. Pour un produit sous daisyUI, déclaré dans `sources/site.json`, les maquettes emploient ses classes (`btn btn-primary`), réglées par un thème pointé sur les tokens, comme dans l'application.
+Les tokens (`tokens.css`, bloc `@theme` Tailwind v4) et les classes des maquettes sont repris tels quels pendant les développements. Pour un produit sous daisyUI, déclaré dans `sources/site.json`, les maquettes emploient ses classes (`btn btn-primary`), réglées par un thème qui pointe vers les tokens, comme dans l'application.
 
 ```text
 orbe-app/specs/        dans l'application : <projet> vaut specs
@@ -65,12 +65,12 @@ ui-specs/
     └── pack.mjs                 archive le projet en .zip et le restaure (partagé)
 ```
 
-Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine du dépôt, communes à plusieurs skills : ils se modifient là, puis `npm run sync`.
+Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine du dépôt, communes à plusieurs skills : c'est là qu'ils se modifient, avant `npm run sync`.
 
 ## Prérequis
 
 - **Node.js 18+** pour les scripts (aucune dépendance).
-- **Chrome ou Chromium** (facultatif) pour la vérification du rendu. Chemin personnalisé : variable `CHROME_PATH` ; options en plus : `CHROME_ARGS` (`--no-sandbox` dans un conteneur).
+- **Chrome ou Chromium** (facultatif) pour la vérification du rendu. Chemin personnalisé : variable `CHROME_PATH` ; options supplémentaires : `CHROME_ARGS` (`--no-sandbox` dans un conteneur).
 - Navigateur avec accès à `cdn.jsdelivr.net` et Google Fonts pour afficher les maquettes (Tailwind et Lucide sont chargés depuis le CDN). La version autonome (`bundle.mjs`) s'ouvre sans réseau.
 
 ## Exemples de demandes

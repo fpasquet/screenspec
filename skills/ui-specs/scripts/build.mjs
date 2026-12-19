@@ -11,8 +11,8 @@
  *   --changes [<ref>]       site/_changes/ : ce qui a changé depuis <ref> (défaut : la branche par défaut du dépôt,
  *                           origin/HEAD), comparé au point de départ de la branche comme une PR : états d'écran
  *                           ajoutés, modifiés (maquette, composant partagé, statut), déplacés ou retirés, avec leur
- *                           version d'avant, et sections des index de groupe modifiées. Les modifications non
- *                           commitées comptent. site/_changes/summary.md résume en Markdown (commentaire de PR) ;
+ *                           version d'avant, et sections des index de groupe modifiées. Les modifications pas
+ *                           encore dans un commit comptent. site/_changes/summary.md résume en Markdown (commentaire de PR) ;
  *                           --url <adresse de site/_changes/ une fois déployé> y rend les liens absolus.
  *   --status [<statuts>]    site/_status/ : états à développer et écarts (défaut : gap,change,doing,todo ; statut
  *                           d'implémentation activé)
@@ -58,7 +58,7 @@
  * thème s'en écarte déclare ses écarts dans daisyui.theme ({ "--color-success": "var(--color-success-soft)" }).
  *
  * Sortie : ui/site/index.html, site/<lot>/index.html, site/<lot>/eN.html, site/propositions.html.
- * Le build est déterministe (aucune date) : le site construit peut être commité avec ses sources.
+ * Le build est déterministe (aucune date) : le site construit ne change que si ses sources changent.
  * Les liens « #e13b », « sessions.html#e13b » ou « propositions.html#retenu » sont réécrits vers la bonne page.
  * L'habillage, le script et la version viennent du template du skill ; la typographie française est appliquée.
  * Affiche la liste des pages modifiées depuis la construction précédente.

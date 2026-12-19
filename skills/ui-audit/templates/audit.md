@@ -22,7 +22,7 @@ Mémoire de l'audit, lue en premier à chaque reprise. Garder ce fichier sous 12
 |---|---|---|---|
 | AUD-01 | | | à corriger |
 
-Statuts : à corriger, corrigé (date), accepté (on vit avec, raison dans « Décisions »), à confirmer.
+Statuts : à corriger, corrigé (date), accepté (défaut assumé, raison dans « Décisions »), à confirmer.
 
 ## Décisions
 

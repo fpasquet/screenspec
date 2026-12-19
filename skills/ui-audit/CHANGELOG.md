@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 0.1.1 · 19/12/2026
+
+- **Relecture du français**, sens inchangé : `SKILL.md`, `README.md`, `grille-audit.md`, gabarits `audit.md` et `rapport.md`, et les copies de `shared/` (`emplacement.md`, `qualite-ui.md`).
+- **`templates/rapport.md`** : le constat d'exemple sur l'usage renvoie au §3 de la grille, et non au §2 (gravité).
+
 ## 0.1.0 · 19/12/2026
 
 - **Première version.** Audit UX et accessibilité d'une interface existante (URL, application en local, dossier d'un site construit), rapport priorisé dans `<projet>/audit/`, mémoire `AUDIT.md`.

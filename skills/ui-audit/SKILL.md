@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Audit d'interface : UX et accessibilité
@@ -24,7 +24,7 @@ Ce skill évalue une interface **qui existe déjà** et livre un rapport qu'une 
 - **la relecture des captures** avec une grille (`grille-audit.md`), pour ce qui se juge : point focal, hiérarchie, usage dominant, version mobile, états ;
 - **des tests à la main** courts, quand c'est possible, pour ce qui ne se voit ni dans le code ni sur une capture.
 
-Il audite le produit de la personne ou de son organisation : site en production ou de recette, application lancée en local, prototype ou specs construites par `ui-prototype` et `ui-specs`. Pour un site tiers, il se limite à quelques pages publiques, en inspiration.
+Il audite le produit de la personne ou de son organisation : site en production ou de recette, application lancée en local, prototype ou specs construites par `ui-prototype` et `ui-specs`. Pour un site tiers, il se limite à quelques pages publiques, à titre d'inspiration.
 
 Documents, libellés et échanges sont en français. Le code (scripts, options, noms de fichiers) est en anglais.
 
@@ -34,11 +34,11 @@ Documents, libellés et échanges sont en français. Le code (scripts, options, 
 
 Un audit produit beaucoup de matière : deux tailles par page, plusieurs écrans par capture, des centaines de mesures. Ne lire que ce qui sert au jugement.
 
-1. **`<projet>/audit/AUDIT.md` est la mémoire de l'audit.** En reprise, le lire en premier et s'en contenter tant que possible. Le créer depuis `templates/audit.md` à l'étape 0, le mettre à jour à la fin de chaque étape, et le garder sous 120 lignes.
-2. **Lire `checks.md`, pas `audit.json`.** Le résumé dit tout ce qui est bloquant ou à revoir. `audit.json` se consulte par morceaux, pour une page ou un contrôle (`keyboard.order`, `contrast.failing`).
+1. **`<projet>/audit/AUDIT.md` est la mémoire de l'audit.** En reprise, le lire en premier et s'en contenter autant que possible. Le créer depuis `templates/audit.md` à l'étape 0, le mettre à jour à la fin de chaque étape, et le garder sous 120 lignes.
+2. **Lire `checks.md`, pas `audit.json`.** Le résumé contient tout ce qui est bloquant ou à revoir. `audit.json` se consulte par morceaux, pour une page ou un contrôle (`keyboard.order`, `contrast.failing`).
 3. **Une page par gabarit.** Cinq à dix pages représentatives suffisent : l'accueil, une liste, un détail, un formulaire, le parcours principal. Vingt fiches produit ne disent rien de plus qu'une.
 4. **Lire les captures dans l'ordre utile** : le premier écran de chaque page en desktop puis en mobile, les écrans suivants (`-2`, `-3`) seulement si la grille l'exige. Noter dans `AUDIT.md` les pages déjà relues.
-5. **Déléguer sobrement.** Un sous-agent peut lancer `audit.mjs` et rapporter `checks.md` ; le jugement sur les captures et l'écriture des constats restent au modèle principal.
+5. **Déléguer sobrement.** Un sous-agent peut lancer `audit.mjs` et rendre compte de `checks.md` ; le jugement sur les captures et l'écriture des constats restent au modèle principal.
 6. **Republier seulement le rapport**, dans la même page ou le même artifact.
 
 | Tâche | À lire |
@@ -57,10 +57,10 @@ Un audit produit beaucoup de matière : deux tailles par page, plusieurs écrans
 ├── checks.md       résumé des contrôles automatiques (réécrit à chaque passage)
 ├── audit.json      détail des contrôles, comparé au passage suivant
 ├── captures/       <page>-desktop.png, <page>-mobile.png, puis -2, -3 en descendant
-└── site/           page HTML du rapport (render.mjs), ne se commite pas
+└── site/           page HTML du rapport (render.mjs), non versionnée
 ```
 
-On commite `AUDIT.md`, `rapport.md`, `checks.md`, `audit.json` et les captures citées dans le rapport. `site/` se reconstruit.
+Versionner `AUDIT.md`, `rapport.md`, `checks.md`, `audit.json` et les captures citées dans le rapport. `site/` se reconstruit.
 
 ## Ressources du skill
 
@@ -72,7 +72,7 @@ On commite `AUDIT.md`, `rapport.md`, `checks.md`, `audit.json` et les captures c
 | `templates/rapport.md`, `templates/audit.md` | Rapport d'audit, mémoire de l'audit |
 | `references/grille-audit.md` | Gravité, constats, grille : usage, composition, accessibilité WCAG 2.2 AA, mobile, états, tests à la main, contenu |
 
-Certains fichiers sont partagés avec d'autres skills de screenspec et portent en tête « Copie de shared/… » : ils ne se modifient pas ici.
+Certains fichiers sont partagés avec d'autres skills de screenspec et portent en tête « Copie de shared/… » : ne pas les modifier ici.
 
 ## Étape 0 · Cadrer
 
@@ -97,7 +97,7 @@ node <skill>/scripts/audit.mjs <projet>/prototype/site --out <projet>/audit     
 
 Lire `checks.md`. Pour chaque bloquant, vérifier sur la capture qu'il n'est pas un faux positif (texte masqué, élément hors écran) ; un faux positif se note dans `AUDIT.md` et ne devient pas un constat. Plusieurs alertes d'une même cause (une couleur de texte grise employée partout) font un seul constat.
 
-Sans Chrome, le script s'arrête : le dire, et auditer à partir de captures fournies par la personne (étape 2), en laissant l'accessibilité mesurable dans « Non vérifié ». Dans un conteneur, `CHROME_ARGS=--no-sandbox`.
+Sans Chrome, le script s'arrête : le signaler, et auditer à partir de captures fournies par la personne (étape 2), en laissant l'accessibilité mesurable dans « Non vérifié ». Dans un conteneur, `CHROME_ARGS=--no-sandbox`.
 
 ## Étape 2 · Relire les captures avec la grille
 
@@ -113,13 +113,13 @@ Les points forts comptent autant que les défauts : ce qui marche doit survivre 
 
 ## Étape 3 · Tests à la main
 
-`grille-audit.md` §8 : clavier sur le parcours principal, zoom à 200 %, erreurs de formulaire. Les faire quand un navigateur pilotable est disponible, sinon les proposer à la personne en cinq minutes, ou les reporter dans « Non vérifié ». Ne jamais présenter comme vérifié ce qui ne l'a pas été.
+`grille-audit.md` §8 : clavier sur le parcours principal, zoom à 200 %, erreurs de formulaire. Les faire quand un navigateur pilotable est disponible, sinon proposer à la personne de les faire (cinq minutes), ou les reporter dans « Non vérifié ». Ne jamais présenter comme vérifié ce qui ne l'a pas été.
 
 ## Étape 4 · Écrire le rapport
 
 Partir de `templates/rapport.md` et écrire `<projet>/audit/rapport.md` :
 
-- **synthèse** : trois à cinq phrases pour qui ne lira que ça, et le décompte par gravité ;
+- **synthèse** : trois à cinq phrases pour qui ne lira que cette partie, et le décompte par gravité ;
 - **priorités** : cinq au plus, bloquants d'abord, puis majeurs à faible effort (`grille-audit.md` §2) ;
 - **constats** `AUD-NN` : titre vu de l'utilisateur, gravité, famille, critère, pages et tailles, effort, preuve (capture citée par son chemin `captures/…`), recommandation (§1) ;
 - **points forts**, **non vérifié**, **méthode**.
@@ -133,24 +133,24 @@ node <skill>/scripts/render.mjs <projet>/audit             # site/index.html et 
 node <skill>/scripts/render.mjs <projet>/audit --inline    # un seul fichier, captures incluses
 ```
 
-- **Artifact** (outil Artifact s'il existe) : publier `site/` (page et captures), ou la version `--inline` quand un seul fichier est possible. Titre de deux à quatre mots, URL notée dans `AUDIT.md` ; les versions suivantes mettent à jour le même artifact.
+- **Artifact** (outil Artifact s'il existe) : publier `site/` (page et captures), ou la version `--inline` quand un seul fichier est possible. Donner un titre de deux à quatre mots et noter l'URL dans `AUDIT.md` ; les versions suivantes mettent à jour le même artifact.
 - **Dépôt** : `rapport.md` se lit tel quel sur GitHub ou dans une PR, captures comprises.
-- **Chat claude.ai** : Chrome n'y est pas installé par défaut. La personne peut l'ajouter (domaine `storage.googleapis.com` autorisé, puis `npx @puppeteer/browsers install chrome-headless-shell@stable --path /tmp/chrome`, `CHROME_PATH` vers l'exécutable, `CHROME_ARGS=--no-sandbox`) ; sinon, audit sur captures jointes. Publier la version `--inline`.
+- **Chat claude.ai** : Chrome n'y est pas installé par défaut. La personne peut l'ajouter (domaine `storage.googleapis.com` autorisé, puis `npx @puppeteer/browsers install chrome-headless-shell@stable --path /tmp/chrome`, `CHROME_PATH` vers l'exécutable, `CHROME_ARGS=--no-sandbox`) ; sinon, auditer à partir de captures jointes. Publier la version `--inline`.
 
 Terminer par le lien, les trois priorités et la suite proposée.
 
-**Après corrections**, relancer `audit.mjs` avec le même `--out` : `checks.md` dit ce qui est corrigé et ce qui est nouveau depuis le passage précédent, sur les pages auditées les deux fois. Mettre à jour les statuts des constats (corrigé, accepté, à corriger) sans renuméroter, compléter le rapport, republier.
+**Après corrections**, relancer `audit.mjs` avec le même `--out` : `checks.md` indique ce qui est corrigé et ce qui est nouveau depuis le passage précédent, sur les pages auditées les deux fois. Mettre à jour les statuts des constats (corrigé, accepté, à corriger) sans renuméroter, compléter le rapport, republier.
 
 ## Suite
 
 - **Refonte d'écrans** : un constat qui demande de repenser un écran se spécifie avec le skill `ui-specs` (maquettes, états), en partant de la capture.
 - **Identité à revoir** (contrastes systémiques, palette incohérente) : skill `ui-directions`, reprise de l'identité puis corrections dans `tokens.css`.
-- **Prototype ou specs audités** : les corrections vont dans leurs sources, puis on reconstruit et on relance l'audit.
+- **Prototype ou specs audités** : les corrections vont dans leurs sources ; reconstruire, puis relancer l'audit.
 - **CI** : `audit.mjs <site> --no-screenshots --strict` échoue s'il reste un bloquant.
 
 ## Ce que ce skill ne fait pas
 
-- Il ne certifie pas la conformité (RGAA, WCAG) : il faut pour cela un test au lecteur d'écran et l'examen de tous les critères. Il le dit quand la demande y ressemble.
+- Il ne certifie pas la conformité (RGAA, WCAG) : il faut pour cela un test au lecteur d'écran et l'examen de tous les critères. Il le précise quand la demande s'en approche.
 - Il ne mesure ni la performance ni le référencement : Lighthouse et les outils du navigateur le font mieux.
 - Il ne remplace pas un test avec des utilisateurs : le skill `ui-prototype` prépare les scénarios pour cela.
 - Il ne corrige pas le code de lui-même : il recommande, et la correction se fait dans le code ou dans les specs, à la demande de la personne.

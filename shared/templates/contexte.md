@@ -1,7 +1,7 @@
 # CONTEXTE · {{Produit}}
 
 Mémoire du projet de specs UI. À lire en premier à chaque reprise, à mettre à jour à la fin de chaque étape.
-Moins de 200 lignes : renvoyer vers les sources plutôt que recopier. Dernière mise à jour : {{JJ/MM/AAAA}}.
+Moins de 200 lignes : renvoyer vers les sources plutôt que de recopier. Dernière mise à jour : {{JJ/MM/AAAA}}.
 
 ## État
 
@@ -57,7 +57,7 @@ Tout ce qu'un écran doit reprendre à l'identique : un agent ne doit jamais avo
 |---|---|---|---|---|
 | E1 | {{écran}} | `#e1a` {{état}}, `#e1b` {{état}} | 1 · {{lot}}.html | Fait (it. 1) |
 
-Ordre des lots : {{1, 5, 3…}}. Nouveaux écrans : numéro libre suivant ou lettre (`E5c`).
+Ordre des lots : {{1, 5, 3…}}. Nouveaux écrans : prochain numéro libre, ou une lettre (`E5c`).
 
 ## Conventions propres au projet
 

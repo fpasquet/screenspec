@@ -14,7 +14,7 @@ Avant de dessiner quoi que ce soit de nouveau, reproduire une page existante en 
 </div>
 ```
 
-La faire valider (« est-ce fidèle ? »). Les écarts relevés corrigent les tokens ou les coquilles, pas seulement E0. Une fois validée, la reproduction fournit les coquilles (`tpl-shell-desktop`, `tpl-shell-mobile`) de tous les écrans suivants : en-tête, navigation, pied de page du vrai site.
+La faire valider (« est-ce fidèle ? »). Les écarts relevés se corrigent dans les tokens ou les coquilles, pas seulement dans E0. Une fois validée, la reproduction fournit les coquilles (`tpl-shell-desktop`, `tpl-shell-mobile`) de tous les écrans suivants : en-tête, navigation, pied de page du vrai site.
 
 Pour publier en artifact avec les captures, passer les images dans `files` (chemin publié = chemin relatif utilisé dans `src`).
 
@@ -25,5 +25,5 @@ Pour publier en artifact avec les captures, passer les images dans `files` (chem
 ## 3. Dans les specs
 
 - Badge par écran : **Existant** (reproduit pour contexte), **Modifié** (écran existant qui change), **Nouveau**.
-- Pour un écran modifié, dire dans la note ce qui change par rapport à l'existant, et entourer les zones modifiées avec une annotation.
+- Pour un écran modifié, préciser dans la note ce qui change par rapport à l'existant, et entourer les zones modifiées avec une annotation.
 - Les règles fonctionnelles distinguent ce qui existe déjà de ce que la fonctionnalité ajoute.

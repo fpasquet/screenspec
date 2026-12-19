@@ -4,12 +4,12 @@ La grille de revue de `qualite-ui.md` §9, élargie à l'usage, à l'accessibili
 
 ## 1. Écrire un constat
 
-Un constat dit **ce qui gêne qui, où, et comment le corriger**. Il tient en un titre et quatre lignes :
+Un constat indique **ce qui gêne qui, où, et comment le corriger**. Il tient en un titre et quatre lignes :
 
 - **titre** : le problème vu de l'utilisateur, pas la règle (« On ne sait pas si la commande est passée », plutôt que « Absence de message de confirmation ») ;
 - **gravité** (§2), **famille** (usage, composition, accessibilité, mobile, états, contenu), **critère** (section de cette grille ou numéro WCAG), **pages et tailles**, **effort** (S : moins d'une journée, M : quelques jours, L : au-delà ou à concevoir) ;
 - **preuve** : une capture (`captures/<page>-<taille>.png`), une mesure (contraste, taille de cible), ou le résultat d'un test (« le focus disparaît après le deuxième champ ») ;
-- **recommandation** : la correction, assez précise pour être estimée et reprise dans un ticket. Une piste de conception quand la correction n'est pas évidente, sans maquette.
+- **recommandation** : la correction, assez précise pour être estimée et reprise dans un ticket. Proposer une piste de conception, sans maquette, quand la correction n'est pas évidente.
 
 Un même défaut sur plusieurs pages fait **un** constat qui liste les pages. Un défaut du gabarit commun (en-tête, navigation) se signale une fois, sur le gabarit.
 
@@ -23,9 +23,9 @@ Identifiants : `AUD-01`, `AUD-02`… dans l'ordre d'écriture, jamais renumérot
 | **Majeur** | La tâche aboutit, mais au prix d'erreurs, d'hésitations ou de détours fréquents | Erreur de saisie sans explication, action principale introuvable sur mobile, statut d'une commande illisible |
 | **Mineur** | Gêne ponctuelle, incohérence ou finition | Deux libellés pour la même action, alignements, icônes de tailles différentes |
 
-En cas de doute entre deux niveaux, la **fréquence** tranche : un défaut sur le parcours principal monte d'un cran, un défaut sur une page rarement vue en descend d'un. Un bloquant automatique de `checks.md` reste bloquant, sauf faux positif vérifié (le dire dans le constat).
+En cas de doute entre deux niveaux, la **fréquence** tranche : un défaut sur le parcours principal monte d'un cran, un défaut sur une page rarement vue en descend d'un. Un bloquant automatique de `checks.md` reste bloquant, sauf faux positif vérifié (le préciser dans le constat).
 
-**Priorités** : les bloquants d'abord, puis les majeurs à effort S, puis le reste par rapport gravité / effort. Cinq priorités au plus en tête du rapport.
+**Priorités** : les bloquants d'abord, puis les majeurs à effort S, puis le reste selon le rapport gravité / effort. Cinq priorités au plus en tête du rapport.
 
 ## 3. Usage
 
@@ -38,7 +38,7 @@ En cas de doute entre deux niveaux, la **fréquence** tranche : un défaut sur l
 7. **Prévention des erreurs** : formats attendus annoncés, valeurs par défaut sensées, choix plutôt que saisie libre quand c'est possible ?
 8. **Reconnaissance** : les options sont-elles visibles plutôt qu'à mémoriser (filtres actifs affichés, historique, suggestions) ?
 9. **Efficacité** : les utilisateurs fréquents ont-ils des raccourcis (actions groupées, recherche, clavier) ?
-10. **Messages d'erreur** : disent-ils ce qui ne va pas et comment corriger, près du champ concerné ?
+10. **Messages d'erreur** : indiquent-ils ce qui ne va pas et comment corriger, près du champ concerné ?
 
 ## 4. Composition visuelle
 
@@ -61,7 +61,7 @@ Identité : quand le rapport doit parler de cohérence visuelle (trop de gris, d
 ### Utilisable
 
 - 2.1.1 et 2.1.2 Tout se fait au clavier, sans piège **(auto : parcours à la touche Tab, éléments cliquables hors d'atteinte du clavier)**.
-- 2.4.2 Titre de page qui dit où l'on est **(auto : `<title>` absent ; sa pertinence se juge à l'œil)**.
+- 2.4.2 Titre de page qui indique où l'on est **(auto : `<title>` absent ; sa pertinence se juge à l'œil)**.
 - 2.4.3 Ordre du focus qui suit la lecture (`keyboard.order` dans `audit.json`).
 - 2.4.4 Intitulé des liens compréhensible avec son contexte (pas de « cliquez ici » répété).
 - 2.4.7 et 2.4.11 Focus visible et non masqué par un élément collé **(auto, heuristique : à confirmer sur capture)**.
@@ -78,7 +78,7 @@ Identité : quand le rapport doit parler de cohérence visuelle (trop de gris, d
 - 4.1.2 Nom, rôle et état des composants : boutons d'icône nommés, cases et onglets annoncés **(auto : boutons et liens sans nom)**.
 - 4.1.3 Messages d'état annoncés sans déplacer le focus (enregistré, 3 résultats).
 
-Ce que les contrôles automatiques ne voient pas se teste à la main quand c'est possible (§8), sinon va dans « Non vérifié ». Un audit de conformité (RGAA, déclaration d'accessibilité) demande en plus un test au lecteur d'écran et l'examen de tous les critères : le dire si la demande y ressemble.
+Ce que les contrôles automatiques ne voient pas se teste à la main quand c'est possible (§8), et va sinon dans « Non vérifié ». Un audit de conformité (RGAA, déclaration d'accessibilité) demande en plus un test au lecteur d'écran et l'examen de tous les critères : le préciser si la demande s'en approche.
 
 ## 6. Mobile
 
@@ -93,7 +93,7 @@ Ce que les contrôles automatiques ne voient pas se teste à la main quand c'est
 
 Les captures montrent l'état au chargement. Chercher les autres, sur la page ou en les provoquant quand c'est sans risque (recherche sans résultat, champ vide validé) :
 
-- **vide** : premier usage, liste filtrée sans résultat ; la page dit-elle quoi faire ?
+- **vide** : premier usage, liste filtrée sans résultat ; la page indique-t-elle quoi faire ?
 - **chargement** : retour immédiat, squelette plutôt que page blanche, bouton désactivé pendant l'envoi ;
 - **erreur** : de saisie, de serveur, de connexion ; le message aide-t-il à repartir ?
 - **succès** : confirmation visible, et la suite proposée ;

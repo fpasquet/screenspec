@@ -1,6 +1,6 @@
 # Reprendre l'identité d'un site ou d'un code existant
 
-À utiliser quand la nouvelle fonctionnalité s'ajoute à un produit qui existe déjà : site public, application, back-office. L'identité n'est pas à inventer, il faut la **reproduire fidèlement** dans `tokens.css`. La suite (reproduction d'une page en écran E0, options d'intégration, badges) se fait dans les specs : `site-existant.md` du skill `ui-specs`.
+À utiliser quand la nouvelle fonctionnalité s'ajoute à un produit qui existe déjà : site public, application, back-office. L'identité n'est pas à inventer : il faut la **reproduire fidèlement** dans `tokens.css`. La suite (reproduction d'une page en écran E0, options d'intégration, badges) se fait dans les specs : `site-existant.md` du skill `ui-specs`.
 
 ## 1. Ce qu'il faut obtenir
 
@@ -8,7 +8,7 @@
 - **Le moyen d'accès**, du plus fiable au moins fiable :
   1. **Le code source** (dépôt local) : les valeurs exactes sont dans le code (`@theme`, `tailwind.config.*`, variables CSS, fichiers de tokens, thème MUI ou autre).
   2. **L'URL publique** : analyse des CSS servis et captures automatiques.
-  3. **Des captures fournies par la personne** : obligatoire pour les pages derrière une authentification. Demander alors aussi les couleurs et polices si quelqu'un les connaît.
+  3. **Des captures fournies par la personne** : indispensables pour les pages derrière une authentification. Demander alors aussi les couleurs et polices si quelqu'un les connaît.
 - **Ce qui ne doit pas changer** : composants imposés, zones interdites (en-tête commun à plusieurs sites…), contraintes de marque.
 
 Ne reproduire que le produit de la personne ou de son organisation. Un site tiers cité comme inspiration sert de référence de structure ou d'interaction, jamais de modèle visuel à copier (marque, logo, couleurs).
@@ -29,7 +29,7 @@ Le rapport donne les couleurs les plus utilisées avec les propriétés où elle
 
 Avec le code source, lire directement les fichiers signalés (`@theme`, configuration Tailwind, tokens) : ils priment sur le rapport.
 
-Si les CSS ne se téléchargent pas (site rendu côté client, protection anti-robot), s'appuyer sur les captures et sur WebFetch pour le contenu, et le dire.
+Si les CSS ne se téléchargent pas (site rendu côté client, protection anti-robot), s'appuyer sur les captures et sur WebFetch pour le contenu, et le signaler.
 
 ## 3. Traduire en tokens
 
@@ -61,7 +61,7 @@ Faire correspondre l'existant au vocabulaire commun (voir `tokens.md` §2) dans 
 | `radius-field`, `radius-box` | `radius-control`, `radius-card` |
 | `size-field` × 10 | `spacing-control` |
 
-- Les couleurs d'état de daisyUI (`success`, `warning`, `info`, `error`) sont des **fonds**, souvent clairs. Le token est une couleur de texte sur `surface` : la reprendre si elle passe AA (`check-contrast.mjs`), sinon la foncer dans la même teinte et mettre la couleur de daisyUI dans `<état>-soft`. Le noter dans les points ouverts.
+- Les couleurs d'état de daisyUI (`success`, `warning`, `info`, `error`) sont des **fonds**, souvent clairs. Le token est une couleur de texte sur `surface` : la reprendre si elle passe AA (`check-contrast.mjs`), sinon l'assombrir dans la même teinte et mettre la couleur de daisyUI dans `<état>-soft`. Le noter dans les points ouverts.
 - `canvas`, `muted`, `line-strong` et la navigation n'existent pas chez daisyUI : les mesurer sur les captures.
 - `secondary`, `accent` et `neutral` n'ont pas de token : les garder seulement s'ils jouent un rôle visible, comme tokens propres au produit.
 - Déclarer daisyUI dans `sources/site.json` (`"daisyui"`, avec la version du site) : les maquettes emploient alors ses classes (`tailwind.md` §9 du skill `ui-specs`).

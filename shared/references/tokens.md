@@ -22,7 +22,7 @@ Dans le `<head>`, avec ces versions exactes (déjà présentes dans les template
 
 ## 2. Vocabulaire des tokens
 
-Toujours les mêmes noms, quelle que soit l'identité. Les maquettes n'utilisent **que** ces couleurs pour le produit : pas de `bg-blue-600` ni de `text-gray-500`. Si une couleur manque, on ajoute un token, on ne code pas une valeur en dur.
+Toujours les mêmes noms, quelle que soit l'identité. Les maquettes n'utilisent **que** ces couleurs pour le produit : pas de `bg-blue-600` ni de `text-gray-500`. Si une couleur manque, ajouter un token plutôt que de coder une valeur en dur.
 
 | Token | Classe | Rôle |
 |---|---|---|
