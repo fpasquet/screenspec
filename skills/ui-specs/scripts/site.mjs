@@ -10,6 +10,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, daisyuiVersion } from './daisyui.mjs';
+import { loadFrames, parseMdx, partsOf, renderMdx } from './mdx.mjs';
 
 // Libellés du découpage : par lots (produit à construire) ou par fonctionnalités (produit existant)
 export const GROUPINGS = {
@@ -88,10 +89,18 @@ export function compileSite(root, options = {}) {
   const lots = site.lots.map((name) => {
     const dir = join(root, 'sources', name);
     const lot = { name, ...JSON.parse(read(join(dir, 'lot.json'), '{}')) };
-    const files = readdirSync(dir).filter((f) => /^\d+-.*\.html$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
-    const headerFile = files.find((f) => /^0+-/.test(f));
+    const files = readdirSync(dir).filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
+    const headerFile = files.find((f) => /^0+-.*\.html$/.test(f));
     lot.header = headerFile ? withSource(read(join(dir, headerFile)).trim(), `${name}/${headerFile}`) : '';
     lot.sections = files.filter((f) => !/^0+-/.test(f)).map((f) => {
+      // État d'écran en MDX : texte dans la source, maquettes dans <id>/desktop.html et <id>/mobile.html (mdx.mjs)
+      if (f.endsWith('.mdx')) {
+        const doc = parseMdx(read(join(dir, f)), `${name}/${f}`);
+        if (f.replace(/^\d+-|\.mdx$/g, '') !== doc.data.id) throw new Error(`${name}/${f}: id "${doc.data.id}" differs from the file name (expected NNN-${doc.data.id}.mdx).`);
+        const frames = loadFrames(doc, dir, `${name}/${f}`);
+        const html = withSource(renderMdx(doc, frames), `${name}/${f}`);
+        return { file: f, id: doc.data.id, screen: doc.data.id.match(/^e\d+/)[0], html, mdx: partsOf(doc, frames) };
+      }
       // La source de chaque section est inscrite dans la page (data-source) : un retour de relecture la cite.
       const html = withSource(read(join(dir, f)).trim(), `${name}/${f}`);
       const id = html.match(/^<section\b[^>]*\bid="([^"]+)"/)?.[1] ?? f.replace(/^\d+-|\.html$/g, '');

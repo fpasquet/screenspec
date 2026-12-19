@@ -18,6 +18,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadFrames, MdxError, parseMdx, renderMdx } from './mdx.mjs';
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
@@ -75,16 +76,29 @@ function toFullScreen(frame, device) {
 }
 
 // ---------- Écrans ----------
+// Un état écrit en MDX (skill ui-specs) : la section qu'en tire le build des specs, maquettes comprises
+function fromMdx(lotDir, lotName, file) {
+  const where = `sources/${lotName}/${file}`;
+  try {
+    const doc = parseMdx(read(join(lotDir, file)), where);
+    return renderMdx(doc, loadFrames(doc, lotDir, where));
+  } catch (e) {
+    if (!(e instanceof MdxError)) throw e;
+    console.error(e.message);
+    process.exit(1);
+  }
+}
+
 const pages = [];
 mkdirSync(join(outDir, 'src', 'pages'), { recursive: true });
 for (const name of site.lots) {
   const lotDir = join(specsDir, 'sources', name);
   if (!existsSync(join(lotDir, 'lot.json'))) continue;
   const lot = JSON.parse(read(join(lotDir, 'lot.json')));
-  const files = readdirSync(lotDir).filter((f) => /^\d+-e\d.*\.html$/i.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+  const files = readdirSync(lotDir).filter((f) => /^\d+-e\d.*\.(?:html|mdx)$/i.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const screens = new Map();
   for (const f of files) {
-    const html = read(join(lotDir, f));
+    const html = f.endsWith('.mdx') ? fromMdx(lotDir, name, f) : read(join(lotDir, f));
     const id = html.match(/^\s*<section\b[^>]*\bid="([^"]+)"/)?.[1];
     if (!id) continue;
     const screen = id.match(/^e\d+/i)[0].toLowerCase();

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.1.0 · 19/12/2026
+
+- **États écrits en MDX** (skill `ui-specs` 1.1.0, essai) : `scaffold.mjs` lit `NNN-<id>.mdx` avec ses maquettes `<id>/desktop.html` et `<id>/mobile.html`, rendus par `scripts/mdx.mjs` (copie de `shared/`) comme dans le site des specs. Un écart au format arrête le scaffold avec le fichier et la ligne.
+- **`drift.mjs`** compte ces maquettes dans l'empreinte de leur écran : une maquette modifiée seule est signalée. L'empreinte d'un écran passé en MDX change une fois ; `--mark` le reprend.
+
 ## 1.0.2 · 19/12/2026
 
 - **`emplacement.md`** (copie de `shared/`) : le dossier `audit/` du skill `ui-audit` figure dans la structure d'un projet et dans le `.gitignore` (`specs/audit/site/`).

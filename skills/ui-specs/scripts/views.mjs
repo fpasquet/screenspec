@@ -13,6 +13,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { STATUSES, chip, relativeTo, statusBadge, statusDot, statusNote, stripTags, withStatus } from './site.mjs';
+import { mdxReasons, mdxTextDiff, wordOps } from './mdx.mjs';
 
 export const VIEW_DIRS = ['_changes', '_status'];
 
@@ -132,11 +133,30 @@ export function textDiff(before, after) {
   added.push(...b.slice(j));
   return { removed, added };
 }
-function textDiffBlock(before, after) {
-  const diff = textDiff(before, after);
-  if (!diff || (!diff.removed.length && !diff.added.length)) return '';
-  const items = [...diff.removed.map((t) => `<li class="text-doc-gap"><del>${escapeHtml(t)}</del></li>`), ...diff.added.map((t) => `<li class="text-doc-new">${escapeHtml(t)}</li>`)];
-  return `<details class="mb-4 max-w-[100ch] rounded-xl border border-doc-line bg-doc-card px-4 py-2 text-sm"${items.length <= 12 ? ' open' : ''}><summary class="cursor-pointer font-semibold">Textes modifiés · ${diff.removed.length} retiré${diff.removed.length > 1 ? 's' : ''}, ${diff.added.length} ajouté${diff.added.length > 1 ? 's' : ''}</summary><ul class="mt-2 space-y-1">${items.join('')}</ul></details>`;
+// Un texte modifié sur deux lignes, avant et après, avec les mots retirés et ajoutés surlignés
+function changedPair({ before, after }) {
+  const ops = wordOps(before, after);
+  const side = (keep, cls) =>
+    ops
+      .filter((o) => o.op === 'same' || o.op === keep)
+      .map((o, k, list) => {
+        // Un espace seul entre deux passages changés en fait partie : le passage se lit d'un tenant
+        const between = o.op === 'same' && !/\S/.test(o.text) && list[k - 1]?.op === keep && list[k + 1]?.op === keep;
+        return o.op === keep || between ? `<${keep} class="${cls}">${escapeHtml(o.text)}</${keep}>` : escapeHtml(o.text);
+      })
+      .join('')
+      .replace(new RegExp(`</${keep}><${keep} class="${cls}">`, 'g'), '');
+  return `<li class="text-doc-muted"><span aria-hidden="true" class="font-mono text-doc-gap">− </span>${side('del', 'rounded-sm bg-doc-gap/15 text-doc-gap')}</li><li class="text-doc-muted"><span aria-hidden="true" class="font-mono text-doc-new">+ </span>${side('ins', 'rounded-sm bg-doc-new/15 text-doc-new no-underline')}</li>`;
+}
+// Sections MDX des deux côtés : textes comparés champ par champ (titre, note, parcours, annotation), sans les maquettes
+function textDiffBlock(before, after, beforeParts, afterParts) {
+  const diff = beforeParts && afterParts ? mdxTextDiff(beforeParts, afterParts) : textDiff(before, after);
+  const changed = diff?.changed ?? [];
+  if (!diff || (!diff.removed.length && !diff.added.length && !changed.length)) return '';
+  const items = [...changed.map(changedPair), ...diff.removed.map((t) => `<li class="text-doc-gap"><del>${escapeHtml(t)}</del></li>`), ...diff.added.map((t) => `<li class="text-doc-new">${escapeHtml(t)}</li>`)];
+  const plural = (k, word) => `${k} ${word}${k > 1 ? 's' : ''}`;
+  const counts = [changed.length && plural(changed.length, 'modifié'), diff.removed.length && plural(diff.removed.length, 'retiré'), diff.added.length && plural(diff.added.length, 'ajouté')].filter(Boolean).join(', ');
+  return `<details class="mb-4 max-w-[100ch] rounded-xl border border-doc-line bg-doc-card px-4 py-2 text-sm"${items.length <= 12 ? ' open' : ''}><summary class="cursor-pointer font-semibold">Textes modifiés · ${counts}</summary><ul class="mt-2 space-y-1">${items.join('')}</ul></details>`;
 }
 const statusText = (st) => (st ? `${st.label}${st.note ? ` (${stripTags(st.note)})` : ''}` : '');
 
@@ -166,7 +186,7 @@ function stateMap(ctx) {
         const templates = ctx.usedTemplates(s.html, lot.allTemplates);
         map.set(s.id, {
           lot, page, section: s, title: h2Text(s.html) || s.id.toUpperCase(),
-          markup: normalize(s.html), templates: new Map(templates.map((t) => [t.id, normalize(t.html)])),
+          markup: normalize(s.html), parts: s.mdx ?? null, templates: new Map(templates.map((t) => [t.id, normalize(t.html)])),
           status: statusText(s.status),
         });
       }
@@ -193,7 +213,11 @@ export function diffSites(head, base) {
       continue;
     }
     const reasons = [];
-    if (h.markup !== b.markup) reasons.push('maquette ou texte');
+    // Deux versions MDX : ce qui a changé se nomme (texte, annotation, maquette desktop ou mobile)
+    if (h.markup !== b.markup) {
+      const named = h.parts && b.parts ? mdxReasons(b.parts, h.parts) : [];
+      reasons.push(...(named.length ? named : ['maquette ou texte']));
+    }
     const shared = [...new Set([...h.templates.keys(), ...b.templates.keys()])].filter((t) => h.templates.get(t) !== b.templates.get(t));
     if (shared.length) reasons.push(`composant partagé (${shared.map((t) => t.replace(/^tpl-/, '')).join(', ')})`);
     if (h.status !== b.status) reasons.push(`statut : ${b.status || '—'} → ${h.status || '—'}`);
@@ -284,7 +308,7 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
       const body = [
         viewNav(head, { home, homeLabel: label, pagePath: path, lot: g.lot, entries }),
         statusNote(g.page.status),
-        ...shown.map((c) => `${bar(c, 'after', path)}\n${c.base && c.head.markup !== c.base.markup ? textDiffBlock(c.base.section.html, c.head.section.html) : ''}${withStatus(head.rewriteLinks(c.head.section.html, `${g.lot.name}/${g.page.screen}.html`, path), c.head.section.status)}`),
+        ...shown.map((c) => `${bar(c, 'after', path)}\n${c.base && c.head.markup !== c.base.markup ? textDiffBlock(c.base.section.html, c.head.section.html, c.base.parts, c.head.parts) : ''}${withStatus(head.rewriteLinks(c.head.section.html, `${g.lot.name}/${g.page.screen}.html`, path), c.head.section.status)}`),
       ].filter(Boolean).join('\n\n');
       pages.set(path, head.renderPage({ title: `${g.page.screen.toUpperCase()} · changements · ${head.site.title}`, fonts: g.lot.fonts, lotStyle: g.lot.style, templates: head.usedTemplates(body, g.lot.allTemplates), body }));
     }
