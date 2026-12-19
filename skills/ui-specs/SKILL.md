@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.1.3"
+  version: "1.2.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -77,7 +77,7 @@ Les skills de screenspec rangent les livrables d'un projet dans un seul dossier,
 ├── sources/
 │   ├── site.json               titre, introduction, adresses de lecture (artifact, url du site), liste ordonnée des lots, dossier des images
 │   ├── shared/shells.html      coquilles <template id="tpl-shell-…"> communes à tous les lots
-│   └── <lot>/                  lot.json, 000-header.html, NNN-<id>.html (un état d'écran par fichier), templates.html
+│   └── <lot>/                  lot.json, 000-header.html, NNN-<id>.html (un état d'écran par fichier), templates.html ; ou .mdx (essai)
 └── site/                       construit par build.mjs, ne pas modifier à la main :
                                 index.html (accueil), <lot>/index.html (en-tête, règles, écrans, points ouverts,
                                 journal), <lot>/eN.html (une page par écran, tous ses états), propositions.html,
@@ -158,7 +158,7 @@ Puis, dans `sources/<lot>/` :
 - renseigner l'en-tête (`000-header.html`) : contexte, règles, parcours ;
 - écrire **un fichier par état d'écran** (`020-e4a.html`, `030-e4b.html`…) en remplaçant les écrans d'exemple. Les sections `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal, annexe) vont sur l'index du lot.
 
-Un état peut aussi être écrit en MDX (essai) : `NNN-<id>.mdx` porte le texte, `<id>/desktop.html` et `<id>/mobile.html` les maquettes (format dans l'en-tête de `scripts/mdx.mjs`). Modifier un tel état dans ce format. Un nouvel état s'écrit en HTML tant que l'essai n'est pas conclu ; ses maquettes peuvent partir de celles d'un état MDX.
+Un état peut aussi être écrit en MDX (essai) : `NNN-<id>.mdx` porte le texte, `<id>/desktop.html` et `<id>/mobile.html` les maquettes. L'en-tête et les sections d'index aussi : `000-header.mdx`, `NNN-regles.mdx`, `NNN-ouverts.mdx`, `NNN-journal.mdx` ; l'annexe d'identité reste en HTML. Le format est décrit dans l'en-tête de `scripts/mdx.mjs`. Modifier une source MDX dans ce format. Une nouvelle source s'écrit en HTML tant que l'essai n'est pas conclu ; les maquettes d'un nouvel état peuvent partir de celles d'un état MDX.
 
 Un lot peut n'avoir aucun écran : une revue des points ouverts ou une liste de décisions à prendre, composée uniquement de sections (tableaux à annoter avec « Retours »), avec `"summary"` dans `lot.json` pour sa carte sur l'accueil.
 

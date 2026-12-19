@@ -37,6 +37,9 @@
  *     plusieurs groupes sont signalés : "open" les garde ensemble ;
  *   - journal : chaque groupe reprend les entrées de ses lots d'origine, plus une entrée « Maintenance » datée ;
  *   - identité, <template> (propres aux lots) et style.css : repris des lots d'origine ;
+ *   - sources MDX (mdx.mjs) : un état garde sa source et ses maquettes. L'en-tête, les règles, les points ouverts et le
+ *     journal sont lus tels que le build les rend, et réécrits en MDX quand un lot d'origine les avait en MDX ; s'ils
+ *     ne rentrent plus dans le format (texte libre venu d'un lot en HTML…), ils restent en HTML, et c'est signalé ;
  *   - lot.json : libellé, titre, polices, écrans et statuts (écran et états) ;
  *   - liens : « ancien.html#e12 » devient « #e12 », « ancien.html#ouverts » vise l'héritier ; dans sources/shared/
  *     et dans site.json (« ancien/index.html », « ancien/e3.html ») aussi.
@@ -44,7 +47,8 @@
  * Faire d'abord un commit du projet : les dossiers des anciens lots sont remplacés.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync, renameSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
+import { htmlToMdx, MdxError, parseMdx, renderMdx } from './mdx.mjs';
 
 const args = process.argv.slice(2);
 const root = args[0] && !args[0].startsWith('--') && resolve(args[0]);
@@ -55,6 +59,17 @@ if (!root || !existsSync(join(root, 'sources', 'site.json'))) {
 const sourcesDir = join(root, 'sources');
 const planFile = join(root, 'regroup.json');
 const read = (path) => readFileSync(path, 'utf8');
+// Section d'un lot : une source MDX (en-tête, règles, points ouverts, journal) est lue telle que le build la rend
+function readSection(dir, file) {
+  if (!file.endsWith('.mdx')) return read(join(dir, file));
+  try {
+    return renderMdx(parseMdx(read(join(dir, file)), `${basename(dir)}/${file}`));
+  } catch (e) {
+    if (!(e instanceof MdxError)) throw e;
+    console.error(`${e.message} (fix the source, then regroup again)`);
+    process.exit(1);
+  }
+}
 const site = JSON.parse(read(join(sourcesDir, 'site.json')));
 const product = site.title ?? 'Produit';
 const screenOf = (id) => id.match(/^e\d+/i)?.[0].toLowerCase() ?? null;
@@ -168,7 +183,7 @@ const rulesOf = new Map();
 for (const lot of oldLots) {
   const file = fileOf(lot, 'regles');
   if (!file) continue;
-  const html = tagRules(read(join(lot.dir, file)), lot.name);
+  const html = tagRules(readSection(lot.dir, file), lot.name);
   const list = childrenOf(html, 'ol', 'li') ?? childrenOf(html, 'ul', 'li');
   if (!list) continue;
   rulesOf.set(lot, { html, list, items: list.items.map((li) => ({ id: li.match(/\bdata-rf="([^"]+)"/)?.[1], html: li })) });
@@ -425,7 +440,7 @@ const LOT_WORDING = /\b(?:ce|du|des|un|au|aux|le|les|plusieurs|chaque|autres?) l
 function openPointsOf(lot) {
   const file = fileOf(lot, 'ouverts');
   if (!file) return null;
-  const html = read(join(lot.dir, file));
+  const html = readSection(lot.dir, file);
   const open = html.search(/<section\b/i);
   if (open < 0) return null;
   const section = outerElement(html, open);
@@ -463,6 +478,7 @@ for (const [lot, op] of openPoints) {
 
 // ---------- Construction des groupes ----------
 const output = new Map(); // groupe → Map(fichier → contenu)
+const mdxKinds = new Map(); // groupe → genres de section qu'un de ses lots d'origine écrit en MDX
 const report = [];
 for (const g of groups) {
   const files = new Map();
@@ -483,7 +499,7 @@ for (const g of groups) {
   const headerLot = heirLots.find((l) => fileOf(l, 'header'));
   let header;
   if (headerLot) {
-    header = read(join(headerLot.dir, fileOf(headerLot, 'header')))
+    header = readSection(headerLot.dir, fileOf(headerLot, 'header'))
       .replace(/(<p\b[^>]*\buppercase\b[^>]*>)[\s\S]*?(<\/p>)/, `$1${eyebrow}$2`)
       .replace(/(<h1\b[^>]*>)[\s\S]*?(<\/h1>)/, `$1${g.label}$2`)
       .replace(/(<div\b[^>]*\bflex-wrap gap-2\b[^>]*>)/, `$1${chip}`);
@@ -495,9 +511,9 @@ for (const g of groups) {
     header = fromLot(headerLot, header, g, `${g.name}/000-header.html`);
   } else {
     const intro = g.intro ?? (g.screens.length ? `Écrans ${g.screens.map((s) => s.toUpperCase()).join(', ')}.` : '');
-    if (!g.intro && g.screens.length) warnings.push(`${g.name}: no header to take over, write its introduction and journeys ("intro" in the plan, or 000-header.html)`);
+    if (!g.intro && g.screens.length) warnings.push(`${g.name}: no header to take over, write its introduction and journeys ("intro" in the plan, or its 000-header source)`);
     // Pastille de l'identité, reprise de l'en-tête d'un lot d'origine quand l'annexe suit
-    const identityChip = identityLot && origins.map((l) => fileOf(l, 'header') && read(join(l.dir, fileOf(l, 'header')))).filter(Boolean).map((h) => h.match(/<span\b[^>]*>(?:(?!<\/span>)[\s\S])*?href="#identite"[\s\S]*?<\/span>/)?.[0]).find(Boolean);
+    const identityChip = identityLot && origins.map((l) => fileOf(l, 'header') && readSection(l.dir, fileOf(l, 'header'))).filter(Boolean).map((h) => h.match(/<span\b[^>]*>(?:(?!<\/span>)[\s\S])*?href="#identite"[\s\S]*?<\/span>/)?.[0]).find(Boolean);
     header = `<header>
   <p class="font-mono text-xs font-medium tracking-wider text-doc-accent uppercase">${eyebrow}</p>
   <h1 class="mt-1 text-3xl font-semibold tracking-tight text-balance">${g.label}</h1>
@@ -617,7 +633,7 @@ for (const g of groups) {
 
   // Journal : entrées des lots d'origine, plus une entrée « Maintenance » qui dit d'où viennent les écrans. Les renvois
   // aux règles n'y sont pas réécrits : une entrée dit ce qui était vrai à sa date.
-  const journals = origins.map((l) => fileOf(l, 'journal') && read(join(l.dir, fileOf(l, 'journal')))).filter(Boolean);
+  const journals = origins.map((l) => fileOf(l, 'journal') && readSection(l.dir, fileOf(l, 'journal'))).filter(Boolean);
   const entry = `<li class="rounded-xl border border-doc-line bg-doc-card px-4 py-3"><b class="font-semibold">Maintenance</b> <span class="text-doc-muted">· ${date}</span><p class="mt-1 text-doc-muted">Écrans regroupés ${grouping === 'features' ? 'par fonctionnalité' : 'dans de nouveaux lots'}${fromText ? ` : ${fromText}` : ''}. Identifiants des écrans, des états et des règles inchangés.</p></li>`;
   const journalLists = journals.map((html) => ({ html, list: childrenOf(html, 'ol', 'li') })).filter((j) => j.list);
   if (journalLists.length) {
@@ -666,6 +682,7 @@ for (const g of groups) {
   };
   files.set('lot.json', JSON.stringify(lotJson, null, 2) + '\n');
   output.set(g, files);
+  mdxKinds.set(g, new Set(origins.flatMap((l) => l.files.filter((f) => f.endsWith('.mdx')).map(kindOf))));
   const ruleLots = [...new Set(groupRules.map((r) => r.lot.name))];
   report.push(`${g.name} (${g.label}): ${g.screens.length} screens${g.screens.length ? ` ${g.screens.map((s) => s.toUpperCase()).join(', ')}` : ''}; from ${origins.map((l) => l.name).join(', ') || '—'}; ${groupRules.length} rules${ruleLots.length ? ` of ${ruleLots.join(', ')}` : ''}; ${openCount} open points; ${others.length} other sections${refsRewritten.get(g) ? `; ${refsRewritten.get(g)} rule references rewritten` : ''}`);
 }
@@ -681,11 +698,26 @@ const countOpen = (html) => {
     return n + (body ? body.items.length : 1);
   }, 0);
 };
-const openBefore = oldLots.filter((l) => heirOf.has(l.name) && fileOf(l, 'ouverts')).reduce((n, l) => n + countOpen(read(join(l.dir, fileOf(l, 'ouverts')))), 0);
+const openBefore = oldLots.filter((l) => heirOf.has(l.name) && fileOf(l, 'ouverts')).reduce((n, l) => n + countOpen(readSection(l.dir, fileOf(l, 'ouverts'))), 0);
 const openAfter = [...output.values()].reduce((n, files) => n + (files.has('900-ouverts.html') ? countOpen(files.get('900-ouverts.html')) : 0), 0);
 if (rulesBefore !== rulesAfter || openBefore !== openAfter) {
   console.error(`Nothing written: ${rulesBefore} rules and ${openBefore} open points before, ${rulesAfter} and ${openAfter} after.`);
   process.exit(1);
+}
+
+// En-tête et sections d'index réécrits en MDX quand un lot d'origine les avait dans ce format, s'ils y rentrent encore
+for (const [g, files] of output) {
+  for (const [file, kind] of [['000-header.html', 'header'], ['010-regles.html', 'regles'], ['900-ouverts.html', 'ouverts'], ['910-journal.html', 'journal']]) {
+    if (!files.has(file) || !mdxKinds.get(g).has(kind)) continue;
+    const name = file.replace(/\.html$/, '.mdx');
+    const mdx = htmlToMdx(files.get(file), `${g.name}/${name}`);
+    if (!mdx) {
+      warnings.push(`${g.name}/${file}: written in HTML, its content no longer fits the MDX format (text or markup from a lot in HTML); rewrite it in ${name} if you can`);
+      continue;
+    }
+    files.delete(file);
+    files.set(name, mdx);
+  }
 }
 
 // ---------- Rapport ou application ----------

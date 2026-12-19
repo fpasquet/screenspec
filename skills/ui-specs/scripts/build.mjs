@@ -37,8 +37,9 @@
  *   ui/sources/<lot>/NNN-*.html     000-header.html, une section par fichier (ordre numérique) :
  *                                   les sections eN… vont sur la page de l'écran N, les autres
  *                                   (règles, points ouverts, journal, identité) sur l'index du lot
- *   ui/sources/<lot>/NNN-<id>.mdx   (essai) un état d'écran en MDX restreint : texte dans le .mdx, maquettes dans
- *                                   <id>/desktop.html et <id>/mobile.html (format : en-tête de mdx.mjs)
+ *   ui/sources/<lot>/NNN-*.mdx      (essai) la même chose en MDX restreint (format : en-tête de mdx.mjs) : un état
+ *                                   d'écran NNN-<id>.mdx, ses maquettes dans <id>/desktop.html et <id>/mobile.html ;
+ *                                   000-header.mdx ; NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx
  *   ui/sources/<lot>/templates.html (facultatif) <template> propres au lot (même id = remplace le partagé)
  *
  * Images (logos, illustrations, photos du produit) : les sources les citent par « assets/<chemin> »

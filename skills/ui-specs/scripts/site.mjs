@@ -90,13 +90,21 @@ export function compileSite(root, options = {}) {
     const dir = join(root, 'sources', name);
     const lot = { name, ...JSON.parse(read(join(dir, 'lot.json'), '{}')) };
     const files = readdirSync(dir).filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
-    const headerFile = files.find((f) => /^0+-.*\.html$/.test(f));
-    lot.header = headerFile ? withSource(read(join(dir, headerFile)).trim(), `${name}/${headerFile}`) : '';
+    // En-tête : 000-header.html ou 000-header.mdx (mdx.mjs)
+    const headerFile = files.find((f) => /^0+-/.test(f));
+    lot.header = '';
+    if (headerFile?.endsWith('.mdx')) {
+      const doc = parseMdx(read(join(dir, headerFile)), `${name}/${headerFile}`);
+      lot.header = withSource(renderMdx(doc), `${name}/${headerFile}`);
+      lot.headerMdx = partsOf(doc);
+    } else if (headerFile) lot.header = withSource(read(join(dir, headerFile)).trim(), `${name}/${headerFile}`);
     let stateSeen = false;
     lot.sections = files.filter((f) => !/^0+-/.test(f)).map((f) => {
-      // État d'écran en MDX : texte dans la source, maquettes dans <id>/desktop.html et <id>/mobile.html (mdx.mjs)
+      // Source MDX (mdx.mjs) : section d'index (règles, points ouverts, journal), dont l'ancre est le genre, ou état
+      // d'écran, texte dans la source et maquettes dans <id>/desktop.html et <id>/mobile.html
       if (f.endsWith('.mdx')) {
         const doc = parseMdx(read(join(dir, f)), `${name}/${f}`);
+        if (doc.kind !== 'state') return { file: f, id: doc.kind, screen: null, html: withSource(renderMdx(doc), `${name}/${f}`), mdx: partsOf(doc) };
         if (f.replace(/^\d+-|\.mdx$/g, '') !== doc.data.id) throw new Error(`${name}/${f}: id "${doc.data.id}" differs from the file name (expected NNN-${doc.data.id}.mdx).`);
         const frames = loadFrames(doc, dir, `${name}/${f}`);
         let section = renderMdx(doc, frames);
