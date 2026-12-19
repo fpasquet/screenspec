@@ -11,7 +11,7 @@ Ces skills reprennent `specs-ui` (3.15.0) et `prototype-ui` (2.7.0) de [`fpasque
 | Skill | Rôle | État |
 |---|---|---|
 | [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; ou l'identité d'un site existant | 1.0.2 |
-| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind : écrans desktop et mobile annotés, parcours, règles, points ouverts, publiées comme un site | 1.0.2 |
+| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind : écrans desktop et mobile annotés, parcours, règles, points ouverts, publiées comme un site | 1.1.0 |
 | [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 1.0.2 |
 | [`ui-audit`](skills/ui-audit/README.md) | Audit UX et accessibilité d'une interface existante : contrôles automatiques en desktop et mobile, captures, grille de qualité, rapport priorisé | 0.1.0 |
 

@@ -5,6 +5,7 @@
     "scripts/check-contrast.mjs": ["ui-directions", "ui-specs"],
     "scripts/daisyui.mjs": ["ui-prototype", "ui-specs"],
     "scripts/extract-identity.mjs": ["ui-audit", "ui-directions"],
+    "scripts/mdx.mjs": ["ui-specs"],
     "scripts/pack.mjs": ["ui-directions", "ui-prototype", "ui-specs"],
     "scripts/prepare-publish.mjs": ["ui-directions", "ui-specs"],
     "references/claude-ai.md": ["ui-directions", "ui-prototype", "ui-specs"],

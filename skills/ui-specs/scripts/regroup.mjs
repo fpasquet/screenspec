@@ -44,7 +44,7 @@
  * Le projet doit être commité avant : les dossiers des anciens lots sont remplacés.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync, renameSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 const args = process.argv.slice(2);
 const root = args[0] && !args[0].startsWith('--') && resolve(args[0]);
@@ -153,7 +153,7 @@ const oldLots = (site.lots ?? [])
   .map((name) => {
     const dir = join(sourcesDir, name);
     const json = JSON.parse(read(join(dir, 'lot.json')));
-    const files = readdirSync(dir).filter((f) => /^\d+-.*\.html$/.test(f)).sort((a, b) => prefixOf(a) - prefixOf(b));
+    const files = readdirSync(dir).filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f)).sort((a, b) => prefixOf(a) - prefixOf(b));
     const screenFiles = files.filter((f) => /^\d+-e\d+/i.test(f));
     const screens = [...new Set([...Object.keys(json.screens ?? {}).map((s) => s.toLowerCase()), ...screenFiles.map((f) => screenOf(f.replace(/^\d+-/, '')))])];
     return { name, dir, json, files, screenFiles, screens, label: json.label ?? name };
@@ -403,6 +403,9 @@ function rewriteRuleRefs(html, lot, g, where) {
 }
 // Contenu venu d'un ancien lot, placé dans le groupe g
 const fromLot = (lot, html, g, where) => rewriteRuleRefs(rewriteLinks(html), lot, g, where);
+// Source MDX : liens Markdown « [E3](ancien.html#e3b) » réécrits comme les href, puis les renvois aux règles
+const rewriteMdLinks = (text) => text.replace(/\]\(([\w-]+\.html(?:#[\w-]+)?)\)/g, (link, target) => `](${rewriteLinks(`href="${target}"`).slice(6, -1)})`);
+const fromLotMdx = (lot, text, g, where) => rewriteRuleRefs(rewriteMdLinks(text), lot, g, where);
 
 const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
 const MONTHS = ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'];
@@ -548,9 +551,15 @@ for (const g of groups) {
   const step = Math.max(1, Math.min(10, Math.floor(850 / Math.max(1, screenFiles.length))));
   screenFiles.forEach((sf, i) => {
     const name = `${String(20 + i * step).padStart(3, '0')}-${sf.file.replace(/^\d+-/, '')}`;
-    const html = fromLot(sf.lot, read(join(sf.lot.dir, sf.file)), g, `${g.name}/${name}`);
+    const mdx = sf.file.endsWith('.mdx');
+    const html = (mdx ? fromLotMdx : fromLot)(sf.lot, read(join(sf.lot.dir, sf.file)), g, `${g.name}/${name}`);
     if (grouping === 'features' && LOT_WORDING.test(textOf(html))) warnings.push(`${g.name}/${name}: its text still speaks of a lot (« lot 5 »…), reword it`);
     files.set(name, html);
+    // Source MDX : ses maquettes (<id>/desktop.html, <id>/mobile.html) suivent l'état, liens réécrits
+    const id = sf.file.replace(/^\d+-|\.mdx$/g, '');
+    if (mdx && existsSync(join(sf.lot.dir, id))) {
+      for (const f of readdirSync(join(sf.lot.dir, id)).sort()) files.set(`${id}/${f}`, fromLot(sf.lot, read(join(sf.lot.dir, id, f)), g, `${g.name}/${id}/${f}`));
+    }
   });
   others.filter((o) => !o.before).forEach((o, i) => {
     const name = `${String(880 + i).padStart(3, '0')}-${o.file.replace(/^\d+-/, '')}`;
@@ -705,7 +714,10 @@ const staging = join(sourcesDir, '.regroup');
 rmSync(staging, { recursive: true, force: true });
 for (const [g, files] of output) {
   mkdirSync(join(staging, g.name), { recursive: true });
-  for (const [file, content] of files) writeFileSync(join(staging, g.name, file), content);
+  for (const [file, content] of files) {
+    mkdirSync(dirname(join(staging, g.name, file)), { recursive: true });
+    writeFileSync(join(staging, g.name, file), content);
+  }
 }
 for (const lot of oldLots) if (!kept.includes(lot)) rmSync(lot.dir, { recursive: true, force: true });
 for (const g of groups) renameSync(join(staging, g.name), join(sourcesDir, g.name));

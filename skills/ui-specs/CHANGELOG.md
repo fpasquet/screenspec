@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.1.0 · 19/12/2026
+
+- **Sources MDX (essai)** : un état d'écran peut s'écrire `NNN-<id>.mdx` (frontmatter, note, `<Frame src="…" />`, liste « Annotations ») avec ses maquettes à part dans `<id>/desktop.html` et `<id>/mobile.html`. Le build rend la même section qu'une source HTML : passer un état d'un format à l'autre ne change rien au site, sinon `data-source`. Le format est un sous-ensemble strict, lu sans dépendance par `scripts/mdx.mjs` (copie de `shared/`) ; un écart (composant inconnu, clé inconnue, annotation hors d'ordre, pastille sans annotation, cadre mal nommé) arrête le build avec le fichier et la ligne.
+- **`--changes`** nomme ce qui change dans un état MDX (« annotation 3 · maquette mobile », « titre », « parcours ») au lieu de « maquette ou texte ». Les textes se comparent par champ : un texte retouché s'affiche avant et après, mots retirés et ajoutés surlignés, même quand une annotation insérée plus haut l'a renuméroté.
+- **`regroup.mjs`** déplace aussi les sources MDX et les dossiers de leurs maquettes.
+- Dans l'exemple Orbe, E2 passe en MDX ; les autres états restent en HTML.
+
 ## 1.0.2 · 19/12/2026
 
 - **`emplacement.md`** (copie de `shared/`) : le dossier `audit/` du skill `ui-audit` figure dans la structure d'un projet et dans le `.gitignore` (`specs/audit/site/`).
