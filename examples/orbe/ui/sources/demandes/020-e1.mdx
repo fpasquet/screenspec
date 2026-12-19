@@ -1,0 +1,22 @@
+---
+id: e1
+title: Liste des demandes
+badge: Nouveau
+from: "l'entrée « Demandes » de la navigation"
+next: "[E2 · Détail](#e2) au clic sur une ligne"
+---
+
+Point d'entrée de l'équipe. Les onglets donnent le volume par statut, la liste s'ouvre par défaut sur « À traiter » pour que personne ne commence par une demande déjà prise.
+
+<Frame src="e1/desktop.html" />
+
+<Frame src="e1/mobile.html" />
+
+## Annotations
+
+1. Un onglet par statut, avec le nombre de demandes. « Résolues » n'affiche pas de compteur : le chiffre grossit sans fin et n'aide pas à prioriser. Sur mobile, les onglets deviennent des puces défilantes.
+2. Couleur du statut : à traiter en orange, en cours en bleu, en attente client en gris, résolue en vert. Le texte du statut reste toujours affiché, la couleur seule ne porte pas l'information.
+3. Toute la ligne (ou toute la carte sur mobile) est cliquable et ouvre [E2](#e2). Tri par défaut : priorité, puis ancienneté.
+4. « Nouvelle demande » sert à saisir une demande reçue par téléphone. **Hors périmètre de cette itération** : le formulaire sera spécifié dans une itération suivante.
+
+**Mobile** : pas de filtres avancés en V1. Le bouton flottant remplace « Nouvelle demande ».
