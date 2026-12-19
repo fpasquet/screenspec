@@ -14,7 +14,7 @@ Ce plan déplace la conception d'interface de `fpasquet/skills` vers un dépôt 
 | Identifiants techniques | **Gardés tels quels** : `<meta name="specs-ui-template">`, `<meta name="specs-ui-site">`, clé `specs-ui:retours:<site>` du navigateur. Les renommer ferait perdre les retours déjà saisis par les personnes qui relisent |
 | Versions | Chaque skill repart en `1.0.0`. Son CHANGELOG renvoie à l'historique de `fpasquet/skills` |
 | Code partagé | `shared/` est la seule source. `scripts/sync-shared.mjs` le recopie dans chaque skill, et la CI refuse une copie qui diverge (`npx skills add` ne copie que le dossier d'un skill) |
-| Documentation | Fumadocs (Next.js, export statique) dans `docs/`, publiée sur GitHub Pages ; en français seul (interface traduite, recherche statique) ; `llms.txt` |
+| Documentation | Fumadocs (Next.js, export statique) dans `docs/`, publiée sur Cloudflare Pages (d'abord prévue sur GitHub Pages) ; en français seul (interface traduite, recherche statique) ; `llms.txt` |
 | Licence | MIT (`fpasquet/skills` n'en a pas) |
 
 ## 2. Arborescence cible
@@ -278,7 +278,7 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 - **Pages en plus** : `equipe/emplacement.mdx` (où vivent les specs), à laquelle renvoient les autres pages d'équipe. `chaine/` décrit `requirements-doc` et `design-system` depuis le format qu'ils lisent, sans dupliquer leur documentation.
 - **Galerie** : propositions, accueil des specs, E1, vue « À développer et écarts » et accueil du prototype, intégrés en `iframe`. La vue des changements n'y est pas : elle demande une branche à comparer.
 - **README** : l'installation détaillée (versions épinglées, CI, chat claude.ai) part dans la documentation ; le README garde les commandes et un lien.
-- **Déploiement** : `actions/upload-pages-artifact` et `actions/deploy-pages` sont référencées par leur tag `v4`, pas par un commit comme les autres actions. GitHub Pages doit être activé (Settings → Pages → Source : GitHub Actions) avant le premier déploiement.
+- **Déploiement** : d'abord sur GitHub Pages, sous `/screenspec`. Il passe ensuite sur Cloudflare Pages (projet `screenspec`, à la racine de `screenspec.pages.dev`) : le job « Build docs » construit le site, « Deploy docs » le publie avec wrangler, dont la version est épinglée dans le workflow. Deux secrets, `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` ; sans eux, le déploiement s'arrête sur un avertissement. Le projet Pages se crée au premier passage.
 
 ### Phase 5 : écarts avec ce plan
 
