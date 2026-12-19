@@ -9,6 +9,8 @@ Le cahier des charges n'est pas dans screenspec : le skill [`requirements-doc`](
 npx skills add fpasquet/skills --skill requirements-doc
 ```
 
+Il lit les projets de screenspec depuis sa version 3.0.0 ; les versions 2.x renvoient encore à `specs-ui`.
+
 ## Ce qu'il lit
 
 Le [format des projets](/docs/reference/format-projet), qui est un contrat :
@@ -25,6 +27,10 @@ Dans `<projet>/requirements/`, à côté de `ui/` et `prototype/` : un cahier de
 - **Sur une branche**, `build.mjs --changes` dit ce qui a changé, identifiant par identifiant : la PR de specs se relit avec la vue des changements des specs et celle du cahier des charges. `stage.mjs` de `ui-specs` l'ajoute au site statique.
 - **Les tests du code citent les critères** (`CA-DEMA-03`), et la CI de l'application mesure leur couverture.
 - **Depuis un dépôt de specs**, l'application reçoit un **export** (`docs/requirements/`) : règles et critères par groupe, exigences non fonctionnelles, architecture et stack, sans chiffrage. Dans l'application, le code lit le cahier des charges sur place.
+
+## Réflexions, dossiers et calculateurs
+
+`requirements-doc` tient aussi trois livrables facultatifs, à côté du cahier des charges : une **réflexion** (`<projet>/reflexions/`, en Markdown) analyse une question ouverte avant de la trancher, un **dossier** (`<projet>/dossiers/`) explique un sujet technique lu dans le code, un **calculateur** (`<projet>/calculateurs/`) chiffre un coût ou un dimensionnement. Sur un site statique, `stage.mjs` de `ui-specs` publie les dossiers et les calculateurs avec un bandeau commun et les range sur l'accueil.
 
 ## Quand les specs changent
 
