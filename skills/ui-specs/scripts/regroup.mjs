@@ -41,7 +41,7 @@
  *   - liens : « ancien.html#e12 » devient « #e12 », « ancien.html#ouverts » vise l'héritier ; dans sources/shared/
  *     et dans site.json (« ancien/index.html », « ancien/e3.html ») aussi.
  * Un lot sans écran que le plan ne cite pas reste tel quel. site.json reçoit le nouvel ordre et "grouping".
- * Le projet doit être commité avant : les dossiers des anciens lots sont remplacés.
+ * Faire d'abord un commit du projet : les dossiers des anciens lots sont remplacés.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync, renameSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

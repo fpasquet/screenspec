@@ -12,7 +12,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.0.2"
+  version: "1.0.3"
 ---
 
 # Directions d'interface : disposition + thème
@@ -34,11 +34,11 @@ Documents, libellés, annotations et échanges sont en français. Le code (scrip
 
 Une page de propositions pèse vite 100 Ko : trois dispositions en desktop et mobile, trois thèmes. Ne relire que ce qui sert.
 
-1. **`<projet>/ui/CONTEXTE.md` est la mémoire du projet.** En reprise, le lire en premier et s'en contenter tant que possible. Le créer depuis `templates/contexte.md` à l'étape 0 s'il n'existe pas, le mettre à jour à la fin de chaque étape (« Identité et disposition », « Décisions »), et le garder sous 200 lignes : le skill `ui-specs` le reprend tel quel.
+1. **`<projet>/ui/CONTEXTE.md` est la mémoire du projet.** En reprise, le lire en premier et s'en contenter autant que possible. Le créer depuis `templates/contexte.md` à l'étape 0 s'il n'existe pas, le mettre à jour à la fin de chaque étape (« Identité et disposition », « Décisions »), et le garder sous 200 lignes : le skill `ui-specs` le reprend tel quel.
 2. **Modifier `propositions.html` par morceaux.** Chercher le bloc à changer (`data-product-theme`, `tpl-desktop-b`, section « À valider ») plutôt que relire tout le fichier.
-3. **Relire ses captures en commençant par le moins cher** : d'abord les alertes de `capture.mjs`, puis les vignettes (`--thumbnails`, quelques centaines de tokens pour les trois dispositions), puis deux ou trois combinaisons (`--themes`). Un cadre seul seulement en cas de doute.
+3. **Relire ses captures en commençant par le moins cher** : d'abord les alertes de `capture.mjs`, puis les vignettes (`--thumbnails`, quelques centaines de tokens pour les trois dispositions), puis deux ou trois combinaisons (`--themes`). Ne capturer un cadre isolé qu'en cas de doute.
 4. **Lire le rapport d'extraction avant les captures** (étape 1B) : il donne les valeurs exactes ; les captures servent à leur attribuer un rôle.
-5. **Déléguer sobrement.** Les propositions se conçoivent et se jugent par le modèle principal. Un sous-agent peut lancer les scripts ou reporter des retouches signalées ; il reçoit le chemin de `CONTEXTE.md` et sa tâche, pas un résumé du projet.
+5. **Déléguer sobrement.** C'est le modèle principal qui conçoit et juge les propositions. Un sous-agent peut lancer les scripts ou reporter des retouches signalées ; il reçoit le chemin de `CONTEXTE.md` et sa tâche, pas un résumé du projet.
 6. **Publier seulement ce qui a changé** : un retour se traite dans le même fichier et le même artifact, jamais dans une nouvelle page.
 
 | Tâche | À lire |
@@ -62,7 +62,7 @@ Les skills de screenspec rangent les livrables d'un projet dans un seul dossier,
 └── captures/            (étape 1B) captures du site existant, à côté du rapport d'extraction
 ```
 
-Les captures de vérification vont dans un dossier temporaire (le scratchpad de la session s'il existe), jamais dans le projet. Dans le dépôt, on commite `CONTEXTE.md`, `tokens.css`, `propositions.html` et `captures/`.
+Les captures de vérification vont dans un dossier temporaire (le scratchpad de la session s'il existe), jamais dans le projet. Dans le dépôt, versionner `CONTEXTE.md`, `tokens.css`, `propositions.html` et `captures/`.
 
 ## Ressources du skill
 
@@ -79,18 +79,18 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `scripts/bundle.mjs` | Version autonome en un seul fichier HTML, sans réseau |
 | `scripts/pack.mjs` | Archive le dossier du projet en `.zip` et la restaure (`--extract`), pour reprendre d'une conversation à l'autre |
 
-Le template contient un produit fictif (« Orbe », demandes clients) qui montre le niveau de finition attendu : en remplacer tout le contenu. Certains fichiers sont partagés avec d'autres skills de screenspec et portent en tête « Copie de shared/… » : ils ne se modifient pas ici.
+Le template contient un produit fictif (« Orbe », demandes clients) qui montre le niveau de finition attendu : en remplacer tout le contenu. Certains fichiers sont partagés avec d'autres skills de screenspec et portent en tête « Copie de shared/… » : ne pas les modifier ici.
 
-**Où poser les questions.** Une question ne doit jamais exister seulement dans la conversation. Les choix fermés passent par l'outil de questions interactives s'il existe (AskUserQuestion), avec une option recommandée. Tout ce qui attend une réponse est aussi reporté dans la section « À valider » de `propositions.html` et dans `CONTEXTE.md`. Le message annonce ce qui est attendu.
+**Où poser les questions.** Une question ne doit jamais exister seulement dans la conversation. Les choix fermés passent par l'outil de questions interactives s'il existe (AskUserQuestion), avec une option recommandée. Tout ce qui attend une réponse est aussi reporté dans la section « À valider » de `propositions.html` et dans `CONTEXTE.md`. Le message indique ce qui est attendu.
 
 ## Étape 0 · Cadrer
 
-1. **Où ?** Le projet vit dans `<projet>/` : `specs/` dans l'application, ou un dossier d'un dépôt de specs. Un nouveau projet : demander, s'ils ne sont pas connus, l'emplacement et la publication (questions et options recommandées dans `emplacement.md` §1 et `publication.md` §1). Créer `<projet>/ui/CONTEXTE.md` depuis `templates/contexte.md` et y noter les réponses.
-2. **Reprise ?** Si `<projet>/ui/propositions.html` ou `tokens.css` existe, lire `CONTEXTE.md` et reprendre à l'étape utile. Une décision déjà prise ne se rejoue pas sans demande explicite.
+1. **Où ?** Le projet vit dans `<projet>/` : `specs/` dans l'application, ou un dossier d'un dépôt de specs. Pour un nouveau projet, demander l'emplacement et la publication s'ils ne sont pas connus (questions et options recommandées dans `emplacement.md` §1 et `publication.md` §1). Créer `<projet>/ui/CONTEXTE.md` depuis `templates/contexte.md` et y noter les réponses.
+2. **Reprise ?** Si `<projet>/ui/propositions.html` ou `tokens.css` existe, lire `CONTEXTE.md` et reprendre à l'étape utile. Ne pas revenir sur une décision déjà prise sans demande explicite.
 3. **Quel chemin ?**
    - **interface à inventer** → étape 1A ;
    - **produit existant** (site, application, back-office de la personne ou de son organisation) → étape 1B ;
-   - **charte, design system ou tokens fournis** → pas de propositions : écrire `tokens.css` depuis `templates/tokens.css` avec les valeurs fournies et leur origine, vérifier les contrastes, puis passer à `ui-specs`. Seule la disposition peut encore se proposer (étape 1A, thème fixe).
+   - **charte, design system ou tokens fournis** → pas de propositions : écrire `tokens.css` depuis `templates/tokens.css` avec les valeurs fournies et leur origine, vérifier les contrastes, puis passer à `ui-specs`. Seule la disposition peut encore faire l'objet de propositions (étape 1A, thème fixe).
 4. **Ce qu'il faut savoir** : utilisateurs et usages, contraintes imposées (marque, logo, police, accessibilité, mode sombre), ton recherché, densité (`propositions.md` §1). Pour une reprise : pages concernées, moyen d'accès (code, URL, captures), ce qui ne doit pas changer (`identite-existante.md` §1).
 
 S'il manque des informations, les demander **toutes dans un seul message**. Si le brief suffit, ne rien demander : écrire les hypothèses et produire. Sans nom de produit, en choisir un provisoire et le signaler.
@@ -107,7 +107,7 @@ node <skill>/scripts/capture.mjs <projet>/ui/propositions.html <tmp>/captures --
 node <skill>/scripts/capture.mjs <projet>/ui/propositions.html <tmp>/captures --themes c,a,b   # combinaisons croisées
 ```
 
-Le **test de la vignette** : à taille réduite, les trois dispositions se distinguent au premier coup d'œil ; sinon elles ne diffèrent que par l'habillage, et il faut les reprendre. Passer ensuite la grille de `qualite-ui.md` §9, corriger les trois défauts les plus visibles, recapturer. Sans navigateur, le dire.
+Le **test de la vignette** : à taille réduite, les trois dispositions se distinguent au premier coup d'œil ; sinon elles ne diffèrent que par l'habillage, et il faut les reprendre. Appliquer ensuite la grille de `qualite-ui.md` §9, corriger les trois défauts les plus visibles, puis recapturer. Sans navigateur, le signaler.
 
 Publier (voir « Publier » plus bas), puis demander un choix : une lettre, une combinaison (« disposition C, thème A ») ou une proposition avec retouches (`propositions.md` §7). **Si l'inventaire des écrans est déjà connu, le présenter au même point d'arrêt** dans la section « À valider » : la personne tranche les deux d'un coup, et `ui-specs` part de cet inventaire.
 
@@ -122,7 +122,7 @@ node <skill>/scripts/extract-identity.mjs https://exemple.fr/espace-client --scr
 node <skill>/scripts/extract-identity.mjs ./chemin/du/front                 # code source : valeurs exactes, fichiers à lire
 ```
 
-Croiser le rapport et les captures (la fréquence d'une couleur ne dit pas son rôle), puis écrire `tokens.css` avec les **valeurs exactes** et l'origine de chacune en commentaire, sans les corriger : un contraste insuffisant se signale dans les points ouverts (§3). Un site sous daisyUI : correspondance de son thème avec le vocabulaire commun, et `"daisyui": "<version>"` à déclarer dans `sources/site.json` au premier lot des specs. Un site sous Tailwind avec ses propres noms garde ses noms.
+Croiser le rapport et les captures (la fréquence d'une couleur ne dit pas son rôle), puis écrire `tokens.css` avec les **valeurs exactes** et l'origine de chacune en commentaire, sans les corriger : un contraste insuffisant se signale dans les points ouverts (§3). Pour un site sous daisyUI, faire correspondre son thème au vocabulaire commun, et déclarer `"daisyui": "<version>"` dans `sources/site.json` au premier lot des specs. Un site sous Tailwind qui a ses propres noms de tokens les garde.
 
 Vérifier avec `check-contrast.mjs <projet>/ui/tokens.css`, puis noter dans `CONTEXTE.md` l'identité, la disposition observée (navigation, en-tête, gabarits) et les pages capturées. La suite se fait dans les specs : reproduction d'une page en **E0 · Existant** à côté de sa capture, validation de la fidélité, options d'intégration si l'emplacement de la fonctionnalité est incertain (`site-existant.md` du skill `ui-specs`).
 
@@ -136,7 +136,7 @@ Selon `CONTEXTE.md` → « Publication » (`publication.md` §1) ; les fichiers 
   node <skill>/scripts/prepare-publish.mjs <projet>/ui/propositions.html <tmp>/propositions.html
   ```
 
-  Passer la copie préparée à l'outil Artifact, titre de deux à quatre mots, et noter l'URL dans `CONTEXTE.md`. Dans le chat claude.ai : version autonome (`claude-ai.md` §3).
+  Passer la copie préparée à l'outil Artifact, avec un titre de deux à quatre mots, et noter l'URL dans `CONTEXTE.md`. Dans le chat claude.ai : version autonome (`claude-ai.md` §3).
 - **Site statique** : tant que les specs ne sont pas construites, `stage.mjs` du skill `ui-specs` publie `propositions.html` seul ; ensuite, `build.mjs` le copie dans le site des specs. Sans `ui-specs`, le publier comme document isolé ou le faire ouvrir en local (`bundle.mjs` pour une version sans réseau).
 
 Terminer par le chemin, le lien, un résumé court des trois propositions (ou de l'identité reprise) et le choix attendu.
@@ -154,7 +154,7 @@ Un choix composite se reformule précisément avant d'être appliqué. S'il rest
 
 L'identité et la disposition sont prêtes : le skill `ui-specs` reprend `CONTEXTE.md`, `tokens.css` et la décision, et commence par l'inventaire des écrans (son étape 2). Le dire dans le message de fin, avec ce qui reste ouvert.
 
-Plus tard, un changement d'identité passe toujours par `tokens.css` (puis un build des specs) ; une disposition remise en cause pour tout le produit se rejoue ici, dans le même `propositions.html`, avec un nouvel encadré « Décision ». Une disposition d'écran qui fait débat se règle dans les specs, par des variantes (`E5-A`, `E5-B`).
+Plus tard, un changement d'identité passe toujours par `tokens.css` (puis un build des specs) ; une disposition remise en cause pour tout le produit se retravaille ici, dans le même `propositions.html`, avec un nouvel encadré « Décision ». Une disposition d'écran qui fait débat se règle dans les specs, par des variantes (`E5-A`, `E5-B`).
 
 ## Ce que ce skill ne fait pas
 

@@ -29,7 +29,7 @@ Câbler, c'est ajouter, pas redessiner :
 - on relie les boutons et les formulaires aux actions ;
 - on **fusionne les états** : un seul écran, des `x-show` sur ce qui change d'un état à l'autre.
 
-Pour fusionner, partir de l'état le plus complet. Pour chaque autre état, repérer la différence : un bloc en plus, en moins ou remplacé. Mettre un `x-show` sur ces blocs. Quand deux états diffèrent presque partout (un formulaire, puis une confirmation plein écran), garder deux blocs entiers sous `x-show`, c'est plus lisible.
+Pour fusionner, partir de l'état le plus complet. Pour chaque autre état, repérer la différence : un bloc en plus, en moins ou remplacé. Mettre un `x-show` sur ces blocs. Quand deux états diffèrent presque partout (un formulaire, puis une confirmation plein écran), garder deux blocs entiers sous `x-show` : c'est plus lisible.
 
 Un seul `x-data` enveloppe desktop et mobile, pour qu'ils partagent l'état de la page (celui de la racine générée, étendu) :
 
@@ -67,13 +67,13 @@ Toujours prévoir une valeur par défaut quand la page dépend d'un paramètre (
 <template x-if="!project.repositories.length"><div class="…">Aucun dépôt</div></template>
 ```
 
-- `x-show` pour basculer, `x-if` (dans un `<template>`) quand le bloc n'a pas de sens sans données (évite les erreurs sur `undefined`).
+- `x-show` pour basculer, `x-if` (dans un `<template>`) quand le bloc n'a pas de sens sans données (cela évite les erreurs sur `undefined`).
 - Classes conditionnelles : `:class="{ 'bg-primary-soft': selected === s.id }"`, en gardant la classe statique de la maquette dans `class`.
 - Ajouter `x-cloak` sur ce qui ne doit pas clignoter au chargement (panneaux, messages).
 
 ## 5. Listes
 
-Prendre une ligne de la maquette comme modèle, la mettre dans un `<template x-for>`, supprimer les autres lignes en dur :
+Prendre une ligne de la maquette comme modèle, la mettre dans un `<template x-for>`, puis supprimer les autres lignes en dur :
 
 ```html
 <template x-for="s in $store.app.data.sessions.filter(s => s.project === 'facturation')" :key="s.id">
@@ -104,7 +104,7 @@ Les compteurs se calculent (`x-text="sessions.filter(s => s.status === 'waiting'
 
 - Lien simple : `href="e5.html"`. Vers un objet : `:href="'e15.html?id=' + s.id"`.
 - Après une action : `$store.app.go(…)` (sauvegarde puis navigue).
-- **États internes ouvrables par l'adresse** : un écran à étapes ou à onglets lit un paramètre pour s'ouvrir au bon endroit (`step: Number($store.app.param('step')) || 1`). Les étapes des scénarios s'en servent (`"page": "e4.html?step=2"`). Quand l'étape suivante reste sur le même écran, le panneau change l'adresse sans recharger et envoie l'événement `proto:params` : la page l'écoute pour suivre (`@proto:params.window="step = Number($store.app.param('step')) || 1"`).
+- **États internes ouvrables par l'adresse** : un écran à étapes ou à onglets lit un paramètre pour s'ouvrir au bon endroit (`step: Number($store.app.param('step')) || 1`). Les étapes des scénarios s'en servent (`"page": "e4.html?step=2"`). Quand l'étape suivante reste sur le même écran, le panneau change l'adresse sans recharger et envoie l'événement `proto:params` : la page l'écoute pour se mettre à jour (`@proto:params.window="step = Number($store.app.param('step')) || 1"`).
 - Retour : vers la page parente explicite (`href="e14.html"`), pas `history.back()` (une page ouverte seule n'a pas d'historique).
 - Fermer un panneau ouvert sur un écran d'arrière-plan (`data-backdrop`), c'est aller vers la page de cet écran.
 - Une destination hors des parcours câblés reste un lien vers sa page statique : le testeur voit la maquette, sans comportement.
@@ -119,7 +119,7 @@ window.PROTO_ACTIONS = {
     const s = this.data.sessions.find((s) => s.id === sessionId);
     s.status = 'running';
     s.answer = answer;
-    this.notify('Réponse envoyée à l'agent');
+    this.notify('Réponse envoyée à l’agent');
     // L'agent reprend, puis ouvre sa PR quelques secondes plus tard
     this.later(6000, () => { s.status = 'review'; s.pr = 'PR #482'; });
   },
@@ -137,7 +137,7 @@ window.PROTO_ACTIONS = {
 </div>
 ```
 
-- Modale : même principe, avec le voile de la maquette sous `x-show`. `Échap` ferme si la maquette l'indique.
+- Modale : même principe, avec le voile de la maquette sous `x-show`. `Échap` la ferme si la maquette l'indique.
 - Onglets : `tab` dans le `x-data`, `:aria-current="tab === 'sessions' && 'page'"` sur l'onglet, un panneau par onglet sous `x-show`. Reprendre le style actif de la maquette avec `:class`.
 - Raccourcis montrés dans la maquette (⌘K, Échap) : les câbler avec `@keydown.window`, s'ils font partie d'un parcours.
 - **Specs sous daisyUI** (`site.json` des specs → `daisyui`) : le build charge les mêmes feuilles et le même thème que les specs. Les classes de la maquette restent ; seuls les états passent à Alpine. Une fenêtre `modal modal-open absolute` de la maquette perd `absolute` (la page du prototype est l'écran entier) et prend `:class="open && 'modal-open'"` ; un menu `dropdown dropdown-open` prend `:class="open && 'dropdown-open'"` ; un onglet garde `tab` avec `:aria-selected="tab === 'sessions'"` ; une case en `span` prend `:aria-checked`.
@@ -156,16 +156,16 @@ Les coquilles (`shell-desktop`, `shell-mobile`) et les blocs (`contenu-e2b`) vie
 ## 11. Pièges
 
 - **Guillemets** : une expression Alpine dans un attribut entre `"` utilise des `'` à l'intérieur. Une apostrophe française dans une chaîne JS s'écrit `’` (typographique) ou s'échappe : `'Réponse envoyée à l\'agent'`.
-- **Objet introuvable** : `session.title` plante si `session` est `undefined`. Utiliser `x-if` ou une valeur par défaut dans le getter.
+- **Objet introuvable** : `session.title` provoque une erreur si `session` est `undefined`. Utiliser `x-if` ou une valeur par défaut dans le getter.
 - **`x-for` sur un `<template>`** avec un seul élément racine à l'intérieur, et un `:key` stable (l'identifiant).
 - **Pas de `x-data` imbriqué inutile** : un bloc enfant voit les variables du parent. Un nouveau `x-data` ne sert que pour un état vraiment local (un menu).
 - **Ne rien charger de plus** : pas d'autre bibliothèque, pas de `fetch`. Tout est dans le store.
 - **Textes** : ceux des specs, mot pour mot. Une nouvelle phrase (message de confirmation) suit le ton des specs et se signale dans le compte rendu.
-- Après câblage : `build.mjs` puis `check.mjs --pages <tes pages>`. Zéro problème avant de rendre la main.
+- Après câblage : `build.mjs` puis `check.mjs --pages <tes pages>`. Aucune erreur ne doit rester avant de rendre la main.
 
 ## 12. Compte rendu du rédacteur
 
-En fin de tâche, le sous-agent rend en quelques lignes :
+En fin de tâche, le sous-agent indique en quelques lignes :
 
 - les pages câblées et les états couverts ;
 - les actions ou données manquantes (nom, effet attendu, page) ;

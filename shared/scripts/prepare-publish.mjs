@@ -11,7 +11,7 @@
  *
  *   La page principale (index.html) est publiée sans enveloppe (l'outil l'ajoute) ; les autres pages sont des
  *   documents complets envoyés dans « files » avec leur chemin relatif, ce qui garde les liens entre pages.
- *   Seules les pages modifiées depuis la dernière publication confirmée (site/.published.json, à commiter) sont
+ *   Seules les pages modifiées depuis la dernière publication confirmée (site/.published.json, à versionner) sont
  *   listées : une mise à jour n'envoie que celles-là, les autres restent en ligne. Les images du site (site/assets/,
  *   copiées par build.mjs) suivent la même règle.
  *

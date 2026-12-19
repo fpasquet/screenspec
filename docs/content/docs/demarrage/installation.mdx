@@ -3,7 +3,7 @@ title: "Installation"
 description: "Installer les skills dans un projet ou globalement, figer leurs versions, et les utiliser dans le chat claude.ai."
 ---
 
-Les skills s'installent avec le CLI [`skills`](https://github.com/vercel-labs/skills), vers la plupart des agents de code (Claude Code, Cursor, Codex, opencode…).
+Les skills s'installent avec le CLI [`skills`](https://github.com/vercel-labs/skills), qui les copie pour la plupart des agents de code (Claude Code, Cursor, Codex, opencode…).
 
 ```bash
 # Lister les skills disponibles sans rien installer
@@ -20,20 +20,20 @@ npx skills update
 ```
 
 <Callout title="Depuis specs-ui et prototype-ui">
-  `ui-directions` et `ui-specs` remplacent `specs-ui`, `ui-prototype` remplace `prototype-ui` (dépôt `fpasquet/skills`). Un projet existant se reprend tel quel : installer les skills de screenspec à la place des anciens, puis reconstruire. Le premier build change le commentaire d'en-tête de chaque page, et la publication suivante renvoie toutes les pages une fois.
+  `ui-directions` et `ui-specs` remplacent `specs-ui`, et `ui-prototype` remplace `prototype-ui`, tous deux issus du dépôt `fpasquet/skills`. Un projet existant se reprend tel quel : il suffit d'installer les skills de screenspec à la place des anciens, puis de reconstruire. Le premier build modifie le commentaire d'en-tête de chaque page ; la publication suivante renvoie donc toutes les pages, une seule fois.
 
-  Mettre à jour en même temps `requirements-doc` (3.0.0) et `design-system` (1.3.0), qui renvoient à `ui-specs`. `specs-ui` et `prototype-ui` ne sont plus dans `fpasquet/skills` ; leur dernière version s'installe à son commit, par exemple pour `migrate-layout.mjs`, qui range un projet à l'ancienne disposition : `npx skills add fpasquet/skills#c35fa33a6c2c2555390dc4d883e642c93682c0e0 --skill specs-ui`.
+  Mettre à jour en même temps `requirements-doc` (3.0.0 ou plus) et `design-system` (1.3.0 ou plus), qui renvoient désormais à `ui-specs`. `specs-ui` et `prototype-ui` ont quitté `fpasquet/skills`, mais leur dernière version reste installable à son commit, par exemple pour utiliser `migrate-layout.mjs`, qui réorganise un projet à l'ancienne disposition : `npx skills add fpasquet/skills#c35fa33a6c2c2555390dc4d883e642c93682c0e0 --skill specs-ui`.
 </Callout>
 
-## Versions épinglées, CI
+## Versions épinglées et CI
 
-Une installation en portée projet écrit un `skills-lock.json` à la racine du projet. C'est lui qu'on commite, et non les copies (`.claude/skills/` et `.agents/` sont à ignorer dans git) : toute l'équipe et la CI réinstallent les mêmes versions. Pour figer une version, épingler un tag ou un commit dans la source ; le lock garde alors une `ref` par skill :
+Installés pour un projet, les skills sont inscrits dans un `skills-lock.json` à sa racine. C'est ce fichier que l'on versionne, et non les copies (`.claude/skills/` et `.agents/` sont à exclure de git) : toute l'équipe et la CI réinstallent ainsi les mêmes versions. Pour figer une version, indiquer un tag ou un commit dans la source ; le fichier de verrouillage garde alors une `ref` par skill :
 
 ```bash
 npx skills add fpasquet/screenspec#v1.0.0 --skill ui-directions ui-specs ui-prototype -a claude-code -y --copy
 ```
 
-Pour réinstaller depuis le lock (clone neuf, CI), `npx skills experimental_install` ne remplit que `.agents/skills/`. Un agent qui lit son propre dossier, comme Claude Code (`.claude/skills/`), passe par un petit script du projet qui relance `add` pour chaque source épinglée :
+Pour réinstaller à partir du fichier de verrouillage (nouveau clone, CI), `npx skills experimental_install` ne remplit que `.agents/skills/`. Pour un agent qui lit son propre dossier, comme Claude Code (`.claude/skills/`), un petit script du projet relance `add` pour chaque source épinglée :
 
 ```js title="scripts/install-skills.mjs"
 // Skills de skills-lock.json, aux versions épinglées, dans .claude/skills/
@@ -53,19 +53,19 @@ for (const [source, names] of groups) {
 }
 ```
 
-Le lancer avant toute commande qui appelle un script de skill (par exemple en tête de `npm run specs:build`, ou dans la CI qui déploie le site des specs). Pour ne pas recloner à chaque appel, noter l'empreinte (`computedHash`) des skills installés et ne réinstaller que lorsqu'elle diffère du lock.
+Le lancer avant toute commande qui appelle un script de skill, par exemple au début de `npm run specs:build` ou dans la CI qui déploie le site des specs. Pour éviter un nouveau clone à chaque appel, noter l'empreinte (`computedHash`) des skills installés et ne réinstaller que si elle diffère de celle du fichier de verrouillage.
 
 ## Dans le chat claude.ai
 
-Les skills s'utilisent aussi depuis le chat claude.ai, sans Claude Code. Chaque skill s'importe en ZIP : Paramètres → Personnaliser → Skills → Ajouter → Importer un Skill. L'exécution de code doit être activée (Paramètres → Capacités).
+Les skills s'utilisent aussi depuis le chat claude.ai, sans Claude Code. Chaque skill s'importe sous forme d'archive ZIP : Paramètres → Personnaliser → Skills → Ajouter → Importer un Skill. L'exécution de code doit être activée (Paramètres → Capacités).
 
 ```bash
 git clone https://github.com/fpasquet/screenspec && cd screenspec/skills
 for s in ui-directions ui-specs ui-prototype; do zip -rq "../$s.zip" "$s"; done
 ```
 
-Dans le chat, le projet se garde dans une archive `specs.zip`, à télécharger en fin de conversation et à joindre à la suivante, et chaque livrable est un fichier HTML autonome.
+Dans le chat, le projet est conservé dans une archive `specs.zip`, à télécharger en fin de conversation et à joindre à la suivante ; chaque livrable y est un fichier HTML autonome.
 
 ## Pour un agent
 
-Cette documentation existe aussi en texte pour les agents : [`/llms.txt`](/llms.txt) (sommaire) et [`/llms-full.txt`](/llms-full.txt) (tout le contenu), et chaque page en Markdown (bouton « Copier le Markdown »). Donner l'adresse de `llms.txt` à un agent suffit pour qu'il sache installer et employer les skills.
+Cette documentation existe aussi en texte brut pour les agents : [`/llms.txt`](/llms.txt) (sommaire) et [`/llms-full.txt`](/llms-full.txt) (tout le contenu), ainsi que chaque page en Markdown (bouton « Copier le Markdown »). Il suffit de donner l'adresse de `llms.txt` à un agent pour qu'il sache installer et utiliser les skills.

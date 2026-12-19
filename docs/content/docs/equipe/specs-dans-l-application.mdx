@@ -3,37 +3,37 @@ title: "Specs dans l'application"
 description: "Une PR de specs, puis une PR de code empilée dessus ; les écarts et les statuts ne passent jamais par la PR de code."
 ---
 
-Une PR mélangée se relit mal : des centaines de lignes de HTML de maquettes noient le code, et le métier ne relit pas du code. Quand les specs vivent dans l'application (`specs/`), les specs et le code passent donc par **deux PR**, et la seconde est empilée sur la première.
+Une PR qui mélange specs et code se relit mal : des centaines de lignes de HTML de maquettes noient le code, et le métier ne relit pas de code. Quand les specs vivent dans l'application (`specs/`), specs et code passent donc par **deux PR**, la seconde empilée sur la première.
 
 ## PR de specs
 
 Elle ne touche que `specs/`.
 
-1. Partir de la branche principale à jour (`docs/specs-<sujet>`), titre en Conventional Commits (`docs(specs): …`).
-2. Modifier les specs, reconstruire, contrôler. Un écran ajouté ou retouché prend le statut `todo` ou `change` : la PR dit ce qui reste à développer.
+1. Créer la branche (`docs/specs-<sujet>`) depuis la branche principale à jour ; titre de PR en Conventional Commits (`docs(specs): …`).
+2. Modifier les specs, reconstruire, vérifier. Un écran ajouté ou retouché prend le statut `todo` ou `change` : la PR indique ainsi ce qui reste à développer.
 3. Avant de l'ouvrir : `pr-scope.mjs specs --strict` doit répondre `specs`. La description donne le lien de la preview et le résumé des changements, que la CI peut publier elle-même.
-4. Les relecteurs lisent la **vue des changements** : seuls les états d'écran ajoutés, modifiés ou retirés, avec leur version d'avant. Leurs retours passent par le bouton « Retours » ou les commentaires de la PR.
+4. Les relecteurs lisent la **vue des changements**, qui ne montre que les états d'écran ajoutés, modifiés ou retirés, avec leur version d'avant. Leurs retours passent par le bouton « Retours » ou les commentaires de la PR.
 
 ## PR de code
 
 Elle ne touche pas `specs/`.
 
 1. La branche part **de la branche de specs** (`git switch -c feat/<sujet> docs/specs-<sujet>`), et la PR vise **la branche de specs** : son diff ne montre que le code.
-2. Elle porte le code, les tests (qui citent les critères du cahier des charges), la copie des tokens si l'identité change, et l'export du cahier des charges s'il y en a un.
-3. La PR de specs se fusionne d'abord ; GitHub retarge la PR de code vers la branche principale si la branche de specs est supprimée à la fusion. Après une fusion **squash**, rebaser la branche de code pour retirer les commits de specs : `git rebase --onto origin/main docs/specs-<sujet> feat/<sujet>`.
+2. Elle contient le code, les tests (qui citent les critères du cahier des charges), la copie des tokens si l'identité change, et l'export du cahier des charges s'il y en a un.
+3. La PR de specs est fusionnée en premier ; si la branche de specs est supprimée à la fusion, GitHub redirige la PR de code vers la branche principale. Après une fusion **squash**, rebaser la branche de code pour en retirer les commits de specs : `git rebase --onto origin/main docs/specs-<sujet> feat/<sujet>`.
 
 ## Écarts et statuts pendant l'implémentation
 
 Jamais dans la PR de code :
 
-- PR de specs encore ouverte : commiter sur la branche de specs (écart tranché, statut `doing`), puis rebaser la branche de code dessus ;
-- PR de specs fusionnée : une petite PR de specs qui cite la PR de code (« E5 livré, orbe-app#123 »).
+- PR de specs encore ouverte : faire un commit sur la branche de specs (écart tranché, statut `doing`), puis rebaser la branche de code dessus ;
+- PR de specs déjà fusionnée : ouvrir une petite PR de specs qui cite la PR de code (« E5 livré, orbe-app#123 »).
 
-Un écart se tranche avant de se reporter : si le code a raison, les specs s'alignent (« aligné sur l'implémentation » au journal du lot) en gardant leurs identifiants ; si les specs ont raison, le code se corrige et l'écran passe en `gap` en attendant ; une question ouverte devient un point ouvert.
+Un écart est tranché avant d'être reporté : si le code a raison, les specs s'alignent sur lui (« aligné sur l'implémentation » dans le journal du lot) en gardant leurs identifiants ; si les specs ont raison, le code est corrigé, et l'écran passe en `gap` d'ici là ; une question non tranchée devient un point ouvert.
 
 ## Dans la CI de l'application
 
-`pr-scope.mjs` (skill `ui-specs`) lit les fichiers modifiés par rapport à la base de la PR, refuse une PR mélangée et dit si la preview des specs doit se déployer :
+`pr-scope.mjs` (skill `ui-specs`) liste les fichiers modifiés par rapport à la base de la PR, refuse une PR mélangée et indique si la preview des specs doit être déployée :
 
 ```yaml
 - id: scope
@@ -44,6 +44,6 @@ Un écart se tranche avant de se reporter : si le code a raison, les specs s'ali
   run: echo "Construire et déployer la preview"
 ```
 
-L'`AGENTS.md` de l'application le dit en quelques lignes : « Specs, prototype et cahier des charges : `specs/` (voir `specs/README.md`), la référence fonctionnelle. Une PR de specs ne touche que `specs/` ; le code part d'une branche créée depuis la branche de specs, dans sa propre PR vers elle, et ne touche jamais `specs/`. Un écart ou un statut se reporte sur la branche de specs, ou dans une PR de specs qui suit. »
+L'`AGENTS.md` de l'application le résume en quelques lignes : « Specs, prototype et cahier des charges : `specs/` (voir `specs/README.md`), la référence fonctionnelle. Une PR de specs ne touche que `specs/`. Le code se développe sur une branche créée depuis la branche de specs, dans sa propre PR qui vise cette branche, et ne touche jamais `specs/`. Un écart ou un statut se reporte sur la branche de specs, ou dans une PR de specs ultérieure. »
 
-**Branche mélangée** : la séparer avant de l'ouvrir. Depuis la branche principale, `git switch -c docs/specs-<sujet>`, `git checkout <branche> -- specs`, commit ; puis la branche de code depuis la branche de specs, `git checkout <branche> -- . ':!specs'`, commit.
+**Branche mélangée** : la séparer avant d'ouvrir la PR. Depuis la branche principale, `git switch -c docs/specs-<sujet>`, `git checkout <branche> -- specs`, puis un commit ; ensuite, créer la branche de code depuis la branche de specs, `git checkout <branche> -- . ':!specs'`, puis un commit.

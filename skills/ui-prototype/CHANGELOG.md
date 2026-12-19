@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.1.1 · 19/12/2026
+
+- **Relecture du français**, sens inchangé : `SKILL.md`, `README.md`, `alpine.md`, `redacteur.md`, `scenarios.md`, commentaire de `drift.mjs`, et les copies de `shared/` (`claude-ai.md`, `emplacement.md`, `publication.md`).
+- **`alpine.md`** : l'exemple d'action écrit l'apostrophe de « l’agent » en typographique, comme le demande le §11 ; l'apostrophe droite fermait la chaîne JS.
+
 ## 1.1.0 · 19/12/2026
 
 - **États écrits en MDX** (skill `ui-specs` 1.1.0, essai) : `scaffold.mjs` lit `NNN-<id>.mdx` avec ses maquettes `<id>/desktop.html` et `<id>/mobile.html`, rendus par `scripts/mdx.mjs` (copie de `shared/`) comme dans le site des specs. Un écart au format arrête le scaffold avec le fichier et la ligne.

@@ -12,7 +12,7 @@ Une maquette correcte ne suffit pas : si elle ressemble à un gabarit d'administ
 4. Composition et remplissage
 5. Moins de cartes, plus de structure
 6. Couleur et états
-7. Les détails qui font produit fini
+7. Les détails qui font un produit fini
 8. Mobile
 9. Grille de revue avant publication
 
@@ -77,7 +77,7 @@ L'empilement de cartes blanches identiques, chacune avec son en-tête « Titre �
 - Un état « en cours » se montre comme vivant (pastille animée, indicateur de progression si la durée est connue, horodatage relatif).
 - Les priorités et les gravités se lisent d'un coup d'œil : icône (flèche, signal), position (en tête), couleur.
 
-## 7. Les détails qui font produit fini
+## 7. Les détails qui font un produit fini
 
 - Avatars ou initiales pour les personnes, icônes de type pour les objets (dépôt, ticket, PR, fichier).
 - Horodatages relatifs (« il y a 12 min ») et absolus au survol, dans l'annotation.
@@ -110,4 +110,4 @@ Après chaque capture (`scripts/capture.mjs`), regarder chaque écran et noter h
 8. **Mobile** : repensé, actions dans la zone du pouce ?
 9. **Défauts techniques** : passage à la ligne non voulu, débordement, icône manquante, pastille qui masque du texte ?
 
-Corriger au moins les trois défauts les plus visibles avant de publier, puis recapturer les écrans touchés. Mieux vaut un écran de moins et des écrans aboutis.
+Corriger au moins les trois défauts les plus visibles avant de publier, puis recapturer les écrans touchés. Mieux vaut un écran de moins, mais des écrans aboutis.

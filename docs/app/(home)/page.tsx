@@ -17,14 +17,14 @@ const skills = [
   {
     name: 'ui-prototype',
     step: '3.',
-    title: 'Faire cliquer',
+    title: 'Prototyper',
     text: 'Un prototype tiré des specs, en HTML, Tailwind et Alpine.js, avec des données simulées et des scénarios guidés pour les tests utilisateurs et les démos.',
   },
   {
     name: 'ui-audit',
     step: 'Une fois en ligne',
     title: 'Auditer',
-    text: "Contrôles d'accessibilité en desktop et en mobile, captures relues avec une grille, rapport priorisé ; refait après corrections pour dire ce qui a changé.",
+    text: "Contrôles d'accessibilité en desktop et en mobile, captures relues avec une grille, rapport priorisé ; refait après corrections pour indiquer ce qui a changé.",
   },
 ];
 

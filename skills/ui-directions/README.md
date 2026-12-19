@@ -46,7 +46,7 @@ ui-directions/
     └── pack.mjs                 archive le projet en .zip et le restaure (partagé)
 ```
 
-Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine du dépôt : ils se modifient là, puis `npm run sync`.
+Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine du dépôt : c'est là qu'ils se modifient, avant `npm run sync`.
 
 ## Prérequis
 

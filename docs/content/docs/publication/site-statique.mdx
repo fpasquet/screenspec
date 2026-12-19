@@ -3,7 +3,7 @@ title: "Site statique"
 description: "Déployer les livrables sur n'importe quel hébergement de fichiers, avec une preview et la vue des changements pour chaque PR."
 ---
 
-Sans outil Artifact (autre agent que Claude, CI), ou pour que l'équipe relise chaque PR, les livrables se déploient comme un site statique : un dossier de fichiers HTML, servi par n'importe quel hébergement (Cloudflare Pages, GitHub Pages, S3, bucket Cloud Storage derrière IAP, serveur interne). Les sites construits ne se commitent jamais : la CI les reconstruit en quelques secondes.
+Sans outil Artifact (autre agent que Claude, CI), ou pour que l'équipe puisse relire chaque PR, les livrables se déploient sous forme de site statique : un dossier de fichiers HTML que n'importe quel hébergement peut servir (Cloudflare Pages, GitHub Pages, S3, bucket Cloud Storage derrière IAP, serveur interne). Les sites construits ne sont jamais versionnés : la CI les reconstruit en quelques secondes.
 
 ## Construire et assembler
 
@@ -15,23 +15,23 @@ Depuis la racine du dépôt (`<projet>` vaut `specs` dans l'application) :
 | Preview d'une PR | `build.mjs <projet>/ui --changes origin/<base> --status`, puis `stage.mjs <projet> <sortie> --url <adresse de la preview> --changes origin/<base>` |
 | Ce qui reste à développer | `build.mjs <projet>/ui --status` (`--status gap` pour les seuls écarts) |
 
-- **`stage.mjs`** (skill `ui-specs`) assemble ce qui est construit : un accueil, `ui/`, `prototype/`, les vues de revue, et `changes.md`, le résumé pour le commentaire de la PR. Les fichiers de suivi des artifacts (`.published.json`) n'y vont pas.
-- **La vue des changements** (`--changes`) ne montre que les états d'écran ajoutés, modifiés, déplacés ou retirés, chacun avec sa version d'avant, puis les sections modifiées des index (règles, points ouverts, journal). Elle compare depuis le point de départ de la branche, comme le diff d'une PR : la CI récupère tout l'historique (`fetch-depth: 0`), et la vue se construit aussi en local avant d'ouvrir la PR.
+- **`stage.mjs`** (skill `ui-specs`) assemble ce qui est construit : un accueil, `ui/`, `prototype/`, les vues de revue, et `changes.md`, le résumé pour le commentaire de la PR. Les fichiers de suivi des artifacts (`.published.json`) n'y figurent pas.
+- **La vue des changements** (`--changes`) ne montre que les états d'écran ajoutés, modifiés, déplacés ou retirés, chacun avec sa version d'avant, puis les sections modifiées des index (règles, points ouverts, journal). Elle compare au point de départ de la branche, comme le diff d'une PR : la CI récupère donc tout l'historique (`fetch-depth: 0`). La vue se construit aussi en local, avant d'ouvrir la PR.
 - **La vue « À développer et écarts »** (`--status`) ne garde que les états non livrés, par statut.
-- Les pages chargent Tailwind, les polices et les icônes depuis un CDN : le navigateur du lecteur doit y accéder. Pour une lecture hors ligne, la version autonome (`bundle.mjs`) reste disponible.
+- Les pages chargent Tailwind, les polices et les icônes depuis un CDN : le navigateur du lecteur doit pouvoir y accéder. Pour une lecture hors ligne, il reste la version autonome (`bundle.mjs`).
 
-La [galerie](/docs/galerie) est un site assemblé ainsi.
+La [galerie](/docs/galerie) est assemblée de cette façon.
 
 ## La CI
 
-À chaque push sur la branche principale, la CI construit et déploie le site principal ; pour chaque PR de specs, une preview (`pr-<n>`) et un commentaire avec le résumé des changements.
+À chaque push sur la branche principale, la CI construit et déploie le site principal ; pour chaque PR de specs, elle déploie une preview (`pr-<n>`) et publie en commentaire le résumé des changements.
 
-- **Skills** : installés aux versions de `skills-lock.json` ([Installation](/docs/demarrage/installation#versions-épinglées-ci)).
+- **Skills** : installés aux versions de `skills-lock.json` ([Installation](/docs/demarrage/installation#versions-épinglées-et-ci)).
 - **Portée** (specs dans l'application) : `pr-scope.mjs` refuse une PR qui mêle specs et code, et seule une PR de specs a une preview ([Specs dans l'application](/docs/equipe/specs-dans-l-application)).
 - **Hébergement** : le skill ne crée aucune infrastructure. Deux exemples complets :
-  - **Cloudflare Pages** : un projet par site, previews servies sur `pr-<n>.<projet>.pages.dev`, Cloudflare Access pour réserver la lecture. Le workflow GitHub Actions complet est dans [`publication.md`](https://github.com/fpasquet/screenspec/blob/main/shared/references/publication.md#cloudflare-pages), la référence que suivent les agents ;
+  - **Cloudflare Pages** : un projet par site, previews servies sur `pr-<n>.<projet>.pages.dev`, Cloudflare Access pour restreindre la lecture. Le workflow GitHub Actions complet est dans [`publication.md`](https://github.com/fpasquet/screenspec/blob/main/shared/references/publication.md#cloudflare-pages), la référence que suivent les agents ;
   - **Google Cloud** : bucket privé servi par Cloud Run derrière IAP, avec GitHub Actions ou Cloud Build ([recette](/docs/publication/recette-google-cloud-iap)).
 
 <Callout title="Site public ou privé">
-  Un site statique est public par défaut. Des specs contiennent souvent des informations internes (règles, chiffres, noms de clients fictifs ou non) : décider qui lit avant le premier déploiement, et protéger aussi les previews.
+  Un site statique est public par défaut. Des specs contiennent souvent des informations internes (règles, chiffres, noms de clients fictifs ou non) : décider qui pourra les lire avant le premier déploiement, et protéger aussi les previews.
 </Callout>

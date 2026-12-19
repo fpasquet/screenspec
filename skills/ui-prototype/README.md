@@ -7,7 +7,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui transforme des specs UI
 - scénarios de test guidés ;
 - mode démo.
 
-Il est publié comme un artifact claude.ai multi-pages, ou sur le site statique des specs (preview par PR comprise). Le prototype suit les specs, pas le code : `drift.mjs` dit quels écrans ont changé depuis leur reprise.
+Il est publié comme un artifact claude.ai multi-pages, ou sur le site statique des specs (preview par PR comprise). Le prototype suit les specs, pas le code : `drift.mjs` indique quels écrans ont changé depuis leur reprise.
 
 ## Installation
 
@@ -22,7 +22,7 @@ npx skills add fpasquet/screenspec --skill ui-specs ui-prototype
 - « Fais-moi un prototype cliquable des specs pour les tests utilisateurs. »
 - « Câble le parcours de premier usage, avec un scénario guidé pour la démo de jeudi. »
 - « Sur le prototype, la création de projet doit aussi marcher depuis le mobile. »
-- « Les specs ont bougé : remets le prototype à jour. »
+- « Les specs ont changé : remets le prototype à jour. »
 
 ## Contenu
 
@@ -47,7 +47,7 @@ npx skills add fpasquet/screenspec --skill ui-specs ui-prototype
 | `scripts/drift.mjs` | Écrans modifiés dans les specs depuis leur reprise dans le prototype (`--mark` après la reprise) |
 | `scripts/daisyui.mjs`, `bundle.mjs`, `pack.mjs` | daisyUI dans les pages, version autonome en un seul fichier, archive du projet (partagés) |
 
-Les fichiers marqués « partagés » sont des copies de `shared/`, à la racine du dépôt : ils se modifient là, puis `npm run sync`.
+Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine du dépôt : c'est là qu'ils se modifient, avant `npm run sync`.
 
 ## Démarrage rapide
 
@@ -62,4 +62,4 @@ Prérequis : Node 18+ et Chrome ou Chromium pour les contrôles. Dans le dossier
 
 ## Reprendre un prototype de `prototype-ui`
 
-Le format est le même : un prototype de `prototype-ui` 2.x (`fpasquet/skills`), rangé à côté de ses specs dans `<projet>/prototype/`, se reprend tel quel. Un projet à l'ancienne disposition (`specs-ui/`, `prototype-ui/` à la racine) se range d'abord avec `migrate-layout.mjs` de `specs-ui`.
+Le format est le même : un prototype de `prototype-ui` 2.x (`fpasquet/skills`), rangé à côté de ses specs dans `<projet>/prototype/`, se reprend tel quel. Un projet qui suit l'ancienne disposition (`specs-ui/`, `prototype-ui/` à la racine) se réorganise d'abord avec `migrate-layout.mjs` de `specs-ui`.

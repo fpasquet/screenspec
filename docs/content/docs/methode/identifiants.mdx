@@ -3,7 +3,7 @@ title: "Identifiants"
 description: "Écrans, états, règles et statuts, numérotés une fois pour toutes, parce que le code, les tests et le cahier des charges les citent."
 ---
 
-Les specs se citent : dans une demande à l'agent (« sur E4, ajoute un état vide »), dans un retour de relecture, dans le code et ses tests, dans le cahier des charges. Leurs identifiants ne changent donc jamais.
+On cite les specs partout : dans une demande à l'agent (« sur E4, ajoute un état vide »), dans un retour de relecture, dans le code et ses tests, dans le cahier des charges. Leurs identifiants ne changent donc jamais.
 
 ## Écrans et états
 
@@ -14,11 +14,11 @@ Les specs se citent : dans une demande à l'agent (« sur E4, ajoute un état vi
 
 ## Règles fonctionnelles
 
-Les règles d'un lot sont numérotées par leur rang (« règle 3 ») : une nouvelle règle va à la fin de la liste, une règle abandonnée reste, marquée « Retirée ». Leur identifiant stable (`DEMA-03` : les quatre premières lettres du lot et le rang) est repris par le cahier des charges, et gardé dans l'attribut `data-rf` quand les écrans changent de groupe (`regroup.mjs`).
+Les règles d'un lot sont numérotées par leur rang (« règle 3 ») : une nouvelle règle s'ajoute en fin de liste, et une règle abandonnée reste en place, marquée « Retirée ». Leur identifiant stable (`DEMA-03` : les quatre premières lettres du lot suivies du rang) est repris par le cahier des charges et conservé dans l'attribut `data-rf` quand les écrans changent de groupe (`regroup.mjs`).
 
 ## Statuts d'implémentation
 
-Activés par `"implementation": true` dans `sources/site.json`, tenus dans le `lot.json` de chaque lot, par écran ou par état :
+Ils s'activent avec `"implementation": true` dans `sources/site.json` et se renseignent dans le `lot.json` de chaque lot, par écran ou par état :
 
 | Statut | Sens |
 |---|---|
@@ -36,4 +36,4 @@ Le détail des fichiers est dans le [format des projets](/docs/reference/format-
 
 ## Identifiants techniques
 
-Quelques noms gardent l'ancien nom des skills (`specs-ui`) parce que des projets existants en dépendent : `<meta name="specs-ui-template">`, `<meta name="specs-ui-site">` et la clé `specs-ui:retours:<site>` du navigateur, où le bouton « Retours » garde les commentaires en cours. Les renommer ferait perdre les retours déjà saisis.
+Quelques identifiants gardent l'ancien nom du skill (`specs-ui`), car des projets existants en dépendent : `<meta name="specs-ui-template">`, `<meta name="specs-ui-site">` et la clé `specs-ui:retours:<site>` du navigateur, sous laquelle le bouton « Retours » conserve les commentaires en cours. Les renommer ferait perdre les retours déjà saisis.

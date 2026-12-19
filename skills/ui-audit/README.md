@@ -8,7 +8,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui **audite l'UX et l'acce
 2. **Contrôle automatiquement** chaque page dans Chrome, en desktop (1440 × 900) et en mobile (390 × 844, tactile) : langue, titre, titres, images sans texte alternatif, champs sans étiquette, boutons sans nom, contraste du texte (WCAG AA, couleurs oklch comprises), parcours à la touche Tab (focus visible, masqué, piège), éléments cliquables hors d'atteinte du clavier, cibles tactiles, défilement horizontal, texte coupé, petits textes. Il capture chaque page, écran par écran.
 3. **Relit les captures** avec une grille : usage, composition, accessibilité (WCAG 2.2 AA), mobile, états, contenu. Chaque mesure automatique sert de preuve, pas de verdict.
 4. **Écrit le rapport** : synthèse, cinq priorités au plus, constats `AUD-NN` avec gravité (bloquant, majeur, mineur), effort, preuve et recommandation, points forts et ce qui n'a pas pu être vérifié.
-5. **Publie** le rapport en page HTML (artifact, site ou un seul fichier), et **refait l'audit** après corrections : les contrôles disent ce qui est corrigé et ce qui est nouveau.
+5. **Publie** le rapport en page HTML (artifact, site ou un seul fichier), et **refait l'audit** après corrections : les contrôles indiquent ce qui est corrigé et ce qui est nouveau.
 
 Les constats qui demandent de repenser un écran passent ensuite par [`ui-specs`](../ui-specs/README.md), ceux qui touchent à l'identité par [`ui-directions`](../ui-directions/README.md).
 
@@ -39,7 +39,7 @@ ui-audit/
     └── extract-identity.mjs     identité d'un site ou d'un code (partagé)
 ```
 
-Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine du dépôt : ils se modifient là, puis `npm run sync`.
+Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine du dépôt : c'est là qu'ils se modifient, avant `npm run sync`.
 
 ## Prérequis
 
@@ -61,7 +61,7 @@ Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine 
 node skills/ui-audit/scripts/audit.mjs <site construit> --no-screenshots --strict
 ```
 
-Le code de sortie vaut 1 s'il reste un défaut bloquant ; `checks.md` dit lesquels.
+Le code de sortie vaut 1 s'il reste un défaut bloquant ; `checks.md` indique lesquels.
 
 ## Installation
 

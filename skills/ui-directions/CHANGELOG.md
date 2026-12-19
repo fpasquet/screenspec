@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.0.3 · 19/12/2026
+
+- **Relecture du français**, sens inchangé : `SKILL.md`, `README.md`, `propositions.md`, `identite-existante.md`, et les copies de `shared/` (`claude-ai.md`, `emplacement.md`, `publication.md`, `qualite-ui.md`, `tokens.md`, `templates/contexte.md`, commentaire de `prepare-publish.mjs`).
+
 ## 1.0.2 · 19/12/2026
 
 - **`emplacement.md`** (copie de `shared/`) : le dossier `audit/` du skill `ui-audit` figure dans la structure d'un projet et dans le `.gitignore` (`specs/audit/site/`).

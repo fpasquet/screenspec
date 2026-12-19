@@ -3,7 +3,7 @@ title: "Design system"
 description: "Le skill design-system de fpasquet/skills copie les tokens des specs dans l'application et en tire ses composants."
 ---
 
-Le design system de l'application n'est pas dans screenspec : le skill [`design-system`](https://github.com/fpasquet/skills/tree/main/skills/design-system) du dépôt `fpasquet/skills` le crée, le maintient ou le migre, dans une application React (Next.js ou Vite) avec Tailwind CSS v4, shadcn/ui et Storybook, ou daisyUI.
+Le design system de l'application n'est pas dans screenspec : le skill [`design-system`](https://github.com/fpasquet/skills/tree/main/skills/design-system) du dépôt `fpasquet/skills` le crée, le fait évoluer ou le migre dans une application React (Next.js ou Vite) avec Tailwind CSS v4 et, au choix, shadcn/ui et Storybook, ou daisyUI.
 
 ```bash
 npx skills add fpasquet/skills --skill design-system
@@ -11,11 +11,11 @@ npx skills add fpasquet/skills --skill design-system
 
 ## Des specs au code
 
-- **Tokens** : `tokens.mjs` copie `<projet>/ui/tokens.css`, le bloc `@theme` choisi avec `ui-directions`, dans les styles de l'application, avec sa provenance. C'est une copie : une identité modifiée dans une PR de specs ne change l'application qu'avec la PR de code qui la recopie.
-- **daisyUI** : des specs qui le déclarent (`sources/site.json` → `daisyui`) emploient ses classes ; `scaffold.mjs --specs` en déduit les classes et la version de daisyUI pour l'application.
-- **Contraste** : `check-contrast.mjs` de `ui-specs` contrôle les paires de couleurs des tokens (WCAG AA), avant comme après la copie.
+- **Tokens** : `tokens.mjs` copie `<projet>/ui/tokens.css` (le bloc `@theme` choisi avec `ui-directions`) dans les styles de l'application, en indiquant sa provenance. Comme c'est une copie, une identité modifiée dans une PR de specs ne change l'application qu'avec la PR de code qui la recopie.
+- **daisyUI** : quand les specs le déclarent (`sources/site.json` → `daisyui`), elles emploient ses classes ; `scaffold.mjs --specs` en déduit les classes et la version de daisyUI à utiliser dans l'application.
+- **Contraste** : `check-contrast.mjs` de `ui-specs` vérifie le contraste des paires de couleurs des tokens (WCAG AA), avant comme après la copie.
 
-Rien d'autre ne passe des specs au code : ni maquettes, ni prototype. Les composants se construisent dans l'application, et Storybook en documente chaque état.
+Rien d'autre ne passe des specs au code, ni les maquettes ni le prototype. Les composants se construisent dans l'application, et Storybook en documente chaque état.
 
 ## Sans specs
 

@@ -19,56 +19,56 @@ L'activer dans `sources/site.json` (`"implementation": true`), puis le tenir à 
 "status": { "e1": "done", "e2": "doing", "e3": { "status": "gap", "note": "Codex pas encore pris en charge" }, "e4": "change", "e4d": "todo" }
 ```
 
-- Valeurs : `todo` (À développer, par défaut), `doing` (En cours), `done` (Livré), `change` (À faire évoluer : l'écran est livré, mais des états ajoutés ou retouchés restent à développer ; la note dit lesquels), `gap` (Écart : l'application diffère des specs ; la note dit en quoi). Un statut change dès qu'on l'apprend, par exemple `doing` quand une demande cite un écran en développement.
-- Un état peut porter son propre statut, sous son identifiant (`"e4d": "todo"`) : un écran livré auquel on ajoute un état passe en `change` ; l'état ajouté est marqué `todo`, un état retouché `change`, et les autres restent « Livré ». Une fois tout développé, l'écran repasse en `done` et les statuts d'état se retirent. Un écran `change` dont aucun état n'a son statut est signalé par `build.mjs` : tous ses états s'afficheraient « Livré ». Sa note s'affiche après « À faire évoluer » : elle commence par les états qui évoluent et ce qui change (« E5b : … »), puis, s'il le faut, « Déjà livré : … » sans liste d'états, pour qu'un état inchangé n'y paraisse pas à faire évoluer.
+- Valeurs : `todo` (À développer, par défaut), `doing` (En cours), `done` (Livré), `change` (À faire évoluer : l'écran est livré, mais des états ajoutés ou retouchés restent à développer ; la note précise lesquels), `gap` (Écart : l'application diffère des specs ; la note précise en quoi). Un statut change dès qu'on l'apprend, par exemple `doing` quand une demande cite un écran en développement.
+- Un état peut porter son propre statut, sous son identifiant (`"e4d": "todo"`) : un écran livré auquel on ajoute un état passe en `change` ; l'état ajouté est marqué `todo`, un état retouché `change`, et les autres restent « Livré ». Une fois tout développé, l'écran repasse en `done` et les statuts d'état sont retirés. Un écran `change` dont aucun état n'a son statut est signalé par `build.mjs` : tous ses états s'afficheraient « Livré ». Sa note s'affiche après « À faire évoluer » : elle commence par les états qui évoluent et ce qui change (« E5b : … »), puis, s'il le faut, « Déjà livré : … » sans liste d'états, pour qu'un état inchangé n'y apparaisse pas comme à faire évoluer.
 - Le build remplace le badge « Nouveau » de chaque état par le statut (celui de l'état s'il en a un, sinon celui de l'écran), met une pastille dans la navigation et affiche l'avancement sur l'index des lots et l'accueil. Le cahier des charges reprend les statuts à l'extraction.
 
 ## 2. Écarts constatés pendant le développement
 
-**Un écart constaté pendant le développement** se tranche, puis se reporte dans les specs, jamais dans la PR de code : sur la branche de specs si sa PR est ouverte, sinon dans une PR de specs (specs dans l'application, §3), ou dans le dépôt de specs ; le commit cite la PR de code :
+**Un écart constaté pendant le développement** est tranché, puis reporté dans les specs, jamais dans la PR de code : sur la branche de specs si sa PR est ouverte, sinon dans une PR de specs (specs dans l'application, §3), ou dans le dépôt de specs ; le commit cite la PR de code :
 
 1. **Le code a raison** (contrainte technique, meilleure idée validée) : modifier les sources de l'écran, incrémenter l'itération et noter au journal du lot « aligné sur l'implémentation », avec la raison. Garder les identifiants (écrans, états, numéros de règles) : le code et les tests les citent.
-2. **Les specs ont raison** : le code se corrige ; en attendant, statut `gap` avec une note.
+2. **Les specs ont raison** : le code est corrigé ; d'ici là, statut `gap` avec une note.
 3. **Question ouverte** : point ouvert du lot et de `CONTEXTE.md`, statut `gap`.
 
 Puis, dans l'ordre :
 
 - reconstruire les specs ;
-- reporter l'écart dans le prototype s'il a l'écran (skill `ui-prototype`, « Maintenir pendant les développements » : une page câblée se reporte, une page non câblée se régénère) ;
+- reporter l'écart dans le prototype s'il a l'écran (skill `ui-prototype`, « Maintenir pendant les développements » : l'écart se reporte à la main sur une page câblée, une page non câblée se régénère) ;
 - réextraire le cahier des charges et ajuster les critères touchés, s'il y en a un (skill `requirements-doc`, « Maintenir ») ;
-- publier les artifacts concernés (`prepare-publish.mjs … --check` dit lesquels sont en retard), s'il y en a ;
-- commiter les sources et les `.published.json` ensemble (un livrable pas encore publié n'en a pas) ;
+- publier les artifacts concernés (`prepare-publish.mjs … --check` indique lesquels sont en retard), s'il y en a ;
+- versionner les sources et les `.published.json` dans le même commit (un livrable pas encore publié n'en a pas) ;
 - dans le code, régénérer l'export du cahier des charges s'il y en a un (`export.mjs`) et, si l'identité a changé, la copie des tokens (`tokens.mjs`), dans la PR de code si elle est encore ouverte.
 
-**Numérotation stable.** Une règle fonctionnelle garde son numéro : une nouvelle règle va à la fin de la liste, une règle abandonnée reste avec la mention « Retirée ». Un écran ou un état retiré garde son identifiant réservé. Les identifiants des règles (`data-rf`) en viennent, et le cahier des charges les reprend.
+**Numérotation stable.** Une règle fonctionnelle garde son numéro : une nouvelle règle va à la fin de la liste, une règle abandonnée reste avec la mention « Retirée ». Un écran ou un état retiré garde son identifiant réservé. Les identifiants des règles (`data-rf`) en découlent, et le cahier des charges les reprend.
 
 ## 3. Specs dans l'application : une PR de specs, puis une PR de code
 
-Une PR mélangée se relit mal : des centaines de lignes de HTML de maquettes noient le code, et le métier ne relit pas du code. Les specs et le code passent donc par **deux PR**, et la seconde est empilée sur la première.
+Une PR qui mélange specs et code se relit mal : des centaines de lignes de HTML de maquettes noient le code, et le métier ne relit pas de code. Specs et code passent donc par **deux PR**, la seconde empilée sur la première.
 
 **PR de specs** : ne touche que `specs/`.
 
-1. Partir de la branche principale à jour. Nommer la branche selon la convention du dépôt (`docs/specs-<sujet>`, ou `specs/<sujet>`), titre de PR en Conventional Commits (`docs(specs): …`). Le nom n'a pas d'effet sur la CI : la portée se lit dans les fichiers (`pr-scope.mjs`), et une preview porte le numéro de la PR (`pr-<n>/`).
-2. Modifier les specs (skills de screenspec), reconstruire, contrôler. Un écran ajouté ou retouché prend le statut `todo` ou `change` (§1) : la PR dit ce qui reste à développer.
+1. Créer la branche depuis la branche principale à jour, en la nommant selon la convention du dépôt (`docs/specs-<sujet>`, ou `specs/<sujet>`) ; titre de PR en Conventional Commits (`docs(specs): …`). Le nom n'a pas d'effet sur la CI : la portée se lit dans les fichiers (`pr-scope.mjs`), et une preview porte le numéro de la PR (`pr-<n>/`).
+2. Modifier les specs (skills de screenspec), reconstruire, vérifier. Un écran ajouté ou retouché prend le statut `todo` ou `change` (§1) : la PR indique ainsi ce qui reste à développer.
 3. Avant d'ouvrir la PR : `node <skill>/scripts/pr-scope.mjs specs --strict` (skill `ui-specs`) doit répondre `specs`. La description de la PR donne le lien de la preview et le résumé des changements (`site/_changes/summary.md`, ou `changes.md` de `stage.mjs`), que la CI peut publier elle-même (`publication.md` §3).
-4. Les relecteurs lisent la **vue des changements** (`build.mjs specs/ui --changes`) : seuls les états d'écran ajoutés, modifiés ou retirés, avec leur version d'avant et les textes modifiés ; et les changements du cahier des charges (`build.mjs specs/requirements --changes` du skill `requirements-doc`, s'il y en a un). Leurs retours passent par le bouton « Retours » ou les commentaires de la PR.
+4. Les relecteurs lisent la **vue des changements** (`build.mjs specs/ui --changes`), qui ne montre que les états d'écran ajoutés, modifiés ou retirés, avec leur version d'avant et les textes modifiés, ainsi que les changements du cahier des charges (`build.mjs specs/requirements --changes` du skill `requirements-doc`, s'il y en a un). Leurs retours passent par le bouton « Retours » ou les commentaires de la PR.
 
 **PR de code** : ne touche pas `specs/`.
 
 1. Créer la branche **depuis la branche de specs** (`git switch -c feat/<sujet> docs/specs-<sujet>`), et ouvrir la PR **vers la branche de specs** : son diff ne montre que le code. `pr-scope.mjs specs --base docs/specs-<sujet>` répond `code`.
-2. Elle porte le code, les tests (qui citent les critères CA), la copie des tokens si l'identité change (`tokens.mjs` du skill `design-system`, dépôt `fpasquet/skills`) et, s'il y en a un, l'export du cahier des charges (§4).
-3. La PR de specs se fusionne d'abord. GitHub retarge alors la PR de code vers la branche principale si la branche de specs est supprimée à la fusion (réglage « Automatically delete head branches ») ; sinon, changer sa base à la main. Après une fusion **squash** de la PR de specs, rebaser la branche de code pour retirer les commits de specs qu'elle porte encore : `git rebase --onto origin/main docs/specs-<sujet> feat/<sujet>` (avec la branche de specs locale, d'avant sa suppression), puis `git push --force-with-lease`, avec l'accord de la personne.
+2. Elle contient le code, les tests (qui citent les critères CA), la copie des tokens si l'identité change (`tokens.mjs` du skill `design-system`, dépôt `fpasquet/skills`) et, s'il y en a un, l'export du cahier des charges (§4).
+3. La PR de specs est fusionnée en premier. Si la branche de specs est supprimée à la fusion (réglage « Automatically delete head branches »), GitHub redirige la PR de code vers la branche principale ; sinon, changer sa base à la main. Après une fusion **squash** de la PR de specs, rebaser la branche de code pour en retirer les commits de specs qu'elle contient encore : `git rebase --onto origin/main docs/specs-<sujet> feat/<sujet>` (avec la branche de specs locale, d'avant sa suppression), puis `git push --force-with-lease`, avec l'accord de la personne.
 
 **Statuts et écarts pendant l'implémentation** : jamais dans la PR de code.
 
-- PR de specs encore ouverte : commiter sur la branche de specs (écart tranché, statut `doing`), puis rebaser la branche de code dessus (`git rebase docs/specs-<sujet>` depuis la branche de code).
-- PR de specs fusionnée : une petite PR de specs qui cite la PR de code (« E5 livré, orbe-app#123 » ; « aligné sur l'implémentation, orbe-app#123 »). Les statuts `done` de plusieurs PR de code se regroupent volontiers dans une seule.
+- PR de specs encore ouverte : faire un commit sur la branche de specs (écart tranché, statut `doing`), puis rebaser la branche de code dessus (`git rebase docs/specs-<sujet>` depuis la branche de code).
+- PR de specs déjà fusionnée : ouvrir une petite PR de specs qui cite la PR de code (« E5 livré, orbe-app#123 » ; « aligné sur l'implémentation, orbe-app#123 »). Les statuts `done` de plusieurs PR de code se regroupent volontiers dans une seule.
 
-**Branche mélangée** (une PR qui touche les deux) : la séparer avant de l'ouvrir. Depuis la branche principale, `git switch -c docs/specs-<sujet>`, `git checkout <branche> -- specs`, commit ; puis la branche de code depuis la branche de specs, `git checkout <branche> -- . ':!specs'`, commit. Vérifier les deux avec `pr-scope.mjs`.
+**Branche mélangée** (une PR qui touche les deux) : la séparer avant d'ouvrir la PR. Depuis la branche principale, `git switch -c docs/specs-<sujet>`, `git checkout <branche> -- specs`, puis un commit ; ensuite, créer la branche de code depuis la branche de specs, `git checkout <branche> -- . ':!specs'`, puis un commit. Vérifier les deux avec `pr-scope.mjs`.
 
 **Dans la CI de l'application** : `pr-scope.mjs specs --base origin/<base de la PR> --strict` refuse une PR mélangée, et sa sortie (`scope=specs`) décide du déploiement de la preview (`publication.md` §3).
 
-L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le dit en quelques lignes : « Specs, prototype et cahier des charges : `specs/` (voir `specs/README.md`), la référence fonctionnelle. Une PR de specs ne touche que `specs/` ; le code part d'une branche créée depuis la branche de specs, dans sa propre PR vers elle, et ne touche jamais `specs/`. Un écart ou un statut se reporte sur la branche de specs, ou dans une PR de specs qui suit. »
+L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : « Specs, prototype et cahier des charges : `specs/` (voir `specs/README.md`), la référence fonctionnelle. Une PR de specs ne touche que `specs/`. Le code se développe sur une branche créée depuis la branche de specs, dans sa propre PR qui vise cette branche, et ne touche jamais `specs/`. Un écart ou un statut se reporte sur la branche de specs, ou dans une PR de specs ultérieure. »
 
 ## 4. Ce que reçoit le code
 
@@ -85,14 +85,14 @@ L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le dit en quelques lignes : « S
 ## 5. Ordre et suivi
 
 - **Le code ne modifie pas les specs.** Un écart se tranche comme au §2, puis se reporte dans les specs : sur la branche de specs ou dans une PR de specs (§3), ou dans le dépôt de specs, dans un commit qui cite la PR de code.
-- **L'export et les tokens suivent**, dans la PR de code si elle est encore ouverte (la demander si elle n'est pas connue), sinon dans une PR suivante.
-- - **Ordre** : specs, prototype, cahier des charges, publication (artifact ou site statique), puis code, export et tokens.
+- **L'export et les tokens sont mis à jour ensuite**, dans la PR de code si elle est encore ouverte (la demander si elle n'est pas connue), sinon dans une PR suivante.
+- **Ordre** : specs, prototype, cahier des charges, publication (artifact ou site statique), puis code, export et tokens.
 
 ## 6. Préparer les développements
 
 Quand la personne considère les specs prêtes :
 
-- Plus de point ouvert bloquant ; les points non bloquants sont marqués comme tels.
+- Vérifier qu'il ne reste aucun point ouvert bloquant ; les points non bloquants sont marqués comme tels.
 - Proposer, dans la conversation ou en fin de document, l'**inventaire des composants** : chaque composant récurrent (bouton, badge d'état, carte de demande, panneau…), ses variantes, les écrans où il apparaît. C'est la première liste de tâches front.
 - Rappeler que `tokens.css` se copie tel quel dans le CSS de l'application (Tailwind v4) et que les classes des maquettes sont réutilisables.
 - Si la personne le demande, découper en stories : une par écran ou par état, avec les annotations comme critères d'acceptation.

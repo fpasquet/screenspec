@@ -23,7 +23,7 @@ Un scénario donne à la personne testée un objectif réaliste et la laisse tro
 ```
 
 - `start` : la page où commence la tâche, pas forcément l'accueil du produit.
-- `preset` : situation de départ (fonction de `window.PROTO_PRESETS` dans `data.js`). Sans preset, l'état initial. Commencer un scénario remet toujours les données à zéro : deux testeurs partent du même point.
+- `preset` : situation de départ (fonction de `window.PROTO_PRESETS` dans `data.js`). Sans preset, le scénario part de l'état initial. Commencer un scénario remet toujours les données à zéro : deux testeurs partent du même point.
 - `steps` : 3 à 7 étapes, le **déroulé du scénario type**. Chaque étape a son écran (`page`, avec ses paramètres) et, si besoin, l'état garanti en y arrivant (`preset`).
 
 ## Déroulé dans le panneau
@@ -48,7 +48,7 @@ Un scénario donne à la personne testée un objectif réaliste et la laisse tro
 
 Pendant la séance, l'animateur (ou le testeur) note ce qu'il voit avec « Noter une observation » dans le panneau. Chaque note est rattachée au scénario, à l'étape en cours et à l'écran, avec l'heure. « Exporter » produit un compte rendu Markdown (scénario → étape → notes), à copier ou à télécharger. Les notes survivent à « Réinitialiser les données » : on enchaîne les testeurs, puis on exporte le tout et on efface.
 
-Le compte rendu se lit dans la conversation : chaque hésitation ou incompréhension devient une évolution des specs (skill `ui-specs`), puis le prototype suit.
+Le compte rendu se lit dans la conversation : chaque hésitation ou incompréhension devient une évolution des specs (skill `ui-specs`), puis le prototype est mis à jour.
 
 ## Préparer une séance de test
 
@@ -60,7 +60,7 @@ Proposer à la personne, dans le compte rendu de publication :
 4. « Réinitialiser les données » entre deux testeurs (ou commencer chaque scénario depuis l'accueil, ce qui remet tout à zéro), sans perdre les observations ; en fin de séance, « Exporter » ;
 5. au besoin, un lien direct vers une étape (`…?scenario=<id>&scenario-step=<n>`) pour reprendre une séance au bon endroit.
 
-Les retours de test se reportent dans les specs (skill `ui-specs`) : un libellé incompris, un état manquant, un parcours trop long y deviennent une évolution, puis le prototype suit (« Suivre les specs » dans SKILL.md).
+Les retours de test se reportent dans les specs (skill `ui-specs`) : un libellé incompris, un état manquant, un parcours trop long y deviennent une évolution, puis le prototype est mis à jour (« Suivre les specs » dans SKILL.md).
 
 ## Démo
 

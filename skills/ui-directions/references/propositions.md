@@ -4,7 +4,7 @@
 
 ## 1. Ce qu'il faut savoir avant de proposer
 
-Le demander en une seule fois, avec les questions de l'étape 0 du SKILL.md, et seulement ce que la conversation n'a pas déjà dit. Un brief détaillé suffit souvent : dans ce cas, ne rien demander et écrire les hypothèses.
+Tout demander en une seule fois, avec les questions de l'étape 0 du SKILL.md, et seulement ce que la conversation n'a pas déjà dit. Un brief détaillé suffit souvent : dans ce cas, ne rien demander et écrire les hypothèses.
 
 - **Qui utilise l'outil, combien de temps, sur quel support, pour faire quoi** : surveiller, traiter une file, configurer, comprendre… Souvent plusieurs profils coexistent, et chaque disposition peut en servir un en priorité.
 - **Contraintes imposées** : couleur de marque, logo, police sous licence, accessibilité renforcée, mode sombre.
@@ -50,7 +50,7 @@ Si la marque impose une couleur, les trois thèmes la gardent et diffèrent par 
 
 - Proposition A = disposition A + thème A, et ainsi de suite. Chaque thème doit aller avec sa disposition (un thème dense pour une disposition « enchaîner vite », un thème aéré pour une disposition « être guidé »).
 - Les dispositions n'utilisent **que** les tokens : n'importe quel thème s'applique à n'importe quelle disposition. Les boutons « Thème » du template le permettent en direct ; la personne peut répondre « disposition C avec le thème A ».
-- Test de la vignette : réduire les trois captures desktop à environ 320 px de large et les mettre côte à côte. Si deux se confondent, ce sont les mêmes propositions : en changer une.
+- Test de la vignette : réduire les trois captures desktop à environ 320 px de large et les mettre côte à côte. Si deux se confondent, c'est la même proposition : en changer une.
 
 ## 5. Règles de construction des thèmes
 
@@ -87,7 +87,7 @@ Partir de `templates/propositions.html` :
 5. Vérifier les contrastes, capturer, passer la grille de revue de `qualite-ui.md`, faire le test de la vignette, publier.
 6. Demander de choisir (outil de questions interactives s'il existe, sinon dans le message) : une lettre, une combinaison (« disposition C, thème A »), ou une proposition avec retouches.
 
-Si rien ne convient, faire un second tour à deux propositions en partant de ce qui a plu (« la liste de C mais avec les indicateurs de A »). Plus de deux tours signale en général une contrainte non dite : la demander franchement.
+Si rien ne convient, faire un second tour à deux propositions en partant de ce qui a plu (« la liste de C mais avec les indicateurs de A »). Au-delà de deux tours, il y a en général une contrainte non dite : la demander franchement.
 
 ## 8. Figer le choix
 
