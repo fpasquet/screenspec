@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.0.2 · 19/12/2026
+
+- **`emplacement.md`** (copie de `shared/`) : le dossier `audit/` du skill `ui-audit` figure dans la structure d'un projet et dans le `.gitignore` (`specs/audit/site/`).
+
 ## 1.0.1 · 18/12/2026
 
 - **Contraste des badges** de `propositions.html` (template 3.0.1) : mêmes couleurs que l'habillage des specs (`--doc-new` `#05674b`, `--doc-changed` `#924400`), au-dessus de 4,5:1 sur leur fond teinté. Une page déjà créée garde ses couleurs : les remplacer dans son bloc `:root` si elle doit encore servir.
