@@ -1,6 +1,6 @@
 ---
 title: "Mémoire de projet"
-description: "CONTEXTE.md et PROTOTYPE.md, les fichiers courts que l'agent lit en premier à chaque reprise."
+description: "CONTEXTE.md, PROTOTYPE.md et AUDIT.md, les fichiers courts que l'agent lit en premier à chaque reprise."
 ---
 
 Un projet de specs grossit vite : des dizaines d'écrans, des centaines de lignes de HTML chacun. Relire tout cela à chaque demande coûterait du temps et du contexte. Chaque livrable a donc une **mémoire courte**, que l'agent lit en premier et tient à jour à la fin de chaque étape.
@@ -9,6 +9,7 @@ Un projet de specs grossit vite : des dizaines d'écrans, des centaines de ligne
 |---|---|---|
 | `ui/CONTEXTE.md` | propositions et specs | `ui-directions` (ou `ui-specs` s'il démarre seul) |
 | `prototype/PROTOTYPE.md` | prototype | `ui-prototype` |
+| `audit/AUDIT.md` | audit | `ui-audit` |
 
 ## Ce qu'on y trouve
 
@@ -23,6 +24,8 @@ Un projet de specs grossit vite : des dizaines d'écrans, des centaines de ligne
 - conventions propres au projet, préférences de la personne, résumé des points ouverts.
 
 `PROTOTYPE.md` décrit l'état du câblage : parcours couverts, modèle de données simulées, coquilles, actions, scénarios de test, écarts avec les specs et ce qui reste à valider.
+
+`AUDIT.md` reste sous 120 lignes : cadrage (interface, accès, usage dominant, pages), dernier passage des contrôles automatiques, tableau des constats `AUD-NN` avec leur statut, décisions et publication. Un cookie de session n'y figure jamais.
 
 ## Pourquoi c'est important
 

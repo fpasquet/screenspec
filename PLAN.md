@@ -285,6 +285,14 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 - **Release** : tag `v1.0.0` sur le commit de fusion et release GitHub, que la documentation d'installation cite pour épingler une version.
 - **README** : l'accroche ne cite plus l'audit, qui attend la phase 7.
 
+### Phase 7 : écarts avec ce plan
+
+- **`audit.mjs`** ne s'appuie pas sur `capture.mjs`, qui capture les cadres des specs : il pilote Chrome par le protocole DevTools sur un tube (`--remote-debugging-pipe`), sans dépendance ni WebSocket. Cela permet l'émulation mobile, les mesures dans la page et le parcours à la touche Tab. `check-contrast.mjs` n'est pas repris : le contraste se mesure sur le rendu, toutes notations de couleur comprises.
+- **En plus du plan** : `render.mjs` (page HTML du rapport, `--inline` pour un seul fichier), comparaison avec le passage précédent, cookie de session par `AUDIT_COOKIE`. `emplacement.md` cite `audit/`, d'où la version 1.0.2 des trois autres skills.
+- **Exemple** : `examples/orbe/audit/`, audit du prototype avec quatre constats laissés ouverts, rendu dans la galerie par `build-example.mjs`.
+- **Site réel** : audit de cinq pages de la documentation (Next.js et Fumadocs). Il a fait corriger trois faux positifs du script (éléments réservés aux lecteurs d'écran, focus entré dans un `iframe`, conteneurs `inert`) et relevé un vrai défaut : le rouge des blocs de code du thème `github-light`, à 4,05:1 sur leur fond. La documentation passe à `github-light-high-contrast`. Plus tôt, l'audit de l'exemple avait relevé quatre défauts dans les gabarits des skills, corrigés en 1.0.1 (#7).
+- **À reprendre** : `stage.mjs` ne publie pas encore `<projet>/audit/site/` sur un site statique ; la galerie le rend à part.
+
 ## 11. Points à trancher
 
 1. Les réflexions, dossiers et calculateurs : vers `requirements-doc`, ou abandon.
