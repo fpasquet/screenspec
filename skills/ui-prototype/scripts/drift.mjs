@@ -44,6 +44,11 @@ for (const lot of site.lots ?? []) {
     const screen = f.match(/^\d+-(e\d+)/i)[1].toLowerCase();
     byScreen.set(screen, [...(byScreen.get(screen) ?? []), read(join(dir, f))]);
   }
+  // Maquettes des sources MDX (<id>/desktop.html, <id>/mobile.html) : une maquette modifiée seule compte aussi
+  for (const d of readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && /^e\d+/i.test(e.name)).map((e) => e.name).sort()) {
+    const screen = d.match(/^(e\d+)/i)[1].toLowerCase();
+    byScreen.set(screen, [...(byScreen.get(screen) ?? []), ...readdirSync(join(dir, d)).sort().map((f) => read(join(dir, d, f)))]);
+  }
   byScreen.set(`templates:${lot}`, [read(join(dir, 'templates.html'))]);
   for (const [key, parts] of byScreen) current[key] = sha(parts);
 }
