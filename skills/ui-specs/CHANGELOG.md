@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.0.2 · 19/12/2026
+
+- **`emplacement.md`** (copie de `shared/`) : le dossier `audit/` du skill `ui-audit` figure dans la structure d'un projet et dans le `.gitignore` (`specs/audit/site/`).
+
 ## 1.0.1 · 18/12/2026
 
 - **Contraste des badges d'écran** dans l'habillage clair (template 3.1.5) : `--doc-new` passe à `#05674b` et `--doc-changed` à `#924400`. Sur leur fond teinté, « Nouveau » et « Livré » tombaient à 4,1:1 et « Modifié » à 4,3:1, sous le seuil AA de 4,5:1 ; ils passent au-dessus de 4,9:1. Relevé par un audit d'accessibilité de l'exemple Orbe. Au build suivant, toutes les pages changent (couleurs et version du template).

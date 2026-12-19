@@ -1,0 +1,9 @@
+# Journal des versions
+
+## 0.1.0 · 19/12/2026
+
+- **Première version.** Audit UX et accessibilité d'une interface existante (URL, application en local, dossier d'un site construit), rapport priorisé dans `<projet>/audit/`, mémoire `AUDIT.md`.
+- **`audit.mjs`** : contrôles dans Chrome par le protocole DevTools, sans dépendance, en desktop 1440 × 900 et en mobile 390 × 844 (tactile) ; document, noms accessibles, contraste du texte (toutes notations de couleur), parcours au clavier, éléments cliquables hors d'atteinte du clavier, cibles tactiles (WCAG 2.5.8, exception d'espacement comprise), défilement horizontal, texte coupé, petits textes. Captures écran par écran, comparaison avec le passage précédent, `--strict` pour la CI, cookie de session par `AUDIT_COOKIE`.
+- **`render.mjs`** : page HTML du rapport, contrôles en annexe, gravités en badges ; `--inline` pour un seul fichier.
+- **`grille-audit.md`** : gravité et priorités, écriture des constats, grille (usage, composition, WCAG 2.2 AA, mobile, états, contenu) et tests à la main.
+- Vérifié sur l'exemple Orbe : l'audit a relevé un bouton sans nom, une page sans h1, des badges à 4,1:1 et des liens trop serrés, corrigés dans `ui-specs`, `ui-directions` et `ui-prototype` 1.0.1.

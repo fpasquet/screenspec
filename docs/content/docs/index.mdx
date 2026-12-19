@@ -15,12 +15,16 @@ screenspec réunit des skills d'agents qui conçoivent une interface **avant** s
 
 Chaque étape lit ce que la précédente a écrit : les specs partent de `tokens.css`, le prototype part des écrans des specs, et `drift.mjs` dit quand les specs ont bougé depuis. On peut s'arrêter après n'importe laquelle : des specs sans prototype sont un livrable complet, et `ui-specs` part aussi d'une charte fournie ou d'un site existant.
 
+## Auditer une interface existante
+
+[`ui-audit`](/docs/skills/ui-audit) travaille à part, sur une interface qui existe déjà : site en ligne, application lancée en local, prototype ou specs construites. Il mesure dans Chrome ce qui se mesure (contrastes, noms accessibles, clavier, cibles tactiles, débordements), en desktop et en mobile, relit les captures avec une grille et livre un rapport priorisé dans `<projet>/audit/`. Les écrans à repenser repartent vers `ui-specs`, une identité à revoir vers `ui-directions` ; un nouveau passage après corrections dit ce qui a changé.
+
 ## Des fichiers, pas une plateforme
 
 - **Tout vit dans un dossier du dépôt** : `specs/` dans l'application, ou un dépôt de specs à part ([Où vivent les specs](/docs/equipe/emplacement)). Les sources sont du HTML et du Tailwind découpés par écran, relus dans des PR comme du code.
 - **Les sites se reconstruisent** en quelques secondes par des scripts Node, sans dépendance ; ils ne se commitent pas.
 - **Ils se lisent** dans un artifact claude.ai, sur un site statique déployé par la CI, ou les deux ([Publier](/docs/publication/artifact)). Une PR de specs a sa preview et la vue de ses seuls changements.
-- **Une mémoire courte** par projet (`CONTEXTE.md`, `PROTOTYPE.md`) évite à l'agent de relire tout le projet à chaque demande ([Mémoire de projet](/docs/methode/memoire-projet)).
+- **Une mémoire courte** par projet (`CONTEXTE.md`, `PROTOTYPE.md`, `AUDIT.md`) évite à l'agent de relire tout le projet à chaque demande ([Mémoire de projet](/docs/methode/memoire-projet)).
 - **Des identifiants stables** pour les écrans, les états et les règles : le code, les tests et le cahier des charges les citent ([Identifiants](/docs/methode/identifiants)).
 
 ## Pour aller plus loin

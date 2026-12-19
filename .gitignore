@@ -18,3 +18,4 @@ skills-lock.json
 
 # Exemple : seules les sources se commitent, le site se reconstruit (scripts/build-example.mjs)
 examples/*/ui/site/
+examples/*/audit/site/

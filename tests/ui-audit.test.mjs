@@ -1,0 +1,104 @@
+// Scripts du skill ui-audit : contrôles dans Chrome sur des pages de test et sur le prototype de l'exemple, rendu du rapport.
+import assert from 'node:assert/strict';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { ROOT, copyExample, readJson, run, tempDir } from './helpers.mjs';
+
+const script = (name) => `skills/ui-audit/scripts/${name}.mjs`;
+const fixture = (name) => join(ROOT, 'tests', 'fixtures', 'audit', name);
+// Dans un conteneur ou sur un runner Linux, Chrome démarre sans bac à sable
+const env = { ...process.env, CHROME_ARGS: process.env.CHROME_ARGS ?? '--no-sandbox' };
+const noChrome = (output) => /No Chrome\/Chromium found/.test(output);
+
+test('audit relève chaque défaut volontaire de la page de test, et --strict échoue', { timeout: 120_000 }, (t) => {
+  const out = tempDir(t);
+  const { code, output } = run(script('audit'), [fixture('defauts.html'), '--out', out, '--no-screenshots', '--strict'], { env });
+  if (noChrome(output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
+  assert.equal(code, 1, output);
+  const { issues } = readJson(join(out, 'audit.json'));
+  const found = (check, size) => issues.some((i) => i.check === check && (!size || i.size === size));
+  const expected = [
+    ['lang', 'desktop'], ['alt', 'desktop'], ['label', 'desktop'], ['placeholder', 'desktop'], ['name', 'desktop'],
+    ['headings', 'desktop'], ['mouse-only', 'desktop'], ['focus-visible', 'desktop'], ['clipped', 'desktop'],
+    ['viewport', 'mobile'], ['target-small', 'mobile'], ['tiny-text', 'mobile'],
+  ];
+  for (const [check, size] of expected) assert.ok(found(check, size), `${check} (${size}) non relevé\n${output}`);
+  const pairs = issues.filter((i) => i.check === 'contrast' && i.size === 'desktop').map((i) => i.key);
+  assert.deepEqual(pairs.sort(), ['#aaaaaa sur #ffffff', '#cecece sur #ffffff'], 'contraste en hexadécimal et en oklch');
+  const checks = readFileSync(join(out, 'checks.md'), 'utf8');
+  assert.match(checks, /## Bloquants \(\d+\)/);
+  assert.match(checks, /contraste 2,32:1 au lieu de 4,5:1 \(WCAG 1\.4\.3\)/);
+  assert.match(checks, /## Non vérifié automatiquement/);
+});
+
+test('audit ne relève rien sur une page propre, la parcourt au clavier et la capture', { timeout: 120_000 }, (t) => {
+  const out = tempDir(t);
+  const { code, output } = run(script('audit'), [fixture('propre.html'), '--out', out, '--strict'], { env });
+  if (noChrome(output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
+  assert.equal(code, 0, output);
+  assert.match(output, /Blocking: 0 · To review: 0/);
+  const { pages } = readJson(join(out, 'audit.json'));
+  assert.deepEqual(pages[0].sizes.desktop.keyboard.order, ['input#email', 'button « Enregistrer »', "a « page d'aide »"]);
+  for (const file of ['propre-desktop.png', 'propre-mobile.png']) assert.ok(existsSync(join(out, 'captures', file)), file);
+});
+
+test('un nouveau passage dit ce qui est corrigé depuis le précédent', { timeout: 120_000 }, (t) => {
+  const dir = tempDir(t);
+  const out = join(dir, 'audit');
+  const page = join(dir, 'page.html');
+  copyFileSync(fixture('defauts.html'), page);
+  const first = run(script('audit'), [page, '--out', out, '--no-screenshots'], { env });
+  if (noChrome(first.output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
+  const before = readJson(join(out, 'audit.json')).issues.length;
+  copyFileSync(fixture('propre.html'), page);
+  const { code, output } = run(script('audit'), [page, '--out', out, '--no-screenshots'], { env });
+  assert.equal(code, 0, output);
+  assert.match(output, new RegExp(`\\(1 page\\(s\\) in both runs\\): ${before} fixed, 0 new\\.`));
+  assert.match(readFileSync(join(out, 'checks.md'), 'utf8'), new RegExp(`- Corrigés \\(${before}\\) :`));
+});
+
+test("audit du prototype de l'exemple : aucun défaut bloquant, captures desktop et mobile", { timeout: 180_000 }, (t) => {
+  const project = copyExample(t);
+  const prototype = join(project, 'prototype');
+  const build = run('skills/ui-prototype/scripts/build.mjs', [prototype, '--cdn']);
+  assert.equal(build.code, 0, build.output);
+  const out = join(project, 'audit');
+  const { code, output } = run(script('audit'), [join(prototype, 'site'), '--out', out, '--strict'], { env });
+  if (noChrome(output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
+  assert.equal(code, 0, output);
+  assert.match(output, /Audited 3 page\(s\)/);
+  assert.match(output, /Blocking: 0/);
+  for (const name of ['index', 'e1', 'e2']) {
+    for (const size of ['desktop', 'mobile']) assert.ok(existsSync(join(out, 'captures', `${name}-${size}.png`)), `${name}-${size}.png`);
+  }
+});
+
+test('render met le rapport en page : badges, annexe des contrôles, captures copiées ou incluses', (t) => {
+  const dir = tempDir(t);
+  writeFileSync(join(dir, 'rapport.md'), readFileSync(join(ROOT, 'skills/ui-audit/templates/rapport.md'), 'utf8'));
+  writeFileSync(join(dir, 'checks.md'), '# Contrôles automatiques\n\n## Bloquants (0)\n\nAucun.\n');
+  mkdirSync(join(dir, 'captures'));
+  // PNG de 1 × 1 pixel
+  writeFileSync(join(dir, 'captures', 'paiement-desktop.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
+
+  const site = run(script('render'), [dir]);
+  assert.equal(site.code, 0, site.output);
+  assert.match(site.output, /1 screenshot\(s\) copied/);
+  assert.doesNotMatch(site.output, /WARNING/);
+  const html = readFileSync(join(dir, 'site', 'index.html'), 'utf8');
+  assert.match(html, /<html lang="fr">/);
+  assert.match(html, /<title>Audit · Nom du produit<\/title>/);
+  assert.match(html, /<h1 id="audit-nom-du-produit">/);
+  assert.match(html, /<strong class="sev sev-bloquant">Bloquant<\/strong>/);
+  assert.match(html, /<table>/);
+  assert.match(html, /<figure><img src="captures\/paiement-desktop\.png"/);
+  assert.match(html, /<section id="controles" class="annexe">/);
+  assert.match(html, /<h2 id="annexe-controles-automatiques">/);
+  assert.ok(existsSync(join(dir, 'site', 'captures', 'paiement-desktop.png')));
+
+  const single = run(script('render'), [dir, '--inline', '--out', join(dir, 'inline')]);
+  assert.equal(single.code, 0, single.output);
+  assert.match(readFileSync(join(dir, 'inline', 'index.html'), 'utf8'), /<img src="data:image\/png;base64,/);
+  assert.ok(!existsSync(join(dir, 'inline', 'captures')));
+});

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Construit le projet d'exemple (examples/orbe) avec les skills du dépôt, comme la CI d'un projet : specs (avec la
- * vue des statuts), prototype, puis le site statique assemblé par stage.mjs. Sert à la galerie de la documentation
- * et aux tests de bout en bout.
+ * vue des statuts), prototype, puis le site statique assemblé par stage.mjs, et la page du rapport d'audit (commité,
+ * sans Chrome). Sert à la galerie de la documentation et aux tests de bout en bout.
  *
  * Usage : node scripts/build-example.mjs [<out>]   (défaut : docs/public/galerie)
  *
@@ -22,3 +22,4 @@ const run = (skill, script, ...args) =>
 run('ui-specs', 'build.mjs', join(EXAMPLE, 'ui'), '--status');
 if (existsSync(join(EXAMPLE, 'prototype', 'src', 'prototype.json'))) run('ui-prototype', 'build.mjs', join(EXAMPLE, 'prototype'));
 run('ui-specs', 'stage.mjs', EXAMPLE, out);
+if (existsSync(join(EXAMPLE, 'audit', 'rapport.md'))) run('ui-audit', 'render.mjs', join(EXAMPLE, 'audit'), '--out', join(out, 'audit'));

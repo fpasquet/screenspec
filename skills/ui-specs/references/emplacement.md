@@ -31,6 +31,7 @@ orbe-app/                     specs dans l'application : <projet> vaut specs
     ├── README.md             livrables, adresses de lecture, commandes
     ├── ui/                   propositions et specs (skills ui-directions et ui-specs) : sources, CONTEXTE.md, site/.published.json
     ├── prototype/            prototype (skill ui-prototype), facultatif
+    ├── audit/                audit UX et accessibilité (skill ui-audit), facultatif
     ├── requirements/         cahier des charges (skill requirements-doc, dépôt fpasquet/skills), facultatif
     ├── reflexions/           analyses d'une question ouverte, avant de la maquetter, facultatif
     ├── dossiers/             un sujet précis, détaillé et lu dans le code (pages HTML), facultatif
@@ -56,6 +57,7 @@ specs/ui/site/*
 specs/prototype/site/*
 !specs/prototype/site/.published.json
 specs/prototype/node_modules/
+specs/audit/site/
 specs/requirements/requirements.html
 specs/requirements/publish/
 specs/requirements/changes.*

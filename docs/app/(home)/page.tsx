@@ -4,18 +4,27 @@ import { appDescription, docsRoute, repoUrl } from '@/lib/shared';
 const skills = [
   {
     name: 'ui-directions',
+    step: '1.',
     title: "Choisir l'identité",
     text: "Trois propositions qui diffèrent par la disposition et par le thème, à comparer sur le même écran, à choisir ou combiner. Ou l'identité reprise d'un site existant.",
   },
   {
     name: 'ui-specs',
+    step: '2.',
     title: 'Maquetter et spécifier',
     text: 'Écrans desktop et mobile annotés, parcours, règles, points ouverts et journal, publiés comme un petit site, puis suivis pendant les développements.',
   },
   {
     name: 'ui-prototype',
+    step: '3.',
     title: 'Faire cliquer',
     text: 'Un prototype tiré des specs, en HTML, Tailwind et Alpine.js, avec des données simulées et des scénarios guidés pour les tests utilisateurs et les démos.',
+  },
+  {
+    name: 'ui-audit',
+    step: 'Une fois en ligne',
+    title: 'Auditer',
+    text: "Contrôles d'accessibilité en desktop et en mobile, captures relues avec une grille, rapport priorisé ; refait après corrections pour dire ce qui a changé.",
   },
 ];
 
@@ -42,15 +51,15 @@ export default function HomePage() {
         </pre>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {skills.map((skill, i) => (
+      <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {skills.map((skill) => (
           <Link
             key={skill.name}
             href={`${docsRoute}/skills/${skill.name}`}
             className="flex flex-col gap-2 rounded-xl border bg-fd-card p-5 transition-colors hover:bg-fd-accent"
           >
             <span className="text-sm text-fd-muted-foreground">
-              {i + 1}. <code>{skill.name}</code>
+              {skill.step} <code>{skill.name}</code>
             </span>
             <span className="font-semibold">{skill.title}</span>
             <span className="text-sm text-fd-muted-foreground">{skill.text}</span>

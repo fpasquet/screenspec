@@ -1,0 +1,513 @@
+{
+  "date": "2026-12-19T07:46:45.888Z",
+  "pages": [
+    {
+      "name": "index",
+      "file": "examples/orbe/prototype/site/index.html",
+      "sizes": {
+        "desktop": {
+          "doc": {
+            "lang": "fr",
+            "title": "Orbe · Prototype",
+            "viewport": "width=device-width,initial-scale=1",
+            "h1": 1,
+            "headingSkips": 0
+          },
+          "images": {
+            "count": 0,
+            "examples": []
+          },
+          "fields": {
+            "count": 0,
+            "examples": []
+          },
+          "placeholderOnly": {
+            "count": 0,
+            "examples": []
+          },
+          "controls": {
+            "count": 0,
+            "examples": []
+          },
+          "contrast": {
+            "checked": 18,
+            "failing": [],
+            "failingPairs": 0,
+            "unknown": {
+              "count": 0,
+              "examples": []
+            }
+          },
+          "targets": {
+            "small": {
+              "count": 0,
+              "examples": []
+            },
+            "tight": {
+              "count": 0,
+              "examples": []
+            }
+          },
+          "overflowX": 0,
+          "clipped": {
+            "count": 0,
+            "examples": []
+          },
+          "tiny": {
+            "count": 0,
+            "examples": []
+          },
+          "mouseOnly": {
+            "count": 0,
+            "examples": []
+          },
+          "screenshots": [
+            "captures/index-desktop.png"
+          ],
+          "screens": {
+            "captured": 1,
+            "total": 1
+          },
+          "keyboard": {
+            "focusable": 6,
+            "reached": 6,
+            "unreached": [],
+            "order": [
+              "a.inline-flex.h-control « Explorer librement »",
+              "button.inline-flex.h-control « Réinitialiser les données »",
+              "button.mt-3.self-start « Commencer »",
+              "a.inline-block.py-1 « E1 Liste des demandes »",
+              "a.inline-block.py-1 « E2 Détail d'une demande »",
+              "button.flex.items-center « Scénarios »"
+            ],
+            "noIndicator": [],
+            "noIndicatorCount": 0,
+            "obscured": [],
+            "trap": null
+          }
+        },
+        "mobile": {
+          "doc": {
+            "lang": "fr",
+            "title": "Orbe · Prototype",
+            "viewport": "width=device-width,initial-scale=1",
+            "h1": 1,
+            "headingSkips": 0
+          },
+          "images": {
+            "count": 0,
+            "examples": []
+          },
+          "fields": {
+            "count": 0,
+            "examples": []
+          },
+          "placeholderOnly": {
+            "count": 0,
+            "examples": []
+          },
+          "controls": {
+            "count": 0,
+            "examples": []
+          },
+          "contrast": {
+            "checked": 18,
+            "failing": [],
+            "failingPairs": 0,
+            "unknown": {
+              "count": 0,
+              "examples": []
+            }
+          },
+          "targets": {
+            "small": {
+              "count": 0,
+              "examples": []
+            },
+            "tight": {
+              "count": 6,
+              "examples": [
+                "a.inline-flex.h-control « Explorer librement » (155 × 40)",
+                "button.inline-flex.h-control « Réinitialiser les données » (193 × 40)",
+                "button.mt-3.self-start « Commencer » (103 × 40)",
+                "a.inline-block.py-1 « E1 Liste des demandes » (147 × 28)",
+                "a.inline-block.py-1 « E2 Détail d'une demande » (158 × 28)",
+                "button.flex.items-center « Scénarios » (40 × 69)"
+              ]
+            }
+          },
+          "overflowX": 0,
+          "clipped": {
+            "count": 0,
+            "examples": []
+          },
+          "tiny": {
+            "count": 0,
+            "examples": []
+          },
+          "mouseOnly": {
+            "count": 0,
+            "examples": []
+          },
+          "screenshots": [
+            "captures/index-mobile.png"
+          ],
+          "screens": {
+            "captured": 1,
+            "total": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "e1",
+      "file": "examples/orbe/prototype/site/e1.html",
+      "sizes": {
+        "desktop": {
+          "doc": {
+            "lang": "fr",
+            "title": "Liste des demandes · Orbe · Prototype",
+            "viewport": "width=device-width,initial-scale=1",
+            "h1": 1,
+            "headingSkips": 0
+          },
+          "images": {
+            "count": 0,
+            "examples": []
+          },
+          "fields": {
+            "count": 0,
+            "examples": []
+          },
+          "placeholderOnly": {
+            "count": 0,
+            "examples": []
+          },
+          "controls": {
+            "count": 0,
+            "examples": []
+          },
+          "contrast": {
+            "checked": 109,
+            "failing": [],
+            "failingPairs": 0,
+            "unknown": {
+              "count": 0,
+              "examples": []
+            }
+          },
+          "targets": {
+            "small": {
+              "count": 0,
+              "examples": []
+            },
+            "tight": {
+              "count": 0,
+              "examples": []
+            }
+          },
+          "overflowX": 0,
+          "clipped": {
+            "count": 0,
+            "examples": []
+          },
+          "tiny": {
+            "count": 0,
+            "examples": []
+          },
+          "mouseOnly": {
+            "count": 1,
+            "examples": [
+              "tr.h-row.cursor-pointer « #4821 Remboursement non reçu après retourCamille R… »"
+            ]
+          },
+          "screenshots": [
+            "captures/e1-desktop.png"
+          ],
+          "screens": {
+            "captured": 1,
+            "total": 1
+          },
+          "keyboard": {
+            "focusable": 3,
+            "reached": 3,
+            "unreached": [],
+            "order": [
+              "a.flex.h-9 « Demandes 24 »",
+              "button.relative.inline-flex « Nouvelle demande »",
+              "button.flex.items-center « Scénarios »"
+            ],
+            "noIndicator": [],
+            "noIndicatorCount": 0,
+            "obscured": [],
+            "trap": null
+          }
+        },
+        "mobile": {
+          "doc": {
+            "lang": "fr",
+            "title": "Liste des demandes · Orbe · Prototype",
+            "viewport": "width=device-width,initial-scale=1",
+            "h1": 1,
+            "headingSkips": 0
+          },
+          "images": {
+            "count": 0,
+            "examples": []
+          },
+          "fields": {
+            "count": 0,
+            "examples": []
+          },
+          "placeholderOnly": {
+            "count": 0,
+            "examples": []
+          },
+          "controls": {
+            "count": 1,
+            "examples": [
+              "button <button type=\"button\" class=\"absolute right-4 bottom-4 grid size-14 place-items-"
+            ]
+          },
+          "contrast": {
+            "checked": 36,
+            "failing": [],
+            "failingPairs": 0,
+            "unknown": {
+              "count": 0,
+              "examples": []
+            }
+          },
+          "targets": {
+            "small": {
+              "count": 0,
+              "examples": []
+            },
+            "tight": {
+              "count": 1,
+              "examples": [
+                "button.flex.items-center « Scénarios » (40 × 69)"
+              ]
+            }
+          },
+          "overflowX": 0,
+          "clipped": {
+            "count": 0,
+            "examples": []
+          },
+          "tiny": {
+            "count": 4,
+            "examples": [
+              "a.flex.flex-col « Accueil » (11px)",
+              "a.flex.flex-col « Demandes » (11px)",
+              "a.flex.flex-col « Clients » (11px)",
+              "a.flex.flex-col « Réglages » (11px)"
+            ]
+          },
+          "mouseOnly": {
+            "count": 0,
+            "examples": []
+          },
+          "screenshots": [
+            "captures/e1-mobile.png"
+          ],
+          "screens": {
+            "captured": 1,
+            "total": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "e2",
+      "file": "examples/orbe/prototype/site/e2.html",
+      "sizes": {
+        "desktop": {
+          "doc": {
+            "lang": "fr",
+            "title": "Détail d'une demande · Orbe · Prototype",
+            "viewport": "width=device-width,initial-scale=1",
+            "h1": 1,
+            "headingSkips": 0
+          },
+          "images": {
+            "count": 0,
+            "examples": []
+          },
+          "fields": {
+            "count": 0,
+            "examples": []
+          },
+          "placeholderOnly": {
+            "count": 0,
+            "examples": []
+          },
+          "controls": {
+            "count": 0,
+            "examples": []
+          },
+          "contrast": {
+            "checked": 55,
+            "failing": [],
+            "failingPairs": 0,
+            "unknown": {
+              "count": 0,
+              "examples": []
+            }
+          },
+          "targets": {
+            "small": {
+              "count": 0,
+              "examples": []
+            },
+            "tight": {
+              "count": 0,
+              "examples": []
+            }
+          },
+          "overflowX": 0,
+          "clipped": {
+            "count": 0,
+            "examples": []
+          },
+          "tiny": {
+            "count": 0,
+            "examples": []
+          },
+          "mouseOnly": {
+            "count": 0,
+            "examples": []
+          },
+          "screenshots": [
+            "captures/e2-desktop.png"
+          ],
+          "screens": {
+            "captured": 1,
+            "total": 1
+          },
+          "keyboard": {
+            "focusable": 6,
+            "reached": 6,
+            "unreached": [],
+            "order": [
+              "a.flex.h-9 « Demandes 24 »",
+              "button.inline-flex.h-control « Autres actions »",
+              "button.relative.inline-flex « Résoudre »",
+              "button.inline-flex.h-8 « Modèles »",
+              "button.ml-auto.inline-flex « Envoyer »",
+              "button.flex.items-center « Scénarios »"
+            ],
+            "noIndicator": [],
+            "noIndicatorCount": 0,
+            "obscured": [],
+            "trap": null
+          }
+        },
+        "mobile": {
+          "doc": {
+            "lang": "fr",
+            "title": "Détail d'une demande · Orbe · Prototype",
+            "viewport": "width=device-width,initial-scale=1",
+            "h1": 1,
+            "headingSkips": 0
+          },
+          "images": {
+            "count": 0,
+            "examples": []
+          },
+          "fields": {
+            "count": 0,
+            "examples": []
+          },
+          "placeholderOnly": {
+            "count": 0,
+            "examples": []
+          },
+          "controls": {
+            "count": 0,
+            "examples": []
+          },
+          "contrast": {
+            "checked": 14,
+            "failing": [],
+            "failingPairs": 0,
+            "unknown": {
+              "count": 0,
+              "examples": []
+            }
+          },
+          "targets": {
+            "small": {
+              "count": 0,
+              "examples": []
+            },
+            "tight": {
+              "count": 2,
+              "examples": [
+                "button.flex.h-control « Résoudre » (366 × 40)",
+                "button.flex.items-center « Scénarios » (40 × 69)"
+              ]
+            }
+          },
+          "overflowX": 0,
+          "clipped": {
+            "count": 0,
+            "examples": []
+          },
+          "tiny": {
+            "count": 0,
+            "examples": []
+          },
+          "mouseOnly": {
+            "count": 0,
+            "examples": []
+          },
+          "screenshots": [
+            "captures/e2-mobile.png"
+          ],
+          "screens": {
+            "captured": 1,
+            "total": 1
+          }
+        }
+      }
+    }
+  ],
+  "issues": [
+    {
+      "level": "review",
+      "check": "target-tight",
+      "page": "index",
+      "size": "mobile",
+      "text": "6 cible(s) tactile(s) de moins de 44 × 44 px : a.inline-flex.h-control « Explorer librement » (155 × 40), button.inline-flex.h-control « Réinitialiser les données » (193 × 40), button.mt-3.self-start « Commencer » (103 × 40), a.inline-block.py-1 « E1 Liste des demandes » (147 × 28), a.inline-block.py-1 « E2 Détail d'une demande » (158 × 28), button.flex.items-center « Scénarios » (40 × 69)"
+    },
+    {
+      "level": "review",
+      "check": "mouse-only",
+      "page": "e1",
+      "size": "desktop",
+      "text": "1 élément(s) cliquable(s) (curseur main) hors d'atteinte du clavier (WCAG 2.1.1) : tr.h-row.cursor-pointer « #4821 Remboursement non reçu après retourCamille R… »"
+    },
+    {
+      "level": "review",
+      "check": "target-tight",
+      "page": "e1",
+      "size": "mobile",
+      "text": "1 cible(s) tactile(s) de moins de 44 × 44 px : button.flex.items-center « Scénarios » (40 × 69)"
+    },
+    {
+      "level": "review",
+      "check": "tiny-text",
+      "page": "e1",
+      "size": "mobile",
+      "text": "4 texte(s) de moins de 12 px : a.flex.flex-col « Accueil » (11px), a.flex.flex-col « Demandes » (11px), a.flex.flex-col « Clients » (11px), a.flex.flex-col « Réglages » (11px)"
+    },
+    {
+      "level": "review",
+      "check": "target-tight",
+      "page": "e2",
+      "size": "mobile",
+      "text": "2 cible(s) tactile(s) de moins de 44 × 44 px : button.flex.h-control « Résoudre » (366 × 40), button.flex.items-center « Scénarios » (40 × 69)"
+    }
+  ]
+}
