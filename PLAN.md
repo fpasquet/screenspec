@@ -293,7 +293,16 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 - **Site réel** : audit de cinq pages de la documentation (Next.js et Fumadocs). Il a fait corriger trois faux positifs du script (éléments réservés aux lecteurs d'écran, focus entré dans un `iframe`, conteneurs `inert`) et relevé un vrai défaut : le rouge des blocs de code du thème `github-light`, à 4,05:1 sur leur fond. La documentation passe à `github-light-high-contrast`. Plus tôt, l'audit de l'exemple avait relevé quatre défauts dans les gabarits des skills, corrigés en 1.0.1 (#7).
 - **À reprendre** : `stage.mjs` ne publie pas encore `<projet>/audit/site/` sur un site statique ; la galerie le rend à part.
 
+### Phase 6 : écarts avec ce plan
+
+- **Une PR** dans `fpasquet/skills` (#31), en trois commits : `requirements-doc` 3.0.0, `design-system` 1.3.0, puis la suppression de `specs-ui` et `prototype-ui` avec le README et `AGENTS.md`.
+- **Renvois** : `depot-specs.md` se partage entre `emplacement.md` et `developpements.md` §3 (PR de specs et de code) ; `hebergement.md` devient `publication.md`.
+- **Réflexions, dossiers et calculateurs** : dans `requirements-doc`, avec `references/dossiers.md` (point 1 du §11, tranché). `stage.mjs` de `ui-specs` les publie toujours.
+- **`migrate-layout.mjs`** : le README de `fpasquet/skills` et l'installation de la documentation donnent le commit où `specs-ui` 3.15.0 s'installe encore. Les scripts de `requirements-doc` gardent leur lecture des anciens dossiers (`../specs-ui`, `cdc.json`), qui ne dépend d'aucun skill.
+- **`design-system`** : une nouvelle copie des tokens nomme `ui-specs` dans son en-tête ; une copie existante reste à jour (`tokens.mjs` ne compare que la source et l'empreinte).
+- **Vérifié** sur l'exemple Orbe : `requirements-doc` (`init`, `extract`, `build`, `check`) et `tokens.mjs` de `design-system` dans une application minimale, y compris sur une copie à l'ancien en-tête.
+
 ## 11. Points à trancher
 
-1. Les réflexions, dossiers et calculateurs : vers `requirements-doc`, ou abandon.
+1. ~~Les réflexions, dossiers et calculateurs : vers `requirements-doc`, ou abandon.~~ Vers `requirements-doc` 3.0.0 (phase 6).
 2. `design-system` : rester dans `fpasquet/skills` (proposé), ou rejoindre `screenspec` plus tard.
