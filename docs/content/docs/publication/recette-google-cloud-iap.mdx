@@ -87,14 +87,15 @@ jobs:
           [ -d specs/requirements ] && node $SKILLS/requirements-doc/scripts/build.mjs specs/requirements $CHANGES
           node $SKILLS/ui-specs/scripts/stage.mjs specs "$RUNNER_TEMP/site" --url "$SITE/$DEST/" $CHANGES
           echo "dest=$DEST" >> "$GITHUB_OUTPUT"
-      - if: steps.build.outcome == 'success'
+          echo "deploy=${{ github.event_name == 'push' || !github.event.pull_request.head.repo.fork }}" >> "$GITHUB_OUTPUT"   # un fork n'a pas de jeton d'identité
+      - if: steps.build.outputs.deploy == 'true'
         uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ vars.GCP_SPECS_DEPLOYER }}
-      - if: steps.build.outcome == 'success'
+      - if: steps.build.outputs.deploy == 'true'
         uses: google-github-actions/setup-gcloud@v2
-      - if: steps.build.outcome == 'success'
+      - if: steps.build.outputs.deploy == 'true'
         run: |
           DEST="$BUCKET/${{ steps.build.outputs.dest }}"
           if [ "${{ github.event_name }}" = pull_request ]; then
@@ -104,7 +105,7 @@ jobs:
             gcloud storage rsync --recursive --delete-unmatched-destination-objects "$RUNNER_TEMP/site" "$DEST"
             printf '<!doctype html><meta http-equiv="refresh" content="0; url=main/">' | gcloud storage cp - "$BUCKET/index.html"
           fi
-      - if: steps.build.outcome == 'success' && github.event_name == 'pull_request'
+      - if: steps.build.outputs.deploy == 'true' && github.event_name == 'pull_request'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           [ -f "$RUNNER_TEMP/site/changes.md" ] || exit 0
@@ -122,6 +123,7 @@ on:
 permissions: { contents: read, id-token: write }
 jobs:
   cleanup:
+    if: ${{ !github.event.pull_request.head.repo.fork }}   # un fork n'a pas de preview
     runs-on: ubuntu-latest
     steps:
       - uses: google-github-actions/auth@v2
@@ -133,7 +135,7 @@ jobs:
 ```
 
 - Le compte de déploiement n'a que `roles/storage.objectAdmin` sur le bucket.
-- Une PR ouverte depuis un fork n'obtient pas de jeton d'identité : elle n'a pas de preview, mais le reste de la CI passe.
+- Une PR ouverte depuis un fork n'obtient pas de jeton d'identité : le site se construit, sans preview ni commentaire, et la CI passe.
 - La PR de code empilée sur la PR de specs ([Specs dans l'application](/docs/equipe/specs-dans-l-application)) a pour base la branche de specs : `pr-scope.mjs` répond `code`, et elle n'a pas de preview de specs.
 - Les sites construits ne sont jamais versionnés : la CI les reconstruit (quelques secondes).
 
