@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.0.1 · 18/12/2026
+
+- **Accueil du prototype** : les liens de « Tous les écrans » ont une zone cliquable de 28 px de haut au lieu de 16, assez espacée pour le doigt (WCAG 2.5.8). Relevé par un audit d'accessibilité de l'exemple Orbe.
+
 ## 1.0.0 · 18/12/2026
 
 - **Première version stable**, installée depuis `fpasquet/screenspec` (`npx skills add fpasquet/screenspec --skill ui-specs ui-prototype`). Le format du prototype (`prototype.json`) est décrit par le schéma JSON du dépôt et vérifié par ses tests sur l'exemple Orbe ; [documentation](https://fpasquet.github.io/screenspec/).
