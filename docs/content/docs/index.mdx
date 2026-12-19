@@ -3,29 +3,29 @@ title: "La méthode"
 description: "Concevoir une interface avant de la développer, en trois skills qui se passent la main par des fichiers."
 ---
 
-screenspec réunit des skills d'agents qui conçoivent une interface **avant** son développement. Ils suivent la [spécification Agent Skills](https://agentskills.io) : Claude Code, Cursor, Codex et les autres agents de code les chargent d'eux-mêmes quand la demande s'y prête (« maquette-moi l'écran de connexion », « fais un prototype cliquable du parcours de commande »).
+screenspec réunit des skills d'agents qui conçoivent une interface **avant** son développement. Ils suivent la [spécification Agent Skills](https://agentskills.io) : Claude Code, Cursor, Codex et les autres agents de code les chargent d'eux-mêmes quand une demande les concerne (« maquette-moi l'écran de connexion », « fais un prototype cliquable du parcours de commande »).
 
 ## Trois étapes, trois skills
 
 | Étape | Skill | Produit |
 |---|---|---|
-| 1. Choisir l'identité et la disposition | [`ui-directions`](/docs/skills/ui-directions) | `propositions.html` (trois propositions à comparer, à combiner), puis `tokens.css` et une décision écrite |
+| 1. Choisir l'identité et la disposition | [`ui-directions`](/docs/skills/ui-directions) | `propositions.html` (trois propositions à comparer ou à combiner), puis `tokens.css` et la décision écrite |
 | 2. Maquetter et spécifier | [`ui-specs`](/docs/skills/ui-specs) | un site de specs : écrans desktop et mobile annotés, parcours, règles, points ouverts, journal ; puis le statut d'implémentation pendant les développements |
-| 3. Faire cliquer | [`ui-prototype`](/docs/skills/ui-prototype) | un prototype en HTML, Tailwind et Alpine.js, avec données simulées et scénarios de test guidés |
+| 3. Prototyper | [`ui-prototype`](/docs/skills/ui-prototype) | un prototype en HTML, Tailwind et Alpine.js, avec données simulées et scénarios de test guidés |
 
-Chaque étape lit ce que la précédente a écrit : les specs partent de `tokens.css`, le prototype part des écrans des specs, et `drift.mjs` dit quand les specs ont bougé depuis. On peut s'arrêter après n'importe laquelle : des specs sans prototype sont un livrable complet, et `ui-specs` part aussi d'une charte fournie ou d'un site existant.
+Chaque étape lit ce que la précédente a écrit : les specs partent de `tokens.css`, le prototype part des écrans des specs, et `drift.mjs` signale les specs modifiées depuis. On peut s'arrêter après n'importe quelle étape : des specs sans prototype forment un livrable complet, et `ui-specs` peut aussi partir d'une charte fournie ou d'un site existant.
 
 ## Auditer une interface existante
 
-[`ui-audit`](/docs/skills/ui-audit) travaille à part, sur une interface qui existe déjà : site en ligne, application lancée en local, prototype ou specs construites. Il mesure dans Chrome ce qui se mesure (contrastes, noms accessibles, clavier, cibles tactiles, débordements), en desktop et en mobile, relit les captures avec une grille et livre un rapport priorisé dans `<projet>/audit/`. Les écrans à repenser repartent vers `ui-specs`, une identité à revoir vers `ui-directions` ; un nouveau passage après corrections dit ce qui a changé.
+[`ui-audit`](/docs/skills/ui-audit) travaille à part, sur une interface qui existe déjà : site en ligne, application lancée en local, prototype ou specs construites. Il mesure dans Chrome tout ce qui peut l'être (contrastes, noms accessibles, clavier, cibles tactiles, débordements), en desktop et en mobile, relit les captures à l'aide d'une grille et livre un rapport priorisé dans `<projet>/audit/`. Les écrans à repenser sont confiés à `ui-specs`, une identité à revoir à `ui-directions` ; un nouveau passage après corrections indique ce qui a changé.
 
 ## Des fichiers, pas une plateforme
 
 - **Tout vit dans un dossier du dépôt** : `specs/` dans l'application, ou un dépôt de specs à part ([Où vivent les specs](/docs/equipe/emplacement)). Les sources sont du HTML et du Tailwind découpés par écran, relus dans des PR comme du code.
-- **Les sites se reconstruisent** en quelques secondes par des scripts Node, sans dépendance ; ils ne se commitent pas.
-- **Ils se lisent** dans un artifact claude.ai, sur un site statique déployé par la CI, ou les deux ([Publier](/docs/publication/artifact)). Une PR de specs a sa preview et la vue de ses seuls changements.
-- **Une mémoire courte** par projet (`CONTEXTE.md`, `PROTOTYPE.md`, `AUDIT.md`) évite à l'agent de relire tout le projet à chaque demande ([Mémoire de projet](/docs/methode/memoire-projet)).
-- **Des identifiants stables** pour les écrans, les états et les règles : le code, les tests et le cahier des charges les citent ([Identifiants](/docs/methode/identifiants)).
+- **Les sites se reconstruisent** en quelques secondes avec des scripts Node sans dépendance ; ils ne sont pas versionnés.
+- **Ils se lisent** dans un artifact claude.ai, sur un site statique déployé par la CI, ou les deux ([Publier](/docs/publication/artifact)). Chaque PR de specs a sa preview, ainsi qu'une vue limitée à ses changements.
+- **Une mémoire courte** par projet (`CONTEXTE.md`, `PROTOTYPE.md`, `AUDIT.md`) évite à l'agent de relire l'ensemble du projet à chaque demande ([Mémoire de projet](/docs/methode/memoire-projet)).
+- **Des identifiants stables** pour les écrans, les états et les règles, que citent le code, les tests et le cahier des charges ([Identifiants](/docs/methode/identifiants)).
 
 ## Pour aller plus loin
 

@@ -3,21 +3,21 @@ title: "Galerie"
 description: "L'exemple Orbe, produit avec les skills de screenspec et reconstruit par la CI à chaque version de la documentation."
 ---
 
-**Orbe** est un outil de traitement des demandes clients pour une équipe support. Le projet ne contient que ses sources, dans [`examples/orbe/`](https://github.com/fpasquet/screenspec/tree/main/examples/orbe) ; les pages ci-dessous sont construites par les scripts des skills à chaque déploiement de la documentation (`npm run example`). Les tests du dépôt passent sur ce même exemple.
+**Orbe** est un outil de traitement des demandes clients pour une équipe de support. Le projet ne contient que ses sources, dans [`examples/orbe/`](https://github.com/fpasquet/screenspec/tree/main/examples/orbe) ; les pages ci-dessous sont construites par les scripts des skills à chaque déploiement de la documentation (`npm run example`). Les tests du dépôt s'exécutent sur ce même exemple.
 
 <Callout>
-  Les pages s'ouvrent aussi en plein écran, où elles se lisent comme un relecteur les lirait : navigation entre les écrans, bascule desktop et mobile, bouton « Retours ».
+  Chaque page s'ouvre aussi en plein écran, telle qu'un relecteur la voit : navigation entre les écrans, bascule entre desktop et mobile, bouton « Retours ».
 </Callout>
 
 ## Propositions et décision
 
-Trois propositions qui diffèrent par la disposition et par le thème, sur l'écran représentatif (la file des demandes), et la décision retenue en tête de page : proposition A, disposition « Pilotage », thème « Sobre ».
+Trois propositions qui diffèrent par la disposition et par le thème, montrées sur l'écran le plus représentatif (la file des demandes), avec la décision en tête de page : proposition A, disposition « Pilotage », thème « Sobre ».
 
 <GaleriePreview path="ui/propositions.html" title="ui-directions · propositions.html" />
 
 ## Specs
 
-L'accueil du site de specs, puis un écran : maquettes desktop et mobile, note, flux et annotations. L'index du lot réunit les règles fonctionnelles (`DEMA-01` à `DEMA-03`), les points ouverts et le journal.
+L'accueil du site de specs, puis un écran : maquettes desktop et mobile, note, parcours et annotations. L'index du lot réunit les règles fonctionnelles (`DEMA-01` à `DEMA-03`), les points ouverts et le journal.
 
 <GaleriePreview path="ui/index.html" title="ui-specs · accueil du site" height={480} />
 
@@ -25,19 +25,19 @@ L'accueil du site de specs, puis un écran : maquettes desktop et mobile, note, 
 
 ## À développer et écarts
 
-Le statut d'implémentation est activé : E1 est livré, E2 a un écart. La vue de revue `--status` ne garde que ce qui reste à faire.
+Le suivi de l'implémentation est activé : E1 est livré, E2 présente un écart. La vue de revue `--status` ne montre que ce qui reste à faire.
 
 <GaleriePreview path="ui/_status/index.html" title="ui-specs · vue « À développer et écarts »" height={480} />
 
 ## Prototype
 
-La file est câblée (la ligne de la demande #4821 ouvre son détail), le détail est encore la maquette des specs : un prototype en cours de câblage. Le scénario « Traiter une demande de remboursement » se lance depuis l'accueil du prototype ou le panneau « Scénarios ».
+La file est câblée (la ligne de la demande #4821 ouvre son détail), alors que le détail reste la maquette des specs : c'est un prototype en cours de câblage. Le scénario « Traiter une demande de remboursement » se lance depuis l'accueil du prototype ou depuis le panneau « Scénarios ».
 
 <GaleriePreview path="prototype/index.html" title="ui-prototype · accueil et scénarios" height={640} />
 
 ## Audit
 
-Le prototype audité avant ses tests utilisateurs : contrôles automatiques en desktop et en mobile, captures relues avec la grille, quatre constats dont deux majeurs (une demande ne s'ouvre pas au clavier, la priorité n'a pas de nom en desktop). Les constats restent ouverts, pour montrer un audit et sa suite.
+L'audit du prototype avant ses tests utilisateurs : contrôles automatiques en desktop et en mobile, captures relues avec la grille, quatre constats dont deux majeurs (une demande ne s'ouvre pas au clavier, la priorité n'a pas de nom en desktop). Les constats sont laissés ouverts, pour montrer l'audit tel qu'il se présente avant les corrections.
 
 <GaleriePreview path="audit/index.html" title="ui-audit · rapport" height={720} />
 
@@ -45,4 +45,4 @@ Le prototype audité avant ses tests utilisateurs : contrôles automatiques en d
 
 - <GalerieLink path="index.html">Accueil de l'exemple</GalerieLink> : les livrables et les vues de revue, tels que `stage.mjs` les assemble pour un site statique.
 - Mémoires du projet : [`CONTEXTE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/ui/CONTEXTE.md), [`PROTOTYPE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/prototype/PROTOTYPE.md), [`AUDIT.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/audit/AUDIT.md).
-- Sources d'un écran : [`020-e1.html`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/ui/sources/demandes/020-e1.html), et sa page câblée dans le prototype : [`e1.html`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/prototype/src/pages/e1.html).
+- Source d'un écran : [`020-e1.html`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/ui/sources/demandes/020-e1.html), et la page câblée correspondante dans le prototype : [`e1.html`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/prototype/src/pages/e1.html).

@@ -3,45 +3,47 @@ title: "Premier projet"
 description: "D'un brief à un premier lot de specs publié, puis à un prototype, sur l'exemple Orbe."
 ---
 
-Ce parcours suit l'exemple de la [galerie](/docs/galerie) : Orbe, un outil de traitement des demandes clients pour une équipe support. Les phrases citées sont des demandes faites à l'agent ; les skills se déclenchent d'eux-mêmes.
+Ce parcours suit l'exemple de la [galerie](/docs/galerie) : Orbe, un outil de traitement des demandes clients pour une équipe de support. Les phrases citées sont des demandes adressées à l'agent ; les skills se déclenchent d'eux-mêmes.
 
 ## 1. Cadrer
 
-> « On démarre Orbe, un outil pour que notre équipe support traite les demandes clients. Je voudrais des maquettes avant de lancer le développement. »
+> « On démarre Orbe, un outil pour que notre équipe de support traite les demandes des clients. Je voudrais des maquettes avant de lancer le développement. »
 
-L'agent pose d'abord quelques questions, avec une option recommandée pour chacune : où vivent les specs (dans l'application ou dans un dépôt de specs, voir [Où vivent les specs](/docs/equipe/emplacement)), comment elles se liront (artifact claude.ai ou site statique), et s'il existe déjà une identité (charte, site, code). Les réponses vont dans `ui/CONTEXTE.md`, la [mémoire du projet](/docs/methode/memoire-projet).
+L'agent pose d'abord quelques questions, en recommandant une réponse pour chacune : où vivront les specs (dans l'application ou dans un dépôt de specs, voir [Où vivent les specs](/docs/equipe/emplacement)), comment elles seront lues (artifact claude.ai ou site statique) et s'il existe déjà une identité visuelle (charte, site, code). Les réponses vont dans `ui/CONTEXTE.md`, la [mémoire du projet](/docs/methode/memoire-projet).
 
 ## 2. Choisir l'identité
 
-Sans identité existante, `ui-directions` produit `ui/propositions.html` : **trois propositions** qui diffèrent par la disposition (navigation, organisation des écrans) et par le thème (couleurs, typographie, formes), sur un même écran représentatif. Les sélecteurs de la page combinent la disposition d'une proposition et le thème d'une autre.
+Sans identité existante, `ui-directions` produit `ui/propositions.html` : **trois propositions** qui diffèrent par la disposition (navigation, organisation des écrans) et par le thème (couleurs, typographie, formes), sur un même écran représentatif. Les sélecteurs de la page permettent d'associer la disposition d'une proposition au thème d'une autre.
 
-> « Je prends la disposition de A avec le thème de A, mais la file doit s'ouvrir sur "À traiter". »
+> « Je prends la proposition A, sans retouche. »
 
-La décision s'écrit en tête de `propositions.html`, et le thème retenu devient `ui/tokens.css`, un bloc `@theme` Tailwind que tous les livrables reprennent. Avec une charte ou un site existant, l'agent extrait l'identité au lieu de proposer.
+On peut aussi combiner (« la disposition C avec le thème A ») ou demander une retouche (« B, mais avec le détail à droite »).
+
+La décision est consignée en tête de `propositions.html`, et le thème retenu devient `ui/tokens.css`, un bloc `@theme` Tailwind que reprennent tous les livrables. Si une charte ou un site existe déjà, l'agent en extrait l'identité au lieu de faire des propositions.
 
 ## 3. Inventorier, puis maquetter
 
-`ui-specs` propose l'inventaire des écrans et des parcours, par lots (`E1 · Liste des demandes`, `E2 · Détail d'une demande`), et le fait valider avant de dessiner. Il écrit ensuite les sources, un fichier par écran, dans `ui/sources/demandes/`, et les construit en un site :
+`ui-specs` propose l'inventaire des écrans et des parcours, regroupés en lots (`E1 · Liste des demandes`, `E2 · Détail d'une demande`), et le fait valider avant de dessiner. Il écrit ensuite les sources dans `ui/sources/demandes/`, un fichier par écran, puis en construit un site :
 
 ```bash
 node .claude/skills/ui-specs/scripts/build.mjs ui
 ```
 
-Chaque écran a sa maquette desktop et mobile, sa note, son flux (depuis, ensuite) et ses annotations numérotées. L'index du lot réunit les règles fonctionnelles, les parcours, les points ouverts et le journal. L'agent contrôle le rendu (captures, contraste) avant de vous montrer quoi que ce soit.
+Chaque écran a ses maquettes desktop et mobile, une note, sa place dans le parcours (« Depuis », « Ensuite ») et des annotations numérotées. L'index du lot réunit les règles fonctionnelles, les parcours, les points ouverts et le journal. L'agent vérifie le rendu (captures, contrastes) avant de vous montrer quoi que ce soit.
 
 ## 4. Publier et recueillir les retours
 
 - **Artifact claude.ai** : l'agent publie le site comme un seul artifact multi-pages ; une mise à jour ne renvoie que les pages modifiées ([Artifact](/docs/publication/artifact)).
-- **Site statique** : la CI construit et déploie le site, avec une preview et la vue des changements pour chaque PR ([Site statique](/docs/publication/site-statique)).
+- **Site statique** : la CI construit et déploie le site, avec, pour chaque PR, une preview et la vue de ses changements ([Site statique](/docs/publication/site-statique)).
 
-Les relecteurs annotent les pages avec le bouton « Retours » : un clic sur un point d'une maquette ou d'un texte, un commentaire, puis l'export Markdown à coller dans la conversation. Il cite l'écran, l'état et le fichier source : l'agent sait où corriger, sans toucher aux écrans déjà validés.
+Les relecteurs annotent les pages avec le bouton « Retours » : ils cliquent sur un point d'une maquette ou d'un texte, écrivent leur commentaire, puis collent l'export Markdown dans la conversation. Cet export cite l'écran, l'état et le fichier source : l'agent sait où corriger, sans toucher aux écrans déjà validés.
 
-## 5. Faire cliquer
+## 5. Prototyper
 
 > « Fais un prototype cliquable du parcours "traiter une demande" pour la démo de jeudi. »
 
-`ui-prototype` reprend les écrans des specs, une page par écran, puis câble les parcours : navigation, formulaires, états, données simulées gardées dans le navigateur. Il écrit des scénarios de test guidés, que le panneau « Scénarios » déroule pendant un test utilisateur ou une démo. `drift.mjs` dit ensuite quels écrans des specs ont changé depuis.
+`ui-prototype` reprend les écrans des specs, une page par écran, puis câble les parcours : navigation, formulaires, états, données simulées conservées dans le navigateur. Il rédige aussi des scénarios de test guidés, que le panneau « Scénarios » déroule pendant un test utilisateur ou une démo. Par la suite, `drift.mjs` indique quels écrans des specs ont changé depuis leur reprise.
 
 ## 6. Pendant les développements
 
-Les specs restent la référence : un écran passe « En cours », « Livré », « À faire évoluer » ou « En écart » (statut d'implémentation), et un écart constaté dans le code se tranche puis se reporte dans les specs, jamais dans la PR de code ([Specs dans l'application](/docs/equipe/specs-dans-l-application)). La vue « À développer et écarts » (`build.mjs ui --status`) dit ce qu'il reste à faire.
+Les specs restent la référence. Chaque écran porte un statut d'implémentation (« En cours », « Livré », « À faire évoluer » ou « Écart ») ; un écart constaté dans le code est tranché, puis reporté dans les specs, jamais dans la PR de code ([Specs dans l'application](/docs/equipe/specs-dans-l-application)). La vue « À développer et écarts » (`build.mjs ui --status`) indique ce qu'il reste à faire.

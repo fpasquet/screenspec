@@ -3,19 +3,19 @@ title: "Artifact claude.ai"
 description: "Publier les livrables comme artifacts claude.ai, mis à jour page par page."
 ---
 
-Les livrables construits (propositions, specs, prototype) sont des fichiers HTML statiques. Ils se lisent dans un **artifact** claude.ai, sur un [site statique](/docs/publication/site-statique) déployé par la CI, ou les deux : rien dans les sources ne dépend de l'un ou de l'autre.
+Les livrables construits (propositions, specs, prototype) sont des fichiers HTML statiques. Ils se lisent dans un **artifact** claude.ai, sur un [site statique](/docs/publication/site-statique) déployé par la CI, ou dans les deux : rien dans les sources ne dépend de l'un ou de l'autre.
 
 ## Choisir
 
 | | Artifact claude.ai | Site statique |
 |---|---|---|
 | Qui publie | l'agent, avec l'outil Artifact | la CI, à chaque fusion et pour chaque PR |
-| Qui lit | les comptes claude.ai de l'organisation, ou un lien public | qui l'hébergement laisse passer : SSO, IAP, réseau interne, ou tout le monde |
+| Qui lit | les comptes claude.ai de l'organisation, ou un lien public | ceux que l'hébergement autorise : SSO, IAP, réseau interne, ou tout le monde |
 | Revue d'une PR | non : une seule version en ligne | preview par PR, vue des changements, résumé en commentaire |
 | Retours | bouton « Retours », commentaires de l'artifact | bouton « Retours » |
-| Sans Claude | non | oui : n'importe quel agent, ou personne |
+| Sans Claude | non | oui : avec n'importe quel agent, ou sans agent |
 
-Les deux se cumulent souvent : un artifact pour le client, le site pour l'équipe. Le choix se note dans `CONTEXTE.md`, les adresses dans `sources/site.json` (`artifact`, `url`) et `prototype.json`.
+On combine souvent les deux : un artifact pour le client, le site pour l'équipe. Le choix est noté dans `CONTEXTE.md`, et les adresses dans `sources/site.json` (`artifact`, `url`) et dans `prototype.json`.
 
 ## Comment l'agent publie
 
@@ -30,14 +30,14 @@ node <skill>/scripts/prepare-publish.mjs ui/site --confirm
 node <skill>/scripts/prepare-publish.mjs ui/site --check
 ```
 
-- **Mises à jour incrémentales** : `site/.published.json` garde l'empreinte de chaque page publiée. Une mise à jour n'envoie que les pages modifiées, les autres restent en ligne. Ce fichier se commite avec les sources.
+- **Mises à jour incrémentales** : `site/.published.json` garde l'empreinte de chaque page publiée. Une mise à jour n'envoie que les pages modifiées ; les autres restent en ligne. Ce fichier est versionné avec les sources.
 - **Un artifact perdu** (autre compte, suppression) se republie avec `--all`.
 - **Version figée** : le bouton de partage d'un artifact partage une version précise ; pour un livrable contractuel, joindre aussi la version autonome (`bundle.mjs`, un seul fichier HTML).
 
 ## Partager hors de l'organisation
 
-Sur les plans Team et Enterprise, un lien public n'existe que si un administrateur l'autorise : ouvrir le lien dans une fenêtre privée avant de l'envoyer. Les relecteurs extérieurs ne voient pas les commentaires d'un artifact ; leurs retours passent par le bouton « Retours » des pages.
+Sur les plans Team et Enterprise, un lien public n'existe que si un administrateur l'autorise : vérifier le lien dans une fenêtre de navigation privée avant de l'envoyer. Les relecteurs extérieurs ne voient pas les commentaires d'un artifact ; leurs retours passent par le bouton « Retours » des pages.
 
 ## Dans le chat claude.ai
 
-Un artifact du chat ne contient qu'un fichier : chaque livrable y devient une version autonome en un seul fichier HTML (`bundle.mjs`), et le projet se garde dans une archive `specs.zip` à joindre à la conversation suivante ([Installation](/docs/demarrage/installation#dans-le-chat-claudeai)).
+Un artifact du chat ne contient qu'un fichier : chaque livrable y devient une version autonome en un seul fichier HTML (`bundle.mjs`), et le projet est conservé dans une archive `specs.zip` à joindre à la conversation suivante ([Installation](/docs/demarrage/installation#dans-le-chat-claudeai)).
