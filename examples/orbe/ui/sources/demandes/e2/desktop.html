@@ -1,0 +1,52 @@
+<div data-frame="e2-desktop" class="relative h-[820px] w-[1280px] overflow-hidden bg-canvas font-sans text-sm text-ink" data-use="shell-desktop" data-active="demandes" data-slot-title="Demandes">
+  <div class="grid h-full grid-cols-[minmax(0,1fr)_320px]">
+    <div class="flex min-h-0 flex-col">
+      <div class="flex items-start gap-4 border-b border-line bg-surface px-6 py-4">
+        <div class="min-w-0 flex-1">
+          <p class="flex items-center gap-1 text-xs text-muted"><i data-lucide="arrow-left" class="size-3.5"></i>Demandes · <span class="font-mono">#4821</span></p>
+          <h3 class="mt-1 font-display text-lg font-semibold">Remboursement non reçu après retour</h3>
+        </div>
+        <button type="button" aria-label="Autres actions" class="inline-flex h-control items-center gap-2 rounded-control border border-line-strong bg-surface px-4 font-medium"><i data-lucide="ellipsis" class="size-4"></i></button>
+        <button type="button" class="next-step relative inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary"><span class="anno -top-3 -right-3">3</span><i data-lucide="check" class="size-4"></i>Résoudre</button>
+      </div>
+      <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-6">
+        <div class="max-w-[620px] rounded-card border border-line bg-surface p-4">
+          <p class="flex items-center gap-2 text-xs text-muted"><b class="font-medium text-ink">Camille Roux</b>par e-mail · 8 oct., 18:04</p>
+          <p class="mt-2 leading-relaxed">Bonjour, j'ai renvoyé la veste commandée le 22 septembre (commande 300-5521) et le colis a été livré chez vous le 30. Je n'ai toujours pas reçu le remboursement. Pouvez-vous vérifier ?</p>
+        </div>
+        <div class="ml-auto max-w-[620px] rounded-card border border-warning/30 bg-warning-soft p-4">
+          <p class="flex items-center gap-2 text-xs text-warning"><i data-lucide="lock" class="size-3.5"></i><b class="font-medium">Note interne</b> · Karim D. · 9 oct., 09:30</p>
+          <p class="mt-2 leading-relaxed">Retour bien réceptionné à l'entrepôt, remboursement bloqué : le motif de retour n'a pas été saisi.</p>
+        </div>
+        <div class="relative mt-auto rounded-card border border-line-strong bg-surface shadow-card">
+          <span class="anno -top-3 -left-3">2</span>
+          <div class="flex gap-4 border-b border-line px-4 text-sm"><span class="border-b-2 border-primary py-2.5 font-medium">Réponse au client</span><span class="py-2.5 text-muted">Note interne</span></div>
+          <p class="h-24 px-4 py-3 text-muted">Écrire une réponse à Camille Roux…</p>
+          <div class="flex items-center gap-2 border-t border-line px-3 py-2"><button type="button" class="inline-flex h-8 items-center gap-2 rounded-control px-2.5 text-muted"><i data-lucide="file-text" class="size-4"></i>Modèles</button><button type="button" class="ml-auto inline-flex h-8 items-center gap-2 rounded-control bg-primary px-3 font-medium text-on-primary opacity-50" aria-disabled="true"><i data-lucide="send" class="size-4"></i>Envoyer</button></div>
+        </div>
+      </div>
+    </div>
+    <aside class="flex min-h-0 flex-col gap-5 overflow-hidden border-l border-line bg-surface p-5">
+      <div class="relative flex flex-col gap-3">
+        <span class="anno -top-1 right-0">1</span>
+        <div><p class="mb-1 text-xs font-medium text-muted">Statut</p><div class="flex h-control items-center justify-between rounded-control border border-line-strong px-3"><span class="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><i data-lucide="chevron-down" class="size-4 text-muted"></i></div></div>
+        <div><p class="mb-1 text-xs font-medium text-muted">Priorité</p><div class="flex h-control items-center justify-between rounded-control border border-line-strong px-3"><span class="inline-flex items-center gap-1.5 text-danger"><span class="size-1.5 rounded-full bg-danger"></span>Haute</span><i data-lucide="chevron-down" class="size-4 text-muted"></i></div></div>
+        <div><p class="mb-1 flex justify-between text-xs font-medium text-muted">Assignée<span class="text-primary">M'assigner</span></p><div class="flex h-control items-center justify-between rounded-control border border-line-strong px-3 text-muted">Non assignée<i data-lucide="chevron-down" class="size-4"></i></div></div>
+      </div>
+      <div class="rounded-card bg-surface-alt p-3">
+        <p class="text-xs font-medium text-muted">Client</p>
+        <p class="mt-1 font-medium">Camille Roux</p>
+        <p class="text-xs text-muted">camille.roux@exemple.fr · 6 commandes</p>
+      </div>
+      <div class="relative">
+        <span class="anno -top-1 right-0">4</span>
+        <p class="text-xs font-medium text-muted">Historique</p>
+        <ol class="mt-2 flex flex-col gap-2.5 border-l border-line pl-3 text-xs">
+          <li><b class="font-medium">Karim D.</b> a ajouté une note interne<span class="block text-muted">9 oct., 09:30</span></li>
+          <li><b class="font-medium">Système</b> a fixé la priorité à Haute<span class="block text-muted">8 oct., 18:04 · mot-clé « remboursement »</span></li>
+          <li><b class="font-medium">Camille Roux</b> a ouvert la demande<span class="block text-muted">8 oct., 18:04</span></li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+</div>

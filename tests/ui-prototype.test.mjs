@@ -40,7 +40,8 @@ test('drift voit un écran modifié dans les specs, puis --mark le note comme re
   const prototype = join(project, 'prototype');
   assert.match(run(script('drift'), [prototype, '--strict']).output, /in sync with the specs/);
 
-  const e2 = join(project, 'ui', 'sources', 'demandes', '030-e2.html');
+  // E2 est en MDX : sa maquette desktop modifiée seule suffit
+  const e2 = join(project, 'ui', 'sources', 'demandes', 'e2', 'desktop.html');
   writeFileSync(e2, readFileSync(e2, 'utf8').replace('Résoudre', 'Clore'));
   const drift = run(script('drift'), [prototype, '--strict']);
   assert.equal(drift.code, 1, drift.output);
@@ -48,6 +49,26 @@ test('drift voit un écran modifié dans les specs, puis --mark le note comme re
 
   assert.equal(run(script('drift'), [prototype, '--mark', 'e2']).code, 0);
   assert.match(run(script('drift'), [prototype, '--strict']).output, /in sync with the specs/);
+});
+
+test("scaffold tire d'un état MDX la page de son écran, maquettes comprises", (t) => {
+  const project = copyExample(t);
+  const prototype = join(project, 'prototype');
+  const specs = join(project, 'ui');
+  const { code, output } = run(script('scaffold'), ['--specs', specs, '--out', prototype, '--pages', 'e2']);
+  assert.equal(code, 0, output);
+  // E2 est déjà câblée : la version des specs va dans src/_from-specs/
+  const page = readFileSync(join(prototype, 'src', '_from-specs', 'e2.html'), 'utf8');
+  assert.match(page, /Généré depuis ui-specs \(demandes : 030-e2\.mdx\)/);
+  assert.match(page, /<section data-state="e2"/);
+  assert.match(page, /class="hidden lg:block h-dvh w-full[^"]*"/, 'maquette desktop');
+  assert.match(page, /class="lg:hidden h-dvh w-full[^"]*"/, 'maquette mobile');
+
+  const source = join(specs, 'sources', 'demandes', '030-e2.mdx');
+  writeFileSync(source, readFileSync(source, 'utf8').replace('## Annotations', '<Capture src="e2.png" />\n\n## Annotations'));
+  const broken = run(script('scaffold'), ['--specs', specs, '--out', prototype, '--pages', 'e2']);
+  assert.equal(broken.code, 1, broken.output);
+  assert.match(broken.output, /sources\/demandes\/030-e2\.mdx:\d+: /);
 });
 
 test("outline résume les états d'une page sans la lire en entier", (t) => {
