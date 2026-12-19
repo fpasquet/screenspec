@@ -1,0 +1,156 @@
+---
+name: ui-audit
+description: >-
+  Audite l'UX et l'accessibilité d'une interface existante (site en ligne, application en local,
+  prototype ou specs construites) : contrôles automatiques en desktop et en mobile dans Chrome
+  (contraste WCAG AA, noms accessibles, clavier, cibles tactiles, débordements), captures relues
+  avec une grille de qualité (usage, composition, mobile, états, contenu), puis un rapport priorisé
+  avec des constats illustrés, leur gravité, leur effort et une recommandation, publiable comme
+  page. Refait l'audit après corrections et dit ce qui a changé. Utiliser dès que la personne
+  demande un audit, une revue UX ou ergonomique, un avis sur une interface existante, un contrôle
+  d'accessibilité ou de contrastes, ce qui ne va pas sur son site ou son application, ou une recette
+  visuelle avant mise en ligne, même sans prononcer le mot « audit ».
+license: MIT
+metadata:
+  author: fpasquet
+  version: "0.1.0"
+---
+
+# Audit d'interface : UX et accessibilité
+
+Ce skill évalue une interface **qui existe déjà** et livre un rapport qu'une équipe peut reprendre tel quel : ce qui marche, ce qui gêne qui et où, dans quel ordre corriger. Il combine trois regards :
+
+- **les contrôles automatiques** (`audit.mjs`), qui mesurent ce qui se mesure : contrastes, noms accessibles, parcours au clavier, cibles tactiles, débordements, en desktop et en mobile ;
+- **la relecture des captures** avec une grille (`grille-audit.md`), pour ce qui se juge : point focal, hiérarchie, usage dominant, version mobile, états ;
+- **des tests à la main** courts, quand c'est possible, pour ce qui ne se voit ni dans le code ni sur une capture.
+
+Il audite le produit de la personne ou de son organisation : site en production ou de recette, application lancée en local, prototype ou specs construites par `ui-prototype` et `ui-specs`. Pour un site tiers, il se limite à quelques pages publiques, en inspiration.
+
+Documents, libellés et échanges sont en français. Le code (scripts, options, noms de fichiers) est en anglais.
+
+`<skill>` désigne le dossier de ce skill : les scripts se lancent avec `node <skill>/scripts/…` depuis la racine du dépôt. `<projet>` désigne le dossier des livrables du projet (`specs` dans une application, voir `references/emplacement.md`) ; l'audit va dans `<projet>/audit/`. Sans projet de specs, l'audit va dans un dossier `audit/` à la racine du dépôt de la personne, ou là où elle le demande.
+
+## Économiser le contexte (à lire en premier)
+
+Un audit produit beaucoup de matière : deux tailles par page, plusieurs écrans par capture, des centaines de mesures. Ne lire que ce qui sert au jugement.
+
+1. **`<projet>/audit/AUDIT.md` est la mémoire de l'audit.** En reprise, le lire en premier et s'en contenter tant que possible. Le créer depuis `templates/audit.md` à l'étape 0, le mettre à jour à la fin de chaque étape, et le garder sous 120 lignes.
+2. **Lire `checks.md`, pas `audit.json`.** Le résumé dit tout ce qui est bloquant ou à revoir. `audit.json` se consulte par morceaux, pour une page ou un contrôle (`keyboard.order`, `contrast.failing`).
+3. **Une page par gabarit.** Cinq à dix pages représentatives suffisent : l'accueil, une liste, un détail, un formulaire, le parcours principal. Vingt fiches produit ne disent rien de plus qu'une.
+4. **Lire les captures dans l'ordre utile** : le premier écran de chaque page en desktop puis en mobile, les écrans suivants (`-2`, `-3`) seulement si la grille l'exige. Noter dans `AUDIT.md` les pages déjà relues.
+5. **Déléguer sobrement.** Un sous-agent peut lancer `audit.mjs` et rapporter `checks.md` ; le jugement sur les captures et l'écriture des constats restent au modèle principal.
+6. **Republier seulement le rapport**, dans la même page ou le même artifact.
+
+| Tâche | À lire |
+|---|---|
+| Relire les captures, écrire les constats | `grille-audit.md` |
+| Juger la composition et la version mobile | `qualite-ui.md` §1 à §9 |
+| Cohérence de l'identité (couleurs, polices, rayons) | `extract-identity.mjs` (rapport) |
+| Nouveau projet, emplacement | `emplacement.md` |
+
+## Fichiers produits
+
+```text
+<projet>/audit/
+├── AUDIT.md        mémoire de l'audit
+├── rapport.md      le livrable : synthèse, priorités, constats AUD-NN, points forts, non vérifié
+├── checks.md       résumé des contrôles automatiques (réécrit à chaque passage)
+├── audit.json      détail des contrôles, comparé au passage suivant
+├── captures/       <page>-desktop.png, <page>-mobile.png, puis -2, -3 en descendant
+└── site/           page HTML du rapport (render.mjs), ne se commite pas
+```
+
+On commite `AUDIT.md`, `rapport.md`, `checks.md`, `audit.json` et les captures citées dans le rapport. `site/` se reconstruit.
+
+## Ressources du skill
+
+| Fichier | Rôle |
+|---|---|
+| `scripts/audit.mjs` | Contrôles dans Chrome, desktop 1440 × 900 et mobile 390 × 844 : document, noms accessibles, contraste, clavier, cibles tactiles, débordement, texte coupé ; captures ; comparaison avec le passage précédent ; `--strict` pour la CI |
+| `scripts/render.mjs` | Page HTML du rapport, `checks.md` en annexe ; `--inline` pour un seul fichier, captures incluses |
+| `scripts/extract-identity.mjs` | Couleurs, polices, rayons et navigation réellement employés par un site ou un dossier de code |
+| `templates/rapport.md`, `templates/audit.md` | Rapport d'audit, mémoire de l'audit |
+| `references/grille-audit.md` | Gravité, constats, grille : usage, composition, accessibilité WCAG 2.2 AA, mobile, états, tests à la main, contenu |
+
+Certains fichiers sont partagés avec d'autres skills de screenspec et portent en tête « Copie de shared/… » : ils ne se modifient pas ici.
+
+## Étape 0 · Cadrer
+
+1. **Reprise ?** Si `<projet>/audit/AUDIT.md` existe, le lire et reprendre à l'étape utile. Un nouvel audit après corrections est l'étape 5.
+2. **Ce qu'il faut savoir** :
+   - **l'interface** : URL, ou application à lancer en local (commande, port), ou dossier d'un site construit ;
+   - **l'accès** : pages publiques, compte de test, ou cookie de session ;
+   - **les utilisateurs et l'usage dominant** : qui vient faire quoi, sur quel appareil ;
+   - **l'objectif** : refonte à préparer, recette avant mise en ligne, accessibilité, comparaison avant / après ;
+   - **les pages** : une par gabarit, avec le parcours principal.
+3. S'il manque des informations, les demander **toutes dans un seul message**, avec des options recommandées (outil de questions interactives s'il existe). Si la demande suffit, ne rien demander : choisir les pages, écrire les hypothèses dans `AUDIT.md` et avancer.
+
+**Une page derrière une connexion** : la personne place son cookie de session dans la variable d'environnement `AUDIT_COOKIE` (« nom=valeur; nom2=valeur2 »), dans son terminal. Ne jamais le demander dans la conversation, ni l'écrire dans un fichier ou une commande. Sinon : un compte de test, une version de recette, ou les pages publiques seulement.
+
+## Étape 1 · Contrôles automatiques
+
+```bash
+node <skill>/scripts/audit.mjs https://exemple.fr/ https://exemple.fr/compte https://exemple.fr/panier --out <projet>/audit
+node <skill>/scripts/audit.mjs http://localhost:3000/ http://localhost:3000/commandes --out <projet>/audit   # application en local
+node <skill>/scripts/audit.mjs <projet>/prototype/site --out <projet>/audit                                  # site construit
+```
+
+Lire `checks.md`. Pour chaque bloquant, vérifier sur la capture qu'il n'est pas un faux positif (texte masqué, élément hors écran) ; un faux positif se note dans `AUDIT.md` et ne devient pas un constat. Plusieurs alertes d'une même cause (une couleur de texte grise employée partout) font un seul constat.
+
+Sans Chrome, le script s'arrête : le dire, et auditer à partir de captures fournies par la personne (étape 2), en laissant l'accessibilité mesurable dans « Non vérifié ». Dans un conteneur, `CHROME_ARGS=--no-sandbox`.
+
+## Étape 2 · Relire les captures avec la grille
+
+Suivre `references/grille-audit.md` : §3 usage, §4 composition, §6 mobile, §7 états, §9 contenu, et §5 pour ce que les contrôles ne voient pas. Pour chaque page, regarder le premier écran desktop puis mobile, et noter honnêtement. Les mesures de `checks.md` servent de preuves ; les captures, d'illustration.
+
+Quand la cohérence visuelle est en cause :
+
+```bash
+node <skill>/scripts/extract-identity.mjs https://exemple.fr/   # ou le dossier du code front
+```
+
+Les points forts comptent autant que les défauts : ce qui marche doit survivre à une refonte.
+
+## Étape 3 · Tests à la main
+
+`grille-audit.md` §8 : clavier sur le parcours principal, zoom à 200 %, erreurs de formulaire. Les faire quand un navigateur pilotable est disponible, sinon les proposer à la personne en cinq minutes, ou les reporter dans « Non vérifié ». Ne jamais présenter comme vérifié ce qui ne l'a pas été.
+
+## Étape 4 · Écrire le rapport
+
+Partir de `templates/rapport.md` et écrire `<projet>/audit/rapport.md` :
+
+- **synthèse** : trois à cinq phrases pour qui ne lira que ça, et le décompte par gravité ;
+- **priorités** : cinq au plus, bloquants d'abord, puis majeurs à faible effort (`grille-audit.md` §2) ;
+- **constats** `AUD-NN` : titre vu de l'utilisateur, gravité, famille, critère, pages et tailles, effort, preuve (capture citée par son chemin `captures/…`), recommandation (§1) ;
+- **points forts**, **non vérifié**, **méthode**.
+
+Reporter les constats et leur statut dans le tableau de `AUDIT.md`.
+
+## Étape 5 · Publier, puis refaire l'audit
+
+```bash
+node <skill>/scripts/render.mjs <projet>/audit             # site/index.html et les captures citées
+node <skill>/scripts/render.mjs <projet>/audit --inline    # un seul fichier, captures incluses
+```
+
+- **Artifact** (outil Artifact s'il existe) : publier `site/` (page et captures), ou la version `--inline` quand un seul fichier est possible. Titre de deux à quatre mots, URL notée dans `AUDIT.md` ; les versions suivantes mettent à jour le même artifact.
+- **Dépôt** : `rapport.md` se lit tel quel sur GitHub ou dans une PR, captures comprises.
+- **Chat claude.ai** : Chrome n'y est pas installé par défaut. La personne peut l'ajouter (domaine `storage.googleapis.com` autorisé, puis `npx @puppeteer/browsers install chrome-headless-shell@stable --path /tmp/chrome`, `CHROME_PATH` vers l'exécutable, `CHROME_ARGS=--no-sandbox`) ; sinon, audit sur captures jointes. Publier la version `--inline`.
+
+Terminer par le lien, les trois priorités et la suite proposée.
+
+**Après corrections**, relancer `audit.mjs` avec le même `--out` : `checks.md` dit ce qui est corrigé et ce qui est nouveau depuis le passage précédent, sur les pages auditées les deux fois. Mettre à jour les statuts des constats (corrigé, accepté, à corriger) sans renuméroter, compléter le rapport, republier.
+
+## Suite
+
+- **Refonte d'écrans** : un constat qui demande de repenser un écran se spécifie avec le skill `ui-specs` (maquettes, états), en partant de la capture.
+- **Identité à revoir** (contrastes systémiques, palette incohérente) : skill `ui-directions`, reprise de l'identité puis corrections dans `tokens.css`.
+- **Prototype ou specs audités** : les corrections vont dans leurs sources, puis on reconstruit et on relance l'audit.
+- **CI** : `audit.mjs <site> --no-screenshots --strict` échoue s'il reste un bloquant.
+
+## Ce que ce skill ne fait pas
+
+- Il ne certifie pas la conformité (RGAA, WCAG) : il faut pour cela un test au lecteur d'écran et l'examen de tous les critères. Il le dit quand la demande y ressemble.
+- Il ne mesure ni la performance ni le référencement : Lighthouse et les outils du navigateur le font mieux.
+- Il ne remplace pas un test avec des utilisateurs : le skill `ui-prototype` prépare les scénarios pour cela.
+- Il ne corrige pas le code de lui-même : il recommande, et la correction se fait dans le code ou dans les specs, à la demande de la personne.
