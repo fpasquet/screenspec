@@ -12,7 +12,10 @@ const docs = defineDocs({
     schema: pageSchema.extend({ source: z.string().optional() }),
     // Options par défaut, sauf les blocs de code dans un langage inconnu de Shiki (gitignore…) : du texte brut,
     // plutôt qu'un build qui échoue sur un README de skill
-    mdxOptions: applyMdxPreset({ rehypeCodeOptions: { fallbackLanguage: 'text' } }),
+    mdxOptions: applyMdxPreset({
+      // Thème clair à contraste renforcé : le rouge de github-light tombe à 4:1 sur le fond des blocs de code
+      rehypeCodeOptions: { fallbackLanguage: 'text', themes: { light: 'github-light-high-contrast', dark: 'github-dark' } },
+    }),
   },
   meta: {
     schema: metaSchema,
