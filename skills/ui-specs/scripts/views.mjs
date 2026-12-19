@@ -148,7 +148,8 @@ function changedPair({ before, after }) {
       .replace(new RegExp(`</${keep}><${keep} class="${cls}">`, 'g'), '');
   return `<li class="text-doc-muted"><span aria-hidden="true" class="font-mono text-doc-gap">− </span>${side('del', 'rounded-sm bg-doc-gap/15 text-doc-gap')}</li><li class="text-doc-muted"><span aria-hidden="true" class="font-mono text-doc-new">+ </span>${side('ins', 'rounded-sm bg-doc-new/15 text-doc-new no-underline')}</li>`;
 }
-// Sections MDX des deux côtés : textes comparés champ par champ (titre, note, parcours, annotation), sans les maquettes
+// Sources MDX des deux côtés : textes comparés champ par champ (titre, note, parcours, annotation, règle, point ouvert,
+// entrée du journal), sans les maquettes
 function textDiffBlock(before, after, beforeParts, afterParts) {
   const diff = beforeParts && afterParts ? mdxTextDiff(beforeParts, afterParts) : textDiff(before, after);
   const changed = diff?.changed ?? [];
@@ -195,8 +196,14 @@ function stateMap(ctx) {
 function lotSectionMap(ctx) {
   const map = new Map();
   for (const lot of ctx.lots) {
-    if (lot.header) map.set(`${lot.name}/#header`, { lot, id: null, title: 'En-tête', html: lot.header, markup: normalize(lot.header) });
-    for (const s of lot.sections.filter((x) => !x.screen)) map.set(`${lot.name}/${s.id}`, { lot, id: s.id, title: h2Text(s.html) || s.id, html: s.html, markup: normalize(s.html) });
+    if (lot.header) map.set(`${lot.name}/#header`, { lot, id: null, title: 'En-tête', html: lot.header, markup: normalize(lot.header), parts: lot.headerMdx ?? null });
+    for (const s of lot.sections.filter((x) => !x.screen)) {
+      // Une section d'index se reconnaît à son genre, lu dans le nom du fichier, plutôt qu'à son ancre, qui peut changer
+      // (« 010-regles-fonctionnelles.html » sans ancre devenu « 010-regles.mdx », ancre #regles) ; à son ancre sinon
+      const kind = s.file.match(/^\d+-(regles|ouverts|journal|identite)/)?.[1];
+      const key = kind && !map.has(`${lot.name}/#${kind}`) ? `${lot.name}/#${kind}` : `${lot.name}/${s.id}`;
+      map.set(key, { lot, id: s.id, title: h2Text(s.html) || s.id, html: s.html, markup: normalize(s.html), parts: s.mdx ?? null });
+    }
   }
   return map;
 }
@@ -330,18 +337,19 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
     const old = entry.sections.filter((s) => s.base && s.kind !== 'added');
     entry.after = after.length ? `${home}/${entry.lot.name}/index.html` : null;
     entry.before = old.length ? `${home}/${entry.lot.name}/index.before.html` : null;
-    const anchor = (s) => (s.head ?? s.base).id ?? '';
+    // Ancre de la section dans la version visée : elle peut différer d'une version à l'autre
+    const anchor = (version) => (version?.id ? `#${version.id}` : '');
     const bar = (s, side, path) => {
       const links = [];
-      if (side === 'after' && entry.before && s.base) links.push(link(`${relativeTo(path, entry.before)}${anchor(s) ? `#${anchor(s)}` : ''}`, 'Avant'));
-      if (side === 'before' && entry.after && s.head) links.push(link(`${relativeTo(path, entry.after)}${anchor(s) ? `#${anchor(s)}` : ''}`, 'Après'));
-      if (s.head) links.push(link(`${relativeTo(path, s.head.lot.indexPath)}${anchor(s) ? `#${anchor(s)}` : ''}`, 'Dans les specs'));
+      if (side === 'after' && entry.before && s.base) links.push(link(`${relativeTo(path, entry.before)}${anchor(s.base)}`, 'Avant'));
+      if (side === 'before' && entry.after && s.head) links.push(link(`${relativeTo(path, entry.after)}${anchor(s.head)}`, 'Après'));
+      if (s.head) links.push(link(`${relativeTo(path, s.head.lot.indexPath)}${anchor(s.head)}`, 'Dans les specs'));
       return `<p class="mt-12 mb-2 flex flex-wrap items-center gap-2 text-sm">${side === 'before' && s.kind !== 'removed' ? `<span class="rounded bg-doc-muted/15 px-1.5 py-0.5 font-doc text-xs font-semibold text-doc-muted">Avant</span>` : kindBadge(s.kind)}<span>${(s.head ?? s.base).title}</span>${links.length ? `<span class="text-doc-muted">·</span> ${links.join(' <span class="text-doc-muted">·</span> ')}` : ''}</p>`;
     };
     const nav = (path) => viewNav(head, { home, homeLabel: label, pagePath: path, lot: entry.lot, entries: [] });
     if (entry.after) {
       const path = entry.after;
-      const body = [nav(path), ...after.map((s) => `${bar(s, 'after', path)}\n${s.base ? textDiffBlock(s.base.html, s.head.html) : ''}${head.rewriteLinks(s.head.html, s.head.lot.indexPath, path)}`)].join('\n\n');
+      const body = [nav(path), ...after.map((s) => `${bar(s, 'after', path)}\n${s.base ? textDiffBlock(s.base.html, s.head.html, s.base.parts, s.head.parts) : ''}${head.rewriteLinks(s.head.html, s.head.lot.indexPath, path)}`)].join('\n\n');
       pages.set(path, head.renderPage({ title: `${entry.lot.label ?? entry.lot.name} · changements · ${head.site.title}`, fonts: entry.lot.fonts, lotStyle: entry.lot.style, templates: head.usedTemplates(body, entry.lot.allTemplates), body }));
     }
     if (entry.before) {

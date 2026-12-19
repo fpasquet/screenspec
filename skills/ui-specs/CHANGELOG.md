@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 1.2.0 · 19/12/2026
+
+- **En-tête et sections d'index en MDX (essai)** : `000-header.mdx`, `NNN-regles.mdx`, `NNN-ouverts.mdx` et `NNN-journal.mdx`, rendus comme le HTML du gabarit (format dans l'en-tête de `scripts/mdx.mjs`). L'identifiant d'une règle (`data-rf`) ouvre sa puce, entre accents graves. L'annexe d'identité reste en HTML. L'exemple Orbe est converti.
+- **`--changes`** : une section d'index en MDX se compare règle par règle, point ouvert par point ouvert, entrée par entrée. Une section d'index se reconnaît à son genre, lu dans le nom du fichier, plutôt qu'à son ancre : une ancre qui change donne « Modifié », et non plus « Retiré » puis « Ajouté ». Les liens « Avant » et « Après » visent l'ancre de chaque version.
+- **`regroup.mjs`** : lit l'en-tête et les sections d'index en MDX, et les réécrit en MDX dans les nouveaux groupes. Ce qui ne rentre plus dans le format (texte libre venu d'un lot en HTML…) reste en HTML, avec un avertissement.
+- **Frontmatter MDX** : une valeur qui commence par « # », ou qui contient un deux-points suivi d'une espace (« Interface : proposition A »), s'écrit entre guillemets, comme l'exige YAML. Elle était acceptée sans, alors qu'un outil YAML la refuse ou la lit autrement.
+
 ## 1.1.3 · 19/12/2026
 
 - **Premier état d'un lot écrit en MDX** : il garde l'espacement du gabarit (`mt-10`, au lieu du `mt-16` des états suivants), comme une source HTML. Passer cet état de HTML à MDX ne change plus le site, `data-source` mis à part.

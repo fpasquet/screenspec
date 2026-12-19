@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.1.3 · 19/12/2026
+
+- **`mdx.mjs`**, recopié de `ui-specs` 1.2.0 : il lit aussi l'en-tête et les sections d'index en MDX (le prototype ne lit que les états d'écran). Une valeur du frontmatter qui commence par « # », ou qui contient un deux-points suivi d'une espace, s'écrit entre guillemets, comme l'exige YAML.
+
 ## 1.1.2 · 19/12/2026
 
 - **Exemple Cloudflare de `publication.md`** : le workflow fait maintenant ce que dit le texte. Une étape « Cloudflare » vérifie les secrets (sans eux, avertissement, site construit sans déploiement ni commentaire de PR, CI verte : cas d'une PR depuis un fork) et crée le projet Pages au premier passage, avant que « Destination » ne lise son sous-domaine. Auparavant, la requête de « Destination » échouait sans secrets, et rien ne créait le projet.

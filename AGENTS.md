@@ -20,7 +20,8 @@ Les livrables d'un projet vivent dans `<projet>/` : le dossier `specs/` d'une ap
 **Le format des projets est un contrat.** `requirements-doc` et `design-system`, dans `fpasquet/skills`, le lisent. Ne jamais renommer ni changer le sens de :
 
 - les chemins `<projet>/ui/`, `<projet>/prototype/`, `sources/site.json`, `sources/<lot>/lot.json`, `tokens.css`, `site/.published.json` ;
-- l'attribut `data-rf` des règles et les statuts d'implémentation (`todo`, `doing`, `done`, `change`, `gap`) ;
+- l'attribut `data-rf` des règles (en MDX, l'identifiant entre accents graves en tête de la puce) et les statuts d'implémentation (`todo`, `doing`, `done`, `change`, `gap`) ;
+- le format des sources MDX, défini par `shared/scripts/mdx.mjs` : `requirements-doc` en garde une copie, à mettre à jour avant de publier un changement de format ;
 - les identifiants techniques `<meta name="specs-ui-template">`, `<meta name="specs-ui-site">` et la clé `specs-ui:retours:<site>` du navigateur (la renommer ferait perdre les retours déjà saisis).
 
 Les schémas JSON de `schemas/` (format 1) décrivent ce contrat ; `examples/orbe/` le montre sur un projet complet. Une évolution du format passe par `schemas/` et une nouvelle version du format. Un script qui écrit `site.json`, `lot.json`, `prototype.json` ou `.published.json` doit produire un fichier valide : `tests/schemas.test.mjs` le vérifie.
