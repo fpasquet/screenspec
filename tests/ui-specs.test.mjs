@@ -161,6 +161,100 @@ test('--changes : passer un état de HTML à MDX ne change rien pour la revue', 
   assert.match(output, /Changes since main \([0-9a-f]+\): none/);
 });
 
+test("source MDX : l'en-tête, les règles, les points ouverts et le journal rendus comme dans le gabarit", (t) => {
+  const { site } = builtExample(t);
+  const index = readFileSync(join(site, 'demandes', 'index.html'), 'utf8');
+  assert.match(index, /<header data-source="demandes\/000-header\.mdx">/);
+  assert.match(index, /<span class="rounded-full border border-doc-line bg-doc-card px-2\.5 py-0\.5">Interface[^<]*<a href="#identite" class="text-doc-accent hover:underline">voir l'annexe<\/a><\/span>/, 'pastille avec lien');
+  assert.match(index, /<a href="e2\.html#e2" class="rounded-full [^"]*">E2 Détail<\/a><span class="text-doc-muted">→<\/span>/, "parcours : liens réécrits vers la page de l'écran");
+  assert.match(index, /<section data-source="demandes\/010-regles\.mdx" id="regles" class="mt-6 /);
+  assert.match(index, /<li><b>Une demande a un seul statut<\/b>/, 'point clé en gras sans classe, comme dans le gabarit');
+  assert.match(index, /<section data-source="demandes\/040-ouverts\.mdx" id="ouverts" /);
+  assert.match(index, /<td class="px-4 py-2\.5 text-doc-muted">Support<\/td><td class="px-4 py-2\.5"><a href="e2\.html#e2" /, '« À trancher par » en retrait');
+  assert.match(index, /<b class="font-semibold">Itération 1<\/b> <span class="text-doc-muted">· [^<]*<\/span><p class="mt-1 text-doc-muted">Première version/);
+});
+
+test("source MDX d'index : un écart au format arrête le build, avec le fichier et la ligne", (t) => {
+  const cases = [
+    ['000-header.mdx', (s) => s.replace('title: Traitement', 'title: Traitement :'), /000-header\.mdx:3: quote the value of "title"/],
+    ['010-regles.mdx', (s) => s.replace('\n- **Une réponse', '\n\n- **Une réponse'), /010-regles\.mdx:7: the rules are one bullet list/],
+    ['040-ouverts.mdx', (s) => s.replace('| À trancher par |', '| Qui |'), /040-ouverts\.mdx:5: the columns are \| Question \| Recommandé \| À trancher par \| Écrans \|/],
+    ['050-journal.mdx', (s) => s.replace('## Itération 1', '### Itération 1'), /050-journal\.mdx:5: expected an entry title/],
+  ];
+  for (const [name, edit, expected] of cases) {
+    const project = copyExample(t);
+    const file = join(project, 'ui', 'sources', 'demandes', name);
+    writeFileSync(file, edit(readFileSync(file, 'utf8')));
+    const { code, output } = run(script('build'), [join(project, 'ui')]);
+    assert.equal(code, 1, output);
+    assert.match(output, expected);
+  }
+  const project = copyExample(t);
+  writeFileSync(join(project, 'ui', 'sources', 'demandes', '070-ecarts.mdx'), '---\ntitle: Écarts\n---\n\nTexte.\n');
+  assert.match(run(script('build'), [join(project, 'ui')]).output, /070-ecarts\.mdx:1: an MDX source is a screen state/);
+});
+
+test("--changes compare une section d'index MDX règle par règle, point par point", (t) => {
+  const project = copyExample(t);
+  git(project, 'init', '-q', '-b', 'main');
+  git(project, 'add', '-A');
+  git(project, 'commit', '-qm', 'init');
+  git(project, 'checkout', '-qb', 'feat');
+  const dir = join(project, 'ui', 'sources', 'demandes');
+  const rules = join(dir, '010-regles.mdx');
+  writeFileSync(rules, readFileSync(rules, 'utf8').replace('Seule une demande résolue peut être rouverte.', 'Une demande résolue peut être rouverte pendant 30 jours.'));
+  const open = join(dir, '040-ouverts.mdx');
+  writeFileSync(open, `${readFileSync(open, 'utf8')}| Faut-il prévenir le client d'une réouverture ? | Oui, par e-mail | Support | [E2](#e2) |\n`);
+  const { code, output } = run(script('build'), [join(project, 'ui'), '--changes', 'main']);
+  assert.equal(code, 0, output);
+  const summary = readFileSync(join(project, 'ui', 'site', '_changes', 'summary.md'), 'utf8');
+  assert.match(summary, /Modifié · \[Règles fonctionnelles\]\(demandes\/index\.html#regles\)/);
+  assert.match(summary, /Modifié · \[Points ouverts\]\(demandes\/index\.html#ouverts\)/);
+  const page = readFileSync(join(project, 'ui', 'site', '_changes', 'demandes', 'index.html'), 'utf8');
+  assert.match(page, /Textes modifiés · 1 modifié<[\s\S]*?<ins [^>]*>[^<]*30 jours\.<\/ins>/, 'la règle retouchée, mots changés surlignés');
+  assert.match(page, /Textes modifiés · 1 ajouté<[\s\S]*?Point ouvert[^<]*Faut-il prévenir le client[^<]*Oui, par e-mail/, 'le point ajouté, seul');
+});
+
+test("--changes : passer l'en-tête et les sections d'index de HTML à MDX ne change rien pour la revue", async (t) => {
+  const { parseMdx, renderMdx } = await import('../skills/ui-specs/scripts/mdx.mjs');
+  const project = copyExample(t);
+  const dir = join(project, 'ui', 'sources', 'demandes');
+  const blocks = ['000-header', '010-regles', '040-ouverts', '050-journal'];
+  const sources = new Map(blocks.map((b) => [b, readFileSync(join(dir, `${b}.mdx`), 'utf8')]));
+  // Avant : les blocs écrits en HTML, tels que le rendu de leur source MDX
+  for (const [b, mdx] of sources) {
+    writeFileSync(join(dir, `${b}.html`), `${renderMdx(parseMdx(mdx, `demandes/${b}.mdx`))}\n`);
+    rmSync(join(dir, `${b}.mdx`));
+  }
+  git(project, 'init', '-q', '-b', 'main');
+  git(project, 'add', '-A');
+  git(project, 'commit', '-qm', 'html');
+  git(project, 'checkout', '-qb', 'feat');
+  for (const [b, mdx] of sources) {
+    rmSync(join(dir, `${b}.html`));
+    writeFileSync(join(dir, `${b}.mdx`), mdx);
+  }
+  const { code, output } = run(script('build'), [join(project, 'ui'), '--changes', 'main']);
+  assert.equal(code, 0, output);
+  assert.match(output, /Changes since main \([0-9a-f]+\): none/);
+});
+
+test("htmlToMdx : le HTML d'une section redonne sa source MDX ; ce qui sort du format reste en HTML", async () => {
+  const { htmlToMdx, parseMdx, renderMdx } = await import('../skills/ui-specs/scripts/mdx.mjs');
+  const dir = join(EXAMPLE, 'ui', 'sources', 'demandes');
+  const html = (name) => renderMdx(parseMdx(readFileSync(join(dir, name), 'utf8'), `demandes/${name}`));
+  for (const name of ['000-header.mdx', '010-regles.mdx', '040-ouverts.mdx', '050-journal.mdx']) {
+    assert.equal(htmlToMdx(html(name), `demandes/${name}`), readFileSync(join(dir, name), 'utf8'), name);
+  }
+  // Identifiant de règle (posé par regroup.mjs) : il ouvre la puce
+  const marked = htmlToMdx(html('010-regles.mdx').replace('<li>', '<li data-rf="DEMA-01">'), 'demandes/010-regles.mdx');
+  assert.match(marked, /^- `DEMA-01` \*\*Une demande a un seul statut\*\*/m);
+  // Texte libre ou balise hors du Markdown en ligne : pas de MDX
+  const open = html('040-ouverts.mdx');
+  assert.equal(htmlToMdx(open.replace('</h2>', '</h2>\n  <p>Points à trancher avant la recette.</p>'), 'demandes/040-ouverts.mdx'), null);
+  assert.equal(htmlToMdx(open.replace('>Support<', '><i>Support</i><'), 'demandes/040-ouverts.mdx'), null);
+});
+
 test('split --new ajoute un lot vide, inscrit dans site.json et construit', (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
@@ -204,8 +298,12 @@ test("regroup : un plan par fonctionnalités se simule, puis s'applique sans per
   assert.deepEqual([site.lots, site.grouping], [['file', 'detail'], 'features']);
   assert.deepEqual(validate(schema('site'), site), []);
   for (const lot of site.lots) assert.deepEqual(validate(schema('lot'), readJson(join(ui, 'sources', lot, 'lot.json'))), [], lot);
-  const rules = readdirSync(join(ui, 'sources', 'file')).filter((f) => f.includes('regles')).map((f) => readFileSync(join(ui, 'sources', 'file', f), 'utf8')).join('');
-  for (const id of ['DEMA-01', 'DEMA-02', 'DEMA-03']) assert.match(rules, new RegExp(`data-rf="${id}"`), `${id} garde son identifiant`);
+  // Les sections d'index de l'exemple sont en MDX : elles le restent, identifiants des règles compris
+  const files = readdirSync(join(ui, 'sources', 'file'));
+  for (const name of ['000-header.mdx', '010-regles.mdx', '900-ouverts.mdx', '910-journal.mdx']) assert.ok(files.includes(name), `${name} absent : ${files.join(', ')}`);
+  const rules = readFileSync(join(ui, 'sources', 'file', '010-regles.mdx'), 'utf8');
+  for (const id of ['DEMA-01', 'DEMA-02', 'DEMA-03']) assert.match(rules, new RegExp(`^- \`${id}\` \\*\\*`, 'm'), `${id} garde son identifiant`);
+  assert.match(readFileSync(join(ui, 'sources', 'file', '910-journal.mdx'), 'utf8'), /^## Maintenance · /m, 'entrée de journal du regroupement');
 
   const build = run(script('build'), [ui]);
   assert.equal(build.code, 0, build.output);
