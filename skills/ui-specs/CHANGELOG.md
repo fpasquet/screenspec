@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.1.2 · 19/12/2026
+
+- **Exemple Cloudflare de `publication.md`** : le workflow fait maintenant ce que dit le texte. Une étape « Cloudflare » vérifie les secrets (sans eux, avertissement, site construit sans déploiement ni commentaire de PR, CI verte : cas d'une PR depuis un fork) et crée le projet Pages au premier passage, avant que « Destination » ne lise son sous-domaine. Auparavant, la requête de « Destination » échouait sans secrets, et rien ne créait le projet.
+
 ## 1.1.1 · 19/12/2026
 
 - **Relecture du français**, sens inchangé : `SKILL.md`, `README.md`, `redaction-specs.md`, `tailwind.md`, `developpements.md` (liste « Ordre » réparée), `delegation.md`, `retours.md`, `regroupement.md`, `site-existant.md`, commentaires de `build.mjs`, `regroup.mjs` et `stage.mjs`, et les copies de `shared/` (`claude-ai.md`, `emplacement.md`, `publication.md`, `qualite-ui.md`, `tokens.md`, `templates/contexte.md`, `prepare-publish.mjs`).
