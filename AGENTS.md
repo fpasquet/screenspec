@@ -58,12 +58,12 @@ Ne jamais supprimer ni déplacer un espace de travail existant sans accord : ses
 
 ## Documentation (`docs/`)
 
-Site Fumadocs (Next.js) en export statique, déployé sur GitHub Pages par `.github/workflows/docs.yml`, en français (interface traduite, sans routage par langue). Il a ses propres dépendances, dans `docs/package.json` : `cd docs && npm ci`. Les API de Fumadocs changent vite : vérifier dans sa documentation (`https://fumadocs.dev/llms.txt`) avant d'en employer une.
+Site Fumadocs (Next.js) en export statique, déployé sur Cloudflare Pages par `.github/workflows/docs.yml` (projet `screenspec`, servi à la racine du domaine), en français (interface traduite, sans routage par langue). Il a ses propres dépendances, dans `docs/package.json` : `cd docs && npm ci`. Les API de Fumadocs changent vite : vérifier dans sa documentation (`https://fumadocs.dev/llms.txt`) avant d'en employer une.
 
 - **Pages écrites** : `docs/content/docs/**/*.mdx`, rangées par les `meta.json`. Titres et descriptions du frontmatter entre guillemets (deux-points suivis d'une espace : YAML invalide) ; `<projet>` et tout autre chevron toujours en code, sinon MDX les lit comme du JSX.
 - **Pages générées** par `docs/scripts/generate-pages.mjs`, avant `dev` et `build` : `skills/` (une page par skill, tirée de son `README.md` et de son frontmatter) et `reference/` (format des projets depuis `schemas/`, scripts depuis leurs en-têtes). Ces dossiers sont ignorés par git : modifier la source, jamais la page.
 - **Galerie** : `npm run gallery` (lancé par `build`) construit `examples/orbe` avec les skills du dépôt dans `docs/public/galerie/`. La page `galerie.mdx` l'intègre avec `<GaleriePreview>` et `<GalerieLink>` : des liens ordinaires préfixés, car ce sont des pages HTML autonomes, pas des routes Next.js.
-- **Préfixe de chemin** : `DOCS_BASE_PATH` (`/screenspec` sur GitHub Pages, vide en local). Next.js préfixe ses liens, pas ce que le navigateur charge lui-même : index de recherche, pages Markdown, galerie (`basePath` de `lib/shared.ts`). `DOCS_SITE_URL` rend absolus les liens de `llms.txt`.
+- **Préfixe de chemin** : `DOCS_BASE_PATH`, vide en local comme sur Cloudflare Pages ; seul un hébergement sous un sous-chemin en a besoin. Next.js préfixe ses liens, pas ce que le navigateur charge lui-même : index de recherche, pages Markdown, galerie (`basePath` de `lib/shared.ts`). `DOCS_SITE_URL` rend absolus les liens de `llms.txt` (en CI : la variable du dépôt, sinon `https://screenspec.pages.dev`).
 - Vérifier une modification avec `npm run build` dans `docs/` : une page MDX invalide fait échouer le build.
 
 ## À ne pas faire
