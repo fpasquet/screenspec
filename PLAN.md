@@ -240,6 +240,7 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 | 5 | Version 1.0.0 des trois skills, release GitHub | `npx skills add fpasquet/screenspec --list` trouve trois skills |
 | 6 | Transition dans `fpasquet/skills` (§9) | `requirements-doc` et `design-system` fonctionnent avec `ui-specs` installé depuis `screenspec` |
 | 7 | `ui-audit` | Audit de la galerie Orbe et d'un site réel |
+| 8 | Sources MDX : texte des specs en MDX, maquettes dans des fichiers à part (essai sur E2, puis tout le format) | Orbe entièrement en MDX, site identique au build HTML sauf `data-source` ; `requirements-doc` lit les deux formats |
 
 ### Phase 1 : écarts avec ce plan
 
@@ -302,7 +303,32 @@ Création : `npx create-fumadocs-app@latest docs --template +next+fuma-docs-mdx`
 - **`design-system`** : une nouvelle copie des tokens nomme `ui-specs` dans son en-tête ; une copie existante reste à jour (`tokens.mjs` ne compare que la source et l'empreinte).
 - **Vérifié** sur l'exemple Orbe : `requirements-doc` (`init`, `extract`, `build`, `check`) et `tokens.mjs` de `design-system` dans une application minimale, y compris sur une copie à l'ancien en-tête.
 
+### Phase 8 : sources MDX
+
+**But** : le MDX devient la seule source des specs, le HTML construit ne se commite pas (il sert à l'aperçu, au site déployé et à l'artifact). Le texte et les maquettes sont dans des fichiers séparés, pour qu'une PR de specs se relise ligne à ligne et que la vue `--changes` dise ce qui a changé.
+
+**Essai (fait)** : un état d'écran peut s'écrire `NNN-<id>.mdx` avec ses maquettes dans `<id>/desktop.html` et `<id>/mobile.html`. E2 d'Orbe est converti.
+
+- `shared/scripts/mdx.mjs` lit un sous-ensemble strict de MDX sans dépendance : frontmatter (`id`, `title`, `badge`, `from`, `next`), note, `<Frame src />`, liste « Annotations », remarques. Tout écart arrête le build avec le fichier et la ligne.
+- Le build rend la même section qu'une source HTML : le site d'Orbe est identique octet pour octet, sauf `data-source`. Passer un état de HTML à MDX ne fait rien apparaître dans `--changes`.
+- `--changes` nomme la raison (« annotations 3, 4 · maquette mobile »). Les textes se comparent par champ : un texte retouché s'affiche avant et après, mots changés surlignés, même renuméroté.
+- `scaffold.mjs` (`ui-prototype`) donne la même page ; `drift.mjs` compte les fichiers de maquette.
+- `regroup.mjs` déplace les sources MDX et leurs dossiers.
+- **Constat** : le diff Git d'une annotation tient en une ligne, et celui d'une maquette ne touche que son fichier. La vue `--changes` (site réduit aux états changés, avec leur version d'avant) dit enfin ce qui a changé, sans relire l'écran entier.
+
+**Reste à faire** :
+
+1. **Variantes** : plusieurs cadres par état (E5-A/B, `e4c-jira-desktop`) ; nommer les fichiers `<id>/<variante>-desktop.html` ou garder une source par variante.
+2. **Sections d'index** en MDX : en-tête (`000-header.html`), règles (`data-rf`), points ouverts, journal. Il faut des tableaux et des identifiants de règle dans le sous-ensemble.
+3. **Statut** dans le frontmatter (`status`, `note`) plutôt que dans `lot.json`, ou laissé dans `lot.json` : à trancher.
+4. **Migration** : `to-mdx.mjs` convertit un lot (HTML → MDX + maquettes) et refuse d'écrire si le site reconstruit diffère, `data-source` mis à part. Une section qui ne rentre pas dans le format reste en HTML, et le script le signale.
+5. **`requirements-doc`** (`fpasquet/skills`) : `extract.mjs` ne lit que `NNN-*.html`, donc un état en MDX manque à l'extraction. Lire les deux formats avec une copie de `mdx.mjs`, le format restant défini ici. Prérequis avant de convertir un projet réel.
+6. **Revue** : placer côte à côte, dans `_changes/`, les captures avant et après d'un cadre modifié, la zone changée encadrée : « maquette mobile » dit quel cadre a changé, pas où.
+7. **Rédaction** : `redaction-specs.md`, `SKILL.md` et les gabarits de `split.mjs --new` écrivent en MDX ; schéma JSON du frontmatter ; page de la documentation sur le format.
+8. **Versions** : lire les deux formats est une version mineure ; écrire en MDX par défaut est une mineure aussi ; abandonner la lecture du HTML, la 2.0.0 de `ui-specs` et `ui-prototype`.
+
 ## 11. Points à trancher
 
 1. ~~Les réflexions, dossiers et calculateurs : vers `requirements-doc`, ou abandon.~~ Vers `requirements-doc` 3.0.0 (phase 6).
 2. `design-system` : rester dans `fpasquet/skills` (proposé), ou rejoindre `screenspec` plus tard.
+3. Sources MDX (phase 8) : adopter le format pour tout le projet après l'essai sur E2, et où vit le statut d'un état.
