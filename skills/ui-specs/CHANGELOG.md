@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.1.3 · 19/12/2026
+
+- **Premier état d'un lot écrit en MDX** : il garde l'espacement du gabarit (`mt-10`, au lieu du `mt-16` des états suivants), comme une source HTML. Passer cet état de HTML à MDX ne change plus le site, `data-source` mis à part.
+
 ## 1.1.2 · 19/12/2026
 
 - **Exemple Cloudflare de `publication.md`** : le workflow fait maintenant ce que dit le texte. Une étape « Cloudflare » vérifie les secrets (sans eux, avertissement, site construit sans déploiement ni commentaire de PR, CI verte : cas d'une PR depuis un fork) et crée le projet Pages au premier passage, avant que « Destination » ne lise son sous-domaine. Auparavant, la requête de « Destination » échouait sans secrets, et rien ne créait le projet.

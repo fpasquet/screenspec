@@ -92,19 +92,25 @@ export function compileSite(root, options = {}) {
     const files = readdirSync(dir).filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
     const headerFile = files.find((f) => /^0+-.*\.html$/.test(f));
     lot.header = headerFile ? withSource(read(join(dir, headerFile)).trim(), `${name}/${headerFile}`) : '';
+    let stateSeen = false;
     lot.sections = files.filter((f) => !/^0+-/.test(f)).map((f) => {
       // État d'écran en MDX : texte dans la source, maquettes dans <id>/desktop.html et <id>/mobile.html (mdx.mjs)
       if (f.endsWith('.mdx')) {
         const doc = parseMdx(read(join(dir, f)), `${name}/${f}`);
         if (f.replace(/^\d+-|\.mdx$/g, '') !== doc.data.id) throw new Error(`${name}/${f}: id "${doc.data.id}" differs from the file name (expected NNN-${doc.data.id}.mdx).`);
         const frames = loadFrames(doc, dir, `${name}/${f}`);
-        const html = withSource(renderMdx(doc, frames), `${name}/${f}`);
+        let section = renderMdx(doc, frames);
+        // Comme dans le gabarit, le premier état du lot, juste après les règles, est moins espacé (mt-10)
+        if (!stateSeen) section = section.replace(/^(<section\b[^>]*\bclass=")mt-16\b/, '$1mt-10');
+        stateSeen = true;
+        const html = withSource(section, `${name}/${f}`);
         return { file: f, id: doc.data.id, screen: doc.data.id.match(/^e\d+/)[0], html, mdx: partsOf(doc, frames) };
       }
       // La source de chaque section est inscrite dans la page (data-source) : un retour de relecture la cite.
       const html = withSource(read(join(dir, f)).trim(), `${name}/${f}`);
       const id = html.match(/^<section\b[^>]*\bid="([^"]+)"/)?.[1] ?? f.replace(/^\d+-|\.html$/g, '');
       const screen = id.match(/^e(\d+)/i)?.[0].toLowerCase() ?? null;
+      if (screen) stateSeen = true;
       return { file: f, id, screen, html };
     });
     lot.style = read(join(dir, 'style.css')).trim();
