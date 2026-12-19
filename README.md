@@ -1,10 +1,10 @@
 # screenspec
 
-> Skills d'agents pour concevoir une interface **avant de la développer** : directions d'identité, specs UI maquettées et prototype cliquable ; puis l'auditer une fois en ligne.
+> Skills d'agents pour concevoir une interface **avant de la développer** : directions d'identité, specs UI maquettées et prototype cliquable, puis audit une fois l'interface en ligne.
 
 📖 **Documentation** : [screenspec.pages.dev](https://screenspec.pages.dev/), avec la méthode, chaque skill, la galerie (exemple Orbe) et le format des projets. Pour un agent : [`llms.txt`](https://screenspec.pages.dev/llms.txt).
 
-Ces skills reprennent `specs-ui` (3.15.0) et `prototype-ui` (2.7.0) de [`fpasquet/skills`](https://github.com/fpasquet/skills), sous de nouveaux noms : un projet existant se reprend tel quel, le format des projets ne change pas. La migration suit [`PLAN.md`](PLAN.md).
+Ces skills reprennent `specs-ui` (3.15.0) et `prototype-ui` (2.7.0) de [`fpasquet/skills`](https://github.com/fpasquet/skills), sous de nouveaux noms : le format des projets ne change pas, et un projet existant se reprend tel quel. La migration suit [`PLAN.md`](PLAN.md).
 
 ## 📦 Skills
 
@@ -36,7 +36,7 @@ npx skills add fpasquet/screenspec --skill ui-audit
 npx skills update
 ```
 
-Versions épinglées (`skills-lock.json`), réinstallation en CI et import dans le chat claude.ai : voir [Installation](https://screenspec.pages.dev/docs/demarrage/installation/) dans la documentation.
+Pour les versions épinglées (`skills-lock.json`), la réinstallation en CI et l'import dans le chat claude.ai, voir [Installation](https://screenspec.pages.dev/docs/demarrage/installation/) dans la documentation.
 
 ## 🔗 Avec les autres skills de `fpasquet/skills`
 
@@ -59,13 +59,13 @@ cd docs && npm ci && npm run dev   # documentation en local (npm run build : sit
 npm run lint:commits      # messages des commits de la branche
 ```
 
-[`schemas/`](schemas/) décrit le format des projets (`site.json`, `lot.json`, `prototype.json`, `.published.json`) et [`examples/orbe/`](examples/orbe/) en montre un, produit avec les trois skills. [`evals/declenchement.json`](evals/declenchement.json) liste des demandes et le skill attendu, pour vérifier les descriptions à la main.
+[`schemas/`](schemas/) décrit le format des projets (`site.json`, `lot.json`, `prototype.json`, `.published.json`) et [`examples/orbe/`](examples/orbe/) en montre un, produit avec les trois skills. [`evals/declenchement.json`](evals/declenchement.json) associe des demandes au skill attendu, pour vérifier les descriptions à la main.
 
 L'outillage demande Node 22.12 ou plus ; les scripts des skills, Node 18 ou plus.
 
-La documentation se publie sur Cloudflare Pages à chaque push sur `main` (`.github/workflows/docs.yml`). Il faut deux secrets du dépôt, `CLOUDFLARE_API_TOKEN` (droit « Cloudflare Pages : Edit ») et `CLOUDFLARE_ACCOUNT_ID` : le projet `screenspec` se crée au premier déploiement. Pour un domaine personnalisé, ou si Cloudflare a suffixé le nom du projet, renseigner la variable `DOCS_SITE_URL`.
+La documentation est publiée sur Cloudflare Pages à chaque push sur `main` (`.github/workflows/docs.yml`). Elle demande deux secrets du dépôt, `CLOUDFLARE_API_TOKEN` (droit « Cloudflare Pages : Edit ») et `CLOUDFLARE_ACCOUNT_ID` ; le projet `screenspec` est créé au premier déploiement. Pour un domaine personnalisé, ou si Cloudflare a suffixé le nom du projet, renseigner la variable `DOCS_SITE_URL`.
 
-Chaque changement passe par une branche et une PR fusionnée en squash. Les commits sont atomiques et suivent [Conventional Commits](https://www.conventionalcommits.org/) (`feat(ui-specs): …`), contrôlés par commitlint à chaque commit et en CI, comme le titre de la PR. Le détail, pour les personnes comme pour les agents, est dans [`AGENTS.md`](AGENTS.md).
+Chaque changement passe par une branche et une PR fusionnée en squash. Les commits sont atomiques et suivent [Conventional Commits](https://www.conventionalcommits.org/) (`feat(ui-specs): …`) ; commitlint les contrôle à chaque commit et en CI, ainsi que le titre de la PR. Le détail, pour les personnes comme pour les agents, est dans [`AGENTS.md`](AGENTS.md).
 
 ## 📄 Licence
 

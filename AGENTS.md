@@ -52,7 +52,7 @@ Le CLI parse le frontmatter en YAML et, en cas d'erreur, **ignore le skill sans 
 
 Les projets produits par les skills vivent hors de ce dépôt, **jamais dans ce dépôt**, sauf l'exemple de `examples/`. Pour tester un skill, travailler dans un dossier à part. Le `.gitignore` exclut `*-workspace/` par sécurité.
 
-`examples/orbe/` est un projet produit avec les skills, sources seules (les `site/` construits sont ignorés) : `npm run example` le construit et l'assemble pour la galerie de la documentation, et les tests en travaillent une copie. Une évolution d'un gabarit ou d'un script qui change ce qu'écrit un projet se reporte dans l'exemple (reconstruire, puis `drift.mjs --mark` côté prototype).
+`examples/orbe/` est un projet produit avec les skills, dont seules les sources sont versionnées (les `site/` construits sont ignorés) : `npm run example` le construit et l'assemble pour la galerie de la documentation, et les tests travaillent sur une copie. Toute évolution d'un gabarit ou d'un script qui change les fichiers écrits dans un projet se reporte dans l'exemple (reconstruire, puis `drift.mjs --mark` côté prototype).
 
 Ne jamais supprimer ni déplacer un espace de travail existant sans accord : ses fichiers `.published.json` et les URL d'artifacts de sa mémoire de projet permettent de mettre à jour les artifacts déjà publiés.
 
@@ -60,10 +60,10 @@ Ne jamais supprimer ni déplacer un espace de travail existant sans accord : ses
 
 Site Fumadocs (Next.js) en export statique, déployé sur Cloudflare Pages par `.github/workflows/docs.yml` (projet `screenspec`, servi à la racine du domaine), en français (interface traduite, sans routage par langue). Il a ses propres dépendances, dans `docs/package.json` : `cd docs && npm ci`. Les API de Fumadocs changent vite : vérifier dans sa documentation (`https://fumadocs.dev/llms.txt`) avant d'en employer une.
 
-- **Pages écrites** : `docs/content/docs/**/*.mdx`, rangées par les `meta.json`. Titres et descriptions du frontmatter entre guillemets (deux-points suivis d'une espace : YAML invalide) ; `<projet>` et tout autre chevron toujours en code, sinon MDX les lit comme du JSX.
+- **Pages écrites** : `docs/content/docs/**/*.mdx`, rangées par les `meta.json`. Titres et descriptions du frontmatter entre guillemets (un deux-points suivi d'une espace rend le YAML invalide) ; `<projet>` et tout autre chevron toujours en code, sinon MDX les lit comme du JSX.
 - **Pages générées** par `docs/scripts/generate-pages.mjs`, avant `dev` et `build` : `skills/` (une page par skill, tirée de son `README.md` et de son frontmatter) et `reference/` (format des projets depuis `schemas/`, scripts depuis leurs en-têtes). Ces dossiers sont ignorés par git : modifier la source, jamais la page.
-- **Galerie** : `npm run gallery` (lancé par `build`) construit `examples/orbe` avec les skills du dépôt dans `docs/public/galerie/`. La page `galerie.mdx` l'intègre avec `<GaleriePreview>` et `<GalerieLink>` : des liens ordinaires préfixés, car ce sont des pages HTML autonomes, pas des routes Next.js.
-- **Préfixe de chemin** : `DOCS_BASE_PATH`, vide en local comme sur Cloudflare Pages ; seul un hébergement sous un sous-chemin en a besoin. Next.js préfixe ses liens, pas ce que le navigateur charge lui-même : index de recherche, pages Markdown, galerie (`basePath` de `lib/shared.ts`). `DOCS_SITE_URL` rend absolus les liens de `llms.txt` (en CI : la variable du dépôt, sinon `https://screenspec.pages.dev`).
+- **Galerie** : `npm run gallery` (lancé par `build`) construit `examples/orbe` avec les skills du dépôt dans `docs/public/galerie/`. La page `galerie.mdx` l'intègre avec `<GaleriePreview>` et `<GalerieLink>`, qui produisent des liens ordinaires préfixés, car ce sont des pages HTML autonomes, pas des routes Next.js.
+- **Préfixe de chemin** : `DOCS_BASE_PATH`, vide en local comme sur Cloudflare Pages ; seul un hébergement sous un sous-chemin en a besoin. Next.js préfixe ses propres liens, mais pas ce que le navigateur charge lui-même (index de recherche, pages Markdown, galerie) : ceux-là passent par `basePath` de `lib/shared.ts`. `DOCS_SITE_URL` rend absolus les liens de `llms.txt` (en CI : la variable du dépôt, sinon `https://screenspec.pages.dev`).
 - Vérifier une modification avec `npm run build` dans `docs/` : une page MDX invalide fait échouer le build.
 
 ## À ne pas faire
@@ -90,9 +90,9 @@ cd docs && npm ci && npm run build   # site de documentation (pages générées,
 
 Après toute modification d'une règle du validateur, la vérifier par un échec provoqué.
 
-Les tests (`tests/*.test.mjs`, `node --test`, sans dépendance) lancent les scripts des skills sur une copie temporaire de `examples/orbe/`. Un script qui change de comportement ou de message se reflète dans son test, dans le même commit. Le contrôle du prototype dans Chrome est sauté si Chrome est absent (`CHROME_PATH` pour l'indiquer) ; la CI l'a.
+Les tests (`tests/*.test.mjs`, `node --test`, sans dépendance) lancent les scripts des skills sur une copie temporaire de `examples/orbe/`. Tout changement de comportement ou de message d'un script se reporte dans son test, dans le même commit. Le contrôle du prototype dans Chrome est ignoré si Chrome est absent (`CHROME_PATH` indique son chemin) ; la CI en dispose.
 
-`evals/declenchement.json` liste des demandes et le skill qui doit se déclencher (`null` : aucun). Il se lance à la main, avec un agent qui ne voit que les descriptions des skills, après toute modification d'une `description` : un cas qui change de skill est une régression. Un nouveau skill s'y ajoute avec au moins cinq cas, et des cas proches des skills voisins.
+`evals/declenchement.json` associe des demandes au skill qui doit se déclencher (`null` : aucun). Il s'utilise à la main, avec un agent qui ne voit que les descriptions des skills, après toute modification d'une `description` : un cas qui change de skill est une régression. Un nouveau skill y entre avec au moins cinq cas, dont certains proches des skills voisins.
 
 ## Commits, branches et PR
 
@@ -100,9 +100,9 @@ Les tests (`tests/*.test.mjs`, `node --test`, sans dépendance) lancent les scri
 - **Portée** : le skill concerné (`feat(ui-specs): …`, `fix(ui-prototype): …`), `shared` pour `shared/`, `deps` pour les dépendances de l'outillage ; aucune portée pour un changement transverse (`ci: …`, `docs: …` pour le site de documentation). `commitlint.config.mjs` lit les skills dans `skills/` : une portée inconnue est refusée.
 - **Commits atomiques** : un commit, un changement logique, qui passe `npm run check` à lui seul. Ne pas mêler un refactor et une fonctionnalité, ni deux skills sans lien. La modification d'un skill monte sa version et ajoute l'entrée du CHANGELOG dans le même commit (invariant 5).
 - **Contrôles** : le hook `commit-msg` (husky, posé par `npm ci`) lance commitlint à chaque commit ; `npm run lint:commits` vérifie ceux de la branche ; la CI (workflow `Commits`) vérifie chaque commit de la PR et son titre.
-- **Branches** : `<type>/<sujet-court>`, partie de `main` (`feat/phase-2-ui-prototype`, `fix/capture-timeout`). Aucun commit direct sur `main`.
+- **Branches** : `<type>/<sujet-court>`, créées depuis `main` (`feat/phase-2-ui-prototype`, `fix/capture-timeout`). Aucun commit direct sur `main`.
 - **PR** : le titre suit Conventional Commits, car il devient le message du commit de squash sur `main` (suivi de « (#<numéro>) »), et les messages des commits de la PR en forment le corps. Fusion en squash uniquement ; GitHub supprime la branche après la fusion.
-- **`main` est protégée** par le ruleset `.github/rulesets/main.json` (appliqué par un administrateur : `gh api -X POST repos/fpasquet/screenspec/rulesets --input .github/rulesets/main.json`, ou `PUT …/rulesets/<id>` pour le mettre à jour) : PR obligatoire, conversations résolues, contrôles requis à jour avec `main` (Structure, Découverte par le CLI, Lint Markdown, Tests, Conventional Commits), historique linéaire, ni force-push ni suppression. Un job renommé se renomme aussi dans ce fichier, sinon la PR attend un contrôle qui n'arrive jamais.
+- **`main` est protégée** par le ruleset `.github/rulesets/main.json` (appliqué par un administrateur : `gh api -X POST repos/fpasquet/screenspec/rulesets --input .github/rulesets/main.json`, ou `PUT …/rulesets/<id>` pour le mettre à jour) : PR obligatoire, conversations résolues, contrôles requis à jour avec `main` (Structure, Découverte par le CLI, Lint Markdown, Tests, Conventional Commits), historique linéaire, ni force-push ni suppression. Un job renommé doit l'être aussi dans ce fichier, sinon la PR attend un contrôle qui n'arrive jamais.
 - **Identité git** : `fpasquet <fab.pasquet@gmail.com>`, sans ligne `Co-Authored-By`.
 
 `git push` et toute écriture distante nécessitent une confirmation explicite.
