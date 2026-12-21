@@ -119,4 +119,7 @@ test('design-system.json : index de la référence design', () => {
   invalid('design-system', { ...index, tokens: { ...index.tokens, format: 'style-dictionary' } });
   invalid('design-system', { ...index, components: [{ ...index.components[0], id: 'Shell Desktop' }] });
   invalid('design-system', { ...index, skipped: [{ name: '--x' }] });
+  // Depuis le code (design-system) : composant React avec son import, page des aperçus
+  valid('design-system', { ...index, page: 'index.html', components: [{ id: 'button', kind: 'react', name: 'Button', file: 'components/button.md', source: 'src/shared/ui/button/button.tsx', import: '@/shared/ui/button' }] });
+  invalid('design-system', { ...index, components: [{ ...index.components[0], kind: 'widget' }] });
 });

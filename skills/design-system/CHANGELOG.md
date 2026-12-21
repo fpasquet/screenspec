@@ -1,5 +1,16 @@
 # Journal des versions
 
+## 1.6.0 · 21/12/2026
+
+- **Référence design** : `reference.mjs` écrit `<app>/design-system/`, le design system en fichiers ouverts que toute personne, tout agent et tout outil lisent sans connaître ces conventions. Même format que la référence des specs (`ui-specs` 4.3.0) :
+  - `README.md`, point d'entrée : règles d'usage (tokens par leurs classes, composants à importer, classes sémantiques hors React, daisyUI le cas échéant), tokens par groupe, composants ;
+  - `tokens.json` au format DTCG 2025.10 ;
+  - une fiche par composant de `<ui>` : import, variantes CVA et leurs classes, classes sémantiques de sa feuille, équivalent HTML ; une fiche par famille de `classes/` ;
+  - `design-system.json`, l'index (schéma `design-system.schema.json`).
+- `index.html` : la même référence en page autonome, avec un aperçu de chaque variante, compilé dans le navigateur par Tailwind (et daisyUI) à partir des feuilles de l'application. Générée, elle ne se commite pas.
+- `--check --strict` en CI : la référence commitée suit le code.
+- Nouveau module `design-reference.mjs`, copie de `shared/`.
+
 ## 1.5.0 · 21/12/2026
 
 - **`cn` vient toujours de la fonction du projet** (`aliases.utils` de `components.json`, `@/lib/utils` par défaut), configurée avec les tokens des échelles. Le paquet `cn` de shadcn reste le moteur : `createCn` de `cn/config` (vérifié avec la 0.4.0) prend le même objet `{ extend }` que `extendTailwindMerge`. Importé directement (`import { cn } from "cn"`), il ne connaît pas les tokens et supprime `text-compact` devant `text-ink` : un projet qui suivait les versions recommandées avait donc toujours l'erreur `merge-config`.

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/design-system.schema.json",
   "title": "Référence design (site/design-system/design-system.json)",
-  "description": "Index de la référence design : l'identité d'un produit et ses composants en fichiers ouverts, que toute personne et tout agent lisent sans connaître screenspec. Écrit par design-reference.mjs, depuis build.mjs (ui-specs) dans site/design-system/, à côté de README.md (le point d'entrée), tokens.json (format DTCG 2025.10) et components/<id>.md. Généré : ne pas le modifier à la main.",
+  "description": "Index de la référence design : l'identité d'un produit et ses composants en fichiers ouverts, que toute personne et tout agent lisent sans connaître screenspec. Écrit par design-reference.mjs, dans site/design-system/ par build.mjs (ui-specs, depuis les specs) et dans <app>/design-system/ par reference.mjs (design-system, depuis le code), à côté de README.md (le point d'entrée), tokens.json (format DTCG 2025.10) et components/<id>.md. Généré : ne pas le modifier à la main.",
   "type": "object",
   "required": ["format", "name", "readme", "tokens", "sources", "components"],
   "properties": {
@@ -20,24 +20,27 @@
         "count": { "type": "integer", "description": "Nombre de tokens du fichier." }
       }
     },
+    "page": { "type": "string", "description": "Page HTML autonome de la même référence, avec les aperçus (application) : générée, elle ne se commite pas." },
     "sources": {
       "type": "array",
       "minItems": 1,
       "items": { "type": "string" },
-      "description": "Fichiers dont la référence est tirée, relatifs à ui/ (tokens.css, sources/shared/*.html)."
+      "description": "Fichiers et dossiers dont la référence est tirée : relatifs à ui/ depuis les specs (tokens.css, sources/shared/*.html), à l'application depuis le code (fichier de tokens, dossier des composants, classes/)."
     },
     "components": {
       "type": "array",
-      "description": "Composants : ceux de base que les tokens permettent (bouton, champ, pastille d'état), puis les composants partagés (<template id=\"tpl-…\">).",
+      "description": "Composants : depuis les specs, ceux de base que les tokens permettent (bouton, champ, pastille d'état), puis les composants partagés (<template id=\"tpl-…\">) ; depuis le code, les composants React et les familles de classes sans composant.",
       "items": {
         "type": "object",
         "required": ["id", "name", "file", "source"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Identifiant (button, shell-desktop)." },
+          "kind": { "enum": ["base", "template", "react", "classes"], "description": "Genre : tiré des tokens (base), composant partagé des specs (template), composant React (react), famille de classes sans composant (classes)." },
           "name": { "type": "string", "description": "Nom lisible (« Bouton »)." },
           "summary": { "type": "string", "description": "Rôle du composant, en une phrase." },
           "file": { "type": "string", "description": "Fiche du composant (components/<id>.md) : usage, variantes ou emplacements, balisage." },
-          "source": { "type": "string", "description": "Fichier qui le définit." }
+          "source": { "type": "string", "description": "Fichier qui le définit." },
+          "import": { "type": "string", "description": "Chemin d'import d'un composant React (@/shared/ui/button)." }
         }
       }
     },

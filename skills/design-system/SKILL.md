@@ -6,14 +6,15 @@ description: >
   ou de daisyUI posées par les variantes CVA des composants (shadcn/ui sur Radix ou Base UI), sans data-slot, un
   dossier par composant, Storybook (pages Tokens et Classes, accessibilité bloquante) et lint des classes (ni valeur
   arbitraire ni couleur de la palette). Tire les tokens et les classes du code existant, range les composants
-  ajoutés par la CLI de shadcn, et mesure l'écart aux conventions par un audit. Utiliser dès que la personne parle
-  de design system, de tokens, de Storybook, de shadcn/ui, de daisyUI, de Radix, de Base UI, de classes sémantiques,
-  de thème ou de mode sombre, d'uniformiser l'interface, de migrer des styles (Tailwind v3, CSS modules,
-  bibliothèque de composants) ou d'ajouter un composant d'interface partagé, même sans dire « design system ».
+  ajoutés par la CLI de shadcn, audite l'écart aux conventions et en publie une référence pour tout agent.
+  Utiliser dès que la personne parle de design system, de tokens, de Storybook, de shadcn/ui, de daisyUI, de Radix,
+  de Base UI, de classes sémantiques, de thème ou de mode sombre, d'uniformiser l'interface, de migrer des styles
+  (Tailwind v3, CSS modules, bibliothèque de composants) ou d'ajouter un composant d'interface partagé, même sans
+  dire « design system ».
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.5.0"
+  version: "1.6.0"
 ---
 
 # Design system React : tokens, classes sémantiques, shadcn/ui, Storybook
@@ -194,7 +195,7 @@ Détails : `references/storybook.md`.
 
 ## Maintenir
 
-Chaque ajout se fait dans un seul changement, qui contient le code, sa feuille, la documentation et la mémoire :
+Chaque ajout se fait dans un seul changement, qui contient le code, sa feuille, la documentation, la mémoire et la référence design régénérée (section suivante) :
 
 - **un token** : le fichier de tokens, ou les specs puis `tokens.mjs` quand les tokens en sont une copie, le bloc `.dark` s'il existe, une décision datée dans la mémoire ; la page Tokens se met à jour seule ;
 - **une classe** : la feuille du composant, ou un fichier de `classes/` importé par `components.css`, plus une section de la page Classes ;
@@ -205,6 +206,19 @@ Chaque ajout se fait dans un seul changement, qui contient le code, sa feuille, 
 - **un fichier qui contient plusieurs composants** : `rehome.mjs <app> <chemin> --ui src --keep-classes` le découpe (un fichier par composant, l'`index.ts` garde l'API d'origine), sur place si le fichier est déjà dans son dossier ;
 - **une mise à jour de shadcn** : relancer la CLI. Comme le dossier existe, `rehome.mjs` refuse et laisse le fichier à plat pour la comparaison : reporter les changements utiles à la main, puis le supprimer ;
 - **une montée de version** (Storybook, Tailwind, lint, daisyUI) : sur une branche, en vérifiant le build de Storybook, les histoires, le lint et l'audit (pour daisyUI, sa sous-couche de base et les variables de son thème), puis noter les versions dans la mémoire.
+
+## Référence design
+
+`reference.mjs` décrit le design system en fichiers ouverts, que toute personne et tout agent lisent sans connaître ces conventions : un agent d'une autre application, un outil de tokens, une maquette. C'est le format de la référence des specs (skill `ui-specs`).
+
+```sh
+node <skill>/scripts/reference.mjs <app> [--title <nom>]   # écrit <app>/design-system/ ; --check --strict en CI
+```
+
+- `README.md` est le point d'entrée : règles d'usage, tokens par groupe, composants. `tokens.json` suit le format DTCG 2025.10. Chaque composant de `<ui>` a sa fiche (import, variantes CVA et leurs classes, classes sémantiques), comme chaque famille de `classes/` ; `design-system.json` en est l'index.
+- Les fiches se tirent du code : la première phrase du commentaire d'en-tête de la feuille du composant donne son résumé (« Nom : rôle » pour une famille de classes), sinon la JSDoc du composant. Un composant encore à plat dans `<ui>` est laissé de côté jusqu'à son `rehome.mjs`.
+- `index.html` montre la même référence en page autonome, avec un aperçu de chaque variante : Tailwind, et daisyUI le cas échéant, compilent dans le navigateur les feuilles de l'application (CDN). Générée, elle ne se commite pas : l'ajouter au `.gitignore`.
+- Le reste se commite, régénéré dans chaque changement de token, de classe ou de composant. En CI, `--check --strict` échoue quand la référence est en retard sur le code.
 
 ## Contrôler avant de rendre la main
 
@@ -227,6 +241,8 @@ Indiquer à la personne ce qui a été contrôlé et ce qui ne l'a pas été. Un
 | `scripts/rehome.mjs` | Composant de shadcn rangé (un fichier par sous-composant, `index.ts`), classes sémantiques et premier jet du CSS ; avec `--keep-classes`, découpe aussi un fichier d'application qui contient plusieurs composants |
 | `scripts/retoken.mjs` | Classes de shadcn et couleurs de daisyUI réécrites avec les tokens dans le code d'une application (`bg-card`, `bg-base-100` → `bg-surface`), d'après `theme.css` ; peut être relancé |
 | `scripts/tokens.mjs` | Copie des tokens des specs (`specs/` de l'application ou dépôt de specs) avec leur provenance ; `--check` : copie en retard ou modifiée à la main |
+| `scripts/reference.mjs` | Référence design de l'application (`<app>/design-system/`) : tokens DTCG, fiches des composants et des familles de classes, page des aperçus ; `--check` : référence en retard sur le code |
+| `scripts/design-reference.mjs` | Module de `reference.mjs`, copie de `shared/` : format de la référence, commun avec `ui-specs` |
 | `scripts/project.mjs` | Repérage des emplacements (application, ou paquet de composants d'un monorepo), partagé par les scripts |
 | `references/setup.md` | Mise en place : Next.js ou Vite, Storybook, vitest, ESLint, polices, messages, CI |
 | `references/tokens.md` | Vocabulaire des tokens, tokens tirés du code, mode sombre, thème shadcn, mises en page nommées |
