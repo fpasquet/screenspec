@@ -1,6 +1,6 @@
 # screenspec
 
-> Skills d'agents pour concevoir une interface **avant de la développer** : directions d'identité, specs UI maquettées et prototype cliquable, puis audit une fois l'interface en ligne.
+> Skills d'agents pour concevoir une interface **avant de la développer** : directions d'identité, specs UI maquettées et prototype cliquable, puis le design system de l'application et l'audit une fois l'interface en ligne.
 
 📖 **Documentation** : [screenspec.pages.dev](https://screenspec.pages.dev/), avec la méthode, chaque skill, la galerie (exemple Orbe) et le format des projets. Pour un agent : [`llms.txt`](https://screenspec.pages.dev/llms.txt).
 
@@ -11,6 +11,7 @@
 | [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; ou l'identité d'un site existant | 1.0.7 |
 | [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind : écrans desktop et mobile annotés, parcours, règles, points ouverts, publiées comme un site | 3.0.0 |
 | [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 1.2.0 |
+| [`design-system`](skills/design-system/README.md) | Design system de l'application React avec Tailwind CSS v4 : copie des tokens des specs, classes sémantiques, composants shadcn/ui ou daisyUI, Storybook | 1.4.0 |
 | [`ui-audit`](skills/ui-audit/README.md) | Audit UX et accessibilité d'une interface existante : contrôles automatiques en desktop et mobile, captures, grille de qualité, rapport priorisé | 0.1.3 |
 
 Un _skill_ est un ensemble d'instructions réutilisables qui étend les capacités d'un agent : un dossier, un fichier `SKILL.md`, et au besoin des références, des gabarits et des scripts. Ces skills suivent la [spécification Agent Skills](https://agentskills.io) et s'installent avec le CLI [`skills`](https://github.com/vercel-labs/skills) vers la plupart des agents de code (Claude Code, Cursor, Codex, opencode…).
@@ -27,6 +28,9 @@ npx skills add fpasquet/screenspec --skill ui-directions ui-specs ui-prototype
 # Globalement, pour tous vos projets
 npx skills add fpasquet/screenspec --skill ui-directions ui-specs ui-prototype -g
 
+# Dans l'application : design system tiré des tokens des specs
+npx skills add fpasquet/screenspec --skill design-system
+
 # Auditer une interface existante (site, application, prototype)
 npx skills add fpasquet/screenspec --skill ui-audit
 
@@ -36,12 +40,12 @@ npx skills update
 
 Pour les versions épinglées (`skills-lock.json`), la réinstallation en CI et l'import dans le chat claude.ai, voir [Installation](https://screenspec.pages.dev/docs/demarrage/installation/) dans la documentation.
 
-## 🔗 Avec les autres skills de `fpasquet/skills`
+## 🔗 Avec `requirements-doc`
 
-Le format des projets (`<projet>/ui/`, `<projet>/prototype/`) est un contrat stable : `requirements-doc` en tire le cahier des charges, et `design-system` copie les tokens des specs dans l'application.
+Le format des projets (`<projet>/ui/`, `<projet>/prototype/`) est un contrat stable : `requirements-doc`, du dépôt `fpasquet/skills`, en tire le cahier des charges de l'équipe de développement.
 
 ```bash
-npx skills add fpasquet/skills --skill requirements-doc design-system
+npx skills add fpasquet/skills --skill requirements-doc
 ```
 
 ## 🛠️ Développement
