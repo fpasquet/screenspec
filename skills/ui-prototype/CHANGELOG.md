@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.3.0 · 21/12/2026
+
+- `mdx.mjs` (copie de `shared/`) : un état MDX peut avoir plusieurs cadres de la même taille (`<Frame src="e4c/jira-desktop.html" label="Jira" />`). `scaffold.mjs` en tire un état par cadre, comme d'une source HTML (`e4c`, `e4c-jira`), et `drift.mjs` suit déjà le dossier des maquettes.
+
 ## 1.2.3 · 21/12/2026
 
 - `mdx.mjs` (copie de `shared/`) : conversion des états d'écran du HTML vers le MDX, pour `to-mdx.mjs` du skill `ui-specs`. Rien ne change pour le prototype.
