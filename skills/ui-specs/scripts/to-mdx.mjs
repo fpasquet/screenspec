@@ -70,7 +70,7 @@ for (const name of features) {
       }
       const result = htmlStateToMdx(html, `${name}/${target}`);
       if (!result) {
-        kept.push(`${where}: outside the format (one desktop and one mobile mockup at most, note, journey, numbered annotations; markup as in the template)`);
+        kept.push(`${where}: outside the format (note, journey, mockups each under its caption, numbered annotations; markup as in the template)`);
         continue;
       }
       writes.set(`${name}/${target}`, result.mdx);

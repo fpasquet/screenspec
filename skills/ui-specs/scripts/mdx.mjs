@@ -40,6 +40,17 @@
  *
  *   **Mobile** : paragraphe facultatif après la liste.
  *
+ * Plusieurs cadres de la même taille (intégration GitHub ou Jira…) : chaque variante a ses fichiers,
+ * <id>/<variante>-desktop.html et <id>/<variante>-mobile.html, élément racine data-frame="<id>-<variante>-desktop",
+ * et une légende facultative (label, par défaut le nom de la variante) :
+ *
+ *   <Frame src="e4c/desktop.html" label="GitHub Issues" />
+ *   <Frame src="e4c/jira-desktop.html" label="Jira" />
+ *   <Frame src="e4c/mobile.html" />
+ *
+ * Les cadres desktop viennent avant les cadres mobiles. Des variantes de disposition à choisir (E5-A, E5-B) sont des
+ * états à part, chacun avec sa note « À choisir si » : 040-e5-a.mdx, 050-e5-b.mdx.
+ *
  * En-tête :
  *
  *   ---
@@ -183,10 +194,11 @@ function parseState(blocks, { fail, checkText, paragraph, end }) {
   for (const block of blocks) {
     const first = block.lines[0];
     if (first.startsWith('<')) {
-      const m = first.match(/^<Frame src="([^"]+)" \/>$/);
-      if (!m || block.lines.length > 1) fail(block.line, `unknown component or syntax: "${first}" (only <Frame src="…" />, alone on its line).`);
+      const m = first.match(/^<Frame src="([^"]+)"(?: label="([^"]*)")? \/>$/);
+      if (!m || block.lines.length > 1) fail(block.line, `unknown component or syntax: "${first}" (only <Frame src="…" /> or <Frame src="…" label="…" />, alone on its line).`);
       if (section !== 'intro') fail(block.line, '<Frame /> goes before "## Annotations".');
-      doc.frames.push({ src: m[1], line: block.line });
+      if (m[2] !== undefined && !/^[^<>{}*`[\]]+$/.test(m[2])) fail(block.line, `label="${m[2]}": plain text, neither empty nor with markup.`);
+      doc.frames.push({ src: m[1], label: m[2] ?? null, line: block.line });
       continue;
     }
     if (first.startsWith('#')) {
@@ -329,8 +341,8 @@ function parseJournal(blocks, { fail, paragraph, end }) {
 // ---------- Maquettes ----------
 
 /**
- * Lit et vérifie les maquettes d'une source : [{ size, html, width, height, markers }]. files (Map chemin → HTML),
- * facultatif, fournit les maquettes au lieu du disque.
+ * Lit et vérifie les maquettes d'une source : [{ size, variant, key, label, src, html, width, height, markers }], key
+ * valant size ou <variante>-<size>. files (Map chemin → HTML), facultatif, fournit les maquettes au lieu du disque.
  */
 export function loadFrames(doc, dir, file, files = null) {
   // En-tête et sections d'index : pas de maquette
@@ -339,23 +351,25 @@ export function loadFrames(doc, dir, file, files = null) {
     throw new MdxError(`${file}:${line}: ${message}`);
   };
   const seen = new Set();
-  const frames = doc.frames.map(({ src, line }) => {
-    const m = src.match(/^([a-z0-9-]+)\/(desktop|mobile)\.html$/);
-    if (!m || m[1] !== doc.data.id) fail(line, `<Frame src="${src}" />: expected "${doc.data.id}/desktop.html" or "${doc.data.id}/mobile.html".`);
-    const size = m[2];
-    if (seen.has(size)) fail(line, `two ${size} mockups.`);
-    seen.add(size);
+  const frames = doc.frames.map(({ src, label, line }) => {
+    const m = src.match(/^([a-z0-9-]+)\/(?:([a-z0-9]+(?:-[a-z0-9]+)*)-)?(desktop|mobile)\.html$/);
+    if (!m || m[1] !== doc.data.id) fail(line, `<Frame src="${src}" />: expected "${doc.data.id}/desktop.html", "${doc.data.id}/mobile.html" or, for a variant, "${doc.data.id}/<variant>-desktop.html".`);
+    const [, , variant = null, size] = m;
+    const key = variant ? `${variant}-${size}` : size;
+    if (seen.has(key)) fail(line, `two ${variant ? `"${variant}" ` : ''}${size} mockups.`);
+    if (size === 'desktop' && [...seen].some((k) => k.endsWith('mobile'))) fail(line, 'desktop mockups go before mobile ones.');
+    seen.add(key);
     const raw = files ? files.get(src) : existsSync(join(dir, src)) ? readFileSync(join(dir, src), 'utf8') : undefined;
     if (raw === undefined) fail(line, `mockup not found: ${src}.`);
     const html = raw.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
     const root = html.replace(/^(?:\s*<!--[\s\S]*?-->)*\s*/, '').match(/^<div\b[^>]*>/)?.[0];
-    if (!root) fail(line, `${src}: the mockup must be one <div data-frame="${doc.data.id}-${size}"> element (comments allowed before it).`);
+    if (!root) fail(line, `${src}: the mockup must be one <div data-frame="${doc.data.id}-${key}"> element (comments allowed before it).`);
     const frameId = root.match(/\bdata-frame="([^"]+)"/)?.[1];
-    if (frameId !== `${doc.data.id}-${size}`) fail(line, `${src}: data-frame="${frameId ?? ''}" on the root element, expected "${doc.data.id}-${size}".`);
+    if (frameId !== `${doc.data.id}-${key}`) fail(line, `${src}: data-frame="${frameId ?? ''}" on the root element, expected "${doc.data.id}-${key}".`);
     const width = root.match(/\bw-\[(\d+)px\]/)?.[1];
     const height = root.match(/\bh-\[(\d+)px\]/)?.[1];
     const markers = [...html.matchAll(/<span class="anno\b[^"]*">(\d+)<\/span>/g)].map((x) => Number(x[1]));
-    return { size, src, html, width, height, markers };
+    return { size, variant, key, label, src, html, width, height, markers };
   });
   if (!frames.length) fail(1, 'no mockup: add <Frame src="…/desktop.html" /> and <Frame src="…/mobile.html" />.');
   // Pastilles et annotations : chaque numéro des maquettes a son annotation, et chaque annotation sa pastille
@@ -379,7 +393,10 @@ export function inline(md, { bold = 'text-doc-fg', link = 'text-doc-accent hover
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, `<a href="$2" class="${link}">$1</a>`);
 }
 const indent = (html, prefix) => html.split('\n').map((l) => (l ? prefix + l : l)).join('\n');
-const label = (f) => `${SIZES[f.size]}${f.width && f.height ? ` · ${f.width} × ${f.height}` : ''}`;
+// Légende d'un cadre : « Desktop · Jira · 1280 × 820 » (nom de la variante seulement s'il y en a une ou un label)
+const legend = (f) => [SIZES[f.size], f.label ?? f.variant, f.width && f.height ? `${f.width} × ${f.height}` : null].filter(Boolean).map(escapeText).join(' · ');
+// E2, E3b ; une variante de disposition en capitales : E5-A
+const stateLabel = (id) => id.replace(/^e/, 'E').replace(/-[a-z0-9]+/g, (s) => s.toUpperCase());
 
 /** HTML d'une source MDX, identique à celui qu'on écrirait à la main dans une source .html (frames : état d'écran). */
 export function renderMdx(doc, frames = []) {
@@ -391,26 +408,28 @@ function renderState(doc, frames) {
   const id = data.id;
   const badge = data.badge ? `<span class="rounded ${BADGES[data.badge]}">${data.badge}</span>` : '';
   const out = [`<section id="${id}" class="mt-16 scroll-mt-16">`];
-  out.push(`  <h2 class="flex flex-wrap items-baseline gap-2.5 text-xl font-semibold"><span class="font-mono text-sm font-medium text-doc-accent">${id.replace(/^e/, 'E')}</span>${inline(data.title)}${badge}</h2>`);
+  out.push(`  <h2 class="flex flex-wrap items-baseline gap-2.5 text-xl font-semibold"><span class="font-mono text-sm font-medium text-doc-accent">${stateLabel(id)}</span>${inline(data.title)}${badge}</h2>`);
   doc.intro.forEach((p, i) => out.push(`  <p class="${i ? 'mt-2' : 'mt-1'} max-w-[80ch] text-[15px] text-doc-muted">${inline(p)}</p>`));
   const flowItem = (word, md) => `<span><b class="font-semibold text-doc-fg">${word}</b> ${inline(md, { link: 'font-semibold text-doc-accent hover:underline' })}</span>`;
   const flow = [data.from && flowItem('Depuis', data.from), data.next && flowItem('Ensuite', data.next)].filter(Boolean);
   if (flow.length) out.push(`  <p class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-doc-muted">${flow.join('')}</p>`);
-  const desktop = frames.find((f) => f.size === 'desktop');
-  const mobile = frames.find((f) => f.size === 'mobile');
-  if (desktop) {
-    out.push('', `  <p class="mt-4 mb-1.5 font-mono text-xs text-doc-muted">${label(desktop)}</p>`);
+  for (const desktop of frames.filter((f) => f.size === 'desktop')) {
+    out.push('', `  <p class="mt-4 mb-1.5 font-mono text-xs text-doc-muted">${legend(desktop)}</p>`);
     out.push('  <div class="w-fit max-w-full overflow-x-auto rounded-xl border border-doc-line bg-doc-card">', indent(desktop.html, '    '), '  </div>');
   }
+  const mobiles = frames.filter((f) => f.size === 'mobile');
   const notes = [
     doc.annotations.length
       ? `<ol class="flex flex-col gap-3 text-[15px] text-doc-muted">\n${doc.annotations.map((a) => `  <li class="flex gap-3"><b class="grid size-6 flex-none place-items-center rounded-full bg-anno text-xs font-semibold text-anno-ink">${a.n}</b><span>${inline(a.text)}</span></li>`).join('\n')}\n</ol>`
       : '',
     ...doc.notes.map((p) => `<p class="mt-5 text-sm text-doc-muted">${inline(p, { bold: 'font-semibold text-doc-fg' })}</p>`),
   ].filter(Boolean).join('\n');
-  if (mobile) {
+  if (mobiles.length) {
     out.push('', '  <div class="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[auto_minmax(0,1fr)]">', '    <div class="min-w-0">');
-    out.push(`      <p class="mb-1.5 font-mono text-xs text-doc-muted">${label(mobile)}</p>`, '      <div class="overflow-x-auto p-2">', indent(mobile.html, '        '), '      </div>', '    </div>');
+    mobiles.forEach((mobile, i) => {
+      out.push(`      <p class="${i ? 'mt-4 ' : ''}mb-1.5 font-mono text-xs text-doc-muted">${legend(mobile)}</p>`, '      <div class="overflow-x-auto p-2">', indent(mobile.html, '        '), '      </div>');
+    });
+    out.push('    </div>');
     if (notes) out.push('    <div>', indent(notes, '      '), '    </div>');
     out.push('  </div>');
   } else if (notes) out.push('', '  <div class="mt-6 max-w-[100ch]">', indent(notes, '    '), '  </div>');
@@ -496,7 +515,7 @@ export function partsOf(doc, frames = []) {
     ouverts: () => [['title', `Titre : ${data.title}`], ...doc.rows.map((cells, i) => [`open${i}`, `Point ouvert : ${cells.join(' | ')}`])],
     journal: () => [['title', `Titre : ${data.title}`], ...doc.entries.map((e, i) => [`entry${i}`, `${e.title}${e.date ? ` · ${e.date}` : ''} : ${e.paragraphs.join(' ')}`])],
   }[doc.kind](doc);
-  return { texts: new Map(texts), frames: new Map(frames.map((f) => [f.size, squash(f.html)])) };
+  return { texts: new Map(texts), frames: new Map(frames.map((f) => [f.key ?? f.size, squash(f.html)])) };
 }
 function stateTexts(doc) {
   const { data } = doc;
@@ -524,11 +543,15 @@ export function mdxReasons(before, after) {
   if (touched.length) reasons.push(`annotation${touched.length > 1 ? 's' : ''} ${touched.join(', ')}`);
   const notes = (parts) => [...parts.texts.keys()].filter((k) => k.startsWith('note')).map((k) => parts.texts.get(k)).join('\n');
   if (notes(before) !== notes(after)) reasons.push('remarque mobile');
-  for (const size of Object.keys(SIZES)) {
-    if (before.frames.get(size) === after.frames.get(size)) continue;
-    if (!before.frames.has(size)) reasons.push(`maquette ${size} ajoutée`);
-    else if (!after.frames.has(size)) reasons.push(`maquette ${size} retirée`);
-    else reasons.push(`maquette ${size}`);
+  // Cadres : desktop puis mobile, la variante entre parenthèses (« maquette desktop (jira) »)
+  const keys = [...new Set([...before.frames.keys(), ...after.frames.keys()])].sort((a, b) => a.endsWith('mobile') - b.endsWith('mobile'));
+  for (const key of keys) {
+    if (before.frames.get(key) === after.frames.get(key)) continue;
+    const [, variant, size] = key.match(/^(?:(.+)-)?(desktop|mobile)$/);
+    const name = `maquette ${size}${variant ? ` (${variant})` : ''}`;
+    if (!before.frames.has(key)) reasons.push(`${name} ajoutée`);
+    else if (!after.frames.has(key)) reasons.push(`${name} retirée`);
+    else reasons.push(name);
   }
   return reasons;
 }
@@ -612,7 +635,7 @@ export function stringifyMdx(doc) {
     // Les paragraphes après les annotations (remarque mobile) se placent aussi sous « ## Annotations »
     state: () => [
       ...doc.intro,
-      ...doc.frames.map((f) => `<Frame src="${f.src}" />`),
+      ...doc.frames.map((f) => `<Frame src="${f.src}"${f.label ? ` label="${f.label}"` : ''} />`),
       ...(doc.annotations.length || doc.notes.length ? ['## Annotations'] : []),
       ...(doc.annotations.length ? [doc.annotations.map((a) => `${a.n}. ${a.text}`).join('\n')] : []),
       ...doc.notes,
@@ -742,8 +765,9 @@ function dedent(html) {
 
 /**
  * Source MDX tirée du HTML d'un état d'écran (file : <feature>/NNN-<id>.mdx) : { mdx, frames: [{ src, html }] }, les
- * maquettes à écrire dans <id>/desktop.html et <id>/mobile.html. null si le HTML ne rentre pas dans le format : le MDX
- * rendu doit redonner ce HTML, aux espaces entre balises et aux commentaires hors des maquettes près.
+ * maquettes à écrire dans <id>/desktop.html et <id>/mobile.html (<id>/<variante>-desktop.html pour une variante, nommée
+ * par le data-frame du cadre). null si le HTML ne rentre pas dans le format : le MDX rendu doit redonner ce HTML, aux
+ * espaces entre balises et aux commentaires hors des maquettes près.
  */
 export function htmlStateToMdx(html, file) {
   if (mdxKind(file) !== 'state') return null;
@@ -757,10 +781,24 @@ export function htmlStateToMdx(html, file) {
   const data = { id, title: toInline(head[1]), ...(head[2] ? { badge: head[2] } : {}) };
   const doc = { kind: 'state', data, intro: [], frames: [], annotations: [], notes: [] };
   const frames = [];
+  // Légende lue au-dessus du cadre (« Desktop · Jira · 1280 × 820 ») : son nom, entre la taille et les dimensions
+  let caption = null;
+  const captionOf = (el) => {
+    const parts = el.inner.split(' · ');
+    if (Object.values(SIZES).includes(parts[0])) parts.shift();
+    if (/^\d+ × \d+$/.test(parts.at(-1) ?? '')) parts.pop();
+    return parts.length ? parts.join(' · ') : null;
+  };
   const frame = (box, size) => {
-    const src = `${id}/${size}.html`;
-    frames.push({ src, html: dedent(box.inner) });
-    doc.frames.push({ src });
+    const html = dedent(box.inner);
+    const key = html.replace(/^(?:\s*<!--[\s\S]*?-->)*\s*/, '').match(/^<div\b[^>]*\bdata-frame="([^"]+)"/)?.[1];
+    const variant = key?.startsWith(`${id}-`) && key.endsWith(`-${size}`) ? key.slice(id.length + 1, -size.length - 1) || null : undefined;
+    if (variant === undefined || (variant && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(variant))) return false;
+    const src = `${id}/${variant ? `${variant}-` : ''}${size}.html`;
+    frames.push({ src, html });
+    doc.frames.push({ src, label: caption && caption !== variant ? caption : null });
+    caption = null;
+    return true;
   };
   // Annotations (liste numérotée) et paragraphes qui les suivent
   const notes = (el) =>
@@ -781,18 +819,24 @@ export function htmlStateToMdx(html, file) {
         return m && (data[m[1] === 'Depuis' ? 'from' : 'next'] = toInline(m[2])) !== undefined;
       });
       if (!flow) return null;
-    } else if (el.tag === 'p' && /\bfont-mono\b/.test(cls)) continue; // « Desktop · 1280 × 820 » : tiré de la maquette
-    else if (el.tag === 'div' && /\bw-fit\b/.test(cls)) frame(el, 'desktop');
-    else if (el.tag === 'div' && /\bgrid\b/.test(cls)) {
+    } else if (el.tag === 'p' && /\bfont-mono\b/.test(cls)) caption = captionOf(el); // dimensions : tirées de la maquette
+    else if (el.tag === 'div' && /\bw-fit\b/.test(cls)) {
+      if (!frame(el, 'desktop')) return null;
+    } else if (el.tag === 'div' && /\bgrid\b/.test(cls)) {
+      // Colonne de gauche : les cadres mobiles, chacun sous sa légende ; colonne de droite : les annotations
       const [left, right, ...rest] = childrenOf(el.inner) ?? [];
-      const box = left && (childrenOf(left.inner) ?? []).find((c) => c.tag === 'div');
-      if (!box || rest.length) return null;
-      frame(box, 'mobile');
+      const column = left ? childrenOf(left.inner) ?? [] : [];
+      const boxes = column.filter((c) => c.tag === 'div');
+      if (!boxes.length || rest.length) return null;
+      for (const c of column) {
+        if (c.tag === 'p' && /\bfont-mono\b/.test(classOf(c))) caption = captionOf(c);
+        else if (c.tag !== 'div' || !frame(c, 'mobile')) return null;
+      }
       if (right && !notes(right)) return null;
     } else if (el.tag !== 'div' || !notes(el)) return null;
   }
   const texts = [data.title, data.from, data.next, ...doc.intro, ...doc.annotations.map((a) => a.text), ...doc.notes];
-  if (texts.some((t) => t === null)) return null;
+  if (texts.some((t) => t === null) || doc.frames.some((f) => f.label && !/^[^"<>{}*`[\]]+$/.test(f.label))) return null;
   const mdx = stringifyMdx(doc);
   try {
     const parsed = parseMdx(mdx, file);

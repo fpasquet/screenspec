@@ -81,6 +81,9 @@ test('source MDX : un écart au format arrête le build, avec le fichier et la l
     [(mdx) => mdx.replace('4. Historique', '5. Historique'), /annotation 5 out of order/],
     [(mdx) => mdx.replace(/\n4\. Historique.*\n/, '\n'), /marker\(s\) 4 in the mockups without an annotation/],
     [(mdx) => mdx.replace('la demande (statut', 'la demande <b>(statut'), /no HTML tag nor braces/],
+    [(mdx) => mdx.replace('<Frame src="e2/desktop.html" />\n\n<Frame src="e2/mobile.html" />', '<Frame src="e2/mobile.html" />\n\n<Frame src="e2/desktop.html" />'), /desktop mockups go before mobile ones/],
+    [(mdx) => mdx.replace('<Frame src="e2/desktop.html" />', '<Frame src="e2/desktop.html" label="**Jira**" />'), /label="\*\*Jira\*\*": plain text/],
+    [(mdx) => mdx.replace('<Frame src="e2/desktop.html" />', '<Frame src="e2/desktop.html" />\n\n<Frame src="e2/desktop.html" label="Encore" />'), /two desktop mockups/],
   ];
   for (const [edit, expected] of cases) {
     const project = copyExample(t);
@@ -94,6 +97,46 @@ test('source MDX : un écart au format arrête le build, avec le fichier et la l
   const frame = join(project, 'ui', 'sources', 'demandes', 'e2', 'mobile.html');
   writeFileSync(frame, readFileSync(frame, 'utf8').replace('data-frame="e2-mobile"', 'data-frame="e3-mobile"'));
   assert.match(run(script('build'), [join(project, 'ui')]).output, /data-frame="e3-mobile" on the root element, expected "e2-mobile"/);
+});
+
+test('source MDX : variantes (cadres Jira, disposition E2-A) construites, retrouvées par to-mdx, un état chacune dans le prototype', async (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const dir = join(ui, 'sources', 'demandes');
+  const desktop = readFileSync(join(dir, 'e2', 'desktop.html'), 'utf8');
+  writeFileSync(join(dir, 'e2', 'jira-desktop.html'), desktop.replace('data-frame="e2-desktop"', 'data-frame="e2-jira-desktop"'));
+  const e2 = join(dir, '030-e2.mdx');
+  writeFileSync(e2, readFileSync(e2, 'utf8').replace('<Frame src="e2/desktop.html" />', '<Frame src="e2/desktop.html" label="Messagerie" />\n\n<Frame src="e2/jira-desktop.html" label="Jira" />'));
+  mkdirSync(join(dir, 'e2-a'));
+  writeFileSync(join(dir, 'e2-a', 'desktop.html'), '<div data-frame="e2-a-desktop" class="h-[820px] w-[1280px] bg-surface p-6">Variante A</div>\n');
+  writeFileSync(join(dir, '035-e2-a.mdx'), '---\nid: e2-a\ntitle: Détail, conversation pleine largeur\n---\n\nÀ choisir si les échanges sont longs.\n\n<Frame src="e2-a/desktop.html" />\n');
+  const build = run(script('build'), [ui]);
+  assert.equal(build.code, 0, build.output);
+  const page = readFileSync(join(ui, 'site', 'demandes', 'e2.html'), 'utf8');
+  assert.match(page, /Desktop · Messagerie · 1280 × 820<\/p>[\s\S]*Desktop · Jira · 1280 × 820<\/p>\n\s*<div class="w-fit[^"]*">\n\s*<div data-frame="e2-jira-desktop"/);
+  assert.match(page, /text-doc-accent">E2-A<\/span>Détail, conversation pleine largeur/, 'variante de disposition en capitales');
+
+  // Remis en HTML, l'état à variantes revient au même MDX et aux mêmes maquettes
+  const files = (root) => new Map(readdirSync(root, { recursive: true }).filter((f) => /\.(mdx|html)$/.test(f)).map((f) => [f, readFileSync(join(root, f), 'utf8')]));
+  const before = files(dir);
+  await backToHtml(dir);
+  const result = run(script('to-mdx'), [ui]);
+  assert.equal(result.code, 0, result.output);
+  assert.deepEqual(files(dir), before);
+
+  const proto = join(project, 'proto');
+  const scaffold = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', proto]);
+  assert.equal(scaffold.code, 0, scaffold.output);
+  const states = [...readFileSync(join(proto, 'src', 'pages', 'e2.html'), 'utf8').matchAll(/data-state="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(states, ['e2', 'e2-jira', 'e2-a']);
+});
+
+test('--changes nomme le cadre changé, variante comprise', async () => {
+  const { mdxReasons } = await import('../skills/ui-specs/scripts/mdx.mjs');
+  const parts = (frames) => ({ texts: new Map(), frames: new Map(frames) });
+  const before = parts([['desktop', 'a'], ['jira-desktop', 'b']]);
+  const after = parts([['desktop', 'a'], ['jira-desktop', 'c'], ['mobile', 'm']]);
+  assert.deepEqual(mdxReasons(before, after), ['maquette desktop (jira)', 'maquette mobile ajoutée']);
 });
 
 test('--changes nomme ce qui change dans une source MDX : annotation, maquette, sans « maquette ou texte »', (t) => {

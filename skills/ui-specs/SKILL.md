@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "3.2.0"
+  version: "3.3.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -156,7 +156,7 @@ Puis, dans `sources/<feature>/` :
 - renseigner l'en-tête (`000-header.mdx`) : surtitre, titre, pastilles, contexte, parcours ; puis les règles (`010-regles.mdx`) ;
 - écrire **un fichier par état d'écran** (`020-e4a.mdx`, `030-e4b.mdx`…) en remplaçant les écrans d'exemple, avec ses maquettes dans `e4a/desktop.html` et `e4a/mobile.html`. Les états `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal) vont sur l'index de la fonctionnalité.
 
-Les sources s'écrivent en MDX : le texte dans le `.mdx`, chaque maquette dans son fichier HTML (élément racine `data-frame="e4a-desktop"`), cité par `<Frame src="e4a/desktop.html" />`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs` ; `build.mjs` refuse tout écart, avec le fichier et la ligne. Les maquettes d'un nouvel état partent de celles d'un état existant. Une section libre (écarts…) et un état à plusieurs maquettes par taille (variantes, cadre propre à une intégration) s'écrivent encore en HTML : `NNN-<id>.html`, la section entière. Un projet aux sources HTML passe en MDX avec `to-mdx.mjs <projet>/ui`, sans changer aucune page : il n'écrit rien si le site reconstruit diffère, et dit quelles sections restent en HTML.
+Les sources s'écrivent en MDX : le texte dans le `.mdx`, chaque maquette dans son fichier HTML (élément racine `data-frame="e4a-desktop"`), cité par `<Frame src="e4a/desktop.html" />`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs` ; `build.mjs` refuse tout écart, avec le fichier et la ligne. Les maquettes d'un nouvel état partent de celles d'un état existant. Un état peut avoir plusieurs cadres de la même taille (variante propre à une intégration) : `<id>/<variante>-desktop.html`, cité avec sa légende (`label="Jira"`). Une section libre (écarts…) s'écrit encore en HTML : `NNN-<id>.html`, la section entière. Un projet aux sources HTML passe en MDX avec `to-mdx.mjs <projet>/ui`, sans changer aucune page : il n'écrit rien si le site reconstruit diffère, et dit quelles sections restent en HTML.
 
 Une page peut n'avoir aucun écran : une revue des points ouverts ou une liste de décisions à prendre, composée uniquement de sections (tableaux à commenter), avec `"summary"` dans `feature.json` pour sa carte sur l'accueil.
 

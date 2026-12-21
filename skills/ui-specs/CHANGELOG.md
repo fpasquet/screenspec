@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 3.3.0 · 21/12/2026
+
+- **Plusieurs cadres de la même taille dans un état MDX** (variante propre à une intégration) : `<Frame src="e4c/jira-desktop.html" label="Jira" />`, maquette dans `<id>/<variante>-desktop.html` (ou `-mobile.html`), élément racine `data-frame="e4c-jira-desktop"`. La légende du cadre devient « Desktop · Jira · 1280 × 820 » ; sans `label`, la variante y prend son nom. Les cadres desktop viennent avant les cadres mobiles, empilés dans la colonne de gauche à côté des annotations.
+- **Variantes de disposition** (E5-A, E5-B) : un état MDX chacune (`040-e5-a.mdx`), avec sa note « À choisir si ». L'identifiant s'affiche en capitales après le tiret : `E5-A`.
+- `to-mdx.mjs` convertit aussi un état HTML à variantes : chaque cadre sous sa légende, la variante tirée de son `data-frame`. Vérifié par un aller-retour : l'état remis en HTML revient au même MDX et aux mêmes maquettes.
+- `--changes` nomme le cadre d'une variante : « maquette desktop (jira) ».
+- `redaction-specs.md` et `SKILL.md` : variantes en MDX ; seules les sections libres s'écrivent encore en HTML.
+
 ## 3.2.0 · 21/12/2026
 
 - **Les nouvelles sources s'écrivent en MDX** : fin de l'essai. `split.mjs` découpe le gabarit de la première fonctionnalité en sources MDX (en-tête, règles, états avec leurs maquettes dans `<id>/desktop.html` et `<id>/mobile.html`, points ouverts, journal) ; le site construit est celui de l'ancien découpage HTML. Le squelette d'une fonctionnalité suivante est en MDX lui aussi. Une section sans format MDX (section libre, pied de page) reste en HTML.
