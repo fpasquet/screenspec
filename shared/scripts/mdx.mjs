@@ -327,8 +327,11 @@ function parseJournal(blocks, { fail, paragraph, end }) {
 
 // ---------- Maquettes ----------
 
-/** Lit et vérifie les maquettes d'une source : [{ size, html, width, height, markers }]. */
-export function loadFrames(doc, dir, file) {
+/**
+ * Lit et vérifie les maquettes d'une source : [{ size, html, width, height, markers }]. files (Map chemin → HTML),
+ * facultatif, fournit les maquettes au lieu du disque.
+ */
+export function loadFrames(doc, dir, file, files = null) {
   // En-tête et sections d'index : pas de maquette
   if (doc.kind !== 'state') return [];
   const fail = (line, message) => {
@@ -341,9 +344,9 @@ export function loadFrames(doc, dir, file) {
     const size = m[2];
     if (seen.has(size)) fail(line, `two ${size} mockups.`);
     seen.add(size);
-    const path = join(dir, src);
-    if (!existsSync(path)) fail(line, `mockup not found: ${src}.`);
-    const html = readFileSync(path, 'utf8').replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+    const raw = files ? files.get(src) : existsSync(join(dir, src)) ? readFileSync(join(dir, src), 'utf8') : undefined;
+    if (raw === undefined) fail(line, `mockup not found: ${src}.`);
+    const html = raw.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
     const root = html.replace(/^(?:\s*<!--[\s\S]*?-->)*\s*/, '').match(/^<div\b[^>]*>/)?.[0];
     if (!root) fail(line, `${src}: the mockup must be one <div data-frame="${doc.data.id}-${size}"> element (comments allowed before it).`);
     const frameId = root.match(/\bdata-frame="([^"]+)"/)?.[1];
@@ -593,9 +596,8 @@ export function mdxTextDiff(before, after) {
 // Valeur du frontmatter : sans guillemets si YAML la lit telle quelle
 const yamlValue = (v) => (plainOk(v) ? v : JSON.stringify(v));
 
-/** Texte MDX de l'en-tête ou d'une section d'index (l'inverse de parseMdx pour ces genres). */
+/** Texte MDX d'une source (l'inverse de parseMdx). */
 export function stringifyMdx(doc) {
-  if (doc.kind === 'state') throw new Error('stringifyMdx writes the header and the index sections, not a screen state.');
   const front = ['---'];
   for (const key of KEYS[doc.kind]) {
     const value = doc.data[key];
@@ -606,6 +608,14 @@ export function stringifyMdx(doc) {
   front.push('---');
   const step = (s) => (s.href ? `[${s.text}](${s.href})` : s.text);
   const blocks = {
+    // Les paragraphes après les annotations (remarque mobile) se placent aussi sous « ## Annotations »
+    state: () => [
+      ...doc.intro,
+      ...doc.frames.map((f) => `<Frame src="${f.src}" />`),
+      ...(doc.annotations.length || doc.notes.length ? ['## Annotations'] : []),
+      ...(doc.annotations.length ? [doc.annotations.map((a) => `${a.n}. ${a.text}`).join('\n')] : []),
+      ...doc.notes,
+    ],
     header: () => [...doc.intro, ...(doc.journeys.length ? ['## Parcours', doc.journeys.map((j) => `- **${j.label}** : ${j.steps.map(step).join(' → ')}`).join('\n')] : [])],
     regles: () => [doc.rules.map((r) => `- ${r.id ? `\`${r.id}\` ` : ''}${r.text}`).join('\n')],
     ouverts: () => {
@@ -678,10 +688,117 @@ export function htmlToMdx(html, file) {
     };
     if (!title || doc.entries.some((e) => !e.title || e.date === '' || e.paragraphs.some((p) => !p))) return null;
   }
-  // Le MDX écrit doit se relire et redonner le même HTML : ce qui n'a pas été repris (texte libre, autre balisage) l'en empêche
+  // Le MDX écrit doit se relire et redonner le même HTML : ce qui n'a pas été repris (texte libre, autre balisage) l'en empêche.
+  // Une section de règles sans id (celle du gabarit) reçoit son ancre, #regles
+  const mdx = stringifyMdx(doc);
+  const expected = kind === 'regles' ? src.replace(/<section\b(?![^>]*\bid=)/, '<section id="regles"') : src;
+  try {
+    return flat(renderMdx(parseMdx(mdx, file))) === flat(expected) ? mdx : null;
+  } catch (e) {
+    if (e instanceof MdxError) return null;
+    throw e;
+  }
+}
+
+// ---------- HTML → MDX : états d'écran ----------
+
+// Commentaires masqués, à longueur égale : les balises qu'ils contiennent ne comptent pas
+const maskComments = (html) => html.replace(/<!--[\s\S]*?-->/g, (c) => ' '.repeat(c.length));
+const classOf = (el) => el.attrs.match(/\bclass="([^"]*)"/)?.[1] ?? '';
+
+/** Éléments de premier niveau d'un fragment : [{ tag, attrs, inner }] ; null si du texte est hors d'un élément. */
+function childrenOf(html) {
+  const masked = maskComments(html);
+  const out = [];
+  for (let i = 0; ; ) {
+    const next = masked.slice(i).search(/\S/);
+    if (next < 0) return out;
+    i += next;
+    const open = masked.slice(i).match(/^<([a-z][a-z0-9]*)\b([^>]*)>/);
+    if (!open) return null;
+    const re = new RegExp(`<${open[1]}\\b[^>]*>|</${open[1]}\\s*>`, 'g');
+    re.lastIndex = i;
+    let depth = 0;
+    let close = null;
+    for (let m; !close && (m = re.exec(masked)); ) {
+      depth += m[0][1] === '/' ? -1 : 1;
+      if (!depth) close = m;
+    }
+    if (!close) return null;
+    out.push({ tag: open[1], attrs: open[2], inner: html.slice(i + open[0].length, close.index) });
+    i = close.index + close[0].length;
+  }
+}
+
+/** Contenu d'un cadre, sans les lignes vides qui l'entourent ni le retrait commun à ses lignes. */
+function dedent(html) {
+  const lines = html.replace(/\r\n?/g, '\n').split('\n');
+  while (lines.length && !lines[0].trim()) lines.shift();
+  while (lines.length && !lines.at(-1).trim()) lines.pop();
+  const margin = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
+  return lines.map((l) => l.slice(Math.min(margin, l.match(/^ */)[0].length))).join('\n');
+}
+
+/**
+ * Source MDX tirée du HTML d'un état d'écran (file : <feature>/NNN-<id>.mdx) : { mdx, frames: [{ src, html }] }, les
+ * maquettes à écrire dans <id>/desktop.html et <id>/mobile.html. null si le HTML ne rentre pas dans le format : le MDX
+ * rendu doit redonner ce HTML, aux espaces entre balises et aux commentaires hors des maquettes près.
+ */
+export function htmlStateToMdx(html, file) {
+  if (mdxKind(file) !== 'state') return null;
+  const top = childrenOf(html);
+  if (top?.length !== 1 || top[0].tag !== 'section') return null;
+  const id = top[0].attrs.match(/\bid="(e\d+[a-z0-9-]*)"/)?.[1];
+  const kids = childrenOf(top[0].inner);
+  if (!id || kids?.[0]?.tag !== 'h2') return null;
+  const head = kids[0].inner.match(/^<span\b[^>]*>[^<]*<\/span>([\s\S]*?)(?:<span class="rounded [^"]*">([^<]*)<\/span>)?$/);
+  if (!head) return null;
+  const data = { id, title: toInline(head[1]), ...(head[2] ? { badge: head[2] } : {}) };
+  const doc = { kind: 'state', data, intro: [], frames: [], annotations: [], notes: [] };
+  const frames = [];
+  const frame = (box, size) => {
+    const src = `${id}/${size}.html`;
+    frames.push({ src, html: dedent(box.inner) });
+    doc.frames.push({ src });
+  };
+  // Annotations (liste numérotée) et paragraphes qui les suivent
+  const notes = (el) =>
+    (childrenOf(el.inner) ?? [null]).every((n) => {
+      if (n?.tag === 'p') return doc.notes.push(toInline(n.inner));
+      if (n?.tag !== 'ol') return false;
+      return (childrenOf(n.inner) ?? [null]).every((li) => {
+        const m = li?.inner.match(/^<b\b[^>]*>(\d+)<\/b><span>([\s\S]*)<\/span>$/);
+        return m && doc.annotations.push({ n: Number(m[1]), text: toInline(m[2]) });
+      });
+    });
+  for (const el of kids.slice(1)) {
+    const cls = classOf(el);
+    if (el.tag === 'p' && /\bmax-w-\[80ch\]/.test(cls)) doc.intro.push(toInline(el.inner));
+    else if (el.tag === 'p' && /\bgap-x-5\b/.test(cls)) {
+      const flow = (childrenOf(el.inner) ?? [null]).every((span) => {
+        const m = span?.inner.match(/^<b\b[^>]*>(Depuis|Ensuite)<\/b> ([\s\S]*)$/);
+        return m && (data[m[1] === 'Depuis' ? 'from' : 'next'] = toInline(m[2])) !== undefined;
+      });
+      if (!flow) return null;
+    } else if (el.tag === 'p' && /\bfont-mono\b/.test(cls)) continue; // « Desktop · 1280 × 820 » : tiré de la maquette
+    else if (el.tag === 'div' && /\bw-fit\b/.test(cls)) frame(el, 'desktop');
+    else if (el.tag === 'div' && /\bgrid\b/.test(cls)) {
+      const [left, right, ...rest] = childrenOf(el.inner) ?? [];
+      const box = left && (childrenOf(left.inner) ?? []).find((c) => c.tag === 'div');
+      if (!box || rest.length) return null;
+      frame(box, 'mobile');
+      if (right && !notes(right)) return null;
+    } else if (el.tag !== 'div' || !notes(el)) return null;
+  }
+  const texts = [data.title, data.from, data.next, ...doc.intro, ...doc.annotations.map((a) => a.text), ...doc.notes];
+  if (texts.some((t) => t === null)) return null;
   const mdx = stringifyMdx(doc);
   try {
-    return flat(renderMdx(parseMdx(mdx, file))) === flat(src) ? mdx : null;
+    const parsed = parseMdx(mdx, file);
+    const rendered = renderMdx(parsed, loadFrames(parsed, null, file, new Map(frames.map((f) => [f.src, f.html]))));
+    // Le premier état d'une fonctionnalité est moins espacé (mt-10) : le build l'ajuste lui-même
+    const source = html.replace(/(<section\b[^>]*\bclass=")mt-10\b/, '$1mt-16');
+    return flat(rendered) === flat(source) ? { mdx, frames } : null;
   } catch (e) {
     if (e instanceof MdxError) return null;
     throw e;

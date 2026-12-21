@@ -300,6 +300,67 @@ test("htmlToMdx : le HTML d'une section redonne sa source MDX ; ce qui sort du f
   assert.equal(htmlToMdx(open.replace('>Support<', '><i>Support</i><'), 'demandes/040-ouverts.mdx'), null);
 });
 
+/** Remet les sources MDX d'une fonctionnalité en HTML, comme les écrirait une personne avec le gabarit. */
+async function backToHtml(dir) {
+  const { loadFrames, parseMdx, renderMdx } = await import('../skills/ui-specs/scripts/mdx.mjs');
+  let first = true;
+  for (const name of readdirSync(dir).filter((f) => f.endsWith('.mdx')).sort()) {
+    const doc = parseMdx(readFileSync(join(dir, name), 'utf8'), `demandes/${name}`);
+    let html = renderMdx(doc, loadFrames(doc, dir, `demandes/${name}`));
+    // Le premier état de la fonctionnalité est moins espacé, comme dans le gabarit
+    if (doc.kind === 'state' && first) [html, first] = [html.replace(/^(<section\b[^>]*\bclass=")mt-16\b/, '$1mt-10'), false];
+    writeFileSync(join(dir, name.replace(/\.mdx$/, '.html')), `<!-- ===== ${name} ===== -->\n${html}\n`);
+    rmSync(join(dir, name));
+    if (doc.kind === 'state') rmSync(join(dir, doc.data.id), { recursive: true });
+  }
+}
+
+test("to-mdx : l'exemple remis en HTML revient au MDX actuel, et le site ne change pas", async (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const dir = join(ui, 'sources', 'demandes');
+  await backToHtml(dir);
+  const result = run(script('to-mdx'), [ui]);
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, /Converted \(6\)/);
+  const tree = (root) => readdirSync(root, { recursive: true }).sort();
+  const original = join(EXAMPLE, 'ui', 'sources', 'demandes');
+  assert.deepEqual(tree(dir), tree(original));
+  for (const file of tree(original).filter((f) => /\.(mdx|html|json)$/.test(f))) {
+    assert.equal(readFileSync(join(dir, file), 'utf8'), readFileSync(join(original, file), 'utf8'), file);
+  }
+  assert.equal(run(script('build'), [ui]).code, 0);
+});
+
+test('to-mdx : le gabarit découpé passe en MDX, une section libre reste en HTML, un site qui changerait reste intact', (t) => {
+  const ui = join(tempDir(t), 'ui');
+  mkdirSync(join(ui, 'sources'), { recursive: true });
+  cpSync(join(EXAMPLE, 'ui', 'tokens.css'), join(ui, 'tokens.css'));
+  writeFileSync(join(ui, 'sources', 'site.json'), '{ "title": "Essai", "features": [] }\n');
+  assert.equal(run(script('split'), ['--new', 'demandes', '--root', ui]).code, 0);
+  const dir = join(ui, 'sources', 'demandes');
+  writeFileSync(join(dir, '060-ecarts.html'), '<section id="ecarts" class="mt-16"><h2>Écarts</h2><p>Texte libre.</p></section>\n');
+  // Un état qui n'est pas le premier, mais espacé comme le premier : le MDX le rendrait autrement
+  const e2 = readFileSync(join(dir, '030-e2.html'), 'utf8');
+  writeFileSync(join(dir, '030-e2.html'), e2.replace('<section id="e2" class="mt-16', '<section id="e2" class="mt-10'));
+  const refused = run(script('to-mdx'), [ui]);
+  assert.equal(refused.code, 1, refused.output);
+  assert.match(refused.output, /Nothing written: the rebuilt site would differ on 1 page\(s\): demandes\/e2\.html/);
+  assert.ok(existsSync(join(dir, '020-e1.html')) && !existsSync(join(dir, '020-e1.mdx')), 'rien d\'écrit');
+
+  writeFileSync(join(dir, '030-e2.html'), e2);
+  const result = run(script('to-mdx'), [ui]);
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, /060-ecarts\.html: no MDX format for this section/);
+  assert.deepEqual(readdirSync(dir).filter((f) => /^\d+-/.test(f)).sort(), [
+    '000-header.mdx', '010-regles-fonctionnelles.mdx', '020-e1.mdx', '030-e2.mdx', '040-ouverts.mdx', '050-journal.mdx', '060-ecarts.html',
+  ]);
+  assert.match(readFileSync(join(dir, 'e1', 'desktop.html'), 'utf8'), /^<div data-frame="e1-desktop"/);
+  const build = run(script('build'), [ui]);
+  assert.equal(build.code, 0, build.output);
+  assert.doesNotMatch(build.output, /WARNING/, build.output);
+});
+
 test('split --new ajoute une fonctionnalité vide, inscrite dans site.json et construite', (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
