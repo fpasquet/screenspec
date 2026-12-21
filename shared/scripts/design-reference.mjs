@@ -6,17 +6,21 @@
  *   README.md            point d'entrée : règles d'usage, tokens par groupe, composants
  *   design-system.json   index : nom, sources, fichiers, composants, tokens écartés
  *   tokens.json          tokens au format DTCG 2025.10 (W3C Design Tokens Community Group)
- *   components/<id>.md   un fichier par composant : usage, variantes ou emplacements, balisage
+ *   components/<id>.md   un fichier par composant : usage, variantes, emplacements ou classes, balisage
+ *   index.html           (facultatif) la même référence en page autonome, avec les aperçus
  *
  * Sources : le bloc @theme de tokens.css (Tailwind CSS v4), rangé par commentaires de groupe (« Surfaces »), chaque
- * token suivi de son commentaire d'usage ; les composants de base que ces tokens permettent (bouton, champ,
- * pastilles d'état) ; les composants partagés (<template id="tpl-…">, précédé d'un commentaire qui le décrit).
+ * token suivi de son commentaire d'usage. Composants, selon qui appelle :
+ *   - specs (ui-specs) : ceux de base que les tokens permettent (bouton, champ, pastilles d'état), puis les composants
+ *     partagés (<template id="tpl-…">, précédé d'un commentaire « Nom : rôle ») ;
+ *   - application (design-system) : les composants React décrits par l'appelant (variantes CVA, classes sémantiques)
+ *     et les familles de classes sans composant.
  * Un token que le format DTCG ne sait pas dire (var(), calc(), unité em…) est écarté et listé. Aucune date : les
  * mêmes sources donnent les mêmes fichiers.
  *
  * Usage : node design-reference.mjs <tokens.css> <dossier> [--title <nom>] [--components <a.html>[,<b.html>…]]
- *   Le dossier est réécrit en entier. Module : designReference({ theme, title, components, sources }) → { files, skipped,
- *   tokens, components }, puis writeReference(dossier, files).
+ *   Le dossier est réécrit en entier. Module : designReference({ theme, title, templates, components, sources, page })
+ *   → { files, skipped, tokens, components }, puis writeReference(dossier, files) ; referencePage() : la page HTML.
  * Aucune dépendance : Node 18+ suffit.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -189,10 +193,11 @@ export function recipes(names) {
     if (has('--color-muted')) variants.push({ name: 'ghost', label: 'Discret', use: 'une action de faible poids (Annuler, Plus)', html: `<button type="button" class="${BUTTON} px-3 font-medium text-muted">Discret</button>` });
     if (has('--color-danger', '--color-on-danger'))
       variants.push({ name: 'danger', label: 'Supprimer', use: 'une action destructrice, confirmée', html: `<button type="button" class="${BUTTON} bg-danger px-4 font-medium text-on-danger">Supprimer</button>` });
-    out.push({ id: 'button', name: 'Bouton', summary: 'Déclenche une action ; sa variante dit son poids.', source: 'tokens.css', variants });
+    out.push({ kind: 'base', id: 'button', name: 'Bouton', summary: 'Déclenche une action ; sa variante dit son poids.', source: 'tokens.css', variants });
   }
   if (has('--spacing-control', '--radius-control', '--color-line-strong', '--color-surface', '--color-muted'))
     out.push({
+      kind: 'base',
       id: 'input',
       name: 'Champ de saisie',
       summary: "Saisie d'un texte court, à la hauteur des boutons.",
@@ -202,6 +207,7 @@ export function recipes(names) {
   const states = [...names].filter((n) => /^--color-[\w-]+-soft$/.test(n) && names.has(n.replace(/-soft$/, '')) && !/primary/.test(n)).map((n) => n.slice(8, -5));
   if (states.length)
     out.push({
+      kind: 'base',
       id: 'badge',
       name: "Pastille d'état",
       summary: "Statut court d'un objet : fond -soft, texte de la couleur pleine.",
@@ -222,6 +228,7 @@ export function templateComponents(html, source) {
     const [head, ...rest] = comment.split(/\s:\s/);
     const named = rest.length > 0 && head.length <= 40;
     return {
+      kind: 'template',
       id: m[2],
       name: named ? head : m[2],
       summary: named ? rest.join(' : ') : comment,
@@ -244,7 +251,25 @@ const enumerate = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', '
 const of = (title) => (/^[aeiouyàâéèêîôû]/i.test(title) ? `d'${title}` : `de ${title}`);
 
 function componentDoc(c) {
-  const lines = [`# ${c.name}`, '', sentence(c.summary) || `Composant partagé ${code(c.id)}.`, '', `Source : ${code(c.source)}${c.variants ? '' : ` (template ${code(`tpl-${c.id}`)})`}.`];
+  const lines = [`# ${c.name}`, '', sentence(c.summary) || `Composant partagé ${code(c.id)}.`, ''];
+  if (c.kind === 'react') {
+    const [main, ...others] = c.exports;
+    lines.push(`Import : ${code(`import { ${main} } from '${c.import}';`)}${others.length ? ` (aussi : ${others.map(code).join(', ')})` : ''}.`, '', `Sources : ${c.sources.map(code).join(', ')}.`);
+    if (c.props.length) {
+      lines.push('', '## Variantes', '', `Classe de base : ${code(c.base)} ; chaque valeur ajoute ses classes.`, '', '| Prop | Valeur | Classes |', '|---|---|---|');
+      for (const p of c.props) for (const v of p.values) lines.push(`| ${code(p.name)} | ${code(v.name)}${v.name === p.default ? ' (défaut)' : ''} | ${v.classes ? code(v.classes) : '—'} |`);
+    }
+    if (c.classes.length) {
+      lines.push('', '## Classes', '', `${c.classes.map(code).join(', ')} : classes sémantiques de ${code(c.sources.find((f) => f.endsWith('.css')) ?? c.sources[0])}.`);
+      if (c.html) lines.push('', `Hors React, les mêmes classes donnent le même rendu : ${code(c.html)}.`);
+    }
+    return lines.join('\n') + '\n';
+  }
+  if (c.kind === 'classes') {
+    lines.push(`Source : ${code(c.source)}, sans composant React : les classes se posent directement dans le balisage.`, '', '## Classes', '', c.classes.map(code).join(', ') + '.');
+    return lines.join('\n') + '\n';
+  }
+  lines.push(`Source : ${code(c.source)}${c.variants ? '' : ` (template ${code(`tpl-${c.id}`)})`}.`);
   if (c.variants) {
     lines.push('', '## Variantes', '', '| Variante | Quand | Balisage |', '|---|---|---|');
     for (const v of c.variants) lines.push(`| ${code(v.name)} | ${cell(sentence(v.use))} | ${code(cell(v.html))} |`);
@@ -257,7 +282,7 @@ function componentDoc(c) {
   return lines.join('\n') + '\n';
 }
 
-function readme({ title, groups, dtcg, components, sources }) {
+function readme({ title, groups, dtcg, components, sources, rules, page }) {
   const count = groups.reduce((n, g) => n + g.tokens.length, 0) - dtcg.skipped.length;
   const spaces = NAMESPACES.filter((ns) => ns.classes.length && dtcg.json[ns.space]);
   const lines = [
@@ -272,6 +297,7 @@ function readme({ title, groups, dtcg, components, sources }) {
     `| ${code('tokens.json')} | ${count} tokens au format DTCG 2025.10 (W3C Design Tokens Community Group) |`,
     ...(components.length ? [`| ${code('components/')} | ${components.length} composants, un fichier chacun |`] : []),
     `| ${code('design-system.json')} | index de ces fichiers |`,
+    ...(page ? [`| ${code('index.html')} | la même référence en page HTML, avec les aperçus |`] : []),
     '',
     '## Règles',
     '',
@@ -283,7 +309,7 @@ function readme({ title, groups, dtcg, components, sources }) {
     ...spaces.map((ns) => `| ${code(ns.space)} | ${ns.classes.map((c) => code(`${c}-<nom>`)).join(', ')} |`),
     '',
     '- Hors Tailwind, la même valeur se lit par sa variable : `var(--color-primary)`.',
-    '- Un composant ci-dessous existe déjà : le reprendre plutôt que d\'en composer un autre.',
+    ...(rules.length ? rules.map((r) => `- ${r}`) : ['- Un composant ci-dessous existe déjà : le reprendre plutôt que d\'en composer un autre.']),
     '',
     '## Tokens',
   ];
@@ -302,16 +328,18 @@ function readme({ title, groups, dtcg, components, sources }) {
 }
 
 /**
- * Fichiers de la référence : chemin → contenu. theme : le bloc @theme ; components : [{ source, html }] des
- * fichiers de templates partagés ; sources : noms à citer (tokens.css et ces fichiers).
+ * Fichiers de la référence : chemin → contenu. theme : le bloc @theme ; templates : [{ source, html }] des fichiers de
+ * templates partagés (specs) ; components : composants déjà décrits (kind react ou classes, application) ; base : les
+ * composants de base tirés des tokens (specs) ; rules : règles d'usage qui remplacent celle des composants ; page :
+ * options de referencePage, pour écrire aussi index.html ; sources : noms à citer.
  */
-export function designReference({ theme, title, components = [], sources = ['tokens.css'] }) {
+export function designReference({ theme, title, templates = [], components = [], base = true, rules = [], page = null, sources = ['tokens.css'] }) {
   const groups = parseTokens(theme);
   const names = new Set(groups.flatMap((g) => g.tokens.map((t) => t.name)));
   const dtcg = dtcgTokens(groups, { title });
-  const list = [...recipes(names), ...components.flatMap((f) => templateComponents(f.html, f.source))];
+  const list = [...(base ? recipes(names) : []), ...components, ...templates.flatMap((f) => templateComponents(f.html, f.source))];
   const files = new Map();
-  files.set('README.md', readme({ title, groups, dtcg, components: list, sources }));
+  files.set('README.md', readme({ title, groups, dtcg, components: list, sources, rules, page }));
   files.set('tokens.json', JSON.stringify(dtcg.json, null, 2) + '\n');
   for (const c of list) files.set(`components/${c.id}.md`, componentDoc(c));
   const index = {
@@ -320,12 +348,133 @@ export function designReference({ theme, title, components = [], sources = ['tok
     name: title,
     readme: 'README.md',
     tokens: { file: 'tokens.json', format: 'dtcg-2025.10', count: names.size - dtcg.skipped.length },
+    ...(page ? { page: 'index.html' } : {}),
     sources,
-    components: list.map((c) => ({ id: c.id, name: c.name, summary: sentence(c.summary), file: `components/${c.id}.md`, source: c.source })),
+    components: list.map((c) => ({
+      id: c.id,
+      kind: c.kind,
+      name: c.name,
+      summary: sentence(c.summary),
+      file: `components/${c.id}.md`,
+      source: c.source ?? c.sources[0],
+      ...(c.import ? { import: c.import } : {}),
+    })),
     skipped: dtcg.skipped,
   };
   files.set('design-system.json', JSON.stringify(index, null, 2) + '\n');
+  if (page) files.set('index.html', referencePage({ title, theme, groups, components: list, ...page }));
   return { files, skipped: dtcg.skipped, tokens: index.tokens.count, components: list };
+}
+
+// ---------- Page HTML ----------
+const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const PANGRAM = 'Portez ce vieux whisky au juge blond qui fume · 0123456789';
+const VOID = new Set(['input', 'img', 'hr', 'br']);
+// Aperçu d'un token en style en ligne : il ne dépend que de la variable CSS, pas de Tailwind
+function tokenSample(name) {
+  const space = namespaceOf(name)?.space;
+  const v = `var(${name})`;
+  if (space === 'color') return `<div class="dsr-sample" style="background:${v}"></div>`;
+  if (space === 'font') return `<p class="dsr-text" style="font-family:${v}">${PANGRAM}</p>`;
+  if (space === 'text') return `<p class="dsr-text" style="font-size:${v}">${PANGRAM}</p>`;
+  if (space === 'radius') return `<div class="dsr-sample dsr-outline" style="border-radius:${v}"></div>`;
+  if (space === 'shadow') return `<div class="dsr-sample dsr-raised" style="box-shadow:${v}"></div>`;
+  if (space === 'spacing') return `<div class="dsr-bar" style="width:${v}"></div>`;
+  return '';
+}
+// Aperçus d'un composant, une rangée par prop de variantes : chaque valeur rendue par ses classes (compilées par
+// Tailwind dans la page), les autres props à leur valeur par défaut
+function componentSamples(c) {
+  if (c.kind === 'base') return [{ label: '', items: c.variants.map((v) => v.html) }];
+  if (c.kind !== 'react' || !c.props.length) return [];
+  const element = c.element ?? 'div';
+  // Libellé : la valeur ; un symbole dans un bouton carré (icon), où un mot déborderait
+  const render = (classes, label) =>
+    VOID.has(element)
+      ? `<${element} class="${esc(classes)}"${element === 'input' ? ` placeholder="${esc(label)}"` : ''} title="${esc(label)}">`
+      : `<${element}${element === 'button' ? ' type="button"' : ''} class="${esc(classes)}" title="${esc(label)}">${/icon/.test(label) ? '+' : esc(label)}</${element}>`;
+  return c.props.map((p) => {
+    const others = c.props.filter((o) => o !== p).map((o) => o.values.find((v) => v.name === o.default)?.classes ?? '');
+    return { label: p.name, items: p.values.map((v) => render([c.base, v.classes, ...others].filter(Boolean).join(' '), v.name)) };
+  });
+}
+// Texte d'un résumé : `code` Markdown rendu
+const inline = (text) => esc(text).replace(/`([^`]+)`/g, '<code>$1</code>');
+
+/**
+ * Page HTML autonome de la référence : tokens (aperçus par leurs variables, sans compilation), puis composants (aperçus
+ * de leurs variantes, compilés dans le navigateur par Tailwind CSS v4 avec la feuille de l'application). css : feuille
+ * pour Tailwind (bloc @theme, thème, classes) ; head : balises en plus (daisyUI) ; tailwind : version du CDN.
+ */
+export function referencePage({ title, theme, groups, components, css = '', head = '', tailwind = '4' }) {
+  const vars = theme.slice(theme.indexOf('{') + 1, theme.lastIndexOf('}'));
+  const tokenCards = (g) =>
+    g.tokens.map((t) => `<li class="dsr-card">${tokenSample(t.name)}<p class="dsr-name">${esc(t.name)}</p><p class="dsr-value">${esc(t.value)}</p>${t.note ? `<p class="dsr-note">${inline(t.note)}</p>` : ''}</li>`).join('\n      ');
+  const componentBlock = (c) => {
+    const samples = componentSamples(c);
+    return `<section class="dsr-section" id="${esc(c.id)}">
+    <h3>${esc(c.name)}</h3>${c.summary ? `\n    <p class="dsr-lead">${inline(sentence(c.summary))}</p>` : ''}${samples
+      .map((row) => `\n    ${row.label ? `<p class="dsr-prop">${esc(row.label)}</p>\n    ` : ''}<div class="dsr-preview">\n      ${row.items.join('\n      ')}\n    </div>`)
+      .join('')}
+    <p class="dsr-links"><a href="components/${esc(c.id)}.md">components/${esc(c.id)}.md</a>${c.import ? ` · <code>${esc(`import { ${c.exports[0]} } from '${c.import}'`)}</code>` : ''}</p>
+  </section>`;
+  };
+  return `<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)} · référence design</title>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@${tailwind}"></script>${head ? `\n${head}` : ''}
+<style>
+/* Tokens hors couche : les aperçus les lisent même si une feuille en couche (daisyUI) redéfinit un nom */
+:root {${vars}}
+</style>
+<style>
+/* Habillage de la page, préfixé dsr- pour ne croiser aucune classe de l'application */
+.dsr-page { max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; font: 15px/1.5 system-ui, sans-serif; color: #1f2328; }
+.dsr-page h1 { font-size: 1.8rem; margin: 0; }
+.dsr-page h2 { font-size: 1.3rem; margin: 2.5rem 0 0.5rem; }
+.dsr-page h3 { font-size: 1.05rem; margin: 0; }
+.dsr-lead, .dsr-note, .dsr-links { color: #59636e; margin: 0.25rem 0 0; }
+.dsr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.75rem; list-style: none; padding: 0; margin: 0.75rem 0 0; }
+.dsr-card { border: 1px solid #d1d9e0; border-radius: 0.75rem; padding: 0.75rem; background: #fff; }
+.dsr-sample { height: 3.5rem; border-radius: 0.5rem; border: 1px solid #d1d9e0; background: #fff; }
+.dsr-outline { border: 2px solid #59636e; }
+.dsr-raised { border: 0; margin: 0.25rem; }
+.dsr-bar { height: 0.75rem; max-width: 100%; border-radius: 0.25rem; background: #9ec5fe; }
+.dsr-text { margin: 0; overflow-wrap: anywhere; }
+.dsr-name { font: 600 0.85rem ui-monospace, monospace; margin: 0.5rem 0 0; }
+.dsr-value { font: 0.75rem ui-monospace, monospace; color: #59636e; margin: 0; overflow-wrap: anywhere; }
+.dsr-group { margin-top: 1.5rem; }
+.dsr-section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #d1d9e0; }
+.dsr-prop { font: 600 0.8rem ui-monospace, monospace; color: #59636e; margin: 0.75rem 0 0; }
+/* Un aperçu est un bloc contenant : un composant en position fixe y reste */
+.dsr-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.75rem; padding: 1rem; border: 1px solid #d1d9e0; border-radius: 0.75rem; transform: translateZ(0); overflow: hidden; }
+.dsr-page code { font: 0.85em ui-monospace, monospace; }
+</style>
+<style type="text/tailwindcss">
+${css.trim()}
+</style>
+</head>
+<body>
+<main class="dsr-page">
+  <header>
+    <h1>${esc(title)} · référence design</h1>
+    <p class="dsr-lead">Générée depuis le code : ne pas la modifier à la main. Les agents lisent <a href="README.md">README.md</a> ; les outils, <a href="tokens.json">tokens.json</a> (DTCG 2025.10) et <a href="design-system.json">design-system.json</a>.</p>
+  </header>
+  <h2>Tokens</h2>
+${groups.map((g) => `  <section class="dsr-group">
+    ${g.title ? `<h3>${esc(g.title)}</h3>` : ''}${g.note ? `<p class="dsr-lead">${inline(g.note)}</p>` : ''}
+    <ul class="dsr-grid">
+      ${tokenCards(g)}
+    </ul>
+  </section>`).join('\n')}
+${components.length ? `  <h2>Composants</h2>\n  ${components.map(componentBlock).join('\n  ')}` : ''}
+</main>
+</body>
+</html>
+`;
 }
 
 /** Écrit la référence dans dir, réécrit en entier. */
@@ -359,7 +508,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const reference = designReference({
     theme,
     title: option('title') ?? 'Produit',
-    components: files.map((f) => ({ source: basename(f), html: readFileSync(f, 'utf8') })),
+    templates: files.map((f) => ({ source: basename(f), html: readFileSync(f, 'utf8') })),
     sources: [basename(tokensFile), ...files.map((f) => basename(f))],
   });
   writeReference(out, reference.files);

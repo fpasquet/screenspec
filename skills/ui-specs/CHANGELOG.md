@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 4.3.1 · 21/12/2026
+
+- `design-reference.mjs` (copie de `shared/`) : l'index de la référence design donne le genre de chaque composant (`kind` : `base`, `template`), et le module sert aussi au skill `design-system`, qui décrit les composants React de l'application.
+
 ## 4.3.0 · 21/12/2026
 
 - **Référence design** : `build.mjs` écrit `site/design-system/`, l'identité et les composants en fichiers ouverts, lisibles par toute personne et tout agent sans connaître screenspec ni Claude. `README.md` est le point d'entrée (règles d'usage des classes Tailwind, tokens par groupe, composants), `tokens.json` suit le format DTCG 2025.10 (W3C Design Tokens Community Group), `components/<id>.md` décrit chaque composant (variantes ou emplacements, balisage) et `design-system.json` en est l'index (schéma `design-system.schema.json`). Le site déployé et l'artifact la publient avec les pages.

@@ -1,10 +1,10 @@
 // Scripts du skill design-system sur une application minimale : socle tiré des specs de l'exemple, copie des tokens
 // (à jour, en retard, modifiée à la main) et audit.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { copyExample, run } from './helpers.mjs';
+import { copyExample, readJson, run, schema, validate } from './helpers.mjs';
 
 const script = (name) => `skills/design-system/scripts/${name}.mjs`;
 
@@ -168,4 +168,124 @@ test('rehome importe cn de la fonction du projet, même avec le paquet cn instal
   assert.equal(result.code, 0, result.output);
   const badge = readFileSync(join(ui, 'badge', 'badge.tsx'), 'utf8');
   assert.match(badge, /import \{ cn \} from '@\/lib\/utils';/, badge);
+});
+
+/** Socle posé depuis les specs, avec le bouton modèle du skill rangé dans <ui> et importé par components.css. */
+function withButton(t, classes) {
+  const ctx = setup(t);
+  assert.equal(ctx.exec('scaffold', ['app', '--specs', 'orbe/ui', ...(classes ? ['--classes', classes] : [])]).code, 0);
+  const ui = join(ctx.app, 'src', 'shared', 'ui');
+  cpSync(join('skills', 'design-system', 'templates', 'ui', classes === 'daisyui' ? 'button-daisyui' : 'button'), join(ui, 'button'), { recursive: true });
+  appendFileSync(join(ctx.app, 'src', 'styles', 'components.css'), "@import '../shared/ui/button/button.css';\n");
+  return { ...ctx, ui, ref: join(ctx.app, 'design-system') };
+}
+
+test('reference écrit la référence design de l\'application : tokens DTCG, composants React, classes, page', (t) => {
+  const { app, ref, exec } = withButton(t);
+  const result = exec('reference', ['app', '--title', 'Orbe']);
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, /Design reference: app\/design-system\/README\.md \(34 tokens, 1 component\(s\), 1 class family, preview page index\.html\)\./);
+  const index = readJson(join(ref, 'design-system.json'));
+  assert.deepEqual(validate(schema('design-system'), index), []);
+  assert.deepEqual(index.sources, ['src/styles/tokens.css', 'src/shared/ui/', 'src/styles/classes/']);
+  assert.deepEqual(index.components.map((c) => [c.id, c.kind, c.name, c.import ?? null]), [['button', 'react', 'Button', '@/shared/ui/button'], ['overlay', 'classes', 'Calques', null]]);
+  assert.equal(index.page, 'index.html');
+  assert.equal(readJson(join(ref, 'tokens.json')).color.primary.$value.hex, '#2554c7');
+
+  const button = readFileSync(join(ref, 'components', 'button.md'), 'utf8');
+  assert.match(button, /^# Button\n\nBoutons : variantes et tailles posées par le composant Button \(CVA\), ou directement dans le JSX\.\n/);
+  assert.match(button, /Import : `import \{ Button \} from '@\/shared\/ui\/button';` \(aussi : `buttonVariants`\)\./);
+  assert.match(button, /Classe de base : `btn`/);
+  assert.match(button, /\| `variant` \| `default` \(défaut\) \| `btn-primary` \|/);
+  assert.match(button, /\| `size` \| `icon-sm` \| `btn-icon btn-sm` \|/);
+  assert.match(button, /\| `size` \| `default` \(défaut\) \| — \|/);
+  assert.match(button, /`btn`, `btn-primary`, `btn-outline`.* : classes sémantiques de `src\/shared\/ui\/button\/button\.css`\./);
+  assert.match(button, /Hors React, les mêmes classes donnent le même rendu : `<button class="btn btn-primary">`\./);
+  assert.match(readFileSync(join(ref, 'components', 'overlay.md'), 'utf8'), /^# Calques\n[\s\S]*sans composant React[\s\S]*`overlay`, `popup`\./);
+
+  const readme = readFileSync(join(ref, 'README.md'), 'utf8');
+  assert.match(readme, /Générée depuis `src\/styles\/tokens\.css`, `src\/shared\/ui\/` et `src\/styles\/classes\/`/);
+  assert.match(readme, /- Un composant de `src\/shared\/ui\/` existe déjà : l'importer \(`import \{ Button \} from '@\/shared\/ui\/button'`\)/);
+  assert.match(readme, /\| `index\.html` \| la même référence en page HTML/);
+
+  const page = readFileSync(join(ref, 'index.html'), 'utf8');
+  assert.match(page, /<script src="https:\/\/cdn\.jsdelivr\.net\/npm\/@tailwindcss\/browser@4\.1\.0"><\/script>/, 'version de Tailwind de l\'application');
+  assert.match(page, /:root \{[\s\S]*--color-primary: #2554c7;/, 'tokens hors couche pour les aperçus');
+  assert.match(page, /<style type="text\/tailwindcss">[\s\S]*\.btn-outline \{[\s\S]*<\/style>/, 'feuille du composant compilée dans la page');
+  assert.doesNotMatch(page.match(/<style type="text\/tailwindcss">([\s\S]*?)<\/style>/)[1], /@import|@plugin|\.overlay \{/, 'ni import, ni greffon, ni famille sans aperçu');
+  assert.match(page, /<p class="dsr-prop">variant<\/p>\s*<div class="dsr-preview">\s*<button type="button" class="btn btn-primary" title="default">default<\/button>/);
+  assert.match(page, /class="btn btn-icon btn-sm btn-primary" title="icon-sm">\+</, 'bouton carré : un symbole, la valeur en titre');
+  assert.ok(existsSync(join(app, 'design-system', 'components', 'button.md')));
+});
+
+test('reference --check suit le code, et le dossier d\'un autre contenu est refusé', (t) => {
+  const { ui, ref, exec } = withButton(t);
+  assert.equal(exec('reference', ['app', '--title', 'Orbe']).code, 0);
+  const fresh = exec('reference', ['app', '--check', '--strict']);
+  assert.equal(fresh.code, 0, fresh.output);
+  assert.match(fresh.output, /app\/design-system is up to date with the code\./, 'le nom se reprend de la référence en place');
+  const again = exec('reference', ['app']);
+  assert.match(again.output, /No file changed\./);
+
+  const tsx = join(ui, 'button', 'button.tsx');
+  writeFileSync(tsx, readFileSync(tsx, 'utf8').replace("ghost: 'btn-ghost',", "ghost: 'btn-ghost',\n      quiet: 'btn-quiet',"));
+  const behind = exec('reference', ['app', '--check', '--strict']);
+  assert.equal(behind.code, 1, behind.output);
+  assert.match(behind.output, /WARNING: app\/design-system is behind the code \(changed: components\/button\.md\): run reference\.mjs again/);
+  writeFileSync(join(ref, 'components', 'old.md'), '# Ancien\n');
+  assert.match(exec('reference', ['app', '--check']).output, /without source: components\/old\.md/);
+  const rewritten = exec('reference', ['app']);
+  assert.match(rewritten.output, /Changed: components\/button\.md, index\.html, components\/old\.md \(removed\)/);
+  assert.ok(!existsSync(join(ref, 'components', 'old.md')));
+
+  const refused = exec('reference', ['app', '--out', 'app/src/design-system']);
+  assert.equal(refused.code, 1, refused.output);
+  assert.match(refused.output, /holds other files than a design reference/);
+});
+
+test('reference lit un appel cva() à guillemets, commentaires, clés calculées et variantes composées', (t) => {
+  const { ui, ref, exec } = withButton(t);
+  mkdirSync(join(ui, 'badge'));
+  writeFileSync(
+    join(ui, 'badge', 'badge.tsx'),
+    `import { cva } from 'class-variance-authority';
+// Pastille : statut court
+const badgeVariants = cva(["badge", 'badge-pill'], {
+  variants: {
+    // ton de la pastille
+    tone: { "neutral": 'badge-neutral', success: "badge-success", [dynamicKey]: 'x', ...extra },
+    size: { sm: ['badge-sm', 'text-xs'], md: '' },
+  },
+  compoundVariants: [{ tone: 'success', size: 'sm', className: 'font-bold' }],
+  defaultVariants: { tone: 'neutral', size: 'md' },
+});
+/** Pastille d'état. */
+export function Badge({ className, ...props }: React.ComponentProps<'span'>) {
+  return <span className={badgeVariants({ className })} {...props} />;
+}
+export { badgeVariants };
+`,
+  );
+  writeFileSync(join(ui, 'badge', 'badge.css'), '@layer components {\n  .badge { @apply rounded-full; }\n  .badge-success, .badge-neutral[data-x] { @apply bg-success-soft; }\n}\n');
+  const result = exec('reference', ['app', '--title', 'Orbe']);
+  assert.equal(result.code, 0, result.output);
+  const badge = readFileSync(join(ref, 'components', 'badge.md'), 'utf8');
+  assert.match(badge, /^# Badge\n\nPastille d'état\.\n/, 'résumé : la JSDoc du composant, sans feuille commentée');
+  assert.match(badge, /Classe de base : `badge badge-pill`/);
+  assert.match(badge, /\| `tone` \| `neutral` \(défaut\) \| `badge-neutral` \|\n\| `tone` \| `success` \| `badge-success` \|\n\| `size` \| `sm` \| `badge-sm text-xs` \|/);
+  assert.match(badge, /`badge`, `badge-success`, `badge-neutral`/);
+  assert.match(badge, /`<span class="badge badge-pill badge-neutral">`/);
+  assert.match(readFileSync(join(ref, 'index.html'), 'utf8'), /<span class="badge badge-pill badge-success" title="success">success<\/span>/);
+});
+
+test('reference avec daisyUI : sa feuille et le thème de l\'application dans la page, règle dans le README', (t) => {
+  const { ref, exec } = withButton(t, 'daisyui');
+  const result = exec('reference', ['app', '--title', 'Orbe']);
+  assert.equal(result.code, 0, result.output);
+  const page = readFileSync(join(ref, 'index.html'), 'utf8');
+  assert.match(page, /<link rel="stylesheet" href="https:\/\/cdn\.jsdelivr\.net\/npm\/daisyui@5\.\d+\.\d+\/daisyui\.css">/);
+  assert.match(page, /<style>\n:root \{\n[^}]*--color-base-100: var\(--color-surface\);/, 'thème daisyUI hors couche');
+  assert.doesNotMatch(page.match(/<style type="text\/tailwindcss">([\s\S]*?)<\/style>/)[1], /@plugin/);
+  assert.match(readFileSync(join(ref, 'README.md'), 'utf8'), /- Les classes sémantiques sont celles de daisyUI 5\.\d+\.\d+, réglées par le thème de l'application/);
+  assert.match(readFileSync(join(ref, 'components', 'button.md'), 'utf8'), /\| `variant` \| `destructive` \| `btn-error` \|/);
 });

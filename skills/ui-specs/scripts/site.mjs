@@ -156,7 +156,7 @@ export function compileSite(root, options = {}) {
   const sharedFiles = existsSync(sharedDir) ? readdirSync(sharedDir).filter((f) => f.endsWith('.html')).sort().map((f) => ({ source: `sources/shared/${f}`, html: read(join(sharedDir, f)) })) : [];
   const sharedTemplates = sharedFiles.flatMap((f) => extractTemplates(f.html));
   // Référence design : identité et composants en fichiers ouverts (build.mjs l'écrit dans site/design-system/)
-  const reference = designReference({ theme, title: site.title, components: sharedFiles, sources: ['tokens.css', ...sharedFiles.map((f) => f.source)] });
+  const reference = designReference({ theme, title: site.title, templates: sharedFiles, sources: ['tokens.css', ...sharedFiles.map((f) => f.source)] });
 
   // ---------- Statut d'implémentation ----------
   const tracking = site.implementation === true;

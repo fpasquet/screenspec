@@ -37,6 +37,8 @@ npx skills add fpasquet/screenspec --skill design-system
 
 Le README du dépôt décrit les autres modes (global, versions épinglées, CI, chat claude.ai).
 
+**Référence design** : `reference.mjs` décrit le design system en fichiers ouverts (`design-system/README.md`, tokens au format DTCG, une fiche par composant), lisibles par toute personne, tout agent et tout outil sans connaître ces conventions, avec une page HTML des aperçus. Même format que la référence des specs.
+
 Il fonctionne seul. Avec [`ui-specs`](../ui-specs/README.md), que les specs vivent dans l'application ou dans un dépôt à part, l'application garde une copie de leurs tokens, avec leur provenance : les maquettes et le code partagent les mêmes valeurs, et l'audit signale une copie modifiée à la main.
 
 ## Exemples de demandes
@@ -48,6 +50,7 @@ Il fonctionne seul. Avec [`ui-specs`](../ui-specs/README.md), que les specs vive
 - « Ajoute un mode sombre. »
 - « Les couleurs ont changé dans les specs : mets à jour les tokens de l'application. »
 - « On utilise daisyUI : branche-le sur nos tokens et fais-en le design system. »
+- « Publie notre design system pour que d'autres agents puissent s'en servir. »
 
 ## Ce que le skill pose dans le projet
 
@@ -62,6 +65,7 @@ Il fonctionne seul. Avec [`ui-specs`](../ui-specs/README.md), que les specs vive
     ├── styles/components.css            # rassemble les feuilles des composants et de classes/
     ├── styles/utilities.css             # focus-ring
     └── design-system/                   # pages Introduction, Tokens, Classes ; DESIGN-SYSTEM.md (mémoire)
+<app>/design-system/                     # référence design (reference.mjs) : README.md, tokens.json, components/, index.html
 .claude/rules/design-system.md           # conventions (ou docs/design-system.md, relié depuis AGENTS.md)
 ```
 
@@ -77,6 +81,7 @@ Aucun fichier existant n'est écrasé. Les dépendances à installer sont affich
 | `scripts/rehome.mjs` | Composant ajouté par la CLI de shadcn : rangé dans son dossier, réécrit en classes sémantiques, premier jet de son CSS ; découpe aussi un fichier qui contient plusieurs composants |
 | `scripts/retoken.mjs` | Classes de shadcn et couleurs de daisyUI d'une application réécrites avec les tokens du design system |
 | `scripts/tokens.mjs` | Copie des tokens des specs avec leur provenance (et remplace l'ancien import de `specs/ui/tokens.css`), contrôle de cette copie (en retard, modifiée à la main) |
+| `scripts/reference.mjs` | Référence design de l'application, lisible par tout agent : tokens DTCG, fiches des composants, page des aperçus ; contrôle en CI |
 | `references/` | Mise en place, tokens, composants, Storybook, migration, daisyUI |
 | `templates/` | Gabarits : tokens, thème, classes, fonction `cn`, Storybook, pages de documentation, ESLint, conventions, mémoire, composant modèle (`button`, et `button-daisyui`) |
 
