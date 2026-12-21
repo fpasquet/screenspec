@@ -26,6 +26,9 @@
  *   next: "[E1](#e1) après « Résoudre »"      Ensuite (facultatif)
  *   ---
  *
+ *   Le statut d'implémentation n'y figure pas : il vit dans feature.json (status), suit le code et change sans
+ *   toucher aux specs.
+ *
  *   Note : un ou plusieurs paragraphes.
  *
  *   <Frame src="e2/desktop.html" />           maquette : un fichier par cadre, élément racine data-frame="e2-desktop"
@@ -145,6 +148,7 @@ export function parseMdx(text, file) {
     const m = lines[i].match(/^([a-z]+):\s*(.*)$/);
     if (!m) fail(i + 1, `expected "key: value" in the frontmatter, got "${lines[i]}".`);
     const [, key, raw] = m;
+    if (kind === 'state' && (key === 'status' || key === 'note')) fail(i + 1, `no "${key}" in the frontmatter: the implementation status of a state goes in feature.json → status ("e2": "doing", or { "status": "gap", "note": "…" }), so it changes without touching the specs.`);
     if (!keys.includes(key)) fail(i + 1, `unknown key "${key}" (expected: ${keys.join(', ')}).`);
     if (key in data) fail(i + 1, `key "${key}" given twice.`);
     if (LISTS.has(key)) {

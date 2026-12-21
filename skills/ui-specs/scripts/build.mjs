@@ -102,7 +102,7 @@ try {
   process.exit(1);
 }
 const { pages, hasPropositions, assetsDir, usedAssets, tracking, features } = ctx;
-const { unresolved, unbalanced, duplicates, invalidStatuses, obsoleteIdentity, legacyFormat } = ctx.warnings;
+const { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat } = ctx.warnings;
 
 // ---------- Vues partielles ----------
 const views = new Map(); // chemin → html (sous site/_changes/ ou site/_status/)
@@ -221,6 +221,7 @@ if (usedAssets.size) console.log(`Images: ${usedAssets.size} cited, copied from 
 if (removedAssets.length) console.log(`Removed images no page cites: ${removedAssets.join(', ')}`);
 if (missingAssets.length) console.log(`WARNING: images not found in ${relative(process.cwd(), assetsDir) || assetsDir} (${missingAssets.length}): ${missingAssets.join(', ')}`);
 if (invalidStatuses.size) console.log(`WARNING: unknown implementation status (todo, doing, done, change, gap): ${[...invalidStatuses].join(', ')}`);
+if (orphanStatuses.size) console.log(`WARNING: implementation status of a screen or state that does not exist (renamed or removed?): ${[...orphanStatuses].join(', ')}. Fix or remove it in feature.json → status.`);
 // Écran « À faire évoluer » sans aucun état marqué : tous ses états s'affichent « Livré », et rien ne dit ce qui reste à développer
 const changeWithoutStates = tracking
   ? features.flatMap((feature) => feature.pages.filter((p) => p.status?.code === 'change' && !p.sections.some((s) => s.id && s.id !== p.screen && feature.status?.[s.id] !== undefined)).map((p) => `${feature.name}/${p.screen}`))

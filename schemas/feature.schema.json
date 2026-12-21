@@ -17,8 +17,8 @@
     },
     "status": {
       "type": "object",
-      "description": "Statut d'implémentation d'un écran ou d'un état (site.json → implementation).",
-      "propertyNames": { "pattern": "^e[0-9]+[a-z]*$" },
+      "description": "Statut d'implémentation d'un écran ou d'un état, variantes comprises (e5-a), quand site.json → implementation est vrai. Il vit ici, pas dans le frontmatter des sources : il suit le code et change sans toucher aux specs.",
+      "propertyNames": { "pattern": "^e[0-9]+[a-z0-9-]*$" },
       "additionalProperties": {
         "oneOf": [
           { "$ref": "#/$defs/status" },

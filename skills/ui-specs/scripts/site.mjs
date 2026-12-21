@@ -168,6 +168,7 @@ export function compileSite(root, options = {}) {
   // ---------- Statut d'implémentation ----------
   const tracking = site.implementation === true;
   const invalidStatuses = new Set();
+  const orphanStatuses = new Set();
   function statusOf(feature, screen, fallback = 'todo') {
     if (!tracking) return null;
     const raw = feature.status?.[screen] ?? fallback;
@@ -251,6 +252,10 @@ export function compileSite(root, options = {}) {
       page.states = page.sections.map((s) => ({ id: s.id, title: stripTags((s.html.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? '').replace(/<span\b[^>]*>[\s\S]*?<\/span>/g, '')) }));
       for (const s of page.sections) s.status = stateStatus(feature, s, page.status);
     }
+    // Statut d'un écran ou d'un état qui n'existe plus (renommé, retiré) : il vit à part des sources et ne suit pas
+    if (tracking)
+      for (const id of Object.keys(feature.status ?? {}))
+        if (!feature.pages.some((p) => p.screen === id || p.sections.some((s) => s.id === id))) orphanStatuses.add(`${name}/${id}`);
     feature.indexPath = `${name}/index.html`;
     return feature;
   });
@@ -438,7 +443,7 @@ ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold tex
   return {
     root, site, tracking, theme, features, pages, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
-    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, obsoleteIdentity, legacyFormat },
+    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat },
   };
 }
 

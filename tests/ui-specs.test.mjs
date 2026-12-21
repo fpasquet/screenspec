@@ -134,10 +134,23 @@ test('source MDX : texte et maquettes à part, rendus comme une source HTML', (t
   assert.match(e2, /<span><b class="font-semibold text-doc-fg">Depuis<\/b> <a href="e1\.html#e1" class="font-semibold text-doc-accent hover:underline">E1<\/a> au clic sur une ligne<\/span>/, "liens réécrits vers la page de l'écran");
 });
 
+test('build signale le statut d\'un écran ou d\'un état qui n\'existe plus', (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const file = join(ui, 'sources', 'demandes', 'feature.json');
+  const feature = readJson(file);
+  feature.status = { ...feature.status, e2b: 'todo', e9: 'done' };
+  writeFileSync(file, JSON.stringify(feature, null, 2));
+  const { code, output } = run(script('build'), [ui]);
+  assert.equal(code, 0, output);
+  assert.match(output, /WARNING: implementation status of a screen or state that does not exist \(renamed or removed\?\): demandes\/e2b, demandes\/e9\./);
+});
+
 test('source MDX : un écart au format arrête le build, avec le fichier et la ligne', (t) => {
   const cases = [
     [(mdx) => mdx.replace('<Frame src="e2/mobile.html" />', '<Capture src="e2/mobile.png" />'), /030-e2\.mdx:\d+: unknown component/],
     [(mdx) => mdx.replace('badge: Nouveau', 'badge: Nouveau\nowner: support'), /030-e2\.mdx:5: unknown key "owner"/],
+    [(mdx) => mdx.replace('badge: Nouveau', 'badge: Nouveau\nstatus: done'), /030-e2\.mdx:5: no "status" in the frontmatter: the implementation status of a state goes in feature\.json → status/],
     [(mdx) => mdx.replace('4. Historique', '5. Historique'), /annotation 5 out of order/],
     [(mdx) => mdx.replace(/\n4\. Historique.*\n/, '\n'), /marker\(s\) 4 in the mockups without an annotation/],
     [(mdx) => mdx.replace('la demande (statut', 'la demande <b>(statut'), /no HTML tag nor braces/],

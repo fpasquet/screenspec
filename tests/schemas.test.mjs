@@ -37,6 +37,9 @@ test('site.json : variantes acceptées et erreurs refusées', () => {
 
 test('feature.json : statuts et identifiants', () => {
   valid('feature', { screens: { e12: 'Profil' }, status: { e12: 'change', e12b: 'todo', e13: { status: 'gap', note: '…' } } });
+  // Variante d'un état (040-e5-a.mdx) : sa propre clé
+  valid('feature', { status: { e5: 'change', 'e5-a': 'todo' } });
+  invalid('feature', { status: { 'E5-a': 'todo' } });
   invalid('feature', { status: { e1: 'finished' } });
   invalid('feature', { status: { e1: { note: 'sans statut' } } });
   invalid('feature', { screens: { E1: 'Majuscule' } });
