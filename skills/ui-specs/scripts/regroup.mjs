@@ -36,7 +36,8 @@
  *     s'ils sont tous dans le même ; sinon, ou sans écran, à l'héritier de son lot. Les points d'un lot répartis entre
  *     plusieurs groupes sont signalés : "open" les garde ensemble ;
  *   - journal : chaque groupe reprend les entrées de ses lots d'origine, plus une entrée « Maintenance » datée ;
- *   - identité, <template> (propres aux lots) et style.css : repris des lots d'origine ;
+ *   - <template> (propres aux lots) et style.css : repris des lots d'origine. Une ancienne annexe d'identité
+ *     (NNN-identite.html) n'est pas reprise : build.mjs génère identite.html depuis tokens.css ;
  *   - sources MDX (mdx.mjs) : un état garde sa source et ses maquettes. L'en-tête, les règles, les points ouverts et le
  *     journal sont lus tels que le build les rend, et réécrits en MDX quand un lot d'origine les avait en MDX ; s'ils
  *     ne rentrent plus dans le format (texte libre venu d'un lot en HTML…), ils restent en HTML, et c'est signalé ;
@@ -221,6 +222,9 @@ const plan = JSON.parse(read(planFile));
 const grouping = plan.grouping ?? 'features';
 const errors = [];
 const warnings = [];
+// Ancienne annexe d'identité : pas reprise, build.mjs génère identite.html depuis tokens.css
+const annexLots = oldLots.filter((l) => fileOf(l, 'identite'));
+if (annexLots.length) warnings.push(`identity annex of ${annexLots.map((l) => `"${l.name}"`).join(', ')} not carried over: build.mjs now generates identite.html from tokens.css`);
 if (!['features', 'lots'].includes(grouping)) errors.push(`grouping must be "features" or "lots", not "${grouping}"`);
 const groups = (plan.groups ?? []).map((g) => ({ ...g, screens: (g.screens ?? []).map((s) => s.toLowerCase()) }));
 const seenNames = new Set();
@@ -484,7 +488,6 @@ for (const g of groups) {
   const files = new Map();
   const heirLots = oldLots.filter((l) => heirOf.get(l.name) === g);
   const origins = oldLots.filter((l) => heirLots.includes(l) || l.screens.some((s) => groupOfScreen.get(s) === g));
-  const identityLot = [...heirLots, ...origins].find((l) => fileOf(l, 'identite'));
 
   // En-tête : celui de l'héritier (introduction, parcours), avec le libellé du groupe et une pastille « Regroupement »
   const fromText = origins
@@ -512,8 +515,8 @@ for (const g of groups) {
   } else {
     const intro = g.intro ?? (g.screens.length ? `Écrans ${g.screens.map((s) => s.toUpperCase()).join(', ')}.` : '');
     if (!g.intro && g.screens.length) warnings.push(`${g.name}: no header to take over, write its introduction and journeys ("intro" in the plan, or its 000-header source)`);
-    // Pastille de l'identité, reprise de l'en-tête d'un lot d'origine quand l'annexe suit
-    const identityChip = identityLot && origins.map((l) => fileOf(l, 'header') && readSection(l.dir, fileOf(l, 'header'))).filter(Boolean).map((h) => h.match(/<span\b[^>]*>(?:(?!<\/span>)[\s\S])*?href="#identite"[\s\S]*?<\/span>/)?.[0]).find(Boolean);
+    // Pastille de l'identité (lien « #identite », vers identite.html), reprise de l'en-tête d'un lot d'origine
+    const identityChip = origins.map((l) => fileOf(l, 'header') && readSection(l.dir, fileOf(l, 'header'))).filter(Boolean).map((h) => h.match(/<span\b[^>]*>(?:(?!<\/span>)[\s\S])*?href="#identite"[\s\S]*?<\/span>/)?.[0]).find(Boolean);
     header = `<header>
   <p class="font-mono text-xs font-medium tracking-wider text-doc-accent uppercase">${eyebrow}</p>
   <h1 class="mt-1 text-3xl font-semibold tracking-tight text-balance">${g.label}</h1>
@@ -646,9 +649,6 @@ for (const g of groups) {
   } else {
     files.set('910-journal.html', `<section id="journal" class="mt-16 scroll-mt-16">\n  <h2 class="text-xl font-semibold">Journal des itérations</h2>\n  <ol class="mt-3 flex flex-col gap-3 text-[15px]">\n    ${entry}\n  </ol>\n</section>\n`);
   }
-
-  // Identité : celle de l'héritier, sinon du premier lot d'origine
-  if (identityLot) files.set('920-identite.html', rewriteLinks(read(join(identityLot.dir, fileOf(identityLot, 'identite')))));
 
   // <template> propres aux lots d'origine, sans doublon
   const templates = new Map();

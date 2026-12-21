@@ -7,7 +7,8 @@
  * Premier lot du projet (pas encore de coquilles) : découpe le template du skill (templates/specs.html) en sources
  * par écran dans <projet>/ui/sources/<lot>/ (lot.json, 000-header.html, un NNN-<id>.html par section,
  * templates.html) et place les coquilles (<template id="tpl-shell-…">) dans <projet>/ui/sources/shared/shells.html.
- * Lots suivants : un squelette vide (en-tête, règles, points ouverts, journal, annexe d'identité d'un lot existant).
+ * Lots suivants : un squelette vide (en-tête, règles, points ouverts, journal). L'identité n'est pas une section de
+ * lot : build.mjs génère identite.html depuis tokens.css.
  * Le lot est inscrit dans sources/site.json. Reconstruire ensuite avec build.mjs.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
@@ -84,12 +85,9 @@ if (existsSync(join(sharedDir, 'shells.html'))) {
   </ol>
 </section>
 `);
-  // Annexe d'identité : celle d'un lot existant du projet (elle lit les tokens, son contenu est déjà celui du produit)
-  const identity = firstLot && readdirSync(join(root, 'sources', firstLot)).find((f) => /-identite\.html$/.test(f));
-  if (identity) writeFileSync(join(lotDir, '920-identite.html'), readFileSync(join(root, 'sources', firstLot, identity), 'utf8'));
   const added = registerLot(product);
   console.log(`New lot skeleton: ${lotDir}`);
-  console.log(`  - lot.json, 000-header.html, 010-regles.html, 900-ouverts.html, 910-journal.html${identity ? `, 920-identite.html (from ${firstLot})` : ''}`);
+  console.log('  - lot.json, 000-header.html, 010-regles.html, 900-ouverts.html, 910-journal.html');
   if (added) console.log(`  - lot "${name}" added to sources/site.json`);
   console.log('  Write one file per screen state (020… to 890…), starting from a model screen listed in CONTEXTE.md, then fill the UPPERCASE placeholders.');
   process.exit(0);

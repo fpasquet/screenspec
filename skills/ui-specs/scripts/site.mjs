@@ -5,6 +5,9 @@
  * compileSite(root, { assetsDir }) lit <projet>/ui (tokens.css, sources/, propositions.html) et rend chaque page
  * du site complet, sans rien écrire. Elle lève une erreur (message prêt à afficher) sur une source invalide.
  * Le format des sources est décrit dans l'en-tête de build.mjs.
+ *
+ * La page identite.html est générée depuis tokens.css : chaque token du bloc @theme, rangé sous le commentaire de
+ * groupe qui le précède (« Surfaces »), avec son commentaire d'usage. Les liens « #identite » des sources y mènent.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, posix } from 'node:path';
@@ -51,6 +54,83 @@ export function progress(pages) {
   const counts = Object.fromEntries(['done', 'change', 'doing', 'gap', 'todo'].map((k) => [k, pages.filter((p) => p.status?.code === k).length]));
   return Object.entries(counts).filter(([, n]) => n).map(([k, n]) => `${statusDot(STATUSES[k])} ${n} ${STATUSES[k].label.toLowerCase()}`).join(' · ');
 }
+const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/**
+ * Tokens du bloc @theme, par groupe : un commentaire seul ouvre un groupe (« Polices : charger… » donne le titre
+ * « Polices » et la note « charger… »), un commentaire en fin de déclaration décrit l'usage du token.
+ */
+export function parseTokens(theme) {
+  const body = theme.slice(theme.indexOf('{') + 1, theme.lastIndexOf('}'));
+  const groups = [];
+  let group = null;
+  for (const m of body.matchAll(/\/\*([\s\S]*?)\*\/|(--[\w-]+)\s*:\s*([^;]+);[ \t]*(?:\/\*([\s\S]*?)\*\/)?/g)) {
+    if (m[1] !== undefined) {
+      const text = m[1].replace(/\s+/g, ' ').trim();
+      const [title, ...rest] = text.split(/\s:\s/);
+      const note = rest.join(' : ');
+      groups.push((group = { title, note: note && note[0].toUpperCase() + note.slice(1), tokens: [] }));
+      continue;
+    }
+    if (!group) groups.push((group = { title: '', note: '', tokens: [] }));
+    group.tokens.push({ name: m[2], value: m[3].trim(), note: (m[4] ?? '').replace(/\s+/g, ' ').trim() });
+  }
+  return groups.filter((g) => g.tokens.length);
+}
+
+// Aperçu d'un token selon son espace de noms Tailwind ; null : valeur seule
+const PANGRAM = 'Portez ce vieux whisky au juge blond qui fume · 0123456789 · 128,40\u00a0€';
+function tokenPreview(name) {
+  const [, space, key] = name.match(/^--(color|font|radius|shadow|spacing|text)-(.+)$/) ?? [];
+  if (!space || key.includes('--')) return null;
+  if (space === 'color') return { wide: false, html: `<div class="h-14 rounded-lg border border-doc-line bg-${key}"></div>` };
+  if (space === 'font') return { wide: true, html: `<p class="font-${key} text-lg text-doc-fg">${PANGRAM}</p>` };
+  if (space === 'text') return { wide: true, html: `<p class="text-${key} text-doc-fg">${PANGRAM}</p>` };
+  if (space === 'radius') return { wide: false, html: `<div class="h-14 rounded-${key} border-2 border-doc-accent bg-doc-bg"></div>` };
+  if (space === 'shadow') return { wide: false, html: `<div class="grid h-14 place-items-center rounded-lg bg-doc-bg"><div class="h-9 w-3/4 rounded-md bg-doc-card shadow-${key}"></div></div>` };
+  return { wide: false, html: `<div class="flex h-14 items-center overflow-hidden"><div class="h-${key} w-full rounded-md border border-dashed border-doc-accent bg-doc-accent/10"></div></div>` };
+}
+
+// Composants de base, tracés avec les noms sémantiques du gabarit de tokens.css (seulement si primary existe)
+function baseComponents(names) {
+  if (!names.has('--color-primary')) return '';
+  const pills = [...names].filter((n) => /^--color-[\w-]+-soft$/.test(n) && names.has(n.replace(/-soft$/, '')) && !/primary/.test(n)).map((n) => n.slice(8, -5));
+  return `<section id="composants" class="mt-10">
+  <h2 class="text-xl font-semibold">Composants de base</h2>
+  <p class="mt-1 max-w-[80ch] text-[15px] text-doc-muted">Boutons, champ et pastilles d'état composés avec les tokens ci-dessus, tels que les maquettes les emploient.</p>
+  <div class="mt-3 flex flex-wrap items-center gap-3 rounded-card border border-doc-line bg-canvas p-4 font-sans text-sm text-ink">
+    <button type="button" class="inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary">Principal</button>
+    <button type="button" class="inline-flex h-control items-center gap-2 rounded-control border border-line-strong bg-surface px-4 font-medium">Secondaire</button>
+    <button type="button" class="inline-flex h-control items-center gap-2 rounded-control px-3 font-medium text-muted">Discret</button>${names.has('--color-danger') ? `
+    <button type="button" class="inline-flex h-control items-center gap-2 rounded-control bg-danger px-4 font-medium text-on-danger">Supprimer</button>` : ''}
+    <div class="flex h-control w-56 items-center rounded-control border border-line-strong bg-surface px-3 text-muted">Champ de saisie</div>${pills.length ? `
+    <div class="flex flex-wrap gap-2">${pills.map((k) => `<span class="inline-flex items-center rounded-full bg-${k}-soft px-2 py-0.5 text-xs font-medium text-${k}">${k}</span>`).join('')}</div>` : ''}
+  </div>
+</section>`;
+}
+
+/** Corps de la page identite.html : un bloc par groupe de tokens, puis les composants de base. */
+export function identityBody(theme, { title, hasPropositions }) {
+  const groups = parseTokens(theme);
+  const names = new Set(groups.flatMap((g) => g.tokens.map((t) => t.name)));
+  const card = (t) => {
+    const preview = tokenPreview(t.name);
+    return `<li class="${preview?.wide ? 'sm:col-span-2 lg:col-span-3' : ''} rounded-xl border border-doc-line bg-doc-card p-3">${preview ? preview.html : ''}<p class="${preview ? 'mt-2 ' : ''}font-mono text-sm font-medium">${esc(t.name)}</p><p class="font-mono text-xs break-all text-doc-muted">${esc(t.value)}</p>${t.note ? `<p class="mt-1 text-sm text-doc-muted">${esc(t.note)}</p>` : ''}</li>`;
+  };
+  return `<header>
+  <p class="font-mono text-xs font-medium tracking-wider text-doc-accent uppercase">${title} · Specs UI</p>
+  <h1 class="mt-1 text-3xl font-semibold tracking-tight text-balance">Identité visuelle</h1>
+  <p class="mt-4 max-w-[75ch] text-doc-muted">Tokens du produit, lus dans <code class="font-mono text-[0.9em]">tokens.css</code> à chaque construction du site. Les maquettes et le code emploient les mêmes noms (<code class="font-mono text-[0.9em]">bg-primary</code>, <code class="font-mono text-[0.9em]">rounded-card</code>).${hasPropositions ? ' La décision qui les a fixés est dans les <a href="propositions.html" class="text-doc-accent hover:underline">propositions d\'interface</a>.' : ''}</p>
+</header>
+${groups.map((g, i) => `<section id="tokens-${i + 1}" class="mt-10">
+  ${g.title ? `<h2 class="text-xl font-semibold">${esc(g.title)}</h2>` : ''}${g.note ? `\n  <p class="mt-1 max-w-[80ch] text-[15px] text-doc-muted">${esc(g.note)}</p>` : ''}
+  <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+    ${g.tokens.map(card).join('\n    ')}
+  </ul>
+</section>`).join('\n')}
+${baseComponents(names)}`;
+}
+
 // Ajoute data-source="<lot>/<fichier>" à la première balise <section> ou <header> d'une source
 const withSource = (html, source) => html.replace(/<(section|header)\b(?![^>]*\bdata-source=)/, `<$1 data-source="${source}"`);
 
@@ -86,10 +166,19 @@ export function compileSite(root, options = {}) {
   }
 
   // ---------- Lecture des lots ----------
+  // Ancienne annexe d'identité d'un lot (NNN-identite.html) : remplacée par identite.html, ignorée et signalée
+  const obsoleteIdentity = new Set();
   const lots = site.lots.map((name) => {
     const dir = join(root, 'sources', name);
     const lot = { name, ...JSON.parse(read(join(dir, 'lot.json'), '{}')) };
-    const files = readdirSync(dir).filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
+    const files = readdirSync(dir)
+      .filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f))
+      .filter((f) => {
+        if (!/^\d+-identite\.(?:html|mdx)$/.test(f)) return true;
+        obsoleteIdentity.add(`${name}/${f}`);
+        return false;
+      })
+      .sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
     // En-tête : 000-header.html ou 000-header.mdx (mdx.mjs)
     const headerFile = files.find((f) => /^0+-/.test(f));
     lot.header = '';
@@ -191,6 +280,8 @@ export function compileSite(root, options = {}) {
     return html.replace(/href="([\w.-]+\.html)?(#[\w-]+)?"/g, (link, file, anchor) => {
       if (!file && !anchor) return link;
       if (file === 'propositions.html' && hasPropositions) return `href="${relativeTo(fromPath, 'propositions.html')}${anchor ?? ''}"`;
+      // Identité : la page générée, depuis « #identite » (ancienne annexe du lot) comme depuis « identite.html »
+      if (file === 'identite.html' || (anchor === '#identite' && (!file || lotPage.has(file)))) return `href="${relativeTo(fromPath, 'identite.html')}"`;
       let target;
       const id = anchor?.slice(1);
       // « chat.html#ouverts » vise l'index de ce lot-là, « #ouverts » celui du lot de la page : jamais le premier lot qui porte l'ancre
@@ -300,7 +391,7 @@ ${finalScript}
   ${[site.intro ?? []].flat().map((paragraph) => `<p class="mt-4 text-doc-muted">${paragraph}</p>`).join('\n  ')}
 </header>
 ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold text-doc-fg">Implémentation</b> : ${progress(lots.flatMap((l) => l.pages))}</p>` : ''}
-${hasPropositions ? `<p class="mt-6"><a href="propositions.html" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Propositions d'interface et décision →</a></p>` : ''}
+<p class="mt-6 flex flex-wrap gap-2">${hasPropositions ? `<a href="propositions.html" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Propositions d'interface et décision →</a>` : ''}<a href="identite.html" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Identité visuelle →</a></p>
 <section id="lots" class="mt-8">
   <h2 class="text-xl font-semibold">${grouping.plural}</h2>
   <ol class="mt-3 grid gap-4 md:grid-cols-2">
@@ -308,11 +399,17 @@ ${hasPropositions ? `<p class="mt-6"><a href="propositions.html" class="rounded-
   </ol>
 </section>`;
   pages.set('index.html', renderPage({ title: `${site.title} · Specs UI`, fonts: lots[0]?.fonts, body: homeBody }));
+  // Identité visuelle, générée depuis tokens.css
+  const identityNav = `<nav aria-label="Identité" class="sticky top-[env(safe-area-inset-top,0px)] z-40 -mx-4 mb-6 flex flex-wrap items-center gap-2 bg-doc-bg/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6">
+  <a href="index.html" class="text-sm text-doc-muted hover:text-doc-accent">${site.title}</a><span class="text-doc-muted">/</span>
+  ${chip('identite.html', 'Identité visuelle', true)}
+</nav>`;
+  pages.set('identite.html', renderPage({ title: `Identité visuelle · ${site.title}`, fonts: lots[0]?.fonts, body: `${identityNav}\n\n${identityBody(theme, { title: site.title, hasPropositions })}` }));
 
   return {
     root, site, grouping, tracking, theme, lots, pages, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
-    warnings: { unresolved, unbalanced, duplicates, invalidStatuses },
+    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, obsoleteIdentity },
   };
 }
 

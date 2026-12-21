@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Construit le site de specs d'un projet à partir de ses sources : une page d'accueil, une page
- * d'index par lot et une page par écran (tous les états d'un écran sur la même page).
+ * d'index par lot, une page par écran (tous les états d'un écran sur la même page) et la page de l'identité
+ * visuelle, générée depuis tokens.css.
  *
  * Usage : node build.mjs <projet>/ui [--changes [<ref>]] [--status [<statuts>]] [--url <adresse de _changes/>]
  *
@@ -18,7 +19,7 @@
  *                           d'implémentation activé)
  *
  * Sources (voir SKILL.md, « Sources et site ») :
- *   ui/tokens.css                   bloc @theme du produit, injecté dans chaque page
+ *   ui/tokens.css                   bloc @theme du produit, injecté dans chaque page et détaillé dans identite.html
  *   ui/propositions.html            (facultatif) copié tel quel dans le site
  *   ui/sources/site.json            { "title", "heading", "intro" (texte ou liste de paragraphes), "artifact" (URL de
  *                                   l'artifact), "url" (adresse du site statique déployé, lue par les outils qui reprennent les specs),
@@ -36,7 +37,7 @@
  *   ui/sources/<lot>/style.css      (facultatif) CSS propre au lot
  *   ui/sources/<lot>/NNN-*.html     000-header.html, une section par fichier (ordre numérique) :
  *                                   les sections eN… vont sur la page de l'écran N, les autres
- *                                   (règles, points ouverts, journal, identité) sur l'index du lot
+ *                                   (règles, points ouverts, journal) sur l'index du lot
  *   ui/sources/<lot>/NNN-*.mdx      (essai) la même chose en MDX restreint (format : en-tête de mdx.mjs) : un état
  *                                   d'écran NNN-<id>.mdx, ses maquettes dans <id>/desktop.html et <id>/mobile.html ;
  *                                   000-header.mdx ; NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx
@@ -58,9 +59,10 @@
  * daisyUI qu'elle emploie, et un thème daisyUI pointé sur les tokens (scripts/daisyui.mjs). Un produit dont le
  * thème s'en écarte déclare ses écarts dans daisyui.theme ({ "--color-success": "var(--color-success-soft)" }).
  *
- * Sortie : ui/site/index.html, site/<lot>/index.html, site/<lot>/eN.html, site/propositions.html.
+ * Sortie : ui/site/index.html, site/identite.html, site/<lot>/index.html, site/<lot>/eN.html, site/propositions.html.
+ * Une ancienne annexe d'identité de lot (NNN-identite.html) est ignorée et signalée : identite.html la remplace.
  * Le build est déterministe (aucune date) : le site construit ne change que si ses sources changent.
- * Les liens « #e13b », « sessions.html#e13b » ou « propositions.html#retenu » sont réécrits vers la bonne page.
+ * Les liens « #e13b », « sessions.html#e13b », « propositions.html#retenu » ou « #identite » sont réécrits vers la bonne page.
  * L'habillage, le script et la version viennent du template du skill ; la typographie française est appliquée.
  * Affiche la liste des pages modifiées depuis la construction précédente.
  */
@@ -98,7 +100,7 @@ try {
   process.exit(1);
 }
 const { pages, hasPropositions, assetsDir, usedAssets, tracking, lots } = ctx;
-const { unresolved, unbalanced, duplicates, invalidStatuses } = ctx.warnings;
+const { unresolved, unbalanced, duplicates, invalidStatuses, obsoleteIdentity } = ctx.warnings;
 
 // ---------- Vues partielles ----------
 const views = new Map(); // chemin → html (sous site/_changes/ ou site/_status/)
@@ -222,4 +224,5 @@ const changeWithoutStates = tracking
   : [];
 if (changeWithoutStates.length) console.log(`WARNING: screens to evolve (change) without any state marked, all their states show as delivered: ${changeWithoutStates.join(', ')}. Mark the added states "todo" and the retouched ones "change" in lot.json → status (e.g. "e4d": "todo").`);
 if (unbalanced.size) console.log(`WARNING: unclosed or extra tags, the layout breaks after them (${unbalanced.size}): ${[...unbalanced].join(', ')}`);
+if (obsoleteIdentity.size) console.log(`NOTE: the identity page is now generated from tokens.css (identite.html); these lot annexes are ignored, delete them: ${[...obsoleteIdentity].join(', ')}`);
 if (unresolved.size) console.log(`WARNING: unresolved links (${unresolved.size}): ${[...unresolved].slice(0, 15).join(', ')}${unresolved.size > 15 ? ', …' : ''}`);

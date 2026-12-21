@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.1.6 · 21/12/2026
+
+- **`mdx.mjs`**, recopié de `shared/` : commentaires mis à jour, l'annexe d'identité des specs étant remplacée par une page générée (`ui-specs` 2.1.0). Aucun changement de comportement.
+
 ## 1.1.5 · 21/12/2026
 
 - **Retours de relecture**, recopié de `shared/` : le bouton « Retours » des specs est retiré (`ui-specs` 2.0.0). Les retours passent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation : `publication.md`, `emplacement.md` et `claude-ai.md` le disent.
