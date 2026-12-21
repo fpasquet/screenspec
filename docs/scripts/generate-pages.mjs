@@ -4,6 +4,8 @@
  *
  *   content/docs/skills/<skill>.md        README.md du skill, avec la version et la description de son SKILL.md
  *   content/docs/reference/format-projet.md  tables des schémas de schemas/ (format des projets)
+ *   content/docs/reference/sources-mdx.md  format des sources MDX : en-tête de mdx.mjs, schéma du frontmatter,
+ *                                          fichiers et état E2 de l'exemple Orbe
  *   content/docs/reference/scripts.md      en-têtes des scripts des skills (usage et options)
  *
  * Les deux dossiers sont entièrement générés (et ignorés par git) : ne rien y écrire à la main.
@@ -130,12 +132,13 @@ function schemaTables(schema, root, path = '') {
 }
 
 function formatPage() {
-  const files = readdirSync(join(ROOT, 'schemas')).filter((f) => f.endsWith('.schema.json')).sort();
+  // Le frontmatter des sources MDX a sa page, avec le reste du format des sources
+  const files = readdirSync(join(ROOT, 'schemas')).filter((f) => f.endsWith('.schema.json') && f !== 'mdx.schema.json').sort();
   const order = ['site', 'feature', 'prototype', 'published'];
   files.sort((a, b) => order.indexOf(a.split('.')[0]) - order.indexOf(b.split('.')[0]));
   let body =
     "Le format des projets est un contrat : les skills de conception de screenspec l'écrivent, `design-system` le lit pour l'application, et `requirements-doc` (dépôt `fpasquet/skills`) pour le cahier des charges. Les schémas JSON de [`schemas/`](" +
-    `${REPO.replace('/blob/main', '/tree/main')}/schemas) en sont la référence ; cette page en est tirée. Les clés inconnues sont tolérées, sauf dans les étapes des scénarios. Un projet complet : [l'exemple Orbe](/docs/galerie).\n`;
+    `${REPO.replace('/blob/main', '/tree/main')}/schemas) en sont la référence ; cette page en est tirée. Les clés inconnues sont tolérées, sauf dans les étapes des scénarios. Les sources des écrans ont leur page : [Sources MDX](/docs/reference/sources-mdx). Un projet complet : [l'exemple Orbe](/docs/galerie).\n`;
   for (const file of files) {
     const schema = JSON.parse(read(`schemas/${file}`));
     body += `\n## ${escapeText(schema.title)}\n\n${escapeText(schema.description ?? '')} Schéma : [\`${file}\`](${REPO}/schemas/${file}).\n\n`;
@@ -150,6 +153,25 @@ function formatPage() {
 }
 
 // Scripts : l'en-tête /** … */ de chaque script, tel quel ; les copies de shared/ une seule fois
+// Sources MDX : l'exemple Orbe pour se repérer, puis le schéma du frontmatter et l'en-tête de mdx.mjs, qui fait foi
+function mdxPage() {
+  const schema = JSON.parse(read('schemas/mdx.schema.json'));
+  const feature = 'examples/orbe/ui/sources/demandes';
+  const tree = readdirSync(join(ROOT, feature), { recursive: true })
+    .map((f) => f.split('\\').join('/'))
+    .filter((f) => /\.(mdx|html|json)$/.test(f))
+    .sort();
+  let body =
+    "Les specs s'écrivent en MDX : le texte d'un écran dans un fichier `.mdx`, chacune de ses maquettes dans un fichier HTML à part. Une relecture lit le texte comme un document, et un diff montre une phrase changée sans la noyer dans le balisage des maquettes. `build.mjs` rend ces sources en pages HTML, qui ne se committent pas. `split.mjs` écrit les sources d'une nouvelle fonctionnalité dans ce format ; un projet aux sources HTML y passe avec `to-mdx.mjs` (voir [Scripts](/docs/reference/scripts)). Les sections sans format MDX (écarts, sections libres) restent en HTML.\n" +
+    `\n## Les fichiers d'une fonctionnalité\n\nLa fonctionnalité « demandes » de l'exemple Orbe, dans \`ui/sources/demandes/\` :\n\n\`\`\`text\n${tree.join('\n')}\n\`\`\`\n` +
+    "\nLe préfixe numérique donne l'ordre des sections dans la page de la fonctionnalité ; le nom dit le genre de la source. Chaque maquette est un fichier HTML dont l'élément racine porte `data-frame=\"e2-desktop\"`.\n" +
+    `\n## Un état d'écran\n\n\`030-e2.mdx\`, tel qu'il est dans l'exemple :\n\n\`\`\`mdx\n${read(`${feature}/030-e2.mdx`).trim()}\n\`\`\`\n` +
+    `\n## Frontmatter\n\n${escapeText(schema.description)} Schéma : [\`mdx.schema.json\`](${REPO}/schemas/mdx.schema.json).\n`;
+  for (const [name, def] of Object.entries(schema.$defs)) body += `\n### \`${name}\`\n\n${escapeText(def.description)}\n\n${schemaTables(def, schema)}`;
+  body += `\n## Règles du format\n\nL'en-tête de [\`mdx.mjs\`](${REPO}/shared/scripts/mdx.mjs), qui lit les sources et refuse tout écart, avec le fichier et la ligne :\n\n\`\`\`text\n${scriptHeader(read('shared/scripts/mdx.mjs'))}\n\`\`\`\n`;
+  return frontmatter({ title: 'Sources MDX', description: "Le format des sources des specs : le texte en MDX, chaque maquette dans son fichier HTML.", source: 'shared/scripts/mdx.mjs' }) + body;
+}
+
 function scriptHeader(text) {
   const doc = text.match(/^(?:#!.*\n)?(?:\/\/.*\n)*\/\*\*\n([\s\S]*?)\n\s*\*\//)?.[1];
   return doc?.split('\n').map((line) => line.replace(/^ \* ?| \*$/, '')).join('\n').trim();
@@ -181,7 +203,11 @@ function scriptsPage() {
 // Écriture : les dossiers générés sont recréés à chaque fois (un skill retiré disparaît de la documentation)
 for (const [folder, pages, meta] of [
   ['skills', skills.map((name) => [`${name}.md`, skillPage(name)]), { title: 'Skills', pages: skills }],
-  ['reference', [['format-projet.md', formatPage()], ['scripts.md', scriptsPage()]], { title: 'Référence', pages: ['format-projet', 'scripts'] }],
+  [
+    'reference',
+    [['format-projet.md', formatPage()], ['sources-mdx.md', mdxPage()], ['scripts.md', scriptsPage()]],
+    { title: 'Référence', pages: ['format-projet', 'sources-mdx', 'scripts'] },
+  ],
 ]) {
   const dir = join(CONTENT, folder);
   rmSync(dir, { recursive: true, force: true });
@@ -189,4 +215,4 @@ for (const [folder, pages, meta] of [
   for (const [file, text] of pages) writeFileSync(join(dir, file), text);
   writeFileSync(join(dir, 'meta.json'), json(meta));
 }
-console.log(`Generated ${skills.length} skill page(s) and the reference (format, scripts) in ${CONTENT}.`);
+console.log(`Generated ${skills.length} skill page(s) and the reference (format, MDX sources, scripts) in ${CONTENT}.`);

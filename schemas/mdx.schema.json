@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/mdx.schema.json",
+  "title": "Frontmatter des sources MDX (ui/sources/<feature>/NNN-<id>.mdx)",
+  "description": "Format des sources MDX des specs (ui-specs 3.2.0). Le nom du fichier dit le genre de la source, donc son frontmatter : un état d'écran (NNN-e2.mdx), l'en-tête (000-header.mdx), ou une section d'index (NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx). Lu par build.mjs (ui-specs) et ui-prototype, et par requirements-doc (fpasquet/skills). Les clés inconnues sont refusées. Une valeur ne contient ni balise HTML ni accolade.",
+  "oneOf": [{ "$ref": "#/$defs/state" }, { "$ref": "#/$defs/header" }, { "$ref": "#/$defs/section" }],
+  "$defs": {
+    "state": {
+      "type": "object",
+      "description": "État d'écran : NNN-<id>.mdx, ses maquettes dans <id>/desktop.html et <id>/mobile.html.",
+      "required": ["id", "title"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^e[0-9]+[a-z0-9-]*$", "description": "Identifiant de l'état, celui du nom de fichier (e2, e3b)." },
+        "title": { "type": "string", "pattern": "^[^<>{}]+$", "description": "Titre qui décrit l'état (« Nouvelle demande : erreurs de saisie »)." },
+        "badge": { "enum": ["Nouveau", "Modifié", "Existant"], "description": "Badge de l'état." },
+        "from": { "type": "string", "pattern": "^[^<>{}]+$", "description": "Depuis : d'où l'on arrive, en Markdown en ligne (« `[E1](#e1) au clic sur une ligne` »)." },
+        "next": { "type": "string", "pattern": "^[^<>{}]+$", "description": "Ensuite : où l'on va, avec l'action qui y mène." }
+      },
+      "additionalProperties": false
+    },
+    "header": {
+      "type": "object",
+      "description": "En-tête de la fonctionnalité : 000-header.mdx.",
+      "required": ["kicker", "title"],
+      "properties": {
+        "kicker": { "type": "string", "pattern": "^[^<>{}]+$", "description": "Surtitre (« Orbe · Specs UI »)." },
+        "title": { "type": "string", "pattern": "^[^<>{}]+$", "description": "Titre de la fonctionnalité." },
+        "pills": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[^<>{}]+$" },
+          "description": "Pastilles : itération et date, interface retenue (« Itération 2 · 3 nov. 2026 »)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "section": {
+      "type": "object",
+      "description": "Section d'index : NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx.",
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "pattern": "^[^<>{}]+$", "description": "Titre de la section (« Règles fonctionnelles »)." }
+      },
+      "additionalProperties": false
+    }
+  }
+}
