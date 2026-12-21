@@ -1,6 +1,6 @@
 import type * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import { Slot } from 'radix-ui';
 
 /** Variantes typées : chacune pose une classe de daisyUI (btn, btn-primary, btn-sm…), réglée par le thème. */

@@ -10,7 +10,7 @@ Une version plus récente s'adopte sur une branche : vérifier le build de Story
 
 | Rôle | Paquets |
 |---|---|
-| Composants | `radix-ui` (paquet unique) ou `@base-ui/react` (style `base-*` de `components.json`), `class-variance-authority`, `cn` (paquet officiel de shadcn), `lucide-react` |
+| Composants | `radix-ui` (paquet unique) ou `@base-ui/react` (style `base-*` de `components.json`), `class-variance-authority`, `cn` (paquet de shadcn, sous la fonction `cn` du projet), `lucide-react` |
 | Styles | `tailwindcss`, `tw-animate-css` (animations des composants Radix) ; Next.js : `@tailwindcss/postcss` ; Vite : `@tailwindcss/vite` |
 | Storybook | `storybook`, `@storybook/addon-docs`, `@storybook/addon-a11y`, `@storybook/addon-themes`, `@storybook/addon-vitest` ; Next.js : `@storybook/nextjs-vite` ; Vite : `@storybook/react-vite` |
 | Histoires dans le navigateur | `vitest`, `@vitest/browser`, `@vitest/browser-playwright`, `playwright` (ou `@playwright/test`) |
@@ -19,7 +19,7 @@ Une version plus récente s'adopte sur une branche : vérifier le build de Story
 
 - **Catalogue pnpm** (`catalog:` dans les `package.json`) : le script liste les versions à ajouter au catalogue de `pnpm-workspace.yaml` au lieu d'une commande `pnpm add`.
 - **Version plus ancienne dans le dépôt** : le script la signale. `@storybook/addon-vitest` demande vitest 4 ou plus. Si le reste du dépôt est en vitest 3, les paquets de Storybook prennent leur propre version dans un catalogue nommé, réservé au paquet du design system (`catalogs: { storybook: { vitest: … } }`, puis `"vitest": "catalog:storybook"`).
-- Paquets déjà fournis sous une autre forme, et donc pas redemandés : `radix-ui` par les paquets `@radix-ui/react-*`, `cn` par la fonction de `aliases.utils`, `@tailwindcss/vite` par une configuration PostCSS, que Vite lit aussi.
+- Paquets déjà fournis sous une autre forme, et donc pas redemandés : `radix-ui` par les paquets `@radix-ui/react-*`, `cn` par une fonction `cn` du projet écrite avec tailwind-merge, `@tailwindcss/vite` par une configuration PostCSS, que Vite lit aussi.
 
 La CLI de shadcn se lance à sa version épinglée (`npx shadcn@<version> add …`, version dans `versions.json` → `cli`), notée dans la mémoire.
 
@@ -43,29 +43,34 @@ Ordre des imports : Tailwind, animations, tokens, thème, classes. Le script ajo
 
 ## `cn` et tailwind-merge
 
-`cn` fusionne les classes avec tailwind-merge, qui ne connaît que les noms de Tailwind. Une taille de texte des tokens
-(`text-compact`) est prise pour une couleur : `cn('text-compact', 'text-ink')` supprime la taille. Une dimension nommée
-(`h-control`) n'entre en conflit avec rien : `cn('h-control', className)` garde les deux hauteurs, et la feuille décide.
-La fonction de `aliases.utils` déclare donc les noms des tokens, et les utilitaires de texte (`@utility body-s`) :
+`cn` fusionne les classes à la manière de tailwind-merge, qui ne connaît que les noms de Tailwind. Une taille de texte
+des tokens (`text-compact`) est prise pour une couleur : `cn('text-compact', 'text-ink')` supprime la taille. Une
+dimension nommée (`h-control`) n'entre en conflit avec rien : `cn('h-control', className)` garde les deux hauteurs, et
+la feuille décide. La fonction du projet (`aliases.utils` de `components.json`, `@/lib/utils` par défaut) déclare donc
+les noms des tokens, et les utilitaires de texte (`@utility body-s`). `scaffold.mjs` l'écrit si elle manque
+(`templates/lib/utils.ts`), avec les noms des tokens :
 
 ```ts
-import { clsx, type ClassValue } from 'clsx';
-import { extendTailwindMerge } from 'tailwind-merge';
+import { createCn } from 'cn/config';
 
-const twMerge = extendTailwindMerge({
+export const cn = createCn({
   extend: {
     theme: { text: ['compact'], spacing: ['control', 'row'] },
     classGroups: { 'font-size': ['body-s', 'body-m'] },
   },
 });
-
-export const cn = (...inputs: ClassValue[]) => twMerge(clsx(inputs));
 ```
 
-Les noms de Tailwind restreints (`text-sm`, `p-4`) n'ont rien à déclarer. tailwind-merge doit être en version 3 ou plus :
-la version 2 est écrite pour Tailwind v3. L'audit vérifie la version et la liste (`merge-config`) dès que le projet a une fonction `cn` ou tailwind-merge. Le
-paquet `cn` de shadcn, que les styles récents de la CLI ajoutent et importent (`import { cn } from "cn"`), n'a pas
-cette configuration : `rehome.mjs` réécrit l'import vers la fonction du projet, et le paquet peut être retiré.
+Les noms de Tailwind restreints (`text-sm`, `p-4`) n'ont rien à déclarer. Les composants importent `cn` de cette
+fonction, jamais du paquet : `import { cn } from "cn"`, qu'écrivent les styles récents de la CLI, ne connaît pas les
+tokens, et une fonction réduite à `export { cn } from "cn"` non plus. `rehome.mjs` réécrit l'import vers la fonction du
+projet.
+
+Une fonction écrite avec clsx et tailwind-merge se configure de la même façon, avec `extendTailwindMerge` (même objet
+`{ extend }`). tailwind-merge doit alors être en version 3 ou plus : la version 2 est écrite pour Tailwind v3.
+
+L'audit (`merge-config`) vérifie la version, les noms déclarés et les imports du paquet, dès que le projet a une
+fonction `cn`, tailwind-merge ou le paquet `cn`.
 
 ## Design system dans un paquet du monorepo
 
@@ -83,7 +88,7 @@ Les composants vivent parfois dans un paquet partagé (`packages/ui`), que les a
 
 - `aliases.ui` est le dossier des composants (par exemple `@/shared/ui`), et `aliases.components` celui des blocs partagés.
 - `tailwind.css` pointe vers la feuille d'entrée, avec `cssVariables: true`.
-- Si le paquet `cn` est installé, `rehome.mjs` réécrit l'import de `cn` vers lui.
+- `aliases.utils` désigne la fonction `cn` du projet : `rehome.mjs` y réécrit les imports du paquet `cn`.
 - Un registre de plus (AI Elements…) se déclare dans `registries`.
 
 ## Storybook

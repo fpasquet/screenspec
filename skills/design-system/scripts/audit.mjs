@@ -26,7 +26,25 @@
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
-import { DAISYUI_THEME_VARIABLES, daisyuiCatalog, detectProject, isDir, lintConfigText, parseArgs, parseTokensCopy, read, readJsonc, rel, scaleChecker, scaleReset, stripCssComments, walk } from './project.mjs';
+import {
+  DAISYUI_THEME_VARIABLES,
+  cnHelperFile,
+  daisyuiCatalog,
+  detectProject,
+  isDir,
+  lintConfigText,
+  mergeNames,
+  missingMergeNames,
+  parseArgs,
+  parseTokensCopy,
+  read,
+  readJsonc,
+  rel,
+  scaleChecker,
+  scaleReset,
+  stripCssComments,
+  walk,
+} from './project.mjs';
 
 const { options, positional } = parseArgs(process.argv.slice(2), ['json', 'strict']);
 if (!positional[0] || !isDir(positional[0])) {
@@ -48,7 +66,7 @@ const RULES = {
   'css-not-imported': ['error', 'Component stylesheet not imported by components.css: its classes are not loaded'],
   'css-import-missing': ['error', 'components.css imports a file that does not exist'],
   'duplicate-selector': ['error', 'Selector declared twice in the same context: the second one silently wins'],
-  'merge-config': ['error', 'tailwind-merge does not know a token of the scales: cn() drops it (text-compact taken for a colour); extend it with extendTailwindMerge'],
+  'merge-config': ['error', 'The merge of cn() does not know a token of the scales and drops it (text-compact taken for a colour): declare it in the cn function of the project (createCn of cn/config, or extendTailwindMerge)'],
   'breakpoint-literal': ['warning', 'Media query on a literal width: use the breakpoint tokens (@variant md, theme(--breakpoint-md))'],
   'react18-ref': ['warning', 'Control written for React 19 (ref as a prop): in React 18 its ref is dropped, wrap it in forwardRef'],
   'muted-redefined': ['error', '--color-muted redefined by the theme: in the tokens it is the secondary text colour'],
@@ -518,39 +536,27 @@ if (reactMajor && reactMajor < 19 && isDir(project.ui)) {
   }
 }
 
-// ---------- cn() : tailwind-merge doit connaître les tokens des échelles ----------
+// ---------- cn() : la fusion doit connaître les tokens des échelles ----------
 // Sans configuration, `text-compact` est pris pour une couleur : cn('text-compact', 'text-ink') supprime la taille, et
-// cn('h-control', 'h-row') garde les deux. La fonction de components.json (aliases.utils) les déclare.
+// cn('h-control', 'h-row') garde les deux. La fonction du projet (aliases.utils de components.json) les déclare, et
+// les composants l'importent : `cn` importé du paquet lui-même ne les connaît pas.
 // Une application qui consomme le paquet du design system : la fonction cn est celle du paquet, auditée avec lui
 if (project.tokens && !project.designSystemPackage) {
-  const tokensCss = read(project.tokens);
-  const TAILWIND_TEXT = /^(xs|sm|base|lg|xl|[2-9]xl)$/;
-  const names = (family) => [...tokensCss.matchAll(new RegExp(`^\\s*--${family}-([a-z][\\w-]*)\\s*:`, 'gm'))].map((m) => m[1]).filter((n) => !n.includes('--'));
-  const custom = [
-    ...names('text').filter((n) => !TAILWIND_TEXT.test(n)).map((n) => `text-${n}`),
-    ...names('spacing').filter((n) => n !== 'px').map((n) => `spacing-${n}`),
-  ];
-  // Alias de l'application (@/lib/utils) ou du paquet du design system (@acme/ui/utils → src/utils)
-  const pkgName = readJsonc(join(project.root, 'package.json'))?.name;
-  const alias = project.cnImport.startsWith('@/')
-    ? project.cnImport.slice(2)
-    : pkgName && project.cnImport.startsWith(`${pkgName}/`)
-      ? project.cnImport.slice(pkgName.length + 1)
-      : null;
-  // Sans components.json : le fichier du projet qui exporte `cn`
-  const helper =
-    (alias && ['.ts', '.tsx', '.js', '/index.ts'].map((ext) => join(project.src, `${alias}${ext}`)).find(existsSync)) ||
-    codeFiles.find((file) => /export\s+(const|function)\s+cn\b/.test(read(file)));
-  const helperText = read(helper);
-  // Rien ne fusionne encore les classes (socle posé avant la CLI de shadcn) : aucune fonction à configurer
+  const merge = mergeNames(read(project.tokens));
+  const helper = cnHelperFile(project, codeFiles);
+  // Rien ne fusionne encore les classes : aucune fonction à configurer
   const merges = Boolean(helper) || Boolean(project.deps['tailwind-merge']) || Boolean(project.deps.cn);
-  const configured = /extendTailwindMerge|twMergeConfig/.test(helperText);
   // tailwind-merge 2 est écrit pour Tailwind v3 : il ne connaît ni la syntaxe ni les familles de la v4
   const mergeVersion = readJsonc(join(project.root, 'node_modules', 'tailwind-merge', 'package.json'))?.version;
   if (mergeVersion && Number(mergeVersion.split('.')[0]) < 3) add('merge-config', helper ?? project.root, 1, `tailwind-merge ${mergeVersion}: version 3 or later for Tailwind v4`);
-  for (const name of merges ? custom : []) {
-    const bare = name.replace(/^(text|spacing)-/, '');
-    if (!configured || !new RegExp(`['"]${bare}['"]`).test(helperText)) add('merge-config', helper ?? project.tokens, 1, name);
+  const missing = merges ? missingMergeNames(read(helper), merge) : [];
+  for (const name of missing) add('merge-config', helper ?? project.tokens, 1, name);
+  if (merge.text.length + merge.spacing.length) {
+    for (const file of codeFiles.filter((file) => file !== helper)) {
+      const text = read(file);
+      const match = /import\s*\{[^}]*\bcn\b[^}]*\}\s*from\s*['"]cn['"]/.exec(text);
+      if (match) add('merge-config', file, lineOf(text, match.index), `cn imported from the package cn: import it from ${project.cnImport} (rehome.mjs rewrites it)`);
+    }
   }
 }
 
