@@ -1,7 +1,7 @@
 // Copie de shared/scripts/mdx.mjs : ne pas modifier ici, modifier la source puis lancer npm run sync.
 /**
- * Sources MDX des specs : le texte dans un fichier .mdx, chaque maquette dans un fichier à part. Le build rend la même
- * section HTML qu'une source .html : le reste du site (pages, liens, vues) ne voit pas la différence.
+ * Sources MDX des specs : le texte dans un fichier .mdx, chaque maquette dans un fichier à part. Le build rend chaque
+ * source en une section HTML, celle du gabarit des specs : le reste du site (pages, liens, vues) part de ce HTML.
  *
  * Le nom du fichier dit ce qu'il décrit :
  *   <feature>/NNN-<id>.mdx     un état d'écran (e2, e3b…), ses maquettes dans <feature>/<id>/desktop.html et
@@ -10,7 +10,7 @@
  *   <feature>/NNN-regles.mdx   les règles fonctionnelles
  *   <feature>/NNN-ouverts.mdx  les points ouverts
  *   <feature>/NNN-journal.mdx  le journal des itérations
- * Les autres sections (écarts…) restent en HTML.
+ * Les autres sections (écarts, sections libres) s'écrivent en HTML : NNN-<id>.html, la section entière.
  *
  * Sous-ensemble strict de MDX, lu sans dépendance : tout écart est une erreur avec fichier et ligne. Frontmatter : une
  * clé par ligne ; une valeur qui commence par un symbole YAML (# [ " …), ou qui contient un deux-points suivi d'une

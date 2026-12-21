@@ -6,7 +6,8 @@
  *         node drift.mjs <projet>/prototype --mark [e3,e5]  note les écrans comme repris (tous sans liste)
  *         node drift.mjs <projet>/prototype --strict        code de sortie 1 s'il y a un écart (CI)
  *
- * L'empreinte d'un écran couvre ses fichiers sources dans les specs (sources/<feature>/NNN-eN*.html) ;
+ * L'empreinte d'un écran couvre ses sources dans les specs (sources/<feature>/NNN-eN*.mdx et le dossier de leurs
+ * maquettes, <id>/) ;
  * l'identité (tokens.css) et les coquilles partagées sont suivies à part. Les empreintes reprises sont
  * dans src/specs-sync.json, à versionner. Après un scaffold, ou après avoir reporté les changements des
  * specs dans une page (SKILL.md, « Suivre les specs »), lancer --mark sur les écrans concernés.
@@ -40,11 +41,11 @@ for (const feature of site.features ?? site.lots ?? []) {
   const dir = join(specsDir, 'sources', feature);
   if (!existsSync(dir)) continue;
   const byScreen = new Map();
-  for (const f of readdirSync(dir).filter((f) => /^\d+-e\d+/i.test(f)).sort()) {
+  for (const f of readdirSync(dir).filter((f) => /^\d+-e\d+.*\.mdx$/i.test(f)).sort()) {
     const screen = f.match(/^\d+-(e\d+)/i)[1].toLowerCase();
     byScreen.set(screen, [...(byScreen.get(screen) ?? []), read(join(dir, f))]);
   }
-  // Maquettes des sources MDX (<id>/desktop.html, <id>/mobile.html) : une maquette modifiée seule compte aussi
+  // Maquettes (<id>/desktop.html, <id>/mobile.html, variantes) : une maquette modifiée seule compte aussi
   for (const d of readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && /^e\d+/i.test(e.name)).map((e) => e.name).sort()) {
     const screen = d.match(/^(e\d+)/i)[1].toLowerCase();
     byScreen.set(screen, [...(byScreen.get(screen) ?? []), ...readdirSync(join(dir, d)).sort().map((f) => read(join(dir, d, f)))]);

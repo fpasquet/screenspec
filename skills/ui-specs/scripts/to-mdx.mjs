@@ -9,6 +9,9 @@
  * attributs data-source, les commentaires hors des maquettes, les blancs entre balises et l'ancre #regles qu'une
  * section de règles sans id reçoit. Le site se vérifie sur une copie du projet, dans un dossier temporaire.
  *
+ * Une section restée en HTML dont le genre s'écrit en MDX (état, en-tête, règles, points ouverts, journal) est
+ * signalée : build.mjs la refuse depuis la 4.0.0, elle se réécrit à la main.
+ *
  * Usage : node to-mdx.mjs <projet>/ui [<fonctionnalité>,…] [--dry-run]
  *   <fonctionnalité>  fonctionnalités à convertir, séparées par des virgules (par défaut : toutes celles de site.json)
  *   --dry-run         dit ce qui serait converti, sans rien écrire
@@ -41,6 +44,7 @@ const writes = new Map(); // chemin relatif à sources/ → contenu
 const removes = [];
 const converted = [];
 const kept = [];
+const refused = []; // restées en HTML alors que leur genre s'écrit en MDX : build.mjs les refuse
 for (const name of features) {
   const dir = join(root, 'sources', name);
   for (const file of readdirSync(dir).filter((f) => /^\d+-.*\.html$/.test(f)).sort()) {
@@ -70,6 +74,7 @@ for (const name of features) {
       }
       const result = htmlStateToMdx(html, `${name}/${target}`);
       if (!result) {
+        refused.push(where);
         kept.push(`${where}: outside the format (note, journey, mockups each under its caption, numbered annotations; markup as in the template)`);
         continue;
       }
@@ -78,6 +83,7 @@ for (const name of features) {
     } else {
       const mdx = htmlToMdx(html, `${name}/${target}`);
       if (!mdx) {
+        refused.push(where);
         kept.push(`${where}: outside the format (free text or other markup than the template's)`);
         continue;
       }
@@ -91,6 +97,7 @@ for (const name of features) {
 const report = () => {
   if (converted.length) console.log(`${dryRun ? 'Would convert' : 'Converted'} (${converted.length}):\n${converted.map((c) => `  ${c}`).join('\n')}`);
   if (kept.length) console.log(`Kept in HTML (${kept.length}):\n${kept.map((k) => `  ${k}`).join('\n')}`);
+  if (refused.length) console.log(`WARNING: build.mjs refuses ${refused.join(', ')} in HTML: rewrite ${refused.length > 1 ? 'them' : 'it'} in MDX by hand (format: header of mdx.mjs).`);
 };
 if (!converted.length) {
   console.log('Nothing to convert.');
@@ -106,13 +113,14 @@ const apply = (sources) => {
   }
   for (const path of removes) rmSync(join(sources, path));
 };
-const before = compileSite(root);
+// Sources HTML lues des deux côtés : avant la conversion, et après pour celles qui restent en HTML
+const before = compileSite(root, { legacyHtml: true });
 const copy = mkdtempSync(join(tmpdir(), 'to-mdx-'));
 let after;
 try {
   cpSync(root, copy, { recursive: true, filter: (src) => !['site', 'node_modules', '.git'].includes(basename(src)) || src === root });
   apply(join(copy, 'sources'));
-  after = compileSite(copy, { assetsDir: before.assetsDir });
+  after = compileSite(copy, { assetsDir: before.assetsDir, legacyHtml: true });
 } finally {
   rmSync(copy, { recursive: true, force: true });
 }

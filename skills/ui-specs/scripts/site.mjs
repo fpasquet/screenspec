@@ -3,7 +3,10 @@
  * (changements depuis une référence git, écrans à développer et écarts) qui comparent ou filtrent ses pages.
  *
  * compileSite(root, { assetsDir }) lit <projet>/ui (tokens.css, sources/, propositions.html) et rend chaque page
- * du site complet, sans rien écrire. Elle lève une erreur (message prêt à afficher) sur une source invalide.
+ * du site complet, sans rien écrire. Elle lève une erreur (message prêt à afficher) sur une source invalide, et sur
+ * une source HTML d'état d'écran, d'en-tête ou de section d'index : ces sources s'écrivent en MDX depuis la 4.0.0
+ * (to-mdx.mjs convertit un projet). { legacyHtml: true } les lit encore : pour to-mdx.mjs, qui compare le site
+ * avant et après conversion, et pour la référence de --changes, qui peut précéder la conversion.
  * Le format des sources est décrit dans l'en-tête de build.mjs. readSite lit aussi les noms d'avant ui-specs 3.0.0
  * (site.json → lots, <lot>/lot.json) et les liste dans warnings.legacyFormat.
  *
@@ -14,7 +17,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, daisyuiVersion } from './daisyui.mjs';
-import { loadFrames, parseMdx, partsOf, renderMdx } from './mdx.mjs';
+import { loadFrames, mdxKind, parseMdx, partsOf, renderMdx } from './mdx.mjs';
 
 export const STATUSES = {
   todo: { label: 'À développer', color: 'doc-muted' },
@@ -183,6 +186,8 @@ export function compileSite(root, options = {}) {
   // ---------- Lecture des fonctionnalités ----------
   // Ancienne annexe d'identité (NNN-identite.html) : remplacée par identite.html, ignorée et signalée
   const obsoleteIdentity = new Set();
+  // Sources HTML d'un genre qui s'écrit en MDX (état, en-tête, règles, points ouverts, journal) : refusées
+  const htmlSources = [];
   const features = site.features.map((name) => {
     const dir = join(root, 'sources', name);
     const feature = { name, ...JSON.parse(read(join(dir, featureFile(dir)), '{}')) };
@@ -194,7 +199,8 @@ export function compileSite(root, options = {}) {
         return false;
       })
       .sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
-    // En-tête : 000-header.html ou 000-header.mdx (mdx.mjs)
+    if (!options.legacyHtml) htmlSources.push(...files.filter((f) => f.endsWith('.html') && mdxKind(f.replace(/\.html$/, '.mdx'))).map((f) => `${name}/${f}`));
+    // En-tête : 000-header.mdx (mdx.mjs) ; 000-header.html avec legacyHtml
     const headerFile = files.find((f) => /^0+-/.test(f));
     feature.header = '';
     if (headerFile?.endsWith('.mdx')) {
@@ -218,7 +224,8 @@ export function compileSite(root, options = {}) {
         const html = withSource(section, `${name}/${f}`);
         return { file: f, id: doc.data.id, screen: doc.data.id.match(/^e\d+/)[0], html, mdx: partsOf(doc, frames) };
       }
-      // La source de chaque section est inscrite dans la page (data-source) : un retour de relecture la cite.
+      // Section libre en HTML (écarts…), ou source d'avant la 4.0.0 avec legacyHtml. La source de chaque section est
+      // inscrite dans la page (data-source) : un retour de relecture la cite.
       const html = withSource(read(join(dir, f)).trim(), `${name}/${f}`);
       const id = html.match(/^<section\b[^>]*\bid="([^"]+)"/)?.[1] ?? f.replace(/^\d+-|\.html$/g, '');
       const screen = id.match(/^e(\d+)/i)?.[0].toLowerCase() ?? null;
@@ -247,6 +254,13 @@ export function compileSite(root, options = {}) {
     feature.indexPath = `${name}/index.html`;
     return feature;
   });
+  if (htmlSources.length) {
+    const list = htmlSources.length > 6 ? [...htmlSources.slice(0, 5), `${htmlSources.length - 5} more`] : htmlSources;
+    throw new Error(
+      `HTML sources no longer read since ui-specs 4.0.0 (screen states, header, rules, open points and journal are written in MDX): ${list.join(', ')}.\n` +
+        `Convert the project, pages unchanged: node <skill>/scripts/to-mdx.mjs ${root}`,
+    );
+  }
 
   // ---------- Réécriture des liens ----------
   const anchorPage = new Map(); // id → page (chemin depuis la racine du site)

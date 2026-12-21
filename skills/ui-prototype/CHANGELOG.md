@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 2.0.0 · 21/12/2026
+
+- **Specs en MDX uniquement** (rupture, suit `ui-specs` 4.0.0) : `scaffold.mjs` ne lit plus d'état d'écran écrit en HTML ; il les liste et demande de convertir les specs avec `to-mdx.mjs` du skill `ui-specs`, qui ne change aucune page. `drift.mjs` suit les sources `NNN-eN*.mdx` et le dossier de leurs maquettes : les empreintes d'un projet déjà en MDX ne changent pas.
+- `mdx.mjs` (copie de `shared/`) : en-tête mis à jour.
+
 ## 1.3.0 · 21/12/2026
 
 - `mdx.mjs` (copie de `shared/`) : un état MDX peut avoir plusieurs cadres de la même taille (`<Frame src="e4c/jira-desktop.html" label="Jira" />`). `scaffold.mjs` en tire un état par cadre, comme d'une source HTML (`e4c`, `e4c-jira`), et `drift.mjs` suit déjà le dossier des maquettes.
