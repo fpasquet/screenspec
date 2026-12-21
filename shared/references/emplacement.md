@@ -73,7 +73,7 @@ specs/requirements/changes.*
 
 - Le client et l'équipe lisent les livrables dans un **artifact** ou sur le **site statique** (`publication.md`) ; le dépôt fait foi. Un artifact perdu se republie (`prepare-publish.mjs … --all`), un site se redéploie.
 - **Version figée** : à chaque validation, poser un tag (`git tag v1.0`, `specs/v1.0` dans l'application, `orbe/v1.0` dans un dépôt partagé) et, pour un livrable contractuel, joindre la version autonome (`bundle.mjs`) et, s'il y en a un, `requirements.md` du cahier des charges. Le bouton de partage d'un artifact partage aussi une version précise.
-- **Artifact hors de l'organisation claude.ai** (plans Team et Enterprise) : un lien public n'existe que si un Owner l'autorise ; ouvrir le lien dans une fenêtre privée avant de l'envoyer. Les relecteurs extérieurs ne voient pas les commentaires d'un artifact : leurs retours passent par le bouton « Retours » des pages.
+- **Artifact hors de l'organisation claude.ai** (plans Team et Enterprise) : un lien public n'existe que si un Owner l'autorise ; ouvrir le lien dans une fenêtre privée avant de l'envoyer. Les relecteurs extérieurs ne voient pas les commentaires d'un artifact : leurs retours arrivent par écrit (mail, compte rendu), à coller dans la conversation.
 
 ## 5. Chat claude.ai
 

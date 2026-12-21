@@ -45,7 +45,7 @@ L'archive du dossier du projet (`<projet>/`, comme dans le dépôt : `emplacemen
 
 - Présenter le fichier à la personne : elle l'ouvre dans l'aperçu de claude.ai, le télécharge, l'ouvre dans un navigateur ou le joint à un message. Chaque page garde ses liens, ses ancres (`#e3b`) et, pour le prototype, ses données d'une page à l'autre.
 - Une nouvelle version remplace le fichier entier : il n'y a ni `.published.json` à confirmer, ni URL à noter. Garder dans la mémoire du projet les URL des artifacts déjà publiés depuis Claude Code : elles resserviront si le projet y revient.
-- Les retours de relecture (specs) et les observations (prototype) restent dans le navigateur de chaque lecteur, comme dans un artifact : la personne copie l'export et le colle dans le chat.
+- Les observations du prototype restent dans le navigateur de chaque lecteur : la personne copie l'export et le colle dans le chat. Les retours sur les specs s'écrivent dans le chat, en citant l'écran.
 - Au premier appel, `bundle.mjs` télécharge les scripts depuis le CDN, en repassant par curl si besoin, sinon depuis le registre npm (autorisé par défaut), puis les garde en cache pour la conversation.
 
 ## 4. Vérifier sans navigateur

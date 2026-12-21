@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.0.6 · 21/12/2026
+
+- **Retours de relecture**, recopié de `shared/` : le bouton « Retours » des specs est retiré (`ui-specs` 2.0.0). Les retours passent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation : `publication.md`, `emplacement.md` et `claude-ai.md` le disent.
+
 ## 1.0.5 · 21/12/2026
 
 - **`publication.md`** : ne renvoie plus à la recette Google Cloud de la documentation, retirée. L'exemple Cloudflare Pages reste le seul décrit.

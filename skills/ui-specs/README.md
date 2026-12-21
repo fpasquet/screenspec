@@ -8,7 +8,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécific
 2. **Part d'une identité** : celle choisie avec le skill [`ui-directions`](../ui-directions/README.md) (trois propositions, ou reprise d'un site existant), une charte fournie, ou un produit existant reproduit en écran « E0 · Existant ».
 3. **Inventorie** les écrans et les parcours, par lots ou par fonctionnalités, et les fait valider avant de dessiner.
 4. **Rédige les specs** en sources par écran (`<projet>/ui/sources/`), construites par `build.mjs` en un site multi-pages (une page par écran). Chaque écran a une maquette desktop (1280 × 820) et mobile (390 × 844), une note, le flux (Depuis / Ensuite) et des annotations numérotées. S'y ajoutent les règles fonctionnelles, les parcours, les points ouverts et le journal des itérations.
-5. **Itère** sur les retours, sans toucher aux écrans déjà validés. Les relecteurs annotent directement les pages publiées : bouton « Retours », clic sur un point d'une maquette ou d'un texte, puis export Markdown à coller dans la conversation, qui cite l'écran, l'état et le fichier source.
+5. **Itère** sur les retours, sans toucher aux écrans déjà validés. Les retours arrivent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation ; l'agent ne relit que les sources qu'ils désignent.
 6. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome.
 7. **Se relit par ses changements** : la vue des changements d'une branche ne montre que les états d'écran ajoutés, modifiés ou retirés, chacun avec sa version d'avant, et un résumé pour la PR.
 8. **Suit l'implémentation** : chaque écran porte son statut (À développer, En cours, À faire évoluer, Livré, Écart) ; un écart se tranche, puis se reporte dans les specs. Une vue ne montre que ce qui reste à développer et les écarts.
@@ -37,7 +37,7 @@ ui-specs/
 │   ├── tailwind.md              cadres, annotations, catalogue de composants, images, daisyUI
 │   ├── site-existant.md         écran E0, options d'intégration, badges
 │   ├── developpements.md        statuts, écarts, PR de specs et PR de code, passage aux développements
-│   ├── retours.md               traiter l'export du bouton « Retours »
+│   ├── retours.md               traiter les retours de relecture
 │   ├── regroupement.md          passer des lots aux fonctionnalités
 │   ├── delegation.md            répartir le travail entre modèles, fiche d'écran
 │   ├── tokens.md                chargement et vocabulaire des tokens (partagé)
@@ -79,7 +79,7 @@ Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine 
 - « Voici notre charte (bleu #003b71, police Marianne) : maquette le parcours de dépôt de dossier, desktop et mobile. »
 - « Ajoute une page "Mes alertes" à notre espace client, dans le style du site. »
 - « Sur E3, remplace la modale par un panneau latéral et ajoute un filtre par auteur. »
-- « Voici l'export des retours de l'équipe, traite-les. »
+- « Traite les commentaires laissés sur la PR de specs. »
 - « E5 est livré, E6 est en cours ; sur E3 le code n'affiche pas Codex, note l'écart. »
 - « Ouvre la PR de specs pour le nouvel écran d'export, puis la PR de code par-dessus. »
 - « Montre-moi seulement ce qui a changé dans les specs sur cette branche. »

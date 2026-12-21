@@ -9,7 +9,7 @@ Consignes communes aux skills de screenspec. Les livrables construits (propositi
 | Qui publie | l'agent, avec l'outil Artifact (`prepare-publish.mjs`) | la CI, à chaque fusion et pour chaque PR |
 | Qui lit | les comptes claude.ai de l'organisation, ou un lien public | ceux que l'hébergement autorise : IAP, SSO, réseau interne, ou tout le monde (site public) |
 | Revue d'une PR | non : une seule version en ligne | preview par PR, vue des changements, résumé en commentaire |
-| Retours | bouton « Retours » (copier l'export), commentaires de l'artifact | bouton « Retours » (copier ou télécharger l'export) |
+| Retours | commentaires de l'artifact | commentaires de la PR, sur les lignes des sources |
 | Sans Claude | non | oui : n'importe quel agent, ou aucun |
 
 Les deux peuvent se cumuler : un artifact pour le client, le site pour l'équipe. Le choix se note dans la mémoire du projet (`CONTEXTE.md` → « Publication »), et les adresses dans les fichiers de configuration :

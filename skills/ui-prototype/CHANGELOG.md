@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.1.5 · 21/12/2026
+
+- **Retours de relecture**, recopié de `shared/` : le bouton « Retours » des specs est retiré (`ui-specs` 2.0.0). Les retours passent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation : `publication.md`, `emplacement.md` et `claude-ai.md` le disent.
+- Les observations du prototype ne changent pas.
+
 ## 1.1.4 · 21/12/2026
 
 - **README** : la section « Reprendre un prototype de `prototype-ui` » est retirée. Le format des projets ne change pas.
