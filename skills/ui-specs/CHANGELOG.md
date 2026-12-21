@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 3.2.0 · 21/12/2026
+
+- **Les nouvelles sources s'écrivent en MDX** : fin de l'essai. `split.mjs` découpe le gabarit de la première fonctionnalité en sources MDX (en-tête, règles, états avec leurs maquettes dans `<id>/desktop.html` et `<id>/mobile.html`, points ouverts, journal) ; le site construit est celui de l'ancien découpage HTML. Le squelette d'une fonctionnalité suivante est en MDX lui aussi. Une section sans format MDX (section libre, pied de page) reste en HTML.
+- `regroup.mjs` écrit en MDX l'en-tête et les sections d'index de chaque groupe quand ils rentrent dans le format, même venus d'une source HTML ; sinon ils restent en HTML, signalé seulement quand l'origine était en MDX.
+- `SKILL.md`, `redaction-specs.md` (anatomie d'un écran, itérations) et `README.md` décrivent les sources MDX ; un état à plusieurs maquettes par taille (variantes) s'écrit encore en HTML. L'en-tête de `build.mjs` présente le MDX comme le format des sources.
+- Gabarit : la section des règles reçoit l'ancre `#regles`, comme son rendu MDX.
+- Hors du skill : schéma JSON du frontmatter (`schemas/mdx.schema.json`) et page « Sources MDX » de la documentation.
+
 ## 3.1.0 · 21/12/2026
 
 - **`to-mdx.mjs`** passe les sources HTML d'un projet en MDX : chaque état d'écran devient `NNN-<id>.mdx`, avec ses maquettes dans `<id>/desktop.html` et `<id>/mobile.html`, et l'en-tête et les sections d'index (règles, points ouverts, journal) leur `.mdx`. Il n'écrit rien si le site reconstruit diffère. Les attributs `data-source`, les commentaires hors des maquettes et les blancs entre balises ne comptent pas. Une section libre, un état à plusieurs maquettes ou un balisage hors du gabarit restent en HTML, et le script le dit. Vérifié sur l'exemple Orbe remis en HTML, qui revient au MDX actuel, et sur le gabarit découpé par `split.mjs`.

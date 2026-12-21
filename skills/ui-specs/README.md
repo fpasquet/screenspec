@@ -7,7 +7,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécific
 1. **Cadre** le projet : où vivent les specs (dans l'application ou dans un dépôt de specs), comment elles se lisent (artifact claude.ai, site statique), d'où vient l'identité.
 2. **Part d'une identité** : celle choisie avec le skill [`ui-directions`](../ui-directions/README.md) (trois propositions, ou reprise d'un site existant), une charte fournie, ou un produit existant reproduit en écran « E0 · Existant ».
 3. **Inventorie** les écrans et les parcours, par fonctionnalités, et les fait valider avant de dessiner.
-4. **Rédige les specs** en sources par écran (`<projet>/ui/sources/`), construites par `build.mjs` en un site multi-pages (une page par écran). Chaque écran a une maquette desktop (1280 × 820) et mobile (390 × 844), une note, le flux (Depuis / Ensuite) et des annotations numérotées. S'y ajoutent les règles fonctionnelles, les parcours, les points ouverts et le journal des itérations.
+4. **Rédige les specs** en sources par écran (`<projet>/ui/sources/`) : le texte en MDX, chaque maquette dans son fichier HTML, pour une relecture et des diffs qui ne mélangent pas les deux. `build.mjs` en construit un site multi-pages (une page par écran). Chaque écran a une maquette desktop (1280 × 820) et mobile (390 × 844), une note, le flux (Depuis / Ensuite) et des annotations numérotées. S'y ajoutent les règles fonctionnelles, les parcours, les points ouverts et le journal des itérations.
 5. **Itère** sur les retours, sans toucher aux écrans déjà validés. Les retours arrivent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation ; l'agent ne relit que les sources qu'ils désignent.
 6. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome.
 7. **Se relit par ses changements** : la vue des changements d'une branche ne montre que les états d'écran ajoutés, modifiés ou retirés, chacun avec sa version d'avant, et un résumé pour la PR.
@@ -52,6 +52,7 @@ ui-specs/
 └── scripts/
     ├── build.mjs                construit le site depuis ses sources ; vues --changes et --status
     ├── site.mjs, views.mjs      modules du build : compilation du site et de la page d'identité, vues de revue
+    ├── mdx.mjs                  lecture et rendu des sources MDX (partagé)
     ├── typography.mjs           typographie française
     ├── daisyui.mjs              daisyUI dans les pages (partagé)
     ├── split.mjs                crée une fonctionnalité
