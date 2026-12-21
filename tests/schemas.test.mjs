@@ -110,3 +110,13 @@ test('scaffold.mjs écrit un prototype.json valide', (t) => {
   valid('prototype', prototype);
   assert.ok(prototype.pages.length && prototype.pages.every((p) => p.feature && !('lot' in p)), 'pages[].feature, plus de lot');
 });
+
+test('design-system.json : index de la référence design', () => {
+  const index = { format: 1, name: 'Orbe', readme: 'README.md', tokens: { file: 'tokens.json', format: 'dtcg-2025.10', count: 34 }, sources: ['tokens.css'], components: [{ id: 'shell-desktop', name: 'Coquille desktop', file: 'components/shell-desktop.md', source: 'sources/shared/shells.html' }], skipped: [] };
+  valid('design-system', index);
+  invalid('design-system', { ...index, format: 2 });
+  invalid('design-system', { ...index, sources: [] });
+  invalid('design-system', { ...index, tokens: { ...index.tokens, format: 'style-dictionary' } });
+  invalid('design-system', { ...index, components: [{ ...index.components[0], id: 'Shell Desktop' }] });
+  invalid('design-system', { ...index, skipped: [{ name: '--x' }] });
+});

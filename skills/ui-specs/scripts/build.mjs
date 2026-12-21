@@ -62,7 +62,8 @@
  * thème s'en écarte déclare ses écarts dans daisyui.theme ({ "--color-success": "var(--color-success-soft)" }).
  *
  * Sortie : ui/site/index.html, site/identite.html, site/<feature>/index.html, site/<feature>/eN.html,
- * site/propositions.html. Une ancienne annexe d'identité (NNN-identite.html) est ignorée et signalée : identite.html la remplace.
+ * site/propositions.html, et site/design-system/ : la référence design (README.md, tokens.json au format DTCG,
+ * components/<id>.md, design-system.json), que tout agent lit sans connaître ces specs (design-reference.mjs). Une ancienne annexe d'identité (NNN-identite.html) est ignorée et signalée : identite.html la remplace.
  * Le build est déterministe (aucune date) : le site construit ne change que si ses sources changent.
  * Les liens « #e13b », « sessions.html#e13b », « propositions.html#retenu » ou « #identite » sont réécrits vers la bonne page.
  * L'habillage, le script et la version viennent du template du skill ; la typographie française est appliquée.
@@ -200,6 +201,21 @@ for (const file of listPages(outDir)) {
     removed.push(path);
   }
 }
+// Référence design (design-reference.mjs) : fichiers changés listés comme les pages, fichiers sans source supprimés
+const referenceFiles = new Map([...ctx.reference.files].map(([path, content]) => [`design-system/${path}`, content]));
+for (const [path, content] of referenceFiles) {
+  const target = join(outDir, path);
+  mkdirSync(dirname(target), { recursive: true });
+  if (read(target) !== content) changed.push(path);
+  writeFileSync(target, content);
+}
+for (const file of listFiles(join(outDir, 'design-system'))) {
+  const path = relative(outDir, file).split('\\').join('/');
+  if (!referenceFiles.has(path)) {
+    unlinkSync(file);
+    removed.push(path);
+  }
+}
 for (const [path, content] of viewOutputs) {
   const target = join(outDir, path);
   mkdirSync(dirname(target), { recursive: true });
@@ -214,9 +230,11 @@ if (previousVersion && previousVersion !== version) console.log(`NOTE: template 
 const sizes = [...pages.values()].map((h) => h.length);
 console.log(`Built ${relative(process.cwd(), outDir) || outDir}: ${pages.size + (hasPropositions ? 1 : 0)} pages (largest ${Math.round(Math.max(...sizes) / 1024)} KB), template ${version}.`);
 console.log(changed.length ? `Changed pages (${changed.length}): ${changed.join(', ')}` : 'No page changed.');
+console.log(`Design reference: ${relative(process.cwd(), join(outDir, 'design-system')) || 'design-system'}/README.md (${ctx.reference.tokens} tokens, ${ctx.reference.components.length} components).`);
+if (ctx.reference.skipped.length) console.log(`NOTE: tokens left out of design-system/tokens.json (no DTCG value): ${ctx.reference.skipped.map((t) => `${t.name} (${t.reason})`).join(', ')}.`);
 for (const report of viewReports) console.log(report);
 if (duplicates.size) console.log(`WARNING: screen ids used in several features (links will be wrong): ${[...duplicates].join(', ')}`);
-if (removed.length) console.log(`Removed pages without source: ${removed.join(', ')}`);
+if (removed.length) console.log(`Removed pages and files without source: ${removed.join(', ')}`);
 if (usedAssets.size) console.log(`Images: ${usedAssets.size} cited, copied from ${relative(process.cwd(), assetsDir) || assetsDir}.`);
 if (removedAssets.length) console.log(`Removed images no page cites: ${removedAssets.join(', ')}`);
 if (missingAssets.length) console.log(`WARNING: images not found in ${relative(process.cwd(), assetsDir) || assetsDir} (${missingAssets.length}): ${missingAssets.join(', ')}`);

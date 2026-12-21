@@ -50,7 +50,7 @@ Celle de `templates/specs.html`, dans cet ordre :
 6. **Points ouverts** : un tableau à quatre colonnes, dans cet ordre : question, réponse recommandée (appliquée dans les maquettes en attendant la décision, « — » s'il n'y en a pas), qui tranche, écrans concernés. Pas de colonne de numéro : l'extraction du cahier des charges lit les colonnes par leur en-tête.
 7. **Journal des itérations**.
 
-L'identité visuelle n'est pas une section d'une fonctionnalité : `build.mjs` génère `site/identite.html` depuis `tokens.css`, une page pour tout le site. Chaque token y est rangé sous le commentaire de groupe qui le précède (`/* Surfaces */`), avec son commentaire d'usage en fin de ligne, puis viennent les composants de base (boutons, champ, pastilles). Un commentaire d'usage court sur chaque token rend la page utile.
+L'identité visuelle n'est pas une section d'une fonctionnalité : `build.mjs` génère `site/identite.html` depuis `tokens.css`, une page pour tout le site. Chaque token y est rangé sous le commentaire de groupe qui le précède (`/* Surfaces */`), avec son commentaire d'usage en fin de ligne, puis viennent les composants de base (boutons, champ, pastilles). Un commentaire d'usage court sur chaque token rend la page utile. La même identité donne la référence design `site/design-system/`, où chaque composant partagé (`<template id="tpl-…">` de `sources/shared/`) a sa fiche : le commentaire qui le précède la nomme et la décrit (`<!-- Coquille mobile : barre du haut + barre d'onglets en bas -->`).
 
 ## 3. Anatomie d'un écran
 

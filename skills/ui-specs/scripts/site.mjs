@@ -12,12 +12,15 @@
  *
  * La page identite.html est générée depuis tokens.css : chaque token du bloc @theme, rangé sous le commentaire de
  * groupe qui le précède (« Surfaces »), avec son commentaire d'usage. Les liens « #identite » des sources y mènent.
+ * La même identité, avec les composants partagés (sources/shared/*.html), donne la référence design
+ * (design-reference.mjs) : des fichiers que tout agent lit, écrits par build.mjs dans site/design-system/.
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, daisyuiVersion } from './daisyui.mjs';
 import { loadFrames, mdxKind, parseMdx, partsOf, renderMdx } from './mdx.mjs';
+import { designReference, parseTokens, recipes } from './design-reference.mjs';
 
 export const STATUSES = {
   todo: { label: 'À développer', color: 'doc-muted' },
@@ -55,27 +58,7 @@ export function progress(pages) {
 }
 const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/**
- * Tokens du bloc @theme, par groupe : un commentaire seul ouvre un groupe (« Polices : charger… » donne le titre
- * « Polices » et la note « charger… »), un commentaire en fin de déclaration décrit l'usage du token.
- */
-export function parseTokens(theme) {
-  const body = theme.slice(theme.indexOf('{') + 1, theme.lastIndexOf('}'));
-  const groups = [];
-  let group = null;
-  for (const m of body.matchAll(/\/\*([\s\S]*?)\*\/|(--[\w-]+)\s*:\s*([^;]+);[ \t]*(?:\/\*([\s\S]*?)\*\/)?/g)) {
-    if (m[1] !== undefined) {
-      const text = m[1].replace(/\s+/g, ' ').trim();
-      const [title, ...rest] = text.split(/\s:\s/);
-      const note = rest.join(' : ');
-      groups.push((group = { title, note: note && note[0].toUpperCase() + note.slice(1), tokens: [] }));
-      continue;
-    }
-    if (!group) groups.push((group = { title: '', note: '', tokens: [] }));
-    group.tokens.push({ name: m[2], value: m[3].trim(), note: (m[4] ?? '').replace(/\s+/g, ' ').trim() });
-  }
-  return groups.filter((g) => g.tokens.length);
-}
+export { parseTokens };
 
 // Aperçu d'un token selon son espace de noms Tailwind ; null : valeur seule
 const PANGRAM = 'Portez ce vieux whisky au juge blond qui fume · 0123456789 · 128,40\u00a0€';
@@ -90,26 +73,33 @@ function tokenPreview(name) {
   return { wide: false, html: `<div class="flex h-14 items-center overflow-hidden"><div class="h-${key} w-full rounded-md border border-dashed border-doc-accent bg-doc-accent/10"></div></div>` };
 }
 
-// Composants de base, tracés avec les noms sémantiques du gabarit de tokens.css (seulement si primary existe)
+// Composants de base de la référence design (recipes), tracés avec les tokens : les mêmes que ses fichiers
 function baseComponents(names) {
-  if (!names.has('--color-primary')) return '';
-  const pills = [...names].filter((n) => /^--color-[\w-]+-soft$/.test(n) && names.has(n.replace(/-soft$/, '')) && !/primary/.test(n)).map((n) => n.slice(8, -5));
+  const list = recipes(names);
+  if (!list.length) return '';
   return `<section id="composants" class="mt-10">
   <h2 class="text-xl font-semibold">Composants de base</h2>
-  <p class="mt-1 max-w-[80ch] text-[15px] text-doc-muted">Boutons, champ et pastilles d'état composés avec les tokens ci-dessus, tels que les maquettes les emploient.</p>
+  <p class="mt-1 max-w-[80ch] text-[15px] text-doc-muted">Composés avec les tokens ci-dessus, tels que les maquettes les emploient.</p>
   <div class="mt-3 flex flex-wrap items-center gap-3 rounded-card border border-doc-line bg-canvas p-4 font-sans text-sm text-ink">
-    <button type="button" class="inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary">Principal</button>
-    <button type="button" class="inline-flex h-control items-center gap-2 rounded-control border border-line-strong bg-surface px-4 font-medium">Secondaire</button>
-    <button type="button" class="inline-flex h-control items-center gap-2 rounded-control px-3 font-medium text-muted">Discret</button>${names.has('--color-danger') ? `
-    <button type="button" class="inline-flex h-control items-center gap-2 rounded-control bg-danger px-4 font-medium text-on-danger">Supprimer</button>` : ''}
-    <div class="flex h-control w-56 items-center rounded-control border border-line-strong bg-surface px-3 text-muted">Champ de saisie</div>${pills.length ? `
-    <div class="flex flex-wrap gap-2">${pills.map((k) => `<span class="inline-flex items-center rounded-full bg-${k}-soft px-2 py-0.5 text-xs font-medium text-${k}">${k}</span>`).join('')}</div>` : ''}
+    ${list.map((c) => `<div class="flex flex-wrap items-center gap-${c.id === 'badge' ? 2 : 3}">${c.variants.map((v) => v.html).join('')}</div>`).join('\n    ')}
   </div>
 </section>`;
 }
 
+// Fichiers de la référence design, liés depuis identite.html (site/design-system/)
+function referenceSection(reference) {
+  const link = (path, label) => `<a href="design-system/${path}" class="font-mono text-[0.9em] text-doc-accent hover:underline">${label ?? path}</a>`;
+  return `<section id="reference" class="mt-10">
+  <h2 class="text-xl font-semibold">Référence design</h2>
+  <p class="mt-1 max-w-[80ch] text-[15px] text-doc-muted">La même identité en fichiers ouverts, pour concevoir ou coder un écran avec n'importe quel outil ou agent : ${link('README.md')} d'abord (règles d'usage, tokens, composants), ${link('tokens.json')} au format DTCG (W3C Design Tokens Community Group), un fichier Markdown par composant, ${link('design-system.json')} pour les outils.</p>
+  <ul class="mt-3 flex flex-wrap gap-2">
+    ${reference.components.map((c) => `<li><a href="design-system/components/${c.id}.md" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">${esc(c.name)}</a></li>`).join('\n    ')}
+  </ul>
+</section>`;
+}
+
 /** Corps de la page identite.html : un bloc par groupe de tokens, puis les composants de base. */
-export function identityBody(theme, { title, hasPropositions }) {
+export function identityBody(theme, { title, hasPropositions, reference }) {
   const groups = parseTokens(theme);
   const names = new Set(groups.flatMap((g) => g.tokens.map((t) => t.name)));
   const card = (t) => {
@@ -127,7 +117,7 @@ ${groups.map((g, i) => `<section id="tokens-${i + 1}" class="mt-10">
     ${g.tokens.map(card).join('\n    ')}
   </ul>
 </section>`).join('\n')}
-${baseComponents(names)}`;
+${baseComponents(names)}${reference ? `\n${referenceSection(reference)}` : ''}`;
 }
 
 // Ajoute data-source="<fonctionnalité>/<fichier>" à la première balise <section> ou <header> d'une source
@@ -163,7 +153,10 @@ export function compileSite(root, options = {}) {
   // Écarts du thème daisyUI : vérifiés une fois, avant de construire (un écart ne doit pas redéfinir un token)
   if (daisyui) daisyuiTheme(theme, daisyuiOverrides);
   const sharedDir = join(root, 'sources', 'shared');
-  const sharedTemplates = existsSync(sharedDir) ? readdirSync(sharedDir).filter((f) => f.endsWith('.html')).sort().flatMap((f) => extractTemplates(read(join(sharedDir, f)))) : [];
+  const sharedFiles = existsSync(sharedDir) ? readdirSync(sharedDir).filter((f) => f.endsWith('.html')).sort().map((f) => ({ source: `sources/shared/${f}`, html: read(join(sharedDir, f)) })) : [];
+  const sharedTemplates = sharedFiles.flatMap((f) => extractTemplates(f.html));
+  // Référence design : identité et composants en fichiers ouverts (build.mjs l'écrit dans site/design-system/)
+  const reference = designReference({ theme, title: site.title, components: sharedFiles, sources: ['tokens.css', ...sharedFiles.map((f) => f.source)] });
 
   // ---------- Statut d'implémentation ----------
   const tracking = site.implementation === true;
@@ -438,10 +431,10 @@ ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold tex
   <a href="index.html" class="text-sm text-doc-muted hover:text-doc-accent">${site.title}</a><span class="text-doc-muted">/</span>
   ${chip('identite.html', 'Identité visuelle', true)}
 </nav>`;
-  pages.set('identite.html', renderPage({ title: `Identité visuelle · ${site.title}`, fonts: features[0]?.fonts, body: `${identityNav}\n\n${identityBody(theme, { title: site.title, hasPropositions })}` }));
+  pages.set('identite.html', renderPage({ title: `Identité visuelle · ${site.title}`, fonts: features[0]?.fonts, body: `${identityNav}\n\n${identityBody(theme, { title: site.title, hasPropositions, reference })}` }));
 
   return {
-    root, site, tracking, theme, features, pages, hasPropositions, assetsDir, usedAssets, sharedTemplates,
+    root, site, tracking, theme, features, pages, reference, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
     warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat },
   };

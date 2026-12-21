@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.2.0"
+  version: "4.3.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -83,6 +83,8 @@ Les skills de screenspec rangent les livrables d'un projet dans un seul dossier,
                                 index.html (accueil), <feature>/index.html (en-tête, règles, écrans, points ouverts,
                                 journal), <feature>/eN.html (une page par écran, tous ses états), identite.html (tokens
                                 et composants de base, générée depuis tokens.css), propositions.html,
+                                design-system/ (référence design : README.md, tokens.json au format DTCG, une fiche
+                                par composant, que tout agent lit sans connaître ces specs),
                                 assets/ (les images citées par les pages) ; vues de revue, avec --changes et --status :
                                 _changes/ (changements depuis la branche de base) et _status/ (à développer, écarts)
 ```
@@ -102,7 +104,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `templates/specs.html` | Squelette d'un document de specs : habillage, script, deux écrans d'exemple |
 | `templates/tokens.css`, `templates/contexte.md` | Fichier d'identité, mémoire du projet |
 | `scripts/build.mjs` | Construit le site depuis les sources : pages, liens entre pages, page d'identité (`identite.html`, depuis `tokens.css`), tokens, coquilles, habillage, typographie, daisyUI s'il est déclaré ; liste les pages modifiées. Vues de revue : `--changes [<ref>]` (changements depuis la branche de base, avec leur version d'avant) et `--status [<statuts>]` (à développer, écarts) |
-| `scripts/site.mjs`, `scripts/views.mjs`, `scripts/frame-diff.mjs`, `scripts/typography.mjs`, `scripts/daisyui.mjs` | Modules de `build.mjs` : compilation du site, vues de revue, zones changées d'une maquette, typographie française, daisyUI |
+| `scripts/site.mjs`, `scripts/views.mjs`, `scripts/frame-diff.mjs`, `scripts/design-reference.mjs`, `scripts/typography.mjs`, `scripts/daisyui.mjs` | Modules de `build.mjs` : compilation du site, vues de revue, zones changées d'une maquette, référence design, typographie française, daisyUI |
 | `scripts/split.mjs` | Crée une fonctionnalité (`--new <feature> --root <projet>/ui`) : la première découpe le template, les suivantes partent d'un squelette vide |
 | `scripts/capture.mjs` | Contrôles d'un fichier ou de tout le site ; images : `--sheet`, `--frames`, `--thumbnails`, `--sections`, `--themes`, `--ids` |
 | `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens |
@@ -170,7 +172,7 @@ Les coquilles se modifient une seule fois dans `shells.html`, pour toutes les fo
 node <skill>/scripts/build.mjs <projet>/ui
 ```
 
-`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère aussi `identite.html` depuis `tokens.css` : les liens `#identite` des sources y mènent, et une ancienne annexe d'identité est ignorée et signalée. Un projet d'avant la 3.0.0 (`site.json` → `lots`, `lot.json`) se construit toujours une fois converti en MDX, avec une note qui dit quoi renommer. Les pages construites n'ont jamais besoin de mise à niveau. Il signale les liens non résolus et liste les pages modifiées.
+`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère aussi `identite.html` depuis `tokens.css` : les liens `#identite` des sources y mènent, et une ancienne annexe d'identité est ignorée et signalée. La même identité, avec les composants partagés de `sources/shared/`, donne la **référence design** `site/design-system/` : `README.md` (règles d'usage, tokens, composants), `tokens.json` au format DTCG 2025.10, une fiche Markdown par composant et l'index `design-system.json`. Un agent ou un outil qui code un écran hors de ces specs part de ce `README.md` ; un token que DTCG ne sait pas dire (`calc()`, unité `em`…) en est écarté et listé. Un projet d'avant la 3.0.0 (`site.json` → `lots`, `lot.json`) se construit toujours une fois converti en MDX, avec une note qui dit quoi renommer. Les pages construites n'ont jamais besoin de mise à niveau. Il signale les liens non résolus et liste les pages modifiées.
 
 **Vues de revue**, ajoutées au site complet dans un sous-dossier (jamais publiées dans l'artifact, supprimées par un build sans option) :
 

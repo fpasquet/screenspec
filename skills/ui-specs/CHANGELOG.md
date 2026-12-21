@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 4.3.0 · 21/12/2026
+
+- **Référence design** : `build.mjs` écrit `site/design-system/`, l'identité et les composants en fichiers ouverts, lisibles par toute personne et tout agent sans connaître screenspec ni Claude. `README.md` est le point d'entrée (règles d'usage des classes Tailwind, tokens par groupe, composants), `tokens.json` suit le format DTCG 2025.10 (W3C Design Tokens Community Group), `components/<id>.md` décrit chaque composant (variantes ou emplacements, balisage) et `design-system.json` en est l'index (schéma `design-system.schema.json`). Le site déployé et l'artifact la publient avec les pages.
+- Nouveau module `design-reference.mjs` (copie de `shared/`), qui se lance aussi seul : `node design-reference.mjs <tokens.css> <dossier>`. Un token que DTCG ne sait pas dire (`calc()`, unité `em`, modificateur `--`) est écarté et listé ; les mêmes sources donnent les mêmes fichiers.
+- Composants : ceux de base que les tokens permettent (bouton, champ, pastille d'état), puis les `<template id="tpl-…">` de `sources/shared/`, nommés par le commentaire qui les précède (« Coquille mobile : … »).
+- `identite.html` affiche les composants de base de la référence et la lie. Le champ de saisie est un vrai `<input>`.
+
 ## 4.2.0 · 21/12/2026
 
 - **Le statut d'implémentation reste dans `feature.json`** : il suit le code, pas la conception. Le mettre à jour ne touche aucune source d'écran, si bien que le diff des specs reste celui de la conception et que les empreintes du prototype ne bougent pas. `mdx.mjs` (copie de `shared/`) refuse `status` et `note` dans le frontmatter d'un état et renvoie à `feature.json`.
