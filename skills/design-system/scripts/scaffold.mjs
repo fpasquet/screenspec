@@ -24,11 +24,14 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   DAISYUI_THEME_VARIABLES,
+  cnHelperFile,
   cssImports,
   detectProject,
   isDir,
   isSpecsTokens,
   lintConfigText,
+  mergeNames,
+  missingMergeNames,
   parseArgs,
   parseTokensCopy,
   read,
@@ -36,6 +39,7 @@ import {
   sourceLabel,
   specsTokensFile,
   tokensCopy,
+  walk,
 } from './project.mjs';
 import { DAISYUI_THEME, DAISYUI_TOKENS, daisyuiTokenVariable } from './daisyui-theme.mjs';
 
@@ -329,11 +333,22 @@ if (!withDaisyui && project.daisyui && !project.daisyui.plugin) {
 if (withDaisyui && !project.daisyui) notes.push('daisyUI: install it (dependencies above), then read references/daisyui.md before the first component.');
 
 // ---------- cn ----------
-// tailwind-merge ne connaît pas les noms propres aux tokens (text-compact, h-control) : la fonction du projet les déclare
-if (/^\s*--(text-(?!(xs|sm|base|lg|xl|[2-9]xl)\b)[a-z][\w-]*|spacing-[a-z][\w-]*)\s*:/m.test(read(tokens) || tokensCss)) {
-  notes.push(
-    `cn: declare the token names of the scales to tailwind-merge (extendTailwindMerge) in ${project.componentsJson?.aliases?.utils ?? 'the cn function'}, see references/setup.md ("cn et tailwind-merge"); audit rule merge-config.`,
-  );
+// tailwind-merge ne connaît pas les noms propres aux tokens (text-compact, h-control) : la fonction du projet les
+// déclare. Elle est écrite si elle manque ; une fonction en place est gardée, et les noms qui lui manquent signalés
+const merge = mergeNames(read(tokens) || tokensCss);
+const cnHelper = cnHelperFile(project, walk(project.src, ['.ts', '.tsx', '.js']).filter((file) => !file.endsWith('.d.ts')));
+if (!cnHelper && project.cnPath) {
+  const quoted = (names) => names.map((name) => `'${name}'`).join(', ');
+  write(`${project.cnPath}.ts`, fill(template('lib/utils.ts'), { mergeText: quoted(merge.text), mergeSpacing: quoted(merge.spacing) }));
+} else if (!cnHelper) {
+  notes.push(`cn: write the function of ${project.cnImport} on templates/lib/utils.ts, see references/setup.md ("cn et tailwind-merge").`);
+} else {
+  const missing = missingMergeNames(read(cnHelper), merge);
+  if (missing.length) {
+    notes.push(
+      `${rel(project, cnHelper)}: declare ${missing.join(', ')} to the merge of cn (createCn of cn/config, or extendTailwindMerge), see references/setup.md ("cn et tailwind-merge"); audit rule merge-config.`,
+    );
+  }
 }
 
 // ---------- Storybook ----------
@@ -381,7 +396,7 @@ const ruleValues = {
   ...values,
   entry: fromRepo(entry),
   memory: fromRepo(memory),
-  cn: project.cnImport === 'cn' ? 'paquet officiel `cn` de shadcn' : `\`${project.cnImport}\``,
+  cn: `\`${project.cnImport}\``,
   tokensSource: tokensCopied
     ? ' Le fichier est une copie des tokens des specs (skill `ui-specs`) : une couleur, un rayon ou une police se change dans les specs, puis `tokens.mjs` recopie le fichier ; jamais dans l\'application.'
     : tokensFromSpecs
@@ -432,13 +447,13 @@ const lockfile = ['pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'package-lock.json'
 const manager = { 'pnpm-lock.yaml': 'pnpm add -E', 'yarn.lock': 'yarn add -E', 'bun.lock': 'bun add -E' }[lockfile] ?? 'npm install -E';
 const hasPostcssTailwind = ['postcss.config.mjs', 'postcss.config.js', 'postcss.config.cjs'].some((f) => /@tailwindcss\/postcss/.test(read(join(project.root, f))));
 // Déjà fournis sous une autre forme : playwright par @playwright/test, radix-ui par les paquets @radix-ui/react-*,
-// cn par la fonction de components.json (aliases.utils), le greffon de lint par une configuration partagée, le
-// greffon Vite de Tailwind par une configuration PostCSS (que Vite lit aussi)
+// cn par une fonction du projet écrite sans le paquet (tailwind-merge), le greffon de lint par une configuration
+// partagée, le greffon Vite de Tailwind par une configuration PostCSS (que Vite lit aussi)
 const provided = (name) =>
   project.deps[name] ||
   (name === 'playwright' && project.deps['@playwright/test']) ||
   (name === 'radix-ui' && Object.keys(project.deps).some((dep) => dep.startsWith('@radix-ui/react-'))) ||
-  (name === 'cn' && project.componentsJson?.aliases?.utils) ||
+  (name === 'cn' && cnHelper && !/from\s+['"]cn(?:\/[\w-]+)?['"]/.test(read(cnHelper))) ||
   (name === 'eslint-plugin-better-tailwindcss' && lintReady) ||
   (name === '@tailwindcss/vite' && hasPostcssTailwind);
 const missingDeps = (list) => Object.entries(list).filter(([name]) => !provided(name)).map(([name, version]) => `${name}@${version}`);

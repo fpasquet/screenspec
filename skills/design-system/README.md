@@ -78,6 +78,6 @@ Aucun fichier existant n'est écrasé. Les dépendances à installer sont affich
 | `scripts/retoken.mjs` | Classes de shadcn et couleurs de daisyUI d'une application réécrites avec les tokens du design system |
 | `scripts/tokens.mjs` | Copie des tokens des specs avec leur provenance (et remplace l'ancien import de `specs/ui/tokens.css`), contrôle de cette copie (en retard, modifiée à la main) |
 | `references/` | Mise en place, tokens, composants, Storybook, migration, daisyUI |
-| `templates/` | Gabarits : tokens, thème, classes, Storybook, pages de documentation, ESLint, conventions, mémoire, composant modèle (`button`, et `button-daisyui`) |
+| `templates/` | Gabarits : tokens, thème, classes, fonction `cn`, Storybook, pages de documentation, ESLint, conventions, mémoire, composant modèle (`button`, et `button-daisyui`) |
 
 Les scripts n'ont aucune dépendance : Node 18 ou plus suffit.

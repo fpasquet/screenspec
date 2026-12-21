@@ -173,6 +173,7 @@ export function detectProject(appDir, overrides = {}) {
   const option = (name) => (overrides[name] ? resolve(root, overrides[name]) : null);
 
   const src = option('src') ?? (existsSync(join(root, 'src')) ? join(root, 'src') : root);
+  const cnImport = componentsJson?.aliases?.utils ?? '@/lib/utils';
   const ui = option('ui') ?? fromAlias(componentsJson?.aliases?.ui) ?? join(src, 'shared', 'ui');
   const components = option('components') ?? fromAlias(componentsJson?.aliases?.components) ?? join(src, 'shared', 'components');
   const layouts = option('layouts') ?? join(dirname(ui), 'layouts');
@@ -242,8 +243,10 @@ export function detectProject(appDir, overrides = {}) {
       componentsJson?.style?.startsWith('base-') || (!componentsJson?.style && (deps['@base-ui/react'] || deps['@base-ui-components/react'])) ? 'base' : 'radix',
     // Dépendance de pair seulement (bibliothèque de composants qui accepte `next` sans en dépendre)
     peerOnly: (name) => Boolean(pkg.peerDependencies?.[name] && !pkg.dependencies?.[name] && !pkg.devDependencies?.[name]),
-    // Import de `cn` : le paquet officiel `cn` de shadcn s'il est installé, sinon l'alias utils de components.json
-    cnImport: deps.cn ? 'cn' : (componentsJson?.aliases?.utils ?? '@/lib/utils'),
+    // Import de `cn` : la fonction du projet (alias utils de components.json), jamais le paquet `cn` lui-même, qui ne
+    // connaît pas les tokens des échelles. cnPath : son fichier, sans extension (src/lib/utils)
+    cnImport,
+    cnPath: fromAlias(cnImport),
     // Classes sémantiques : celles de daisyUI quand une feuille déclare son greffon, sinon celles du projet (à la
     // daisyUI). Le paquet seul ne génère aucune classe : il ne change pas le mode
     daisyui,
@@ -508,6 +511,43 @@ export function shadcnTokenizer(project) {
 
 /** Feuille sans ses commentaires, remplacés par des espaces : les numéros de ligne restent justes. */
 export const stripCssComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
+
+// ---------- cn : les noms des tokens des échelles ----------
+
+/**
+ * Noms des tokens des échelles que tailwind-merge ne connaît pas : les tailles de texte hors de Tailwind (`compact`)
+ * et les pas nommés (`control`, `row`). Sans eux, `cn('text-compact', 'text-ink')` supprime la taille.
+ */
+export function mergeNames(tokensCss) {
+  const css = stripCssComments(tokensCss);
+  const names = (family) =>
+    [...css.matchAll(new RegExp(`^\\s*--${family}-([a-z][\\w-]*)\\s*:`, 'gm'))].map((m) => m[1]).filter((n) => !n.includes('--'));
+  return {
+    text: names('text').filter((n) => !/^(xs|sm|base|lg|xl|[2-9]xl)$/.test(n)),
+    spacing: names('spacing').filter((n) => n !== 'px'),
+  };
+}
+
+/** Fichier de la fonction `cn` du projet : celui de l'alias utils, sinon un fichier de `files` qui exporte `cn`. */
+export function cnHelperFile(project, files = []) {
+  const candidates = project.cnPath ? ['', '.ts', '.tsx', '.js', '/index.ts'].map((ext) => `${project.cnPath}${ext}`) : [];
+  return (
+    candidates.find((file) => existsSync(file) && !isDir(file)) ??
+    files.find((file) => /export\s+(?:(?:const|function)\s+cn\b|\{[^}]*\bcn\b[^}]*\})/.test(read(file))) ??
+    null
+  );
+}
+
+/**
+ * Noms des échelles que la fonction `cn` ne déclare pas : tous si elle n'étend pas la configuration (`createCn` du
+ * paquet `cn`, `extendTailwindMerge` de tailwind-merge).
+ */
+export function missingMergeNames(helperText, { text, spacing }) {
+  const configured = /\b(?:createCn|extendTailwindMerge|twMergeConfig)\b/.test(helperText);
+  return [...text.map((n) => ['text', n]), ...spacing.map((n) => ['spacing', n])]
+    .filter(([, n]) => !configured || !new RegExp(`['"]${n}['"]`).test(helperText))
+    .map(([family, n]) => `${family}-${n}`);
+}
 
 /**
  * Famille d'échelle remise à zéro (`--spacing-*: initial`) dans ces feuilles. Les commentaires ne comptent pas : celui

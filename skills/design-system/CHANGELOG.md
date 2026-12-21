@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 1.5.0 · 21/12/2026
+
+- **`cn` vient toujours de la fonction du projet** (`aliases.utils` de `components.json`, `@/lib/utils` par défaut), configurée avec les tokens des échelles. Le paquet `cn` de shadcn reste le moteur : `createCn` de `cn/config` (vérifié avec la 0.4.0) prend le même objet `{ extend }` que `extendTailwindMerge`. Importé directement (`import { cn } from "cn"`), il ne connaît pas les tokens et supprime `text-compact` devant `text-ink` : un projet qui suivait les versions recommandées avait donc toujours l'erreur `merge-config`.
+  - `scaffold.mjs` écrit la fonction si elle manque (`templates/lib/utils.ts`), avec les noms des tokens. Une fonction en place est gardée, et les noms qui lui manquent sont signalés. Le paquet `cn` n'est demandé que pour une fonction qui s'en sert.
+  - `rehome.mjs` réécrit toujours l'import du paquet vers la fonction du projet, même quand le paquet est installé.
+  - `merge-config` accepte `createCn`, et signale un composant qui importe `cn` du paquet, ou une fonction réduite à `export { cn } from "cn"`.
+  - Les composants modèles (`templates/ui/button*`) et les conventions importent la fonction du projet.
+
 ## 1.4.2 · 21/12/2026
 
 - Thème daisyUI relié aux tokens tiré de `scripts/daisyui-theme.mjs`, copie de `shared/` commune avec `ui-specs`, `ui-prototype`, `ui-directions` et `ui-audit` : `scaffold.mjs` en écrit la section daisyUI de `theme.css` et en lit l'inverse pour pré-remplir les tokens depuis un thème en place. Fichiers posés identiques à la 1.4.1, vérifié avec et sans thème daisyUI existant.

@@ -13,7 +13,7 @@ description: >
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.4.2"
+  version: "1.5.0"
 ---
 
 # Design system React : tokens, classes sémantiques, shadcn/ui, Storybook
@@ -126,7 +126,7 @@ Détails, Next.js ou Vite, CI : `references/setup.md`.
   - une ligne par token, en hexadécimal, avec un commentaire d'usage (la page Tokens les affiche) ;
   - des échelles restreintes : les noms de Tailwind (`p-4`, `text-sm`), chaque famille remise à zéro puis seuls les pas retenus redéclarés, jamais une échelle nommée (`p-m`) ;
   - des tailles fixes : pas de token qui change selon l'écran, la variation s'écrit en `md:` ou dans la classe d'un composant ;
-  - `cn` configuré avec les tokens des échelles (`extendTailwindMerge`, `references/setup.md`) ;
+  - `cn` importé de la fonction du projet, configurée avec les tokens des échelles (`createCn`, `references/setup.md`) ;
   - des contrastes AA vérifiés ;
   - le mode sombre dans le bloc `.dark` de `theme.css`, seulement si la personne le veut ;
   - les mises en page d'écran en entrées nommées du thème, jamais en valeurs arbitraires.
@@ -223,7 +223,7 @@ Indiquer à la personne ce qui a été contrôlé et ce qui ne l'a pas été. Un
 | Fichier | Rôle |
 |---|---|
 | `scripts/audit.mjs` | État des lieux : emplacements, erreurs (couleurs en dur, palette, valeurs arbitraires, pas hors de l'échelle, `data-*`, feuilles non importées, sélecteurs en double, `bg-muted`, configuration de `cn`, copie des tokens des specs modifiée, thème et cascade de daisyUI), avertissements, suggestions ; `--json`, `--strict` |
-| `scripts/scaffold.mjs` | Socle sans rien écraser : tokens, thème, classes, Storybook, vitest, ESLint, conventions, mémoire ; dépendances à installer ; `--classes daisyui` |
+| `scripts/scaffold.mjs` | Socle sans rien écraser : tokens, thème, classes, fonction `cn`, Storybook, vitest, ESLint, conventions, mémoire ; dépendances à installer ; `--classes daisyui` |
 | `scripts/rehome.mjs` | Composant de shadcn rangé (un fichier par sous-composant, `index.ts`), classes sémantiques et premier jet du CSS ; avec `--keep-classes`, découpe aussi un fichier d'application qui contient plusieurs composants |
 | `scripts/retoken.mjs` | Classes de shadcn et couleurs de daisyUI réécrites avec les tokens dans le code d'une application (`bg-card`, `bg-base-100` → `bg-surface`), d'après `theme.css` ; peut être relancé |
 | `scripts/tokens.mjs` | Copie des tokens des specs (`specs/` de l'application ou dépôt de specs) avec leur provenance ; `--check` : copie en retard ou modifiée à la main |
