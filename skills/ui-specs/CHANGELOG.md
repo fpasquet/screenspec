@@ -1,5 +1,14 @@
 # Journal des versions
 
+## 2.1.0 · 21/12/2026
+
+- **Page d'identité générée** : `build.mjs` écrit `site/identite.html` depuis `tokens.css`, une page pour tout le site au lieu d'une annexe recopiée dans chaque lot. Chaque token est rangé sous le commentaire de groupe qui le précède (`/* Surfaces */`), avec son aperçu (couleur, police, rayon, ombre, espacement), sa valeur et son commentaire d'usage ; suivent les composants de base (boutons, champ, pastilles). L'accueil et la navigation y mènent.
+- **Liens `#identite`** des sources (pastille de l'en-tête) réécrits vers `identite.html`.
+- **Ancienne annexe** (`NNN-identite.html` dans un lot) : ignorée par le build, avec une note qui liste les fichiers à supprimer. `split.mjs` ne la copie plus dans un nouveau lot, `regroup.mjs` ne la reprend plus et le signale.
+- **Gabarit 4.1.0** sans section « Annexe · Identité visuelle » ni lien « Identité » dans la navigation ; la pastille de l'en-tête dit « voir l'identité ».
+- `redaction-specs.md` : la structure du document n'a plus d'annexe ; un commentaire d'usage court sur chaque token rend la page d'identité utile.
+- L'exemple Orbe n'a plus d'annexe.
+
 ## 2.0.0 · 21/12/2026
 
 - **Bouton « Retours » retiré** des pages de specs (gabarit 4.0.0) : panneau, mode « Annoter », repères R1, R2…, export Markdown et stockage dans le navigateur. Les retours passent par les outils de lecture déjà en place : commentaires de l'artifact, commentaires de la PR sur les lignes des sources, ou texte dans la conversation. Les retours encore enregistrés dans un navigateur ne sont plus accessibles depuis les pages : les exporter avant de reconstruire.

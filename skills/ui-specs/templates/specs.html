@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="specs-ui-template" content="4.0.0">
+<meta name="specs-ui-template" content="4.1.0">
 <!-- artifact : (URL claude.ai à reporter ici après la première publication) -->
 <title>Orbe · Specs UI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -97,7 +97,7 @@
   <h1 class="mt-1 text-3xl font-semibold tracking-tight text-balance">Traitement des demandes clients</h1>
   <div class="mt-3 flex flex-wrap gap-2 text-sm text-doc-muted">
     <span class="rounded-full border border-doc-line bg-doc-card px-2.5 py-0.5">Itération 1 · 13 oct. 2026</span>
-    <span class="rounded-full border border-doc-line bg-doc-card px-2.5 py-0.5">Interface : proposition A (disposition « Pilotage », thème « Sobre ») · <a href="#identite" class="text-doc-accent hover:underline">voir l'annexe</a></span>
+    <span class="rounded-full border border-doc-line bg-doc-card px-2.5 py-0.5">Interface : proposition A (disposition « Pilotage », thème « Sobre ») · <a href="#identite" class="text-doc-accent hover:underline">voir l'identité</a></span>
   </div>
   <p class="mt-4 max-w-[75ch] text-doc-muted">L'équipe support traite aujourd'hui les demandes depuis une boîte mail partagée. L'outil centralise les demandes, leur statut et l'historique des échanges. Exemple suivi dans les écrans : la demande <b class="text-doc-fg">#4821</b> d'une cliente qui n'a pas reçu son remboursement.</p>
 
@@ -120,7 +120,6 @@
   <a href="#e2" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">E2 · Détail d'une demande</a>
   <a href="#ouverts" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Points ouverts · <span data-count="#ouverts tbody tr"></span></a>
   <a href="#journal" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Journal</a>
-  <a href="#identite" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Identité</a>
 </nav>
 
 <!-- ================= E1 ================= -->
@@ -319,48 +318,6 @@
   <ol class="mt-3 flex flex-col gap-3 text-[15px]">
     <li class="rounded-xl border border-doc-line bg-doc-card px-4 py-3"><b class="font-semibold">Itération 1</b> <span class="text-doc-muted">· 13 oct. 2026</span><p class="mt-1 text-doc-muted">Première version : <a href="#e1" class="text-doc-accent hover:underline">E1</a> liste des demandes, <a href="#e2" class="text-doc-accent hover:underline">E2</a> détail d'une demande.</p></li>
   </ol>
-</section>
-
-<!-- ================= IDENTITÉ ================= -->
-<section id="identite" class="mt-16 scroll-mt-16">
-  <h2 class="text-xl font-semibold">Annexe · Identité visuelle</h2>
-  <p class="mt-1 max-w-[80ch] text-[15px] text-doc-muted">Tokens Tailwind du produit (fichier <code class="rounded bg-doc-bg px-1.5 py-0.5 font-mono text-[13px]">tokens.css</code>). Les valeurs affichées sont lues dans la page : elles sont toujours à jour.</p>
-  <div class="mt-4 rounded-xl border border-doc-line bg-doc-card p-5">
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-      <!-- Une vignette par token : data-value="--color-…" affiche la valeur réelle -->
-      <div><div class="h-14 rounded-lg border border-doc-line bg-primary"></div><p class="mt-1.5 text-sm font-medium">primary</p><p class="font-mono text-xs text-doc-muted" data-value="--color-primary"></p></div>
-      <div><div class="h-14 rounded-lg border border-doc-line bg-primary-soft"></div><p class="mt-1.5 text-sm font-medium">primary-soft</p><p class="font-mono text-xs text-doc-muted" data-value="--color-primary-soft"></p></div>
-      <div><div class="h-14 rounded-lg border border-doc-line bg-ink"></div><p class="mt-1.5 text-sm font-medium">ink</p><p class="font-mono text-xs text-doc-muted" data-value="--color-ink"></p></div>
-      <div><div class="h-14 rounded-lg border border-doc-line bg-muted"></div><p class="mt-1.5 text-sm font-medium">muted</p><p class="font-mono text-xs text-doc-muted" data-value="--color-muted"></p></div>
-      <div><div class="h-14 rounded-lg border border-doc-line bg-canvas"></div><p class="mt-1.5 text-sm font-medium">canvas</p><p class="font-mono text-xs text-doc-muted" data-value="--color-canvas"></p></div>
-      <div><div class="h-14 rounded-lg border border-doc-line bg-surface-alt"></div><p class="mt-1.5 text-sm font-medium">surface-alt</p><p class="font-mono text-xs text-doc-muted" data-value="--color-surface-alt"></p></div>
-      <div><div class="h-14 rounded-lg border border-doc-line bg-line"></div><p class="mt-1.5 text-sm font-medium">line</p><p class="font-mono text-xs text-doc-muted" data-value="--color-line"></p></div>
-      <div><div class="h-14 rounded-lg border border-doc-line bg-line-strong"></div><p class="mt-1.5 text-sm font-medium">line-strong</p><p class="font-mono text-xs text-doc-muted" data-value="--color-line-strong"></p></div>
-    </div>
-    <div class="mt-5 flex flex-wrap gap-2 font-sans text-sm">
-      <span class="inline-flex items-center rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">success</span>
-      <span class="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">warning</span>
-      <span class="inline-flex items-center rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">danger</span>
-      <span class="inline-flex items-center rounded-full bg-info-soft px-2 py-0.5 text-xs font-medium text-info">info</span>
-    </div>
-    <div class="mt-6 grid gap-6 border-t border-doc-line pt-5 md:grid-cols-2">
-      <div class="text-ink">
-        <p class="text-xs text-doc-muted">Titres · <span class="font-mono" data-value="--font-display"></span></p>
-        <p class="mt-1 font-display text-2xl font-semibold text-doc-fg">Remboursement non reçu</p>
-        <p class="mt-3 text-xs text-doc-muted">Texte · <span class="font-mono" data-value="--font-sans"></span></p>
-        <p class="mt-1 font-sans text-sm text-doc-fg">Retour bien réceptionné à l'entrepôt, remboursement bloqué : le motif n'a pas été saisi.</p>
-        <p class="mt-3 text-xs text-doc-muted">Chiffres et références · <span class="font-mono" data-value="--font-mono"></span></p>
-        <p class="mt-1 font-mono text-sm text-doc-fg tabular-nums">#4821 · 300-5521 · 128,40 €</p>
-      </div>
-      <div class="flex flex-wrap content-start items-center gap-3 rounded-card bg-canvas p-4 font-sans text-sm text-ink">
-        <button type="button" class="inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary">Principal</button>
-        <button type="button" class="inline-flex h-control items-center gap-2 rounded-control border border-line-strong bg-surface px-4 font-medium">Secondaire</button>
-        <button type="button" class="inline-flex h-control items-center gap-2 rounded-control px-3 font-medium text-muted">Discret</button>
-        <button type="button" class="inline-flex h-control items-center gap-2 rounded-control bg-danger px-4 font-medium text-on-danger">Supprimer</button>
-        <div class="flex h-control w-56 items-center rounded-control border border-line-strong bg-surface px-3 text-muted">Champ de saisie</div>
-      </div>
-    </div>
-  </div>
 </section>
 
 </div>

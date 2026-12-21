@@ -42,14 +42,15 @@ Pour les règles et les cas limites, demander ce qui manque vraiment (volumes, d
 
 Celle de `templates/specs.html`, dans cet ordre :
 
-1. **En-tête** : produit, titre de la fonctionnalité, badge d'itération et date, identité utilisée (lien vers l'annexe), contexte en deux ou trois phrases avec un **exemple fil rouge** (un cas concret suivi d'écran en écran : la demande #4821, l'article « … », le client « … »).
+1. **En-tête** : produit, titre de la fonctionnalité, badge d'itération et date, identité utilisée (lien `#identite`, qui mène à la page d'identité), contexte en deux ou trois phrases avec un **exemple fil rouge** (un cas concret suivi d'écran en écran : la demande #4821, l'article « … », le client « … »).
 2. **Règles fonctionnelles** : encadré de règles courtes, chacune avec son point clé en gras. Uniquement les règles qui structurent l'interface (unicité, droits, limites, statuts, synchronisme). Citer les références (tickets, documents) quand la personne en donne.
 3. **Parcours** : une ligne par parcours, écrans en pastilles cliquables reliées par des flèches.
-4. **Navigation collante** : un lien par écran, puis Points ouverts, Journal, Identité.
+4. **Navigation collante** : un lien par écran, puis Points ouverts et Journal.
 5. **Écrans**, dans l'ordre du parcours principal.
 6. **Points ouverts** : un tableau à quatre colonnes, dans cet ordre : question, réponse recommandée (appliquée dans les maquettes en attendant la décision, « — » s'il n'y en a pas), qui tranche, écrans concernés. Pas de colonne de numéro : l'extraction du cahier des charges lit les colonnes par leur en-tête.
 7. **Journal des itérations**.
-8. **Annexe · Identité visuelle** : palette, typographie et composants lus dans la page.
+
+L'identité visuelle n'est pas une section du lot : `build.mjs` génère `site/identite.html` depuis `tokens.css`, une page pour tout le site. Chaque token y est rangé sous le commentaire de groupe qui le précède (`/* Surfaces */`), avec son commentaire d'usage en fin de ligne, puis viennent les composants de base (boutons, champ, pastilles). Un commentaire d'usage court sur chaque token rend la page utile.
 
 ## 3. Anatomie d'un écran
 
@@ -108,7 +109,7 @@ Un état qui change l'écran de façon importante devient un écran à lui seul 
 
 Chaque retour de la personne (« E3 : ajoute un filtre par auteur », « on ne veut plus de modale ») suit ce cycle :
 
-1. Modifier **seulement** les fichiers sources des écrans concernés (`sources/<lot>/NNN-<id>.html`), plus ceux que le changement touche (parcours, liens « Depuis / Ensuite », règles, annexe), puis reconstruire avec `build.mjs`. Ne pas réécrire le reste : la personne a déjà validé ces écrans et ne doit pas tout relire, et relire tout le document coûte cher.
+1. Modifier **seulement** les fichiers sources des écrans concernés (`sources/<lot>/NNN-<id>.html`), plus ceux que le changement touche (parcours, liens « Depuis / Ensuite », règles), puis reconstruire avec `build.mjs`. Ne pas réécrire le reste : la personne a déjà validé ces écrans et ne doit pas tout relire, et relire tout le document coûte cher.
 2. Incrémenter le badge d'itération, mettre à jour la date.
 3. Ajouter une entrée en tête du journal : ce qui a changé, écran par écran, avec des liens.
 4. Mettre à jour les points ouverts : retirer ceux qui sont tranchés (et reporter la décision dans la règle ou l'annotation concernée), ajouter les nouveaux.

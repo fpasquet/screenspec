@@ -8,7 +8,7 @@
  *   <lot>/NNN-regles.mdx    les règles fonctionnelles
  *   <lot>/NNN-ouverts.mdx   les points ouverts
  *   <lot>/NNN-journal.mdx   le journal des itérations
- * Les autres sections (annexe d'identité, écarts…) restent en HTML.
+ * Les autres sections (écarts…) restent en HTML.
  *
  * Sous-ensemble strict de MDX, lu sans dépendance : tout écart est une erreur avec fichier et ligne. Frontmatter : une
  * clé par ligne ; une valeur qui commence par un symbole YAML (# [ " …), ou qui contient un deux-points suivi d'une
@@ -45,7 +45,7 @@
  *   title: Traitement des demandes clients
  *   pills:                                    pastilles (facultatif), une par ligne
  *     - Itération 1 · 13 oct. 2026
- *     - "Interface : proposition A · [voir l'annexe](#identite)"
+ *     - "Interface : proposition A · [voir l'identité](#identite)"
  *   ---
  *
  *   Contexte : un ou plusieurs paragraphes, avec l'exemple fil rouge.

@@ -200,7 +200,7 @@ function lotSectionMap(ctx) {
     for (const s of lot.sections.filter((x) => !x.screen)) {
       // Une section d'index se reconnaît à son genre, lu dans le nom du fichier, plutôt qu'à son ancre, qui peut changer
       // (« 010-regles-fonctionnelles.html » sans ancre devenu « 010-regles.mdx », ancre #regles) ; à son ancre sinon
-      const kind = s.file.match(/^\d+-(regles|ouverts|journal|identite)/)?.[1];
+      const kind = s.file.match(/^\d+-(regles|ouverts|journal)/)?.[1];
       const key = kind && !map.has(`${lot.name}/#${kind}`) ? `${lot.name}/#${kind}` : `${lot.name}/${s.id}`;
       map.set(key, { lot, id: s.id, title: h2Text(s.html) || s.id, html: s.html, markup: normalize(s.html), parts: s.mdx ?? null });
     }

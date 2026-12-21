@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -80,7 +80,8 @@ Les skills de screenspec rangent les livrables d'un projet dans un seul dossier,
 │   └── <lot>/                  lot.json, 000-header.html, NNN-<id>.html (un état d'écran par fichier), templates.html ; ou .mdx (essai)
 └── site/                       construit par build.mjs, ne pas modifier à la main :
                                 index.html (accueil), <lot>/index.html (en-tête, règles, écrans, points ouverts,
-                                journal), <lot>/eN.html (une page par écran, tous ses états), propositions.html,
+                                journal), <lot>/eN.html (une page par écran, tous ses états), identite.html (tokens
+                                et composants de base, générée depuis tokens.css), propositions.html,
                                 assets/ (les images citées par les pages) ; vues de revue, avec --changes et --status :
                                 _changes/ (changements depuis la branche de base) et _status/ (à développer, écarts)
 ```
@@ -99,7 +100,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 |---|---|
 | `templates/specs.html` | Squelette d'un document de specs : habillage, script, deux écrans d'exemple |
 | `templates/tokens.css`, `templates/contexte.md` | Fichier d'identité, mémoire du projet |
-| `scripts/build.mjs` | Construit le site depuis les sources : pages, liens entre pages, tokens, coquilles, habillage, typographie, daisyUI s'il est déclaré ; liste les pages modifiées. Vues de revue : `--changes [<ref>]` (changements depuis la branche de base, avec leur version d'avant) et `--status [<statuts>]` (à développer, écarts) |
+| `scripts/build.mjs` | Construit le site depuis les sources : pages, liens entre pages, page d'identité (`identite.html`, depuis `tokens.css`), tokens, coquilles, habillage, typographie, daisyUI s'il est déclaré ; liste les pages modifiées. Vues de revue : `--changes [<ref>]` (changements depuis la branche de base, avec leur version d'avant) et `--status [<statuts>]` (à développer, écarts) |
 | `scripts/site.mjs`, `scripts/views.mjs`, `scripts/typography.mjs`, `scripts/daisyui.mjs` | Modules de `build.mjs` : compilation du site, vues de revue, typographie française, daisyUI |
 | `scripts/split.mjs` | Crée un lot (`--new <lot> --root <projet>/ui`) : le premier découpe le template, les suivants partent d'un squelette vide |
 | `scripts/capture.mjs` | Contrôles d'un fichier ou de tout le site ; images : `--sheet`, `--frames`, `--thumbnails`, `--sections`, `--themes`, `--ids` |
@@ -151,14 +152,14 @@ Les dossiers et `lot.json` gardent leur nom technique dans les deux cas. Le mobi
 node <skill>/scripts/split.mjs --new <lot> --root <projet>/ui     # → sources/<lot>/, inscrit dans sources/site.json
 ```
 
-Le premier lot découpe le template du skill : ses coquilles d'exemple vont dans `sources/shared/shells.html`, à adapter à la disposition retenue (étape 1). Dans un projet qui a déjà ses coquilles, le lot démarre d'un squelette vide (en-tête, règles, points ouverts, journal à remplir, annexe d'identité reprise d'un lot existant) : partir des écrans modèles cités dans `CONTEXTE.md`.
+Le premier lot découpe le template du skill : ses coquilles d'exemple vont dans `sources/shared/shells.html`, à adapter à la disposition retenue (étape 1). Dans un projet qui a déjà ses coquilles, le lot démarre d'un squelette vide (en-tête, règles, points ouverts, journal à remplir) : partir des écrans modèles cités dans `CONTEXTE.md`.
 Puis, dans `sources/<lot>/` :
 
 - renseigner `lot.json` : `label` (« Lot 2 · Projets et dépôts »), `title`, `fonts`, `screens` (titre court de chaque écran : `{ "e4": "Assistant de création" }`) ;
 - renseigner l'en-tête (`000-header.html`) : contexte, règles, parcours ;
-- écrire **un fichier par état d'écran** (`020-e4a.html`, `030-e4b.html`…) en remplaçant les écrans d'exemple. Les sections `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal, annexe) vont sur l'index du lot.
+- écrire **un fichier par état d'écran** (`020-e4a.html`, `030-e4b.html`…) en remplaçant les écrans d'exemple. Les sections `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal) vont sur l'index du lot.
 
-Un état peut aussi être écrit en MDX (essai) : `NNN-<id>.mdx` porte le texte, `<id>/desktop.html` et `<id>/mobile.html` les maquettes. L'en-tête et les sections d'index aussi : `000-header.mdx`, `NNN-regles.mdx`, `NNN-ouverts.mdx`, `NNN-journal.mdx` ; l'annexe d'identité reste en HTML. Le format est décrit dans l'en-tête de `scripts/mdx.mjs`. Modifier une source MDX dans ce format. Une nouvelle source s'écrit en HTML tant que l'essai n'est pas conclu ; les maquettes d'un nouvel état peuvent partir de celles d'un état MDX.
+Un état peut aussi être écrit en MDX (essai) : `NNN-<id>.mdx` porte le texte, `<id>/desktop.html` et `<id>/mobile.html` les maquettes. L'en-tête et les sections d'index aussi : `000-header.mdx`, `NNN-regles.mdx`, `NNN-ouverts.mdx`, `NNN-journal.mdx`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs`. Modifier une source MDX dans ce format. Une nouvelle source s'écrit en HTML tant que l'essai n'est pas conclu ; les maquettes d'un nouvel état peuvent partir de celles d'un état MDX.
 
 Un lot peut n'avoir aucun écran : une revue des points ouverts ou une liste de décisions à prendre, composée uniquement de sections (tableaux à commenter), avec `"summary"` dans `lot.json` pour sa carte sur l'accueil.
 
@@ -170,7 +171,7 @@ Les coquilles se modifient une seule fois dans `shells.html`, pour tous les lots
 node <skill>/scripts/build.mjs <projet>/ui
 ```
 
-`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Les pages construites n'ont jamais besoin de mise à niveau. Il signale les liens non résolus et liste les pages modifiées.
+`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère aussi `identite.html` depuis `tokens.css` : les liens `#identite` des sources y mènent, et une ancienne annexe d'identité dans un lot est ignorée et signalée. Les pages construites n'ont jamais besoin de mise à niveau. Il signale les liens non résolus et liste les pages modifiées.
 
 **Vues de revue**, ajoutées au site complet dans un sous-dossier (jamais publiées dans l'artifact, supprimées par un build sans option) :
 

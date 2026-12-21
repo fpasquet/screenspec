@@ -51,7 +51,7 @@ ui-specs/
 │   └── contexte.md              mémoire du projet (partagé)
 └── scripts/
     ├── build.mjs                construit le site depuis ses sources ; vues --changes et --status
-    ├── site.mjs, views.mjs      modules du build : compilation du site, vues de revue
+    ├── site.mjs, views.mjs      modules du build : compilation du site et de la page d'identité, vues de revue
     ├── typography.mjs           typographie française
     ├── daisyui.mjs              daisyUI dans les pages (partagé)
     ├── split.mjs                crée un lot

@@ -165,13 +165,58 @@ test("source MDX : l'en-tête, les règles, les points ouverts et le journal ren
   const { site } = builtExample(t);
   const index = readFileSync(join(site, 'demandes', 'index.html'), 'utf8');
   assert.match(index, /<header data-source="demandes\/000-header\.mdx">/);
-  assert.match(index, /<span class="rounded-full border border-doc-line bg-doc-card px-2\.5 py-0\.5">Interface[^<]*<a href="#identite" class="text-doc-accent hover:underline">voir l'annexe<\/a><\/span>/, 'pastille avec lien');
+  assert.match(index, /<span class="rounded-full border border-doc-line bg-doc-card px-2\.5 py-0\.5">Interface[^<]*<a href="\.\.\/identite\.html" class="text-doc-accent hover:underline">voir l'identité<\/a><\/span>/, "pastille avec lien vers la page d'identité");
   assert.match(index, /<a href="e2\.html#e2" class="rounded-full [^"]*">E2 Détail<\/a><span class="text-doc-muted">→<\/span>/, "parcours : liens réécrits vers la page de l'écran");
   assert.match(index, /<section data-source="demandes\/010-regles\.mdx" id="regles" class="mt-6 /);
   assert.match(index, /<li><b>Une demande a un seul statut<\/b>/, 'point clé en gras sans classe, comme dans le gabarit');
   assert.match(index, /<section data-source="demandes\/040-ouverts\.mdx" id="ouverts" /);
   assert.match(index, /<td class="px-4 py-2\.5 text-doc-muted">Support<\/td><td class="px-4 py-2\.5"><a href="e2\.html#e2" /, '« À trancher par » en retrait');
   assert.match(index, /<b class="font-semibold">Itération 1<\/b> <span class="text-doc-muted">· [^<]*<\/span><p class="mt-1 text-doc-muted">Première version/);
+});
+
+test("identite.html : générée depuis tokens.css, groupes, usages et composants ; plus d'annexe dans le lot", (t) => {
+  const { site } = builtExample(t);
+  const page = readFileSync(join(site, 'identite.html'), 'utf8');
+  assert.match(page, /<h1 [^>]*>Identité visuelle<\/h1>/);
+  assert.match(page, /<h2 class="text-xl font-semibold">Polices<\/h2>\s*<p [^>]*>Charger les mêmes familles/, 'groupe : titre et note du commentaire');
+  assert.match(page, /<div class="h-14 rounded-lg border border-doc-line bg-primary"><\/div><p [^>]*>--color-primary<\/p><p [^>]*>#2554c7<\/p>/, 'couleur : aperçu, nom et valeur');
+  assert.match(page, /--color-surface<\/p><p [^>]*>#ffffff<\/p><p [^>]*>cartes, panneaux, barres<\/p>/, "usage tiré du commentaire de la ligne");
+  assert.match(page, /class="font-display text-lg/, 'police : aperçu dans la police');
+  assert.match(page, /rounded-control border-2/, 'rayon : aperçu');
+  assert.match(page, /<section id="composants"[\s\S]*bg-primary px-4 font-medium text-on-primary">Principal</, 'composants de base');
+  assert.match(page, /bg-success-soft [^"]*text-success">success</, "pastille d'état pour chaque couleur -soft");
+  assert.match(page, /href="propositions\.html"/, 'renvoi aux propositions');
+  assert.match(readFileSync(join(site, 'index.html'), 'utf8'), /<a href="identite\.html" [^>]*>Identité visuelle →<\/a>/, "lien depuis l'accueil");
+  assert.doesNotMatch(readFileSync(join(site, 'demandes', 'index.html'), 'utf8'), /Annexe · Identité/);
+});
+
+test("build : une ancienne annexe d'identité de lot est ignorée et signalée, ses liens mènent à identite.html", (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  writeFileSync(join(ui, 'sources', 'demandes', '060-identite.html'), '<section id="identite" class="mt-16 scroll-mt-16">\n  <h2 class="text-xl font-semibold">Annexe · Identité visuelle</h2>\n</section>\n');
+  const { code, output } = run(script('build'), [ui]);
+  assert.equal(code, 0, output);
+  assert.match(output, /NOTE: the identity page is now generated from tokens\.css \(identite\.html\); these lot annexes are ignored, delete them: demandes\/060-identite\.html/);
+  assert.doesNotMatch(output, /WARNING/, output);
+  const index = readFileSync(join(ui, 'site', 'demandes', 'index.html'), 'utf8');
+  assert.doesNotMatch(index, /Annexe · Identité/);
+  assert.match(index, /href="\.\.\/identite\.html"/);
+});
+
+test('parseTokens : groupes par commentaire, commentaire sur plusieurs lignes, token sans groupe, usage en fin de ligne', async () => {
+  const { parseTokens } = await import('../skills/ui-specs/scripts/site.mjs');
+  const groups = parseTokens(`@theme {
+  --color-a: #000; /* usage A */
+  /* Marque : couleurs
+     de la marque */
+  --color-b: #fff;
+  --radius-card: 0.5rem;   /* rounded-card */
+  /* Groupe vide */
+}`);
+  assert.deepEqual(groups, [
+    { title: '', note: '', tokens: [{ name: '--color-a', value: '#000', note: 'usage A' }] },
+    { title: 'Marque', note: 'Couleurs de la marque', tokens: [{ name: '--color-b', value: '#fff', note: '' }, { name: '--radius-card', value: '0.5rem', note: 'rounded-card' }] },
+  ]);
 });
 
 test("source MDX d'index : un écart au format arrête le build, avec le fichier et la ligne", (t) => {
