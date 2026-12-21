@@ -136,7 +136,8 @@ n'est pas forcément installé dans le dépôt.
   fait, sinon cela se fait à la main sur le modèle d'un composant existant.
 - Garder l'API de shadcn (noms des variantes, {{asChild}}, sous-composants) ; on peut ajouter des variantes (`success`,
   `warning`…), pas en retirer. Les textes visibles (« Close » des fenêtres) passent par les messages du projet.
-- `cn` vient d'un seul endroit ({{cn}}) ; CVA reste pour les variantes typées.
+- `cn` vient d'un seul endroit ({{cn}}), qui déclare les tokens des échelles, jamais du paquet `cn` lui-même ; CVA
+  reste pour les variantes typées.
 <!-- end:own -->
 <!-- if:daisyui -->
 ## Composants
@@ -153,7 +154,8 @@ n'est pas forcément installé dans le dépôt.
   (version épinglée), puis se range avec `rehome.mjs` du skill `design-system`, sous des classes du projet qui ne
   reprennent aucun nom de daisyUI.
 - Les textes visibles (« Fermer » des fenêtres) passent par les messages du projet.
-- `cn` vient d'un seul endroit ({{cn}}) ; CVA reste pour les variantes typées.
+- `cn` vient d'un seul endroit ({{cn}}), qui déclare les tokens des échelles, jamais du paquet `cn` lui-même ; CVA
+  reste pour les variantes typées.
 <!-- end:daisyui -->
 
 ## Storybook

@@ -108,21 +108,64 @@ test("l'échelle restreinte se lit hors des commentaires, et une copie des specs
   assert.match(output, /--spacing-\* \(copy of the specs: restrict it in orbe\/ui\/tokens\.css, then tokens\.mjs\)/);
 });
 
-test('merge-config : seulement quand une fonction cn fusionne les classes', (t) => {
+test('cn : scaffold écrit la fonction du projet avec les noms des tokens, sans écraser celle en place', (t) => {
+  const { app, exec } = setup(t);
+  const first = exec('scaffold', ['app', '--specs', 'orbe/ui']);
+  assert.equal(first.code, 0, first.output);
+  const utils = join(app, 'src', 'lib', 'utils.ts');
+  const written = readFileSync(utils, 'utf8');
+  assert.match(written, /import \{ createCn \} from 'cn\/config';/);
+  assert.match(written, /spacing: \['control', 'row'\]/, written);
+  assert.match(first.output, /cn@0\.4\.0/, 'le paquet cn est demandé pour la fonction écrite');
+  assert.doesNotMatch(exec('audit', ['app', '--rule', 'merge-config']).output, /merge-config/);
+
+  // Fonction en place, écrite avec tailwind-merge : gardée, les noms qui lui manquent signalés, le paquet cn pas demandé
+  const plain = setup(t);
+  mkdirSync(join(plain.app, 'src', 'lib'), { recursive: true });
+  const own = "import { extendTailwindMerge } from 'tailwind-merge';\nconst twMerge = extendTailwindMerge({ extend: { theme: { spacing: ['control'] } } });\nexport const cn = (...inputs: string[]) => twMerge(inputs.join(' '));\n";
+  writeFileSync(join(plain.app, 'src', 'lib', 'utils.ts'), own);
+  const kept = plain.exec('scaffold', ['app', '--specs', 'orbe/ui']);
+  assert.equal(readFileSync(join(plain.app, 'src', 'lib', 'utils.ts'), 'utf8'), own);
+  assert.match(kept.output, /src\/lib\/utils\.ts: declare spacing-row to the merge of cn/, kept.output);
+  assert.doesNotMatch(kept.output, /cn@/);
+});
+
+test('merge-config : noms manquants dans la fonction cn, et cn importé du paquet', (t) => {
   const { app, exec } = setup(t);
   assert.equal(exec('scaffold', ['app', '--specs', 'orbe/ui']).code, 0);
-  assert.doesNotMatch(exec('audit', ['app', '--rule', 'merge-config']).output, /spacing-control/, 'aucune fonction cn encore');
-
   const utils = join(app, 'src', 'lib', 'utils.ts');
-  mkdirSync(join(app, 'src', 'lib'), { recursive: true });
+
   writeFileSync(utils, "import { twMerge } from 'tailwind-merge';\nexport const cn = (...inputs: string[]) => twMerge(inputs.join(' '));\n");
   const plain = exec('audit', ['app', '--rule', 'merge-config']).output;
   assert.match(plain, /src\/lib\/utils\.ts:1 +spacing-control/, plain);
   assert.match(plain, /spacing-row/);
 
-  writeFileSync(
-    utils,
-    "import { extendTailwindMerge } from 'tailwind-merge';\nconst twMerge = extendTailwindMerge({ extend: { theme: { spacing: ['control', 'row'] } } });\nexport const cn = (...inputs: string[]) => twMerge(inputs.join(' '));\n",
-  );
+  // Migration vers le paquet : la fonction réduite à un ré-export perd la configuration
+  writeFileSync(utils, "export { cn } from 'cn';\n");
+  assert.match(exec('audit', ['app', '--rule', 'merge-config']).output, /src\/lib\/utils\.ts:1 +spacing-control/);
+
+  writeFileSync(utils, "import { createCn } from 'cn/config';\nexport const cn = createCn({ extend: { theme: { spacing: ['control', 'row'] } } });\n");
   assert.doesNotMatch(exec('audit', ['app', '--rule', 'merge-config']).output, /spacing-/);
+
+  writeFileSync(join(app, 'src', 'app', 'page.tsx'), "import { Slot } from 'radix-ui';\nimport { cn } from 'cn';\nexport default () => <main className={cn('h-control')} />;\n");
+  const imported = exec('audit', ['app', '--rule', 'merge-config']).output;
+  assert.match(imported, /page\.tsx:2 +cn imported from the package cn: import it from @\/lib\/utils/, imported);
+});
+
+test('rehome importe cn de la fonction du projet, même avec le paquet cn installé', (t) => {
+  const { app, exec } = setup(t);
+  assert.equal(exec('scaffold', ['app', '--specs', 'orbe/ui']).code, 0);
+  const pkg = JSON.parse(readFileSync(join(app, 'package.json'), 'utf8'));
+  pkg.dependencies.cn = '0.4.0';
+  writeFileSync(join(app, 'package.json'), JSON.stringify(pkg, null, 2));
+  const ui = join(app, 'src', 'shared', 'ui');
+  mkdirSync(ui, { recursive: true });
+  writeFileSync(
+    join(ui, 'badge.tsx'),
+    "import { cn } from 'cn';\n\nexport function Badge({ className, ...props }: React.ComponentProps<'span'>) {\n  return <span className={cn('badge', className)} {...props} />;\n}\n",
+  );
+  const result = exec('rehome', ['app', 'badge', '--keep-classes']);
+  assert.equal(result.code, 0, result.output);
+  const badge = readFileSync(join(ui, 'badge', 'badge.tsx'), 'utf8');
+  assert.match(badge, /import \{ cn \} from '@\/lib\/utils';/, badge);
 });

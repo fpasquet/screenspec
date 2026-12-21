@@ -94,9 +94,9 @@ for (;;) {
       entry.named.push({ text: part, local });
     }
   }
-  if (project.cnImport === 'cn' && entry.named.some((n) => n.local === 'cn') && entry.from !== 'cn' && entry.named.length === 1) entry.from = 'cn';
-  // Styles récents de la CLI : `cn` importé du paquet, alors que le projet a sa fonction (aliases.utils de components.json)
-  else if (project.cnImport !== 'cn' && entry.from === 'cn') entry.from = project.cnImport;
+  // Styles récents de la CLI : `cn` importé du paquet lui-même, qui ignore les tokens des échelles. La fonction du projet
+  // (aliases.utils de components.json) les déclare
+  if (entry.from === 'cn') entry.from = project.cnImport;
   // Les fichiers descendent d'un niveau (dans le dossier du composant) : ./shimmer devient ../shimmer
   if (!inPlaceImports && entry.from.startsWith('./')) entry.from = `../${entry.from.slice(2)}`;
   else if (!inPlaceImports && entry.from.startsWith('../')) entry.from = `../${entry.from}`;
