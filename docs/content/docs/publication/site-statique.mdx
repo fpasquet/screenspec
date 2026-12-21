@@ -28,9 +28,7 @@ La [galerie](/docs/galerie) est assemblée de cette façon.
 
 - **Skills** : installés aux versions de `skills-lock.json` ([Installation](/docs/demarrage/installation#versions-épinglées-et-ci)).
 - **Portée** (specs dans l'application) : `pr-scope.mjs` refuse une PR qui mêle specs et code, et seule une PR de specs a une preview ([Specs dans l'application](/docs/equipe/specs-dans-l-application)).
-- **Hébergement** : le skill ne crée aucune infrastructure. Deux exemples complets :
-  - **Cloudflare Pages** : un projet par site, previews servies sur `pr-<n>.<projet>.pages.dev`, Cloudflare Access pour restreindre la lecture. Le workflow GitHub Actions complet est dans [`publication.md`](https://github.com/fpasquet/screenspec/blob/main/shared/references/publication.md#cloudflare-pages), la référence que suivent les agents ;
-  - **Google Cloud** : bucket privé servi par Cloud Run derrière IAP, avec GitHub Actions ou Cloud Build ([recette](/docs/publication/recette-google-cloud-iap)).
+- **Hébergement** : le skill ne crée aucune infrastructure. Exemple complet avec Cloudflare Pages : un projet par site, previews servies sur `pr-<n>.<projet>.pages.dev`, Cloudflare Access pour restreindre la lecture. Le workflow GitHub Actions est dans [`publication.md`](https://github.com/fpasquet/screenspec/blob/main/shared/references/publication.md#cloudflare-pages), la référence que suivent les agents.
 
 <Callout title="Site public ou privé">
   Un site statique est public par défaut. Des specs contiennent souvent des informations internes (règles, chiffres, noms de clients fictifs ou non) : décider qui pourra les lire avant le premier déploiement, et protéger aussi les previews.

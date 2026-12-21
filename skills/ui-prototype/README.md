@@ -59,7 +59,3 @@ node ui-prototype/scripts/check.mjs <projet>/prototype --scenarios
 ```
 
 Prérequis : Node 18+ et Chrome ou Chromium pour les contrôles. Dans le dossier du prototype, lancer `npm install` une fois. Il installe la CLI Tailwind (CSS compilé au build), Alpine.js et Lucide, qui sont alors servis depuis le site. Sans cette installation, le build passe par les CDN, en versions figées.
-
-## Reprendre un prototype de `prototype-ui`
-
-Le format est le même : un prototype de `prototype-ui` 2.x (`fpasquet/skills`), rangé à côté de ses specs dans `<projet>/prototype/`, se reprend tel quel. Un projet qui suit l'ancienne disposition (`specs-ui/`, `prototype-ui/` à la racine) se réorganise d'abord avec `migrate-layout.mjs` de `specs-ui`.

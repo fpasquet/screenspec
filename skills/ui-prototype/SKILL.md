@@ -11,7 +11,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.1.3"
+  version: "1.1.4"
 ---
 
 # Prototype UI à partir des specs

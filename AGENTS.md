@@ -13,8 +13,6 @@ Skills d'agents pour concevoir une interface avant de la développer, installés
 | `ui-prototype` | Prototype cliquable tiré des specs, avec scénarios de test |
 | `ui-audit` | Audit UX et accessibilité d'une interface existante |
 
-Ces skills viennent de `specs-ui` et `prototype-ui` du dépôt `fpasquet/skills`. La migration suit [`PLAN.md`](PLAN.md), phase par phase.
-
 Les livrables d'un projet vivent dans `<projet>/` : le dossier `specs/` d'une application, ou un dépôt de specs. On y trouve `ui/` (directions et specs), `prototype/` et `audit/`. Ils se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI : aucun des deux ne doit devenir obligatoire.
 
 **Le format des projets est un contrat.** `requirements-doc` et `design-system`, dans `fpasquet/skills`, le lisent. Ne jamais renommer ni changer le sens de :
@@ -74,7 +72,7 @@ Site Fumadocs (Next.js) en export statique, déployé sur Cloudflare Pages par `
 - Ne rien ajouter au `package.json` de la racine qui ne serve pas à valider le dépôt.
 - Ne pas créer de `CONTRIBUTING.md` : `README.md` et la documentation pour les humains, ce fichier pour les agents.
 - Ne pas coder en dur un nom de skill dans `scripts/validate-skills.mjs`, `scripts/sync-shared.mjs` ni `commitlint.config.mjs` : le premier et le dernier lisent les skills de `skills/`, le deuxième lit `shared/manifest.json`.
-- Ne pas reprendre ce que `PLAN.md` écarte : export vers Claude Design, outils de migration des anciennes dispositions, hébergement Google Cloud dans les skills (il va dans la documentation).
+- Ne pas réintroduire ce qui a été écarté : l'export vers Claude Design, les outils de migration des anciennes dispositions, l'hébergement Google Cloud (ni dans les skills ni dans la documentation).
 
 ## Validation
 
