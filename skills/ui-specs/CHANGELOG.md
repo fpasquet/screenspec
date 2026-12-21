@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 3.1.0 · 21/12/2026
+
+- **`to-mdx.mjs`** passe les sources HTML d'un projet en MDX : chaque état d'écran devient `NNN-<id>.mdx`, avec ses maquettes dans `<id>/desktop.html` et `<id>/mobile.html`, et l'en-tête et les sections d'index (règles, points ouverts, journal) leur `.mdx`. Il n'écrit rien si le site reconstruit diffère. Les attributs `data-source`, les commentaires hors des maquettes et les blancs entre balises ne comptent pas. Une section libre, un état à plusieurs maquettes ou un balisage hors du gabarit restent en HTML, et le script le dit. Vérifié sur l'exemple Orbe remis en HTML, qui revient au MDX actuel, et sur le gabarit découpé par `split.mjs`.
+- `mdx.mjs` (copie de `shared/`) : `htmlStateToMdx` tire la source MDX et les maquettes du HTML d'un état ; `stringifyMdx` écrit aussi les états ; `htmlToMdx` accepte une section de règles sans `id` (celle du gabarit), qui reçoit l'ancre `#regles`.
+- Exemple Orbe : la valeur `from` de E1 perd ses guillemets, facultatifs en YAML, comme l'écrit le script.
+
 ## 3.0.2 · 21/12/2026
 
 - `daisyui.mjs` tire le thème daisyUI relié aux tokens de `scripts/daisyui-theme.mjs`, copie de `shared/` commune avec `design-system` : les maquettes et l'application déclarent le même thème. Pages construites inchangées.

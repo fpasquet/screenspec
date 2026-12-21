@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "3.0.2"
+  version: "3.1.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -108,6 +108,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `scripts/prepare-publish.mjs` | Prépare la publication du site (page principale + pages modifiées) ou d'un document isolé ; `--check` indique si l'artifact est en retard sur le site local |
 | `scripts/stage.mjs` | Assemble les livrables construits d'un projet en un site statique à déployer, avec le résumé `changes.md` pour la PR |
 | `scripts/pr-scope.mjs` | Specs dans l'application : indique si une branche touche les specs, le code ou les deux (`--strict` refuse le mélange, pour la CI) |
+| `scripts/to-mdx.mjs` | Passe les sources HTML en MDX (`<projet>/ui [<fonctionnalité>,…] [--dry-run]`), sans rien écrire si le site reconstruit diffère |
 | `scripts/regroup.mjs` | Réorganise les fonctionnalités (écrans déplacés, fonctionnalités créées ou fusionnées) sans changer aucun identifiant ; reprend aussi un projet découpé en lots |
 | `scripts/bundle.mjs` | Version autonome en un seul fichier HTML, sans réseau |
 | `scripts/pack.mjs` | Archive le dossier du projet en `.zip` et la restaure (`--extract`), pour reprendre un projet d'une conversation à l'autre |
@@ -154,7 +155,7 @@ Puis, dans `sources/<feature>/` :
 - renseigner l'en-tête (`000-header.html`) : contexte, règles, parcours ;
 - écrire **un fichier par état d'écran** (`020-e4a.html`, `030-e4b.html`…) en remplaçant les écrans d'exemple. Les sections `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal) vont sur l'index de la fonctionnalité.
 
-Un état peut aussi être écrit en MDX (essai) : `NNN-<id>.mdx` porte le texte, `<id>/desktop.html` et `<id>/mobile.html` les maquettes. L'en-tête et les sections d'index aussi : `000-header.mdx`, `NNN-regles.mdx`, `NNN-ouverts.mdx`, `NNN-journal.mdx`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs`. Modifier une source MDX dans ce format. Une nouvelle source s'écrit en HTML tant que l'essai n'est pas conclu ; les maquettes d'un nouvel état peuvent partir de celles d'un état MDX.
+Un état peut aussi être écrit en MDX (essai) : `NNN-<id>.mdx` porte le texte, `<id>/desktop.html` et `<id>/mobile.html` les maquettes. L'en-tête et les sections d'index aussi : `000-header.mdx`, `NNN-regles.mdx`, `NNN-ouverts.mdx`, `NNN-journal.mdx`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs`. Modifier une source MDX dans ce format. Une nouvelle source s'écrit en HTML tant que l'essai n'est pas conclu ; les maquettes d'un nouvel état peuvent partir de celles d'un état MDX. `to-mdx.mjs <projet>/ui` passe les sources HTML d'un projet en MDX sans changer aucune page : il n'écrit rien si le site reconstruit diffère, et dit quelles sections restent en HTML (section libre, plusieurs maquettes par état, balisage hors du gabarit).
 
 Une page peut n'avoir aucun écran : une revue des points ouverts ou une liste de décisions à prendre, composée uniquement de sections (tableaux à commenter), avec `"summary"` dans `feature.json` pour sa carte sur l'accueil.
 

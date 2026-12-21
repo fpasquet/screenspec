@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.2.3 · 21/12/2026
+
+- `mdx.mjs` (copie de `shared/`) : conversion des états d'écran du HTML vers le MDX, pour `to-mdx.mjs` du skill `ui-specs`. Rien ne change pour le prototype.
+
 ## 1.2.2 · 21/12/2026
 
 - `daisyui.mjs` tire le thème daisyUI relié aux tokens de `scripts/daisyui-theme.mjs`, copie de `shared/` commune avec `design-system` : le prototype et l'application déclarent le même thème. Pages construites inchangées.
