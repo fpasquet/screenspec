@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.2.2 · 21/12/2026
+
+- `daisyui.mjs` tire le thème daisyUI relié aux tokens de `scripts/daisyui-theme.mjs`, copie de `shared/` commune avec `design-system` : le prototype et l'application déclarent le même thème. Pages construites inchangées.
+
 ## 1.2.1 · 21/12/2026
 
 - `references/emplacement.md` (copie de `shared/`) : `design-system` est un skill de screenspec, qui lit le même format ; seul `requirements-doc` vient de `fpasquet/skills`.

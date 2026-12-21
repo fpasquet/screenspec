@@ -13,7 +13,7 @@ description: >
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.4.1"
+  version: "1.4.2"
 ---
 
 # Design system React : tokens, classes sémantiques, shadcn/ui, Storybook

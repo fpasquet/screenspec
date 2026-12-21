@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.4.2 · 21/12/2026
+
+- Thème daisyUI relié aux tokens tiré de `scripts/daisyui-theme.mjs`, copie de `shared/` commune avec `ui-specs`, `ui-prototype`, `ui-directions` et `ui-audit` : `scaffold.mjs` en écrit la section daisyUI de `theme.css` et en lit l'inverse pour pré-remplir les tokens depuis un thème en place. Fichiers posés identiques à la 1.4.1, vérifié avec et sans thème daisyUI existant.
+
 ## 1.4.1 · 21/12/2026
 
 - **Audit d'un socle neuf sans erreur**, avec ou sans specs (vérifié sur les specs d'Orbe, `tests/design-system.test.mjs`) :

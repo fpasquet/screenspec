@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.0.2 · 21/12/2026
+
+- `daisyui.mjs` tire le thème daisyUI relié aux tokens de `scripts/daisyui-theme.mjs`, copie de `shared/` commune avec `design-system` : les maquettes et l'application déclarent le même thème. Pages construites inchangées.
+
 ## 3.0.1 · 21/12/2026
 
 - Renvois vers `design-system` sans nom de dépôt, le skill rejoignant screenspec : `SKILL.md`, `developpements.md`, `tailwind.md` et `emplacement.md` (copie de `shared/`). Seul `requirements-doc` vient encore de `fpasquet/skills`.

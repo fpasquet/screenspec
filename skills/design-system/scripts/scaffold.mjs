@@ -37,6 +37,7 @@ import {
   specsTokensFile,
   tokensCopy,
 } from './project.mjs';
+import { DAISYUI_THEME, DAISYUI_TOKENS, daisyuiTokenVariable } from './daisyui-theme.mjs';
 
 const { options, positional } = parseArgs(process.argv.slice(2), ['dry-run']);
 if (!positional[0] || !isDir(positional[0])) {
@@ -164,8 +165,12 @@ const daisyuiSource = withDaisyui && project.daisyui ? effectiveDaisyuiTheme(pro
 const prefilled = [];
 let tokensTemplate = template('styles/tokens.css');
 if (daisyuiSource && !project.tokens && !tokensCopied) {
-  const mapping = new Map(['primary', 'success', 'warning', 'info'].map((name) => [`--color-${name}`, `--color-${name}`]));
-  for (const m of template('styles/theme.css').matchAll(/^\s*(--(?:color|radius)-[\w-]+)\s*:\s*var\((--[\w-]+)\)/gm)) mapping.set(m[1], m[2]);
+  // Lecture inverse du thème relié aux tokens (DAISYUI_TOKENS), la même que pour reprendre l'identité d'un site
+  const mapping = new Map(
+    DAISYUI_TOKENS.filter(([name]) => /^--(color|radius)-/.test(name))
+      .map(([name, label]) => [name, daisyuiTokenVariable(label)])
+      .filter(([, token]) => token),
+  );
   const assigned = new Map();
   // Ordre du thème daisyUI (base-100 avant les couleurs de contenu qui reprennent aussi la surface), le rayon des
   // champs avant celui des cases pour radius-control
@@ -213,6 +218,8 @@ const values = {
   docs: fromRepo(project.docs),
   app: fromRepo(project.root),
   darkTokens,
+  // Thème daisyUI relié aux tokens : DAISYUI_THEME de daisyui-theme.mjs, commun aux maquettes et au prototype
+  daisyuiTheme: DAISYUI_THEME.map(([name, value, usage]) => (usage ? `${`  ${name}: ${value};`.padEnd(52)}/* ${usage} */` : `  ${name}: ${value};`)).join('\n'),
   daisyuiVersion: `daisyUI ${project.daisyui?.version ?? versions.classes.daisyui.daisyui}`,
   classesLibrary: withDaisyui
     ? `daisyUI ${project.daisyui?.version ?? versions.classes.daisyui.daisyui}, réglé par les tokens (thème daisyUI de theme.css)`
@@ -236,7 +243,7 @@ const values = {
       }),
 };
 if (!write(theme, fill(template('styles/theme.css'), values)) && withDaisyui && !project.daisyui?.themes.some((t) => t.file === theme && t.variables.some((v) => /^var\(--color-/.test(v.value)))) {
-  notes.push(`${rel(project, theme)} kept: add the daisyUI theme on the tokens (section if:daisyui of templates/styles/theme.css), drop --border from :root and write --color-border: var(--color-line) in @theme inline (audit rule daisyui-border), see references/daisyui.md.`);
+  notes.push(`${rel(project, theme)} kept: add the daisyUI theme on the tokens (section if:daisyui of templates/styles/theme.css, values in DAISYUI_THEME of scripts/daisyui-theme.mjs), drop --border from :root and write --color-border: var(--color-line) in @theme inline (audit rule daisyui-border), see references/daisyui.md.`);
 }
 write(componentsCss, fill(template('styles/components.css'), { ...values, ui: posix(relative(project.root, project.ui)) }));
 write(join(dirname(componentsCss), 'utilities.css'), template('styles/utilities.css'));
@@ -247,7 +254,7 @@ write(join(dirname(componentsCss), 'classes', 'overlay.css'), overlayTemplate);
 // sinon le build échoue (« Cannot apply unknown utility class bg-overlay »). Un token manquant s'ajoute aux specs
 if (tokensCopied) {
   const copied = read(specsSource);
-  const needed = new Set([...`${template('styles/theme.css')}\n${overlayTemplate}`.matchAll(/var\((--(?:color|radius|spacing|shadow)-[\w-]+)\)/g)].map((m) => m[1]));
+  const needed = new Set([...`${fill(template('styles/theme.css'), values)}\n${overlayTemplate}`.matchAll(/var\((--(?:color|radius|spacing|shadow)-[\w-]+)\)/g)].map((m) => m[1]));
   for (const m of overlayTemplate.matchAll(/\bbg-([a-z][\w-]*)/g)) needed.add(`--color-${m[1]}`);
   const missingTokens = [...needed].filter((name) => !new RegExp(`${name}\\s*:`).test(copied));
   if (missingTokens.length) {

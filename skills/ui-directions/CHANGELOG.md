@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.0.9 · 21/12/2026
+
+- `extract-identity.mjs` lit la correspondance daisyUI ↔ tokens dans `scripts/daisyui-theme.mjs`, copie de `shared/` commune à tous les skills qui en ont besoin. Sortie inchangée.
+
 ## 1.0.8 · 21/12/2026
 
 - `references/emplacement.md` (copie de `shared/`) : `design-system` est un skill de screenspec, qui lit le même format ; seul `requirements-doc` vient de `fpasquet/skills`. Commentaire de `extract-identity.mjs` dans le même sens.

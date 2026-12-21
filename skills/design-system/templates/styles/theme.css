@@ -87,30 +87,7 @@
   name: "app";
   default: true;
   color-scheme: light;
-  --color-base-100: var(--color-surface);           /* cartes, champs, menus */
-  --color-base-200: var(--color-surface-alt);       /* fond des boutons neutres, zones secondaires */
-  --color-base-300: var(--color-line);              /* bordures */
-  --color-base-content: var(--color-ink);
-  --color-primary-content: var(--color-on-primary);
-  --color-secondary: var(--color-surface-alt);      /* comme le secondary de shadcn */
-  --color-secondary-content: var(--color-ink);
-  --color-accent: var(--color-surface-alt);         /* comme l'accent de shadcn : survol, sélection discrète */
-  --color-accent-content: var(--color-ink);
-  --color-neutral: var(--color-ink);                /* infobulles, élément actif des menus */
-  --color-neutral-content: var(--color-surface);
-  --color-info-content: var(--color-surface);
-  --color-success-content: var(--color-surface);
-  --color-warning-content: var(--color-surface);
-  --color-error: var(--color-danger);
-  --color-error-content: var(--color-on-danger);
-  --radius-selector: var(--radius-control);         /* cases, interrupteurs, badges */
-  --radius-field: var(--radius-control);            /* boutons, champs, onglets */
-  --radius-box: var(--radius-card);                 /* cartes, fenêtres, alertes */
-  --size-selector: 0.25rem;
-  --size-field: calc(var(--spacing-control) / 10);  /* btn et input : 10 × size-field = h-control */
-  --border: 1px;
-  --depth: 0;                                       /* 1 : ombre et relief sur les contrôles, hors des tokens d'ombre */
-  --noise: 0;
+{{daisyuiTheme}}
 }
 
 /* end:daisyui */
