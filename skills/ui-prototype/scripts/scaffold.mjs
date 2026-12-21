@@ -79,7 +79,16 @@ function toFullScreen(frame, device) {
 }
 
 // ---------- Écrans ----------
-// Un état écrit en MDX (skill ui-specs) : la section qu'en tire le build des specs, maquettes comprises
+// États des specs en MDX (ui-specs 4.0.0) : une source HTML d'état est d'un projet à convertir d'abord
+const htmlStates = featureList.flatMap((name) => {
+  const dir = join(specsDir, 'sources', name);
+  return existsSync(dir) ? readdirSync(dir).filter((f) => /^\d+-e\d.*\.html$/i.test(f)).map((f) => `${name}/${f}`) : [];
+});
+if (htmlStates.length) {
+  console.error(`Screen states in HTML, no longer read since ui-specs 4.0.0: ${htmlStates.join(', ')}.\nConvert the specs first with to-mdx.mjs of the ui-specs skill (pages unchanged), then scaffold again.`);
+  process.exit(1);
+}
+// Un état (skill ui-specs) : la section qu'en tire le build des specs, maquettes comprises
 function fromMdx(featureDir, featureName, file) {
   const where = `sources/${featureName}/${file}`;
   try {
@@ -98,10 +107,10 @@ for (const name of featureList) {
   const featureDir = join(specsDir, 'sources', name);
   if (!describedBy(featureDir)) continue;
   const feature = JSON.parse(read(describedBy(featureDir)));
-  const files = readdirSync(featureDir).filter((f) => /^\d+-e\d.*\.(?:html|mdx)$/i.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+  const files = readdirSync(featureDir).filter((f) => /^\d+-e\d.*\.mdx$/i.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const screens = new Map();
   for (const f of files) {
-    const html = f.endsWith('.mdx') ? fromMdx(featureDir, name, f) : read(join(featureDir, f));
+    const html = fromMdx(featureDir, name, f);
     const id = html.match(/^\s*<section\b[^>]*\bid="([^"]+)"/)?.[1];
     if (!id) continue;
     const screen = id.match(/^e\d+/i)[0].toLowerCase();

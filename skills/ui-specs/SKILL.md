@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "3.3.0"
+  version: "4.0.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -109,7 +109,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `scripts/prepare-publish.mjs` | Prépare la publication du site (page principale + pages modifiées) ou d'un document isolé ; `--check` indique si l'artifact est en retard sur le site local |
 | `scripts/stage.mjs` | Assemble les livrables construits d'un projet en un site statique à déployer, avec le résumé `changes.md` pour la PR |
 | `scripts/pr-scope.mjs` | Specs dans l'application : indique si une branche touche les specs, le code ou les deux (`--strict` refuse le mélange, pour la CI) |
-| `scripts/to-mdx.mjs` | Passe les sources HTML en MDX (`<projet>/ui [<fonctionnalité>,…] [--dry-run]`), sans rien écrire si le site reconstruit diffère |
+| `scripts/to-mdx.mjs` | Convertit en MDX les sources HTML d'un projet d'avant la 4.0.0 (`<projet>/ui [<fonctionnalité>,…] [--dry-run]`), sans rien écrire si le site reconstruit diffère |
 | `scripts/regroup.mjs` | Réorganise les fonctionnalités (écrans déplacés, fonctionnalités créées ou fusionnées) sans changer aucun identifiant ; reprend aussi un projet découpé en lots |
 | `scripts/bundle.mjs` | Version autonome en un seul fichier HTML, sans réseau |
 | `scripts/pack.mjs` | Archive le dossier du projet en `.zip` et la restaure (`--extract`), pour reprendre un projet d'une conversation à l'autre |
@@ -139,7 +139,7 @@ L'identité et la disposition viennent du skill `ui-directions` (étapes 1A et 1
 
 Suivre `references/redaction-specs.md` §1. Avant toute maquette, présenter le tableau des écrans (ID, objectif, états), les parcours, les règles comprises, les hypothèses et deux ou trois questions au plus. L'écrire aussi dans le document publié et dans `CONTEXTE.md`, avec l'ancre de chaque écran. Attendre la validation. Les specs se découpent **par fonctionnalités** : un dossier `sources/<feature>/` et une page d'index par fonctionnalité ou espace du produit (« Conversation », « Atelier de prompts »), sans numéro ni ordre de livraison, avec une numérotation globale des écrans. Proposer le découpage au cadrage, le faire valider et le noter dans `CONTEXTE.md`. Commencer par la fonctionnalité qui fixe la coquille. Le mobile est maquetté pour chaque écran, sauf portée réduite acceptée par la personne.
 
-**Réorganiser les fonctionnalités** en cours de route (écrans à déplacer, fonctionnalité à scinder ou à fusionner), ou reprendre un projet d'avant la 3.0.0 découpé en lots : après un commit du projet, `regroup.mjs`, en suivant `regroupement.md`. Les identifiants (écrans, états, ancres, règles) ne changent pas.
+**Réorganiser les fonctionnalités** en cours de route (écrans à déplacer, fonctionnalité à scinder ou à fusionner), ou reprendre un projet d'avant la 3.0.0 découpé en lots (converti en MDX d'abord) : après un commit du projet, `regroup.mjs`, en suivant `regroupement.md`. Les identifiants (écrans, états, ancres, règles) ne changent pas.
 
 ## Étape 3 · Écrire les specs (sources par écran)
 
@@ -156,7 +156,9 @@ Puis, dans `sources/<feature>/` :
 - renseigner l'en-tête (`000-header.mdx`) : surtitre, titre, pastilles, contexte, parcours ; puis les règles (`010-regles.mdx`) ;
 - écrire **un fichier par état d'écran** (`020-e4a.mdx`, `030-e4b.mdx`…) en remplaçant les écrans d'exemple, avec ses maquettes dans `e4a/desktop.html` et `e4a/mobile.html`. Les états `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal) vont sur l'index de la fonctionnalité.
 
-Les sources s'écrivent en MDX : le texte dans le `.mdx`, chaque maquette dans son fichier HTML (élément racine `data-frame="e4a-desktop"`), cité par `<Frame src="e4a/desktop.html" />`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs` ; `build.mjs` refuse tout écart, avec le fichier et la ligne. Les maquettes d'un nouvel état partent de celles d'un état existant. Un état peut avoir plusieurs cadres de la même taille (variante propre à une intégration) : `<id>/<variante>-desktop.html`, cité avec sa légende (`label="Jira"`). Une section libre (écarts…) s'écrit encore en HTML : `NNN-<id>.html`, la section entière. Un projet aux sources HTML passe en MDX avec `to-mdx.mjs <projet>/ui`, sans changer aucune page : il n'écrit rien si le site reconstruit diffère, et dit quelles sections restent en HTML.
+Les sources s'écrivent en MDX : le texte dans le `.mdx`, chaque maquette dans son fichier HTML (élément racine `data-frame="e4a-desktop"`), cité par `<Frame src="e4a/desktop.html" />`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs` ; `build.mjs` refuse tout écart, avec le fichier et la ligne. Les maquettes d'un nouvel état partent de celles d'un état existant. Un état peut avoir plusieurs cadres de la même taille (variante propre à une intégration) : `<id>/<variante>-desktop.html`, cité avec sa légende (`label="Jira"`). Seule une section libre (écarts…) s'écrit en HTML : `NNN-<id>.html`, la section entière.
+
+**Projet d'avant la 4.0.0**, aux sources HTML : `build.mjs` refuse ces sources et renvoie à `to-mdx.mjs <projet>/ui`, qui les convertit sans changer aucune page. Il n'écrit rien si le site reconstruit diffère, et dit quelles sections restent en HTML ; réécrire à la main celles que `build.mjs` refuse encore. Faire la conversion dans une PR à part : sa vue des changements, qui lit encore l'ancienne version en HTML, ne montre aucun état modifié.
 
 Une page peut n'avoir aucun écran : une revue des points ouverts ou une liste de décisions à prendre, composée uniquement de sections (tableaux à commenter), avec `"summary"` dans `feature.json` pour sa carte sur l'accueil.
 
@@ -168,7 +170,7 @@ Les coquilles se modifient une seule fois dans `shells.html`, pour toutes les fo
 node <skill>/scripts/build.mjs <projet>/ui
 ```
 
-`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère aussi `identite.html` depuis `tokens.css` : les liens `#identite` des sources y mènent, et une ancienne annexe d'identité est ignorée et signalée. Un projet d'avant la 3.0.0 (`site.json` → `lots`, `lot.json`) se construit toujours, avec une note qui dit quoi renommer. Les pages construites n'ont jamais besoin de mise à niveau. Il signale les liens non résolus et liste les pages modifiées.
+`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère aussi `identite.html` depuis `tokens.css` : les liens `#identite` des sources y mènent, et une ancienne annexe d'identité est ignorée et signalée. Un projet d'avant la 3.0.0 (`site.json` → `lots`, `lot.json`) se construit toujours une fois converti en MDX, avec une note qui dit quoi renommer. Les pages construites n'ont jamais besoin de mise à niveau. Il signale les liens non résolus et liste les pages modifiées.
 
 **Vues de revue**, ajoutées au site complet dans un sous-dossier (jamais publiées dans l'artifact, supprimées par un build sans option) :
 

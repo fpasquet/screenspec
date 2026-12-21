@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 4.0.0 · 21/12/2026
+
+- **Sources HTML abandonnées** (rupture) : les états d'écran, l'en-tête et les sections d'index (règles, points ouverts, journal) s'écrivent en MDX. `build.mjs` refuse leurs sources HTML, les liste et renvoie à **`to-mdx.mjs <projet>/ui`**, qui convertit le projet sans changer aucune page. Seules les sections libres (écarts…) restent en HTML. **Migration** : lancer `to-mdx.mjs`, réécrire à la main les sections qu'il garde en HTML et que le build refuse, reconstruire. Faire la conversion dans une PR à part.
+- `--changes` lit encore les sources HTML de la référence : la PR de conversion ne montre aucun état modifié, et une PR qui suit la conversion se compare à une base encore en HTML.
+- `regroup.mjs` ne lit que les sources MDX (il demande la conversion sinon) et réécrit toujours en MDX l'en-tête et les sections d'index des groupes ; rien n'est écrit si l'un d'eux sortait du format. Un projet d'avant la 3.0.0, découpé en lots, se convertit d'abord.
+- `to-mdx.mjs` signale les sections restées en HTML que le build refuse.
+- `SKILL.md`, `regroupement.md`, `README.md` et les en-têtes de `build.mjs`, `site.mjs` et `mdx.mjs` (copie de `shared/`) décrivent un format MDX unique.
+
 ## 3.3.0 · 21/12/2026
 
 - **Plusieurs cadres de la même taille dans un état MDX** (variante propre à une intégration) : `<Frame src="e4c/jira-desktop.html" label="Jira" />`, maquette dans `<id>/<variante>-desktop.html` (ou `-mobile.html`), élément racine `data-frame="e4c-jira-desktop"`. La légende du cadre devient « Desktop · Jira · 1280 × 820 » ; sans `label`, la variante y prend son nom. Les cadres desktop viennent avant les cadres mobiles, empilés dans la colonne de gauche à côté des annotations.

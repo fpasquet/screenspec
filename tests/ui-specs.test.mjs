@@ -41,25 +41,45 @@ test('--status ne garde que les écrans à développer ou en écart', (t) => {
   assert.deepEqual(pages.filter((p) => /^e\d/.test(p)), ['e2.html'], 'E1 est livré, E2 a un écart');
 });
 
-test('--changes compare la branche à son point de départ, comme une PR', async (t) => {
-  const { loadFrames, parseMdx, renderMdx } = await import('../skills/ui-specs/scripts/mdx.mjs');
+test('--changes compare la branche à son point de départ, même écrit en HTML avant la conversion en MDX', async (t) => {
   const project = copyExample(t);
-  // E1 écrit en HTML, tel que le rendu de sa source MDX : la vue compare aussi les sources HTML
-  const dir = join(project, 'ui', 'sources', 'demandes');
-  const doc = parseMdx(readFileSync(join(dir, '020-e1.mdx'), 'utf8'), 'demandes/020-e1.mdx');
-  writeFileSync(join(dir, '020-e1.html'), `${renderMdx(doc, loadFrames(doc, dir, 'demandes/020-e1.mdx'))}\n`);
-  rmSync(join(dir, '020-e1.mdx'));
+  const ui = join(project, 'ui');
+  // Sur main, un projet d'avant la 4.0.0 : sources en HTML. La branche le convertit, puis retouche E1
+  await backToHtml(join(ui, 'sources', 'demandes'));
   git(project, 'init', '-q', '-b', 'main');
   git(project, 'add', '-A');
   git(project, 'commit', '-qm', 'init');
   git(project, 'checkout', '-qb', 'feat');
-  const e1 = join(project, 'ui', 'sources', 'demandes', '020-e1.html');
-  writeFileSync(e1, readFileSync(e1, 'utf8').replace('Liste des demandes', 'Liste des demandes ouvertes'));
-  const { code, output } = run(script('build'), [join(project, 'ui'), '--changes', 'main']);
+  assert.equal(run(script('to-mdx'), [ui]).code, 0);
+  const e1 = join(ui, 'sources', 'demandes', '020-e1.mdx');
+  writeFileSync(e1, readFileSync(e1, 'utf8').replace('title: Liste des demandes', 'title: Liste des demandes ouvertes'));
+  const { code, output } = run(script('build'), [ui, '--changes', 'main']);
   assert.equal(code, 0, output);
-  assert.match(output, /0 added, 1 modified, 0 moved, 0 removed state\(s\)/);
-  const summary = readFileSync(join(project, 'ui', 'site', '_changes', 'summary.md'), 'utf8');
+  assert.match(output, /0 added, 1 modified, 0 moved, 0 removed state\(s\)/, 'la conversion seule ne change rien');
+  const summary = readFileSync(join(ui, 'site', '_changes', 'summary.md'), 'utf8');
   assert.match(summary, /Modifié · \[E1 · Liste des demandes ouvertes\]\(demandes\/e1\.html#e1\)/);
+});
+
+test('build refuse une source HTML d\'état, d\'en-tête ou de section d\'index, et renvoie à to-mdx ; une section libre reste en HTML', async (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const dir = join(ui, 'sources', 'demandes');
+  writeFileSync(join(dir, '060-ecarts.html'), '<section id="ecarts" class="mt-16"><h2>Écarts</h2><p>Texte libre.</p></section>\n');
+  const free = run(script('build'), [ui]);
+  assert.equal(free.code, 0, free.output);
+  await backToHtml(dir);
+  const { code, output } = run(script('build'), [ui]);
+  assert.equal(code, 1, output);
+  assert.match(output, /HTML sources no longer read since ui-specs 4\.0\.0 .*: demandes\/000-header\.html, demandes\/010-regles\.html, demandes\/020-e1\.html, demandes\/030-e2\.html, demandes\/040-ouverts\.html, demandes\/050-journal\.html\./);
+  assert.match(output, /node <skill>\/scripts\/to-mdx\.mjs /);
+  const regroup = run(script('regroup'), [ui, '--plan']);
+  assert.equal(regroup.code, 1, regroup.output);
+  assert.match(regroup.output, /HTML sources no longer read since ui-specs 4\.0\.0: demandes\/000-header\.html/);
+  const scaffold = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', join(project, 'proto')]);
+  assert.equal(scaffold.code, 1, scaffold.output);
+  assert.match(scaffold.output, /Screen states in HTML, no longer read since ui-specs 4\.0\.0: demandes\/020-e1\.html, demandes\/030-e2\.html/);
+  assert.equal(run(script('to-mdx'), [ui]).code, 0);
+  assert.equal(run(script('build'), [ui]).code, 0);
 });
 
 test('source MDX : texte et maquettes à part, rendus comme une source HTML', (t) => {

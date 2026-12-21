@@ -57,7 +57,7 @@ ui-specs/
     ├── daisyui.mjs              daisyUI dans les pages (partagé)
     ├── split.mjs                crée une fonctionnalité
     ├── regroup.mjs              réorganise les fonctionnalités, identifiants inchangés
-    ├── to-mdx.mjs               passe les sources HTML en MDX, pages inchangées
+    ├── to-mdx.mjs               convertit en MDX un projet d'avant la 4.0.0, pages inchangées
     ├── stage.mjs                assemble les livrables d'un projet en un site statique
     ├── pr-scope.mjs             specs dans l'application : la branche touche-t-elle les specs, le code, les deux ?
     ├── capture.mjs              contrôles et captures (partagé)

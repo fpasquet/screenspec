@@ -11,7 +11,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.3.0"
+  version: "2.0.0"
 ---
 
 # Prototype UI à partir des specs
@@ -56,7 +56,7 @@ Câbler une page demande de comprendre la maquette et de la rendre vivante sans 
 
 ## Étape 0 · Prérequis
 
-Il faut un projet de specs à jour (`<projet>/ui/` : `sources/site.json`, au moins une fonctionnalité, `CONTEXTE.md`). Sinon, proposer d'abord les specs avec le skill `ui-specs`. Si `<projet>/prototype/PROTOTYPE.md` existe, c'est une reprise : lire la mémoire et passer à l'étape utile.
+Il faut un projet de specs à jour (`<projet>/ui/` : `sources/site.json`, au moins une fonctionnalité, `CONTEXTE.md`). Sinon, proposer d'abord les specs avec le skill `ui-specs`. Des specs d'avant `ui-specs` 4.0.0, aux états écrits en HTML, se convertissent d'abord avec son `to-mdx.mjs` : `scaffold.mjs` les refuse. Si `<projet>/prototype/PROTOTYPE.md` existe, c'est une reprise : lire la mémoire et passer à l'étape utile.
 
 ## Étape 1 · Cadrage
 

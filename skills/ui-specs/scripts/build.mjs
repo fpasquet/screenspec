@@ -40,8 +40,8 @@
  *                                   <id>/desktop.html et <id>/mobile.html ; NNN-regles.mdx, NNN-ouverts.mdx,
  *                                   NNN-journal.mdx. Les états eN… vont sur la page de l'écran N, les autres
  *                                   sections sur l'index de la fonctionnalité
- *   ui/sources/<feature>/NNN-*.html la même chose en HTML : une section libre (écarts…), ou un projet d'avant le MDX
- *                                   (to-mdx.mjs le convertit)
+ *   ui/sources/<feature>/NNN-*.html une section libre (écarts…), en HTML. Un état, un en-tête ou une section d'index
+ *                                   en HTML (projet d'avant la 4.0.0) est refusé : to-mdx.mjs convertit le projet
  *   ui/sources/<feature>/templates.html (facultatif) <template> propres à la fonctionnalité (même id = remplace le partagé)
  *
  * Images (logos, illustrations, photos du produit) : les sources les citent par « assets/<chemin> »
@@ -113,7 +113,8 @@ if (changesRef !== undefined) {
   try {
     target = resolveBase(root, changesRef ?? undefined);
     // Référence compilée depuis ses sources, avec les images de la version courante
-    if (extractTree(root, target.sha, tmp)) base = compileSite(tmp, { assetsDir });
+    // La référence peut précéder la conversion en MDX : ses sources HTML se lisent encore
+    if (extractTree(root, target.sha, tmp)) base = compileSite(tmp, { assetsDir, legacyHtml: true });
   } catch (e) {
     console.error(e.message);
     process.exit(1);

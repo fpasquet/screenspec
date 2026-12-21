@@ -41,9 +41,9 @@
  *   - <template> propres aux fonctionnalités et style.css : repris des fonctionnalités d'origine. Une ancienne annexe
  *     d'identité (NNN-identite.html) n'est pas reprise : build.mjs génère identite.html depuis tokens.css ;
  *   - sources MDX (mdx.mjs) : un état garde sa source et ses maquettes. L'en-tête, les règles, les points ouverts et le
- *     journal sont lus tels que le build les rend, et écrits en MDX ; s'ils ne rentrent pas dans le format (texte
- *     libre venu d'une source HTML…), ils restent en HTML, ce qui est signalé quand une fonctionnalité d'origine les
- *     avait en MDX ;
+ *     journal sont lus tels que le build les rend, puis réécrits en MDX ; rien n'est écrit si l'un d'eux ne rentre
+ *     plus dans le format. Une section libre (écarts…) reste en HTML. Un projet dont ces sources sont encore en HTML
+ *     (d'avant ui-specs 4.0.0) se convertit d'abord avec to-mdx.mjs ;
  *   - feature.json : libellé, titre, polices, écrans et statuts (écran et états) ;
  *   - liens : « ancien.html#e12 » devient « #e12 », « ancien.html#ouverts » vise l'héritier ; dans sources/shared/
  *     et dans site.json (« ancien/index.html », « ancien/e3.html ») aussi.
@@ -54,7 +54,7 @@
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync, renameSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
-import { htmlToMdx, MdxError, parseMdx, renderMdx } from './mdx.mjs';
+import { htmlToMdx, MdxError, mdxKind, parseMdx, renderMdx } from './mdx.mjs';
 
 const args = process.argv.slice(2);
 const root = args[0] && !args[0].startsWith('--') && resolve(args[0]);
@@ -65,9 +65,8 @@ if (!root || !existsSync(join(root, 'sources', 'site.json'))) {
 const sourcesDir = join(root, 'sources');
 const planFile = join(root, 'regroup.json');
 const read = (path) => readFileSync(path, 'utf8');
-// Section d'une fonctionnalité : une source MDX (en-tête, règles, points ouverts, journal) est lue telle que le build la rend
+// En-tête, règles, points ouverts, journal : la source MDX est lue telle que le build la rend
 function readSection(dir, file) {
-  if (!file.endsWith('.mdx')) return read(join(dir, file));
   try {
     return renderMdx(parseMdx(read(join(dir, file)), `${basename(dir)}/${file}`));
   } catch (e) {
@@ -185,6 +184,13 @@ const oldFeatures = site.features
     const screens = [...new Set([...Object.keys(json.screens ?? {}).map((s) => s.toLowerCase()), ...screenFiles.map((f) => screenOf(f.replace(/^\d+-/, '')))])];
     return { name, dir, json, files, screenFiles, screens, label: json.label ?? name };
   });
+// Depuis ui-specs 4.0.0, états, en-tête, règles, points ouverts et journal s'écrivent en MDX : un projet encore en HTML
+// se convertit d'abord, pages inchangées
+const htmlSources = oldFeatures.flatMap((l) => l.files.filter((f) => f.endsWith('.html') && mdxKind(f.replace(/\.html$/, '.mdx'))).map((f) => `${l.name}/${f}`));
+if (htmlSources.length) {
+  console.error(`HTML sources no longer read since ui-specs 4.0.0: ${htmlSources.join(', ')}.\nConvert the project first (node <skill>/scripts/to-mdx.mjs ${args[0]}), then regroup.`);
+  process.exit(1);
+}
 const featureByName = new Map(oldFeatures.map((l) => [l.name, l]));
 const ownerOf = new Map(oldFeatures.flatMap((l) => l.screens.map((s) => [s, l])));
 const fileOf = (feature, kind) => feature.files.find((f) => kindOf(f) === kind);
@@ -492,7 +498,6 @@ for (const [feature, op] of openPoints) {
 
 // ---------- Construction des groupes ----------
 const output = new Map(); // groupe → Map(fichier → contenu)
-const mdxKinds = new Map(); // groupe → genres de section qu'une de ses fonctionnalités d'origine écrit en MDX
 const report = [];
 for (const g of groups) {
   const files = new Map();
@@ -580,13 +585,12 @@ for (const g of groups) {
   const step = Math.max(1, Math.min(10, Math.floor(850 / Math.max(1, screenFiles.length))));
   screenFiles.forEach((sf, i) => {
     const name = `${String(20 + i * step).padStart(3, '0')}-${sf.file.replace(/^\d+-/, '')}`;
-    const mdx = sf.file.endsWith('.mdx');
-    const html = (mdx ? fromFeatureMdx : fromFeature)(sf.feature, read(join(sf.feature.dir, sf.file)), g, `${g.name}/${name}`);
+    const html = fromFeatureMdx(sf.feature, read(join(sf.feature.dir, sf.file)), g, `${g.name}/${name}`);
     if (LOT_WORDING.test(textOf(html))) warnings.push(`${g.name}/${name}: its text still speaks of a lot (« lot 5 »…), reword it`);
     files.set(name, html);
-    // Source MDX : ses maquettes (<id>/desktop.html, <id>/mobile.html) suivent l'état, liens réécrits
+    // Ses maquettes (<id>/desktop.html, <id>/mobile.html, variantes) suivent l'état, liens réécrits
     const id = sf.file.replace(/^\d+-|\.mdx$/g, '');
-    if (mdx && existsSync(join(sf.feature.dir, id))) {
+    if (existsSync(join(sf.feature.dir, id))) {
       for (const f of readdirSync(join(sf.feature.dir, id)).sort()) files.set(`${id}/${f}`, fromFeature(sf.feature, read(join(sf.feature.dir, id, f)), g, `${g.name}/${id}/${f}`));
     }
   });
@@ -692,7 +696,6 @@ for (const g of groups) {
   };
   files.set('feature.json', JSON.stringify(featureJson, null, 2) + '\n');
   output.set(g, files);
-  mdxKinds.set(g, new Set(origins.flatMap((l) => l.files.filter((f) => f.endsWith('.mdx')).map(kindOf))));
   const ruleFeatures = [...new Set(groupRules.map((r) => r.feature.name))];
   report.push(`${g.name} (${g.label}): ${g.screens.length} screens${g.screens.length ? ` ${g.screens.map((s) => s.toUpperCase()).join(', ')}` : ''}; from ${origins.map((l) => l.name).join(', ') || '—'}; ${groupRules.length} rules${ruleFeatures.length ? ` of ${ruleFeatures.join(', ')}` : ''}; ${openCount} open points; ${others.length} other sections${refsRewritten.get(g) ? `; ${refsRewritten.get(g)} rule references rewritten` : ''}`);
 }
@@ -715,20 +718,24 @@ if (rulesBefore !== rulesAfter || openBefore !== openAfter) {
   process.exit(1);
 }
 
-// En-tête et sections d'index écrits en MDX quand ils rentrent dans le format ; sinon en HTML, signalé si une
-// fonctionnalité d'origine les avait en MDX
+// En-tête et sections d'index réécrits en MDX : le build ne lit plus ces sources en HTML
+const unfit = [];
 for (const [g, files] of output) {
-  for (const [file, kind] of [['000-header.html', 'header'], ['010-regles.html', 'regles'], ['900-ouverts.html', 'ouverts'], ['910-journal.html', 'journal']]) {
+  for (const file of ['000-header.html', '010-regles.html', '900-ouverts.html', '910-journal.html']) {
     if (!files.has(file)) continue;
     const name = file.replace(/\.html$/, '.mdx');
     const mdx = htmlToMdx(files.get(file), `${g.name}/${name}`);
     if (!mdx) {
-      if (mdxKinds.get(g).has(kind)) warnings.push(`${g.name}/${file}: written in HTML, its content no longer fits the MDX format (text or markup from an HTML source); rewrite it in ${name} if you can`);
+      unfit.push(`${g.name}/${name}`);
       continue;
     }
     files.delete(file);
     files.set(name, mdx);
   }
+}
+if (unfit.length) {
+  console.error(`Nothing written: ${unfit.join(', ')} would no longer fit the MDX format (header of mdx.mjs). Adjust the plan or the sources, then regroup again.`);
+  process.exit(1);
 }
 
 // ---------- Rapport ou application ----------
