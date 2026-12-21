@@ -3,7 +3,7 @@
  *
  *   site/_changes/   changements depuis une référence git (revue d'une PR de specs) : seuls les états d'écran
  *                    ajoutés, modifiés, déplacés ou retirés, avec leur version d'avant (<écran>.before.html), et les
- *                    sections des index de groupe (règles, points ouverts, journal) qui ont changé ;
+ *                    sections des index des fonctionnalités (règles, points ouverts, journal) qui ont changé ;
  *                    summary.md résume les changements en Markdown (commentaire de PR).
  *   site/_status/    écrans et états qui ne sont pas livrés (à développer, en cours, à faire évoluer, écarts).
  *
@@ -94,8 +94,8 @@ const KINDS = {
 const kindBadge = (kind) => `<span data-change="${kind}" class="rounded bg-${KINDS[kind].color}/15 px-1.5 py-0.5 font-doc text-xs font-semibold text-${KINDS[kind].color}">${KINDS[kind].label}</span>`;
 const link = (href, label) => `<a href="${href}" class="text-doc-accent hover:underline">${label}</a>`;
 // Ne compte pas comme un changement : un commentaire, que la page n'affiche pas, ni un lien vers l'ancre d'un écran
-// qui nomme ou non la page de son groupe (« contexte.html#e20a » et « #e20a » se résolvent pareil : les ancres d'écran
-// sont uniques dans le site, et regroup.mjs retire ce nom quand l'écran rejoint le groupe du lien)
+// qui nomme ou non la page de sa fonctionnalité (« contexte.html#e20a » et « #e20a » se résolvent pareil : les ancres d'écran
+// sont uniques dans le site, et regroup.mjs retire ce nom quand l'écran rejoint la fonctionnalité du lien)
 const normalize = (html) => html
   .replace(/<!--[\s\S]*?-->/g, '')
   .replace(/\s+data-source="[^"]*"/g, '')
@@ -161,12 +161,12 @@ function textDiffBlock(before, after, beforeParts, afterParts) {
 }
 const statusText = (st) => (st ? `${st.label}${st.note ? ` (${stripTags(st.note)})` : ''}` : '');
 
-function viewNav(ctx, { home, homeLabel, pagePath, lot, entries }) {
+function viewNav(ctx, { home, homeLabel, pagePath, feature, entries }) {
   const rel = (to) => relativeTo(pagePath, to);
   return `<nav aria-label="${homeLabel}" class="sticky top-[env(safe-area-inset-top,0px)] z-40 -mx-4 mb-6 flex flex-wrap items-center gap-2 bg-doc-bg/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6">
   <a href="${rel('index.html')}" class="text-sm text-doc-muted hover:text-doc-accent">${ctx.site.title}</a><span class="text-doc-muted">/</span>
   ${chip(rel(`${home}/index.html`), homeLabel, pagePath === `${home}/index.html`)}
-  ${lot ? `<span class="text-doc-muted">/</span><span class="text-sm">${lot.label ?? lot.name}</span>` : ''}
+  ${feature ? `<span class="text-doc-muted">/</span><span class="text-sm">${feature.label ?? feature.name}</span>` : ''}
   ${(entries ?? []).map((e) => chip(rel(e.path), e.label, pagePath === e.path)).join('\n  ')}
 </nav>`;
 }
@@ -181,28 +181,28 @@ function viewHeader(ctx, kicker, title, lines) {
 // ---------- Changements ----------
 function stateMap(ctx) {
   const map = new Map();
-  for (const lot of ctx.lots)
-    for (const page of lot.pages)
+  for (const feature of ctx.features)
+    for (const page of feature.pages)
       for (const s of page.sections) {
-        const templates = ctx.usedTemplates(s.html, lot.allTemplates);
+        const templates = ctx.usedTemplates(s.html, feature.allTemplates);
         map.set(s.id, {
-          lot, page, section: s, title: h2Text(s.html) || s.id.toUpperCase(),
+          feature, page, section: s, title: h2Text(s.html) || s.id.toUpperCase(),
           markup: normalize(s.html), parts: s.mdx ?? null, templates: new Map(templates.map((t) => [t.id, normalize(t.html)])),
           status: statusText(s.status),
         });
       }
   return map;
 }
-function lotSectionMap(ctx) {
+function featureSectionMap(ctx) {
   const map = new Map();
-  for (const lot of ctx.lots) {
-    if (lot.header) map.set(`${lot.name}/#header`, { lot, id: null, title: 'En-tête', html: lot.header, markup: normalize(lot.header), parts: lot.headerMdx ?? null });
-    for (const s of lot.sections.filter((x) => !x.screen)) {
+  for (const feature of ctx.features) {
+    if (feature.header) map.set(`${feature.name}/#header`, { feature, id: null, title: 'En-tête', html: feature.header, markup: normalize(feature.header), parts: feature.headerMdx ?? null });
+    for (const s of feature.sections.filter((x) => !x.screen)) {
       // Une section d'index se reconnaît à son genre, lu dans le nom du fichier, plutôt qu'à son ancre, qui peut changer
       // (« 010-regles-fonctionnelles.html » sans ancre devenu « 010-regles.mdx », ancre #regles) ; à son ancre sinon
       const kind = s.file.match(/^\d+-(regles|ouverts|journal)/)?.[1];
-      const key = kind && !map.has(`${lot.name}/#${kind}`) ? `${lot.name}/#${kind}` : `${lot.name}/${s.id}`;
-      map.set(key, { lot, id: s.id, title: h2Text(s.html) || s.id, html: s.html, markup: normalize(s.html), parts: s.mdx ?? null });
+      const key = kind && !map.has(`${feature.name}/#${kind}`) ? `${feature.name}/#${kind}` : `${feature.name}/${s.id}`;
+      map.set(key, { feature, id: s.id, title: h2Text(s.html) || s.id, html: s.html, markup: normalize(s.html), parts: s.mdx ?? null });
     }
   }
   return map;
@@ -228,37 +228,36 @@ export function diffSites(head, base) {
     const shared = [...new Set([...h.templates.keys(), ...b.templates.keys()])].filter((t) => h.templates.get(t) !== b.templates.get(t));
     if (shared.length) reasons.push(`composant partagé (${shared.map((t) => t.replace(/^tpl-/, '')).join(', ')})`);
     if (h.status !== b.status) reasons.push(`statut : ${b.status || '—'} → ${h.status || '—'}`);
-    const moved = h.lot.name !== b.lot.name;
-    if (moved) reasons.push(`déplacé depuis « ${b.lot.label ?? b.lot.name} »`);
+    const moved = h.feature.name !== b.feature.name;
+    if (moved) reasons.push(`déplacé depuis « ${b.feature.label ?? b.feature.name} »`);
     if (reasons.length) states.push({ id, kind: moved && reasons.length === 1 ? 'moved' : 'modified', head: h, base: b, reasons });
   }
   for (const [id, b] of before) if (!after.has(id)) states.push({ id, kind: 'removed', base: b, reasons: [] });
 
-  const lotAfter = lotSectionMap(head);
-  const lotBefore = base ? lotSectionMap(base) : new Map();
+  const featureAfter = featureSectionMap(head);
+  const featureBefore = base ? featureSectionMap(base) : new Map();
   const sections = [];
-  for (const [key, h] of lotAfter) {
-    const b = lotBefore.get(key);
+  for (const [key, h] of featureAfter) {
+    const b = featureBefore.get(key);
     if (!b) sections.push({ key, kind: 'added', head: h });
     else if (b.markup !== h.markup) sections.push({ key, kind: 'modified', head: h, base: b });
   }
-  for (const [key, b] of lotBefore) if (!lotAfter.has(key)) sections.push({ key, kind: 'removed', base: b });
+  for (const [key, b] of featureBefore) if (!featureAfter.has(key)) sections.push({ key, kind: 'removed', base: b });
 
   // Changements globaux : ils touchent tous les écrans sans en modifier aucun
   const notes = [];
   if (base) {
     if (normalize(head.theme) !== normalize(base.theme)) notes.push('Identité modifiée (tokens.css) : tous les écrans changent d\'apparence.');
-    const headLots = head.lots.map((l) => l.name);
-    const baseLots = base.lots.map((l) => l.name);
-    const addedLots = headLots.filter((l) => !baseLots.includes(l));
-    const removedLots = baseLots.filter((l) => !headLots.includes(l));
-    if (addedLots.length) notes.push(`${head.grouping.plural} ajoutés : ${addedLots.join(', ')}.`);
-    if (removedLots.length) notes.push(`${base.grouping.plural} retirés : ${removedLots.join(', ')}.`);
-    if (!addedLots.length && !removedLots.length && headLots.join() !== baseLots.join()) notes.push(`Ordre des ${head.grouping.plural.toLowerCase()} modifié.`);
-    if ((head.site.grouping ?? 'lots') !== (base.site.grouping ?? 'lots')) notes.push(`Découpage : ${base.grouping.plural.toLowerCase()} → ${head.grouping.plural.toLowerCase()}.`);
-    for (const lot of head.lots) {
-      const old = base.lots.find((l) => l.name === lot.name);
-      if (old && (old.label ?? old.name) !== (lot.label ?? lot.name)) notes.push(`« ${old.label ?? old.name} » renommé « ${lot.label ?? lot.name} ».`);
+    const headFeatures = head.features.map((l) => l.name);
+    const baseFeatures = base.features.map((l) => l.name);
+    const addedFeatures = headFeatures.filter((l) => !baseFeatures.includes(l));
+    const removedFeatures = baseFeatures.filter((l) => !headFeatures.includes(l));
+    if (addedFeatures.length) notes.push(`Fonctionnalités ajoutées : ${addedFeatures.join(', ')}.`);
+    if (removedFeatures.length) notes.push(`Fonctionnalités retirées : ${removedFeatures.join(', ')}.`);
+    if (!addedFeatures.length && !removedFeatures.length && headFeatures.join() !== baseFeatures.join()) notes.push('Ordre des fonctionnalités modifié.');
+    for (const feature of head.features) {
+      const old = base.features.find((l) => l.name === feature.name);
+      if (old && (old.label ?? old.name) !== (feature.label ?? feature.name)) notes.push(`« ${old.label ?? old.name} » renommé « ${feature.label ?? feature.name} ».`);
     }
     if (JSON.stringify([head.site.heading, head.site.intro]) !== JSON.stringify([base.site.heading, base.site.intro])) notes.push('Présentation du projet modifiée (accueil).');
     if (head.hasPropositions !== base.hasPropositions) notes.push(head.hasPropositions ? 'Propositions d\'interface ajoutées.' : 'Propositions d\'interface retirées.');
@@ -273,27 +272,27 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
   const home = '_changes';
   const pages = new Map();
   const label = 'Changements';
-  // États regroupés par page : après (groupe et écran de la version courante), avant (ceux de la référence)
-  const groups = new Map(); // chemin de la page « après » → { lot, screen, title, items }
+  // États regroupés par page : après (fonctionnalité et écran de la version courante), avant (ceux de la référence)
+  const groups = new Map(); // chemin de la page « après » → { feature, screen, title, items }
   const keyOf = (c) => {
     const side = c.head ?? c.base;
-    return `${home}/${side.lot.name}/${side.page.screen}`;
+    return `${home}/${side.feature.name}/${side.page.screen}`;
   };
   for (const c of diff.states) {
     const key = keyOf(c);
     const side = c.head ?? c.base;
-    if (!groups.has(key)) groups.set(key, { key, lot: side.lot, page: side.page, items: [] });
+    if (!groups.has(key)) groups.set(key, { key, feature: side.feature, page: side.page, items: [] });
     groups.get(key).items.push(c);
   }
-  const byLot = new Map(); // nom du groupe → { lot, screens: [], sections: [] }
-  const lotEntry = (lot) => {
-    if (!byLot.has(lot.name)) byLot.set(lot.name, { lot, screens: [], sections: [] });
-    return byLot.get(lot.name);
+  const byFeature = new Map(); // nom de la fonctionnalité → { feature, screens: [], sections: [] }
+  const featureEntry = (feature) => {
+    if (!byFeature.has(feature.name)) byFeature.set(feature.name, { feature, screens: [], sections: [] });
+    return byFeature.get(feature.name);
   };
-  for (const g of groups.values()) lotEntry(g.lot).screens.push(g);
-  for (const s of diff.sections) lotEntry((s.head ?? s.base).lot).sections.push(s);
+  for (const g of groups.values()) featureEntry(g.feature).screens.push(g);
+  for (const s of diff.sections) featureEntry((s.head ?? s.base).feature).sections.push(s);
 
-  const fullPath = (c) => `${(c.head ?? c.base).lot.name}/${(c.head ?? c.base).page.screen}.html`;
+  const fullPath = (c) => `${(c.head ?? c.base).feature.name}/${(c.head ?? c.base).page.screen}.html`;
   for (const g of groups.values()) {
     g.items.sort((a, b) => ORDER[a.kind] - ORDER[b.kind]);
     g.after = g.items.some((c) => c.head) ? `${g.key}.html` : null;
@@ -302,7 +301,7 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
   for (const g of groups.values()) {
     const shown = g.items.filter((c) => c.head);
     const old = g.items.filter((c) => c.base && c.kind !== 'added');
-    const entries = byLot.get(g.lot.name).screens.map((x) => ({ path: x.after ?? x.before, label: `${x.page.screen.toUpperCase()} · ${x.page.title}` }));
+    const entries = byFeature.get(g.feature.name).screens.map((x) => ({ path: x.after ?? x.before, label: `${x.page.screen.toUpperCase()} · ${x.page.title}` }));
     const bar = (c, side, path) => {
       const links = [];
       if (side === 'after' && g.before && c.base && c.kind !== 'added') links.push(link(`${relativeTo(path, g.before)}#${c.id}`, 'Avant'));
@@ -313,50 +312,50 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
     if (g.after) {
       const path = g.after;
       const body = [
-        viewNav(head, { home, homeLabel: label, pagePath: path, lot: g.lot, entries }),
+        viewNav(head, { home, homeLabel: label, pagePath: path, feature: g.feature, entries }),
         statusNote(g.page.status),
-        ...shown.map((c) => `${bar(c, 'after', path)}\n${c.base && c.head.markup !== c.base.markup ? textDiffBlock(c.base.section.html, c.head.section.html, c.base.parts, c.head.parts) : ''}${withStatus(head.rewriteLinks(c.head.section.html, `${g.lot.name}/${g.page.screen}.html`, path), c.head.section.status)}`),
+        ...shown.map((c) => `${bar(c, 'after', path)}\n${c.base && c.head.markup !== c.base.markup ? textDiffBlock(c.base.section.html, c.head.section.html, c.base.parts, c.head.parts) : ''}${withStatus(head.rewriteLinks(c.head.section.html, `${g.feature.name}/${g.page.screen}.html`, path), c.head.section.status)}`),
       ].filter(Boolean).join('\n\n');
-      pages.set(path, head.renderPage({ title: `${g.page.screen.toUpperCase()} · changements · ${head.site.title}`, fonts: g.lot.fonts, lotStyle: g.lot.style, templates: head.usedTemplates(body, g.lot.allTemplates), body }));
+      pages.set(path, head.renderPage({ title: `${g.page.screen.toUpperCase()} · changements · ${head.site.title}`, fonts: g.feature.fonts, featureStyle: g.feature.style, templates: head.usedTemplates(body, g.feature.allTemplates), body }));
     }
     if (g.before) {
       const path = g.before;
-      const baseLot = old[0].base.lot;
+      const baseFeature = old[0].base.feature;
       const body = [
-        viewNav(head, { home, homeLabel: label, pagePath: path, lot: g.lot, entries }),
+        viewNav(head, { home, homeLabel: label, pagePath: path, feature: g.feature, entries }),
         `<p class="mb-6 max-w-[100ch] rounded-xl border border-doc-line border-l-4 border-l-doc-muted bg-doc-card px-5 py-3 text-sm"><b class="font-semibold">Version d'avant</b> · ${ref} (${short}).</p>`,
-        ...old.map((c) => `${bar(c, 'before', path)}\n${withStatus(base.rewriteLinks(c.base.section.html, `${c.base.lot.name}/${c.base.page.screen}.html`, path), c.base.section.status)}`),
+        ...old.map((c) => `${bar(c, 'before', path)}\n${withStatus(base.rewriteLinks(c.base.section.html, `${c.base.feature.name}/${c.base.page.screen}.html`, path), c.base.section.status)}`),
       ].join('\n\n');
-      pages.set(path, base.renderPage({ title: `${g.page.screen.toUpperCase()} · avant · ${head.site.title}`, fonts: baseLot.fonts, lotStyle: baseLot.style, templates: base.usedTemplates(body, baseLot.allTemplates), body }));
+      pages.set(path, base.renderPage({ title: `${g.page.screen.toUpperCase()} · avant · ${head.site.title}`, fonts: baseFeature.fonts, featureStyle: baseFeature.style, templates: base.usedTemplates(body, baseFeature.allTemplates), body }));
     }
   }
-  // Sections des index de groupe (en-tête, règles, points ouverts, journal)
-  for (const entry of byLot.values()) {
+  // Sections des index des fonctionnalités (en-tête, règles, points ouverts, journal)
+  for (const entry of byFeature.values()) {
     if (!entry.sections.length) continue;
     const after = entry.sections.filter((s) => s.head);
     const old = entry.sections.filter((s) => s.base && s.kind !== 'added');
-    entry.after = after.length ? `${home}/${entry.lot.name}/index.html` : null;
-    entry.before = old.length ? `${home}/${entry.lot.name}/index.before.html` : null;
+    entry.after = after.length ? `${home}/${entry.feature.name}/index.html` : null;
+    entry.before = old.length ? `${home}/${entry.feature.name}/index.before.html` : null;
     // Ancre de la section dans la version visée : elle peut différer d'une version à l'autre
     const anchor = (version) => (version?.id ? `#${version.id}` : '');
     const bar = (s, side, path) => {
       const links = [];
       if (side === 'after' && entry.before && s.base) links.push(link(`${relativeTo(path, entry.before)}${anchor(s.base)}`, 'Avant'));
       if (side === 'before' && entry.after && s.head) links.push(link(`${relativeTo(path, entry.after)}${anchor(s.head)}`, 'Après'));
-      if (s.head) links.push(link(`${relativeTo(path, s.head.lot.indexPath)}${anchor(s.head)}`, 'Dans les specs'));
+      if (s.head) links.push(link(`${relativeTo(path, s.head.feature.indexPath)}${anchor(s.head)}`, 'Dans les specs'));
       return `<p class="mt-12 mb-2 flex flex-wrap items-center gap-2 text-sm">${side === 'before' && s.kind !== 'removed' ? `<span class="rounded bg-doc-muted/15 px-1.5 py-0.5 font-doc text-xs font-semibold text-doc-muted">Avant</span>` : kindBadge(s.kind)}<span>${(s.head ?? s.base).title}</span>${links.length ? `<span class="text-doc-muted">·</span> ${links.join(' <span class="text-doc-muted">·</span> ')}` : ''}</p>`;
     };
-    const nav = (path) => viewNav(head, { home, homeLabel: label, pagePath: path, lot: entry.lot, entries: [] });
+    const nav = (path) => viewNav(head, { home, homeLabel: label, pagePath: path, feature: entry.feature, entries: [] });
     if (entry.after) {
       const path = entry.after;
-      const body = [nav(path), ...after.map((s) => `${bar(s, 'after', path)}\n${s.base ? textDiffBlock(s.base.html, s.head.html, s.base.parts, s.head.parts) : ''}${head.rewriteLinks(s.head.html, s.head.lot.indexPath, path)}`)].join('\n\n');
-      pages.set(path, head.renderPage({ title: `${entry.lot.label ?? entry.lot.name} · changements · ${head.site.title}`, fonts: entry.lot.fonts, lotStyle: entry.lot.style, templates: head.usedTemplates(body, entry.lot.allTemplates), body }));
+      const body = [nav(path), ...after.map((s) => `${bar(s, 'after', path)}\n${s.base ? textDiffBlock(s.base.html, s.head.html, s.base.parts, s.head.parts) : ''}${head.rewriteLinks(s.head.html, s.head.feature.indexPath, path)}`)].join('\n\n');
+      pages.set(path, head.renderPage({ title: `${entry.feature.label ?? entry.feature.name} · changements · ${head.site.title}`, fonts: entry.feature.fonts, featureStyle: entry.feature.style, templates: head.usedTemplates(body, entry.feature.allTemplates), body }));
     }
     if (entry.before) {
       const path = entry.before;
-      const baseLot = old[0].base.lot;
-      const body = [nav(path), ...old.map((s) => `${bar(s, 'before', path)}\n${base.rewriteLinks(s.base.html, baseLot.indexPath, path)}`)].join('\n\n');
-      pages.set(path, base.renderPage({ title: `${entry.lot.label ?? entry.lot.name} · avant · ${head.site.title}`, fonts: baseLot.fonts, lotStyle: baseLot.style, templates: base.usedTemplates(body, baseLot.allTemplates), body }));
+      const baseFeature = old[0].base.feature;
+      const body = [nav(path), ...old.map((s) => `${bar(s, 'before', path)}\n${base.rewriteLinks(s.base.html, baseFeature.indexPath, path)}`)].join('\n\n');
+      pages.set(path, base.renderPage({ title: `${entry.feature.label ?? entry.feature.name} · avant · ${head.site.title}`, fonts: baseFeature.fonts, featureStyle: baseFeature.style, templates: base.usedTemplates(body, baseFeature.allTemplates), body }));
     }
   }
 
@@ -364,7 +363,7 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
   const count = (kind) => diff.states.filter((c) => c.kind === kind).length;
   const counts = Object.keys(KINDS).map((k) => [k, count(k)]).filter(([, n]) => n);
   const summaryLine = counts.length ? `États d'écran : ${counts.map(([k, n]) => `${n} ${KINDS[k].label.toLowerCase()}${n > 1 ? 's' : ''}`).join(', ')}.` : 'Aucun état d\'écran modifié.';
-  const sectionLine = diff.sections.length ? `Sections des ${head.grouping.plural.toLowerCase()} (en-tête, règles, points ouverts, journal) : ${diff.sections.length} modifiée${diff.sections.length > 1 ? 's' : ''}.` : '';
+  const sectionLine = diff.sections.length ? `Sections des fonctionnalités (en-tête, règles, points ouverts, journal) : ${diff.sections.length} modifiée${diff.sections.length > 1 ? 's' : ''}.` : '';
   const nothing = !diff.states.length && !diff.sections.length && !diff.notes.length;
   const homePath = `${home}/index.html`;
   const rowsOf = (entry) => {
@@ -389,12 +388,12 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
       ...(nothing ? ['Aucun changement des specs.'] : [summaryLine, sectionLine].filter(Boolean)),
     ]),
     diff.notes.length ? `<section class="mt-8"><h2 class="text-xl font-semibold">Changements d'ensemble</h2><ul class="mt-2 list-disc pl-5 text-sm">${diff.notes.map((n) => `<li>${n}</li>`).join('')}</ul></section>` : '',
-    ...[...byLot.values()].map((entry) => `<section class="mt-8 rounded-xl border border-doc-line bg-doc-card px-5 py-4">
-  <h2 class="text-lg font-semibold">${entry.lot.label ?? entry.lot.name}</h2>
+    ...[...byFeature.values()].map((entry) => `<section class="mt-8 rounded-xl border border-doc-line bg-doc-card px-5 py-4">
+  <h2 class="text-lg font-semibold">${entry.feature.label ?? entry.feature.name}</h2>
   <ul class="mt-2">${rowsOf(entry).join('')}</ul>
 </section>`),
   ].filter(Boolean).join('\n\n');
-  pages.set(homePath, head.renderPage({ title: `Changements · ${head.site.title}`, fonts: head.lots[0]?.fonts, body: homeBody }));
+  pages.set(homePath, head.renderPage({ title: `Changements · ${head.site.title}`, fonts: head.features[0]?.fonts, body: homeBody }));
 
   // Résumé Markdown (commentaire de PR) : liens relatifs à _changes/, ou absolus avec --url
   const base_ = url ? url.replace(/\/?$/, '/') : '';
@@ -402,8 +401,8 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
   let md = `### Specs UI · changements depuis \`${ref}\` (${short})\n\n`;
   md += nothing ? 'Aucun changement des specs.\n' : `${[summaryLine, sectionLine].filter(Boolean).join(' ')}\n`;
   if (diff.notes.length) md += `\n${diff.notes.map((n) => `- ${n}`).join('\n')}\n`;
-  for (const entry of byLot.values()) {
-    md += `\n**${entry.lot.label ?? entry.lot.name}**\n\n`;
+  for (const entry of byFeature.values()) {
+    md += `\n**${entry.feature.label ?? entry.feature.name}**\n\n`;
     for (const g of entry.screens)
       for (const c of g.items) md += `- ${KINDS[c.kind].label} · ${mdLink(`${c.head ? g.after : g.before}#${c.id}`, `${c.id.toUpperCase()} · ${(c.head ?? c.base).title}`)}${c.reasons.length ? ` · ${c.reasons.join(' · ')}` : ''}\n`;
     for (const s of entry.sections) md += `- ${KINDS[s.kind].label} · ${mdLink(`${s.head ? entry.after : entry.before}${(s.head ?? s.base).id ? `#${(s.head ?? s.base).id}` : ''}`, (s.head ?? s.base).title)}\n`;
@@ -421,24 +420,24 @@ export function statusView(ctx, filter) {
   const label = filter.length === 1 ? STATUSES[filter[0]].label : 'À développer et écarts';
   const pages = new Map();
   const homePath = `${home}/index.html`;
-  const selected = []; // { lot, page, sections, path }
-  for (const lot of ctx.lots)
-    for (const page of lot.pages) {
+  const selected = []; // { feature, page, sections, path }
+  for (const feature of ctx.features)
+    for (const page of feature.pages) {
       const sections = page.sections.filter((s) => s.status && filter.includes(s.status.code));
-      if (sections.length) selected.push({ lot, page, sections, path: `${home}/${lot.name}/${page.screen}.html` });
+      if (sections.length) selected.push({ feature, page, sections, path: `${home}/${feature.name}/${page.screen}.html` });
     }
   for (const item of selected) {
-    const entries = selected.filter((x) => x.lot === item.lot).map((x) => ({ path: x.path, label: `${statusDot(x.page.status)} ${x.page.screen.toUpperCase()} · ${x.page.title}` }));
-    const full = `${item.lot.name}/${item.page.screen}.html`;
+    const entries = selected.filter((x) => x.feature === item.feature).map((x) => ({ path: x.path, label: `${statusDot(x.page.status)} ${x.page.screen.toUpperCase()} · ${x.page.title}` }));
+    const full = `${item.feature.name}/${item.page.screen}.html`;
     const body = [
-      viewNav(ctx, { home, homeLabel: label, pagePath: item.path, lot: item.lot, entries }),
+      viewNav(ctx, { home, homeLabel: label, pagePath: item.path, feature: item.feature, entries }),
       statusNote(item.page.status),
       ...item.sections.map((s) => `<p class="mt-12 mb-2 flex flex-wrap items-center gap-2 text-sm">${statusBadge(s.status)}<span class="font-mono text-doc-accent">${s.id.toUpperCase()}</span><span class="text-doc-muted">·</span> ${link(`${relativeTo(item.path, full)}#${s.id}`, 'Dans les specs')}</p>\n${withStatus(ctx.rewriteLinks(s.html, full, item.path), s.status)}`),
     ].filter(Boolean).join('\n\n');
-    pages.set(item.path, ctx.renderPage({ title: `${item.page.screen.toUpperCase()} · ${label} · ${ctx.site.title}`, fonts: item.lot.fonts, lotStyle: item.lot.style, templates: ctx.usedTemplates(body, item.lot.allTemplates), body }));
+    pages.set(item.path, ctx.renderPage({ title: `${item.page.screen.toUpperCase()} · ${label} · ${ctx.site.title}`, fonts: item.feature.fonts, featureStyle: item.feature.style, templates: ctx.usedTemplates(body, item.feature.allTemplates), body }));
   }
   const byStatus = filter.map((code) => {
-    const rows = selected.flatMap((item) => item.sections.filter((s) => s.status.code === code).map((s) => `<li class="flex flex-wrap items-baseline gap-2 py-1"><a href="${relativeTo(homePath, item.path)}#${s.id}" class="hover:text-doc-accent"><span class="font-mono text-sm text-doc-accent">${s.id.toUpperCase()}</span> ${h2Text(s.html)}</a><span class="text-sm text-doc-muted">${item.lot.label ?? item.lot.name}</span></li>`));
+    const rows = selected.flatMap((item) => item.sections.filter((s) => s.status.code === code).map((s) => `<li class="flex flex-wrap items-baseline gap-2 py-1"><a href="${relativeTo(homePath, item.path)}#${s.id}" class="hover:text-doc-accent"><span class="font-mono text-sm text-doc-accent">${s.id.toUpperCase()}</span> ${h2Text(s.html)}</a><span class="text-sm text-doc-muted">${item.feature.label ?? item.feature.name}</span></li>`));
     return rows.length ? `<section class="mt-8 rounded-xl border border-doc-line bg-doc-card px-5 py-4"><h2 class="flex items-center gap-2 text-lg font-semibold">${statusDot(STATUSES[code])} ${STATUSES[code].label} <span class="text-sm font-normal text-doc-muted">${rows.length} état${rows.length > 1 ? 's' : ''}</span></h2><ul class="mt-2">${rows.join('')}</ul></section>` : '';
   });
   const notes = selected.filter((x) => x.page.status?.note).map((x) => `<li><a href="${relativeTo(homePath, x.path)}" class="hover:text-doc-accent"><span class="font-mono text-doc-accent">${x.page.screen.toUpperCase()}</span> ${x.page.title}</a> · <b class="font-semibold">${x.page.status.label}</b> · ${x.page.status.note}</li>`);
@@ -451,6 +450,6 @@ export function statusView(ctx, filter) {
     notes.length ? `<section class="mt-8"><h2 class="text-xl font-semibold">Notes des écrans</h2><ul class="mt-2 space-y-1 text-sm">${notes.join('')}</ul></section>` : '',
     ...byStatus,
   ].filter(Boolean).join('\n\n');
-  pages.set(homePath, ctx.renderPage({ title: `${label} · ${ctx.site.title}`, fonts: ctx.lots[0]?.fonts, body: homeBody }));
+  pages.set(homePath, ctx.renderPage({ title: `${label} · ${ctx.site.title}`, fonts: ctx.features[0]?.fonts, body: homeBody }));
   return { pages, count: selected.length };
 }

@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "2.1.0"
+  version: "3.0.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -28,10 +28,10 @@ Documents, libellés, annotations et échanges sont en français. Le code (scrip
 
 ## Économiser le contexte (à lire en premier)
 
-Un projet de specs grossit vite : un lot d'une dizaine d'écrans en une seule page dépasse 300 Ko. C'est pourquoi les specs sont découpées en **pages par écran**, et pourquoi il ne faut jamais relire ce qui n'est pas utile. Règles :
+Un projet de specs grossit vite : une fonctionnalité d'une dizaine d'écrans en une seule page dépasse 300 Ko. C'est pourquoi les specs sont découpées en **pages par écran**, et pourquoi il ne faut jamais relire ce qui n'est pas utile. Règles :
 
-1. **`<projet>/ui/CONTEXTE.md` est la mémoire du projet.** En reprise, le lire en premier et s'en contenter autant que possible. Il contient les décisions, l'identité, la disposition, les personas, les **faits du fil rouge en chaînes exactes** (identifiants, libellés, heures : à y ajouter dès qu'un écran en crée), l'inventaire avec les ancres, l'état des lots et leurs URL, les conventions propres au projet, les points ouverts et la prochaine étape. Le créer depuis `templates/contexte.md` s'il n'existe pas encore (le skill `ui-directions` le crée d'habitude), et le **mettre à jour à la fin de chaque étape**. Il doit rester sous 200 lignes.
-2. **Ne jamais lire les pages construites (`<projet>/ui/site/`).** Les specs vivent dans `<projet>/ui/sources/` : un fichier par état d'écran. Ne lire et modifier que les fichiers utiles (`sources/<lot>/070-e15d.html`, `sources/shared/shells.html`), puis reconstruire (étape 3).
+1. **`<projet>/ui/CONTEXTE.md` est la mémoire du projet.** En reprise, le lire en premier et s'en contenter autant que possible. Il contient les décisions, l'identité, la disposition, les personas, les **faits du fil rouge en chaînes exactes** (identifiants, libellés, heures : à y ajouter dès qu'un écran en crée), l'inventaire avec les ancres, l'état des fonctionnalités et leurs URL, les conventions propres au projet, les points ouverts et la prochaine étape. Le créer depuis `templates/contexte.md` s'il n'existe pas encore (le skill `ui-directions` le crée d'habitude), et le **mettre à jour à la fin de chaque étape**. Il doit rester sous 200 lignes.
+2. **Ne jamais lire les pages construites (`<projet>/ui/site/`).** Les specs vivent dans `<projet>/ui/sources/` : un fichier par état d'écran. Ne lire et modifier que les fichiers utiles (`sources/<feature>/070-e15d.html`, `sources/shared/shells.html`), puis reconstruire (étape 3).
 3. **Relire ses captures en commençant par le moins cher.** Lire d'abord les alertes de `capture.mjs`, puis la planche réduite (`--sheet`, environ 1 000 tokens pour plusieurs écrans), et n'ouvrir un cadre isolé qu'en cas de doute. Les captures de section (`--sections`) coûtent cher : à réserver aux mises en page de document.
 4. **Limiter au travail en cours** : `--ids` pour ne capturer que les écrans modifiés, références du skill lues selon la table ci-dessous.
 5. **Déléguer sobrement, au bon modèle** (voir « Répartir le travail entre modèles »). Un sous-agent reçoit le chemin de `CONTEXTE.md` et sa tâche, pas un résumé de tout le projet. Deux sous-agents en parallèle ne travaillent jamais sur les mêmes fichiers, et l'inventaire révisé (ID, titres, ancres) est écrit dans `CONTEXTE.md` avant de les lancer.
@@ -46,10 +46,10 @@ Le modèle principal conçoit et décide (cadrage, inventaire, **fiches d'écran
 |---|---|
 | Déléguer à des sous-agents | `delegation.md` |
 | Reprise, itération, retouche | `CONTEXTE.md`, puis les fichiers sources concernés ; `redaction-specs.md` §6 si besoin |
-| Nouveau lot de specs | `CONTEXTE.md`, `tokens.md` §2, `tailwind.md` §3 à §6, `qualite-ui.md` §9, un écran existant comme modèle, `shells.html` |
-| Fonctionnalité sur un site existant | `site-existant.md` |
+| Nouvelle fonctionnalité à spécifier | `CONTEXTE.md`, `tokens.md` §2, `tailwind.md` §3 à §6, `qualite-ui.md` §9, un écran existant comme modèle, `shells.html` |
+| Fonctionnalité à intégrer dans un site existant | `site-existant.md` |
 | Inventaire, évolution transverse | `redaction-specs.md` §1 à §4 |
-| Changer de découpage (lots → fonctionnalités) | `regroupement.md` |
+| Réorganiser les fonctionnalités, reprendre un projet découpé en lots | `regroupement.md` |
 | Retours de relecture (commentaires de l'artifact ou de la PR, texte collé) | `retours.md` |
 | Chat claude.ai | `claude-ai.md` |
 | Nouveau projet, emplacement des specs | `emplacement.md` |
@@ -75,12 +75,12 @@ Les skills de screenspec rangent les livrables d'un projet dans un seul dossier,
 ├── captures/                   captures du site existant (skill ui-directions, étape 1B)
 ├── assets/                     (facultatif) images du produit : logos, illustrations, photos de démonstration
 ├── sources/
-│   ├── site.json               titre, introduction, adresses de lecture (artifact, url du site), liste ordonnée des lots, dossier des images
-│   ├── shared/shells.html      coquilles <template id="tpl-shell-…"> communes à tous les lots
-│   └── <lot>/                  lot.json, 000-header.html, NNN-<id>.html (un état d'écran par fichier), templates.html ; ou .mdx (essai)
+│   ├── site.json               titre, introduction, adresses de lecture (artifact, url du site), liste ordonnée des fonctionnalités (features), dossier des images
+│   ├── shared/shells.html      coquilles <template id="tpl-shell-…"> communes à toutes les fonctionnalités
+│   └── <feature>/              feature.json, 000-header.html, NNN-<id>.html (un état d'écran par fichier), templates.html ; ou .mdx (essai)
 └── site/                       construit par build.mjs, ne pas modifier à la main :
-                                index.html (accueil), <lot>/index.html (en-tête, règles, écrans, points ouverts,
-                                journal), <lot>/eN.html (une page par écran, tous ses états), identite.html (tokens
+                                index.html (accueil), <feature>/index.html (en-tête, règles, écrans, points ouverts,
+                                journal), <feature>/eN.html (une page par écran, tous ses états), identite.html (tokens
                                 et composants de base, générée depuis tokens.css), propositions.html,
                                 assets/ (les images citées par les pages) ; vues de revue, avec --changes et --status :
                                 _changes/ (changements depuis la branche de base) et _status/ (à développer, écarts)
@@ -102,13 +102,13 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `templates/tokens.css`, `templates/contexte.md` | Fichier d'identité, mémoire du projet |
 | `scripts/build.mjs` | Construit le site depuis les sources : pages, liens entre pages, page d'identité (`identite.html`, depuis `tokens.css`), tokens, coquilles, habillage, typographie, daisyUI s'il est déclaré ; liste les pages modifiées. Vues de revue : `--changes [<ref>]` (changements depuis la branche de base, avec leur version d'avant) et `--status [<statuts>]` (à développer, écarts) |
 | `scripts/site.mjs`, `scripts/views.mjs`, `scripts/typography.mjs`, `scripts/daisyui.mjs` | Modules de `build.mjs` : compilation du site, vues de revue, typographie française, daisyUI |
-| `scripts/split.mjs` | Crée un lot (`--new <lot> --root <projet>/ui`) : le premier découpe le template, les suivants partent d'un squelette vide |
+| `scripts/split.mjs` | Crée une fonctionnalité (`--new <feature> --root <projet>/ui`) : la première découpe le template, les suivantes partent d'un squelette vide |
 | `scripts/capture.mjs` | Contrôles d'un fichier ou de tout le site ; images : `--sheet`, `--frames`, `--thumbnails`, `--sections`, `--themes`, `--ids` |
 | `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens |
 | `scripts/prepare-publish.mjs` | Prépare la publication du site (page principale + pages modifiées) ou d'un document isolé ; `--check` indique si l'artifact est en retard sur le site local |
 | `scripts/stage.mjs` | Assemble les livrables construits d'un projet en un site statique à déployer, avec le résumé `changes.md` pour la PR |
 | `scripts/pr-scope.mjs` | Specs dans l'application : indique si une branche touche les specs, le code ou les deux (`--strict` refuse le mélange, pour la CI) |
-| `scripts/regroup.mjs` | Regroupe les écrans dans de nouveaux groupes (lots → fonctionnalités) sans changer aucun identifiant |
+| `scripts/regroup.mjs` | Réorganise les fonctionnalités (écrans déplacés, fonctionnalités créées ou fusionnées) sans changer aucun identifiant ; reprend aussi un projet découpé en lots |
 | `scripts/bundle.mjs` | Version autonome en un seul fichier HTML, sans réseau |
 | `scripts/pack.mjs` | Archive le dossier du projet en `.zip` et la restaure (`--extract`), pour reprendre un projet d'une conversation à l'autre |
 
@@ -130,40 +130,35 @@ S'il manque des informations, les demander **toutes dans un seul message**. Si l
 L'identité et la disposition viennent du skill `ui-directions` (étapes 1A et 1B), d'une charte fournie, ou d'un produit existant :
 
 - **Thème** : `<projet>/ui/tokens.css`, injecté dans chaque page par `build.mjs`. Une couleur, une police ou un rayon ne change que là.
-- **Disposition** : la décision de `propositions.html` (et `CONTEXTE.md` → « Disposition ») devient les coquilles `tpl-shell-desktop` et `tpl-shell-mobile` de `sources/shared/shells.html`, au premier lot (étape 3) : partir des coquilles du template, puis les adapter à la disposition retenue.
+- **Disposition** : la décision de `propositions.html` (et `CONTEXTE.md` → « Disposition ») devient les coquilles `tpl-shell-desktop` et `tpl-shell-mobile` de `sources/shared/shells.html`, à la première fonctionnalité (étape 3) : partir des coquilles du template, puis les adapter à la disposition retenue.
 - **Site existant** : la reproduction d'une page en **E0 · Existant**, à côté de sa capture, fournit les coquilles du vrai site (`site-existant.md` §1). Si l'emplacement de la fonctionnalité est incertain, proposer deux ou trois options d'intégration (`site-existant.md` §2).
 
 ## Étape 2 · Inventaire des écrans
 
-Suivre `references/redaction-specs.md` §1. Avant toute maquette, présenter le tableau des écrans (ID, objectif, états), les parcours, les règles comprises, les hypothèses et deux ou trois questions au plus. L'écrire aussi dans le document publié et dans `CONTEXTE.md`, avec l'ancre de chaque écran. Attendre la validation. Un brief large se découpe en groupes d'écrans (un dossier `sources/<groupe>/` et une page d'index par groupe, numérotation globale des écrans). **Demander le découpage** au cadrage, par une question fermée, et le noter dans `CONTEXTE.md` :
+Suivre `references/redaction-specs.md` §1. Avant toute maquette, présenter le tableau des écrans (ID, objectif, états), les parcours, les règles comprises, les hypothèses et deux ou trois questions au plus. L'écrire aussi dans le document publié et dans `CONTEXTE.md`, avec l'ancre de chaque écran. Attendre la validation. Les specs se découpent **par fonctionnalités** : un dossier `sources/<feature>/` et une page d'index par fonctionnalité ou espace du produit (« Conversation », « Atelier de prompts »), sans numéro ni ordre de livraison, avec une numérotation globale des écrans. Proposer le découpage au cadrage, le faire valider et le noter dans `CONTEXTE.md`. Commencer par la fonctionnalité qui fixe la coquille. Le mobile est maquetté pour chaque écran, sauf portée réduite acceptée par la personne.
 
-- **par lots** (défaut, recommandé pour un produit à construire) : un lot par étape de livraison, numéroté (« Lot 2 · Projets ») ; commencer par celui qui fixe la coquille ;
-- **par fonctionnalités** (recommandé pour un produit existant ou livré, où des lots n'ont plus de sens) : un groupe par espace ou fonctionnalité du produit (« Conversation », « Atelier de prompts »), sans numéro ni ordre de livraison ; déclarer `"grouping": "features"` dans `sources/site.json`, qui fait afficher « Fonctionnalités » et « Écrans de la fonctionnalité » au lieu de « Lots » et « Écrans du lot ».
-
-Les dossiers et `lot.json` gardent leur nom technique dans les deux cas. Le mobile est maquetté pour chaque écran, sauf portée réduite acceptée par la personne.
-
-**Changer de découpage** en cours de route (lots d'un produit désormais livré, groupes à réorganiser) : après un commit du projet, `regroup.mjs`, en suivant `regroupement.md`. Les identifiants (écrans, états, ancres, règles) ne changent pas.
+**Réorganiser les fonctionnalités** en cours de route (écrans à déplacer, fonctionnalité à scinder ou à fusionner), ou reprendre un projet d'avant la 3.0.0 découpé en lots : après un commit du projet, `regroup.mjs`, en suivant `regroupement.md`. Les identifiants (écrans, états, ancres, règles) ne changent pas.
 
 ## Étape 3 · Écrire les specs (sources par écran)
 
-**Créer un lot** :
+**Créer une fonctionnalité** :
 
 ```bash
-node <skill>/scripts/split.mjs --new <lot> --root <projet>/ui     # → sources/<lot>/, inscrit dans sources/site.json
+node <skill>/scripts/split.mjs --new <feature> --root <projet>/ui     # → sources/<feature>/, inscrite dans sources/site.json
 ```
 
-Le premier lot découpe le template du skill : ses coquilles d'exemple vont dans `sources/shared/shells.html`, à adapter à la disposition retenue (étape 1). Dans un projet qui a déjà ses coquilles, le lot démarre d'un squelette vide (en-tête, règles, points ouverts, journal à remplir) : partir des écrans modèles cités dans `CONTEXTE.md`.
-Puis, dans `sources/<lot>/` :
+La première fonctionnalité découpe le template du skill : ses coquilles d'exemple vont dans `sources/shared/shells.html`, à adapter à la disposition retenue (étape 1). Dans un projet qui a déjà ses coquilles, une fonctionnalité démarre d'un squelette vide (en-tête, règles, points ouverts, journal à remplir) : partir des écrans modèles cités dans `CONTEXTE.md`.
+Puis, dans `sources/<feature>/` :
 
-- renseigner `lot.json` : `label` (« Lot 2 · Projets et dépôts »), `title`, `fonts`, `screens` (titre court de chaque écran : `{ "e4": "Assistant de création" }`) ;
+- renseigner `feature.json` : `label` (« Projets et dépôts »), `title`, `fonts`, `screens` (titre court de chaque écran : `{ "e4": "Assistant de création" }`) ;
 - renseigner l'en-tête (`000-header.html`) : contexte, règles, parcours ;
-- écrire **un fichier par état d'écran** (`020-e4a.html`, `030-e4b.html`…) en remplaçant les écrans d'exemple. Les sections `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal) vont sur l'index du lot.
+- écrire **un fichier par état d'écran** (`020-e4a.html`, `030-e4b.html`…) en remplaçant les écrans d'exemple. Les sections `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal) vont sur l'index de la fonctionnalité.
 
 Un état peut aussi être écrit en MDX (essai) : `NNN-<id>.mdx` porte le texte, `<id>/desktop.html` et `<id>/mobile.html` les maquettes. L'en-tête et les sections d'index aussi : `000-header.mdx`, `NNN-regles.mdx`, `NNN-ouverts.mdx`, `NNN-journal.mdx`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs`. Modifier une source MDX dans ce format. Une nouvelle source s'écrit en HTML tant que l'essai n'est pas conclu ; les maquettes d'un nouvel état peuvent partir de celles d'un état MDX.
 
-Un lot peut n'avoir aucun écran : une revue des points ouverts ou une liste de décisions à prendre, composée uniquement de sections (tableaux à commenter), avec `"summary"` dans `lot.json` pour sa carte sur l'accueil.
+Une page peut n'avoir aucun écran : une revue des points ouverts ou une liste de décisions à prendre, composée uniquement de sections (tableaux à commenter), avec `"summary"` dans `feature.json` pour sa carte sur l'accueil.
 
-Les coquilles se modifient une seule fois dans `shells.html`, pour tous les lots ; les composants communs à plusieurs lots (en-tête de projet…) vont dans `sources/shared/components.html`. Les fonds de calque et contenus réutilisés vont dans `templates.html`. Les liens s'écrivent simplement (`#e13b`, `sessions.html#e13b`, `propositions.html#retenu`) : le build les réécrit vers la bonne page.
+Les coquilles se modifient une seule fois dans `shells.html`, pour toutes les fonctionnalités ; les composants communs à plusieurs fonctionnalités (en-tête de projet…) vont dans `sources/shared/components.html`. Les fonds de calque et contenus réutilisés vont dans `templates.html`. Les liens s'écrivent simplement (`#e13b`, `sessions.html#e13b`, `propositions.html#retenu`) : le build les réécrit vers la bonne page.
 
 **Construire** après chaque série de modifications :
 
@@ -171,7 +166,7 @@ Les coquilles se modifient une seule fois dans `shells.html`, pour tous les lots
 node <skill>/scripts/build.mjs <projet>/ui
 ```
 
-`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère aussi `identite.html` depuis `tokens.css` : les liens `#identite` des sources y mènent, et une ancienne annexe d'identité dans un lot est ignorée et signalée. Les pages construites n'ont jamais besoin de mise à niveau. Il signale les liens non résolus et liste les pages modifiées.
+`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère aussi `identite.html` depuis `tokens.css` : les liens `#identite` des sources y mènent, et une ancienne annexe d'identité est ignorée et signalée. Un projet d'avant la 3.0.0 (`site.json` → `lots`, `lot.json`) se construit toujours, avec une note qui dit quoi renommer. Les pages construites n'ont jamais besoin de mise à niveau. Il signale les liens non résolus et liste les pages modifiées.
 
 **Vues de revue**, ajoutées au site complet dans un sous-dossier (jamais publiées dans l'artifact, supprimées par un build sans option) :
 
@@ -225,7 +220,7 @@ Selon le type de changement :
 - **identité** : modifier `tokens.css`, puis reconstruire ;
 - **coquille** : modifier `shells.html`, puis reconstruire (c'est une maintenance, pas une itération) ;
 - **disposition d'un écran qui fait débat** : maquetter des variantes `E5-A` / `E5-B` côte à côte ;
-- **évolution transverse** : analyse d'impact, décisions, inventaire révisé dans `CONTEXTE.md` et les propositions, puis production en commençant par le lot qui la porte ;
+- **évolution transverse** : analyse d'impact, décisions, inventaire révisé dans `CONTEXTE.md` et les propositions, puis production en commençant par la fonctionnalité qui la porte ;
 - **question ouverte qui demande une analyse avant toute maquette** (coûts, faisabilité, plusieurs pistes) : la poser en point ouvert avec les pistes et une recommandation, et la trancher avant de maquetter.
 
 **Retours de relecture** (commentaires de l'artifact ou de la PR, texte collé) : suivre `retours.md` : ne lire que les retours et les sources qu'ils désignent, une itération par série de retours, et répondre par un tableau `Retour | Suite donnée | Écran`.
@@ -240,7 +235,7 @@ Pour faire tester les parcours ou les montrer avant de développer, le skill `ui
 
 Une fois les développements lancés, les specs restent **la référence** : elles décrivent ce que l'application fait, écran par écran, et suivent l'implémentation. Lire `developpements.md` :
 
-- **statut par écran et par état** (`todo`, `doing`, `done`, `change`, `gap`) dans le `lot.json` de chaque lot ; `build.mjs --status` montre ce qui reste à développer et les écarts (§1) ;
+- **statut par écran et par état** (`todo`, `doing`, `done`, `change`, `gap`) dans le `feature.json` de chaque fonctionnalité ; `build.mjs --status` montre ce qui reste à développer et les écarts (§1) ;
 - **un écart** se tranche, puis se reporte dans les specs, jamais dans la PR de code ; le prototype, le cahier des charges s'il y en a un, la publication et, côté code, l'export et les tokens sont ensuite mis à jour (§2) ;
 - **specs dans l'application** : une PR de specs, puis une PR de code empilée dessus, contrôlées par `pr-scope.mjs` (§3) ;
 - **numérotation stable** : une règle garde son numéro (`data-rf`), un écran ou un état retiré garde son identifiant réservé (§2).

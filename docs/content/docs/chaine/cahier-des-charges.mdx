@@ -15,18 +15,18 @@ Il lit les projets de screenspec depuis sa version 3.0.0 ; les sources écrites 
 
 Il s'appuie sur le [format des projets](/docs/reference/format-projet), qui sert de contrat :
 
-- `<projet>/ui/sources/site.json` et le `lot.json` de chaque lot : titres, écrans, statuts d'implémentation ;
-- les sources des écrans et des index de lot : règles fonctionnelles (et leur identifiant `data-rf`), points ouverts, parcours ;
+- `<projet>/ui/sources/site.json` et le `feature.json` de chaque fonctionnalité : titres, écrans, statuts d'implémentation ;
+- les sources des écrans et des index de fonctionnalité : règles fonctionnelles (et leur identifiant `data-rf`), points ouverts, parcours ;
 - `<projet>/ui/tokens.css` pour l'identité visuelle ;
 - `prototype.json` pour les scénarios, s'il y a un prototype.
 
 ## Ce qu'il produit
 
-Dans `<projet>/requirements/`, à côté de `ui/` et de `prototype/`, il rédige un cahier des charges en Markdown, publié sous forme de page HTML (sommaire, recherche par identifiant, diagrammes). Il couvre les spécifications fonctionnelles et UI par lot avec critères d'acceptation (`CA-DEMA-03`), les exigences non fonctionnelles, l'architecture, la stack, l'infrastructure, le découpage chiffré, le planning et les risques.
+Dans `<projet>/requirements/`, à côté de `ui/` et de `prototype/`, il rédige un cahier des charges en Markdown, publié sous forme de page HTML (sommaire, recherche par identifiant, diagrammes). Il couvre les spécifications fonctionnelles et UI par fonctionnalité avec critères d'acceptation (`CA-DEMA-03`), les exigences non fonctionnelles, l'architecture, la stack, l'infrastructure, les risques et les points ouverts. Il ne chiffre pas et ne planifie pas : ces décisions se prennent hors des skills.
 
 - **Sur une branche**, `build.mjs --changes` indique ce qui a changé, identifiant par identifiant : une PR de specs se relit avec la vue des changements des specs et celle du cahier des charges, que `stage.mjs` de `ui-specs` ajoute au site statique.
 - **Les tests du code citent les critères** (`CA-DEMA-03`), et la CI de l'application mesure leur couverture.
-- **Depuis un dépôt de specs**, l'application reçoit un **export** (`docs/requirements/`) : règles et critères par groupe, exigences non fonctionnelles, architecture et stack, sans chiffrage. Quand les specs vivent dans l'application, le code lit le cahier des charges sur place.
+- **Depuis un dépôt de specs**, l'application reçoit un **export** (`docs/requirements/`) : règles et critères par fonctionnalité, exigences non fonctionnelles, architecture et stack. Quand les specs vivent dans l'application, le code lit le cahier des charges sur place.
 
 ## Réflexions, dossiers et calculateurs
 

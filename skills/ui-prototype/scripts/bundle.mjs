@@ -18,7 +18,7 @@
  * de chaque page lui donne son adresse (window.__bundle), intercepte les liens et la navigation, et remplace
  * localStorage par un stockage tenu par la coquille : les données passent d'une page à l'autre, et restent dans le
  * localStorage de la coquille quand le navigateur le permet. Scripts et images communs à plusieurs pages ne sont
- * stockés qu'une fois. L'adresse de la page affichée est dans le fragment de la coquille (#/lot/e3.html#e3b).
+ * stockés qu'une fois. L'adresse de la page affichée est dans le fragment de la coquille (#/demandes/e3.html#e3b).
  */
 import { readFileSync, writeFileSync, existsSync, statSync, readdirSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join, resolve, dirname, relative, extname, posix } from 'node:path';

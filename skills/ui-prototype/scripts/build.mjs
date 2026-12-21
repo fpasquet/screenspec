@@ -6,7 +6,7 @@
  *
  * Sources (<projet>/prototype/src/) : prototype.json (titre, specs, scénarios, pages), data.js, actions.js,
  * shells.html (coquilles et templates), pages/eN.html (une page par écran).
- * L'identité vient du projet de specs indiqué par prototype.json → specs : tokens.css et polices du premier lot ;
+ * L'identité vient du projet de specs indiqué par prototype.json → specs : tokens.css et polices de la première fonctionnalité ;
  * daisyUI aussi, quand les specs le déclarent (site.json → daisyui) : feuilles des composants de la page et thème.
  *
  * Sortie (<projet>/prototype/site/) : index.html (accueil : scénarios, exploration libre, liste des écrans) et une
@@ -42,8 +42,10 @@ if (!theme) {
 }
 const tokenValue = (name, fallback) => theme.match(new RegExp(`${name}\\s*:\\s*([^;]+);`))?.[1].trim() ?? fallback;
 const site = JSON.parse(read(join(specsDir, 'sources', 'site.json'), '{}'));
-const firstLot = (site.lots ?? []).find((l) => existsSync(join(specsDir, 'sources', l, 'lot.json')));
-const fonts = config.fonts ?? (firstLot ? JSON.parse(read(join(specsDir, 'sources', firstLot, 'lot.json'))).fonts : '');
+// Fonctionnalités des specs : site.json → features et feature.json (lots et lot.json avant ui-specs 3.0.0)
+const describedBy = (dir) => ['feature.json', 'lot.json'].map((f) => join(dir, f)).find(existsSync);
+const firstFeature = (site.features ?? site.lots ?? []).map((f) => describedBy(join(specsDir, 'sources', f))).find(Boolean);
+const fonts = config.fonts ?? (firstFeature ? JSON.parse(read(firstFeature)).fonts : '');
 // daisyUI déclaré par les specs (site.json → daisyui) : mêmes feuilles, même thème pointé sur les tokens et mêmes
 // écarts propres au produit (daisyui.theme) que les specs
 let daisyui;
@@ -212,11 +214,13 @@ for (const f of screenFiles) {
 }
 
 // ---------- Accueil ----------
-const byLot = new Map();
+// Écrans par fonctionnalité (pages[].feature ; lot dans un prototype.json d'avant ui-prototype 1.2.0)
+const byFeature = new Map();
 for (const p of config.pages ?? []) {
   if (!screenFiles.includes(`${p.screen}.html`)) continue;
-  if (!byLot.has(p.lot)) byLot.set(p.lot, []);
-  byLot.get(p.lot).push(p);
+  const feature = p.feature ?? p.lot;
+  if (!byFeature.has(feature)) byFeature.set(feature, []);
+  byFeature.get(feature).push(p);
 }
 const home = `<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6" x-data="protoScenarios">
   <p class="font-mono text-xs font-medium tracking-wider text-primary uppercase">Prototype</p>
@@ -243,7 +247,7 @@ const home = `<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6" x-data="protoSc
   <section class="mt-10">
     <h2 class="font-display text-lg font-semibold">Tous les écrans</h2>
     <div class="mt-3 grid gap-4 md:grid-cols-2">
-      ${[...byLot].map(([lot, list]) => `<div><p class="text-sm font-medium text-muted">${lot}</p><ul class="mt-1 text-sm">${list.map((p) => `<li><a class="inline-block py-1 hover:text-primary" href="${p.screen}.html"><span class="font-mono text-xs text-muted">${p.screen.toUpperCase()}</span> ${p.title}</a></li>`).join('')}</ul></div>`).join('\n      ')}
+      ${[...byFeature].map(([feature, list]) => `<div><p class="text-sm font-medium text-muted">${feature}</p><ul class="mt-1 text-sm">${list.map((p) => `<li><a class="inline-block py-1 hover:text-primary" href="${p.screen}.html"><span class="font-mono text-xs text-muted">${p.screen.toUpperCase()}</span> ${p.title}</a></li>`).join('')}</ul></div>`).join('\n      ')}
     </div>
   </section>
 </main>`;

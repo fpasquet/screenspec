@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.1.3 · 21/12/2026
+
+- **`emplacement.md`**, recopié de `shared/` : les droits de lecture ne parlent plus du chiffrage, que `requirements-doc` ne fait plus.
+
 ## 0.1.2 · 21/12/2026
 
 - **Retours de relecture**, recopié de `shared/` : le bouton « Retours » des specs est retiré (`ui-specs` 2.0.0). Les retours passent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation : `emplacement.md` le dit.

@@ -5,7 +5,7 @@
 | Rôle | Modèle | Tâches |
 |---|---|---|
 | Conception et décision | modèle principal de la session | Cadrage, inventaire, **fiches d'écran**, relecture des planches avec la grille de `qualite-ui.md`, dialogue et questions, `CONTEXTE.md`, publication |
-| Rédaction | modèle intermédiaire (Sonnet chez Claude) | Écrire les fichiers d'écran d'un lot à partir des fiches ; appliquer des retours ou des décisions dans les sources ; mutualiser un composant |
+| Rédaction | modèle intermédiaire (Sonnet chez Claude) | Écrire les fichiers d'écran d'une fonctionnalité à partir des fiches ; appliquer des retours ou des décisions dans les sources ; mutualiser un composant |
 | Exécution mécanique | modèle rapide (Haiku chez Claude) | Lancer `build.mjs` et `capture.mjs` et rapporter les alertes ; corriger une pastille ou un lien signalé ; extraire en texte brut les points ouverts, journaux ou inventaires ; renommer en série |
 
 **Pourquoi un modèle intermédiaire pour rédiger** : écrire un écran demande de composer une mise en page soignée et de rester fidèle à la fiche, au fil rouge et à la grille de qualité. Un modèle rapide y perd en finition et oblige à des allers-retours qui coûtent plus que l'écart de prix. Il reste le bon choix pour ce qui ne demande aucun jugement de mise en page : lancer les scripts, extraire, renommer, corriger une pastille ou un lien signalé.

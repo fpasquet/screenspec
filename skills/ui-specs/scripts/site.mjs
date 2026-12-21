@@ -4,7 +4,8 @@
  *
  * compileSite(root, { assetsDir }) lit <projet>/ui (tokens.css, sources/, propositions.html) et rend chaque page
  * du site complet, sans rien écrire. Elle lève une erreur (message prêt à afficher) sur une source invalide.
- * Le format des sources est décrit dans l'en-tête de build.mjs.
+ * Le format des sources est décrit dans l'en-tête de build.mjs. readSite lit aussi les noms d'avant ui-specs 3.0.0
+ * (site.json → lots, <lot>/lot.json) et les liste dans warnings.legacyFormat.
  *
  * La page identite.html est générée depuis tokens.css : chaque token du bloc @theme, rangé sous le commentaire de
  * groupe qui le précède (« Surfaces »), avec son commentaire d'usage. Les liens « #identite » des sources y mènent.
@@ -15,11 +16,6 @@ import { fileURLToPath } from 'node:url';
 import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, daisyuiVersion } from './daisyui.mjs';
 import { loadFrames, parseMdx, partsOf, renderMdx } from './mdx.mjs';
 
-// Libellés du découpage : par lots (produit à construire) ou par fonctionnalités (produit existant)
-export const GROUPINGS = {
-  lots: { plural: 'Lots', one: 'lot', screens: 'Écrans du lot' },
-  features: { plural: 'Fonctionnalités', one: 'fonctionnalité', screens: 'Écrans de la fonctionnalité' },
-};
 export const STATUSES = {
   todo: { label: 'À développer', color: 'doc-muted' },
   doing: { label: 'En cours', color: 'doc-accent' },
@@ -131,13 +127,32 @@ ${groups.map((g, i) => `<section id="tokens-${i + 1}" class="mt-10">
 ${baseComponents(names)}`;
 }
 
-// Ajoute data-source="<lot>/<fichier>" à la première balise <section> ou <header> d'une source
+// Ajoute data-source="<fonctionnalité>/<fichier>" à la première balise <section> ou <header> d'une source
 const withSource = (html, source) => html.replace(/<(section|header)\b(?![^>]*\bdata-source=)/, `<$1 data-source="${source}"`);
 
-export function compileSite(root, options = {}) {
+// Fichier de description d'une fonctionnalité : feature.json, ou lot.json dans un projet d'avant ui-specs 3.0.0
+export const featureFile = (dir) => (existsSync(join(dir, 'feature.json')) || !existsSync(join(dir, 'lot.json')) ? 'feature.json' : 'lot.json');
+
+/**
+ * Lit sources/site.json. La liste des fonctionnalités est site.features ; un projet d'avant ui-specs 3.0.0 la
+ * donne dans site.lots, avec parfois "grouping" (découpage par lots ou par fonctionnalités, retiré) : ces anciens
+ * noms restent lus, et legacy dit quoi renommer.
+ */
+export function readSite(root) {
   const site = JSON.parse(read(join(root, 'sources', 'site.json')));
-  const grouping = GROUPINGS[site.grouping ?? 'lots'];
-  if (!grouping) throw new Error(`Unknown grouping "${site.grouping}" in sources/site.json (expected: ${Object.keys(GROUPINGS).join(', ')}).`);
+  const legacy = [];
+  if (!site.features && site.lots) legacy.push('sources/site.json: rename "lots" to "features"');
+  if ('grouping' in site) legacy.push('sources/site.json: delete "grouping"');
+  site.features = site.features ?? site.lots ?? [];
+  delete site.lots;
+  delete site.grouping;
+  for (const name of site.features)
+    if (featureFile(join(root, 'sources', name)) === 'lot.json') legacy.push(`sources/${name}/lot.json: rename it feature.json`);
+  return { site, legacy };
+}
+
+export function compileSite(root, options = {}) {
+  const { site, legacy: legacyFormat } = readSite(root);
   const daisyui = daisyuiVersion(site);
   const daisyuiOverrides = daisyuiThemeOverrides(site);
   const theme = read(join(root, 'tokens.css')).match(/@theme\s*\{[\s\S]*?\n\}/)?.[0];
@@ -150,27 +165,27 @@ export function compileSite(root, options = {}) {
   // ---------- Statut d'implémentation ----------
   const tracking = site.implementation === true;
   const invalidStatuses = new Set();
-  function statusOf(lot, screen, fallback = 'todo') {
+  function statusOf(feature, screen, fallback = 'todo') {
     if (!tracking) return null;
-    const raw = lot.status?.[screen] ?? fallback;
+    const raw = feature.status?.[screen] ?? fallback;
     const code = typeof raw === 'string' ? raw : raw.status;
     if (!STATUSES[code]) invalidStatuses.add(`${screen}: ${code}`);
     return { code: STATUSES[code] ? code : 'todo', note: typeof raw === 'object' ? raw.note ?? '' : '', ...STATUSES[STATUSES[code] ? code : 'todo'] };
   }
   // Un état peut avoir son propre statut (« e2e »: "todo" dans un écran « e2 »: "change") ; sinon, celui de l'écran.
   // Dans un écran à faire évoluer, un état sans statut propre est livré : seuls les états ajoutés ou retouchés en ont un.
-  function stateStatus(lot, section, screenStatus) {
+  function stateStatus(feature, section, screenStatus) {
     if (!tracking || !section.id || section.id === section.screen) return screenStatus;
-    if (lot.status?.[section.id] !== undefined) return statusOf(lot, section.id);
-    return screenStatus?.code === 'change' ? statusOf(lot, section.id, 'done') : screenStatus;
+    if (feature.status?.[section.id] !== undefined) return statusOf(feature, section.id);
+    return screenStatus?.code === 'change' ? statusOf(feature, section.id, 'done') : screenStatus;
   }
 
-  // ---------- Lecture des lots ----------
-  // Ancienne annexe d'identité d'un lot (NNN-identite.html) : remplacée par identite.html, ignorée et signalée
+  // ---------- Lecture des fonctionnalités ----------
+  // Ancienne annexe d'identité (NNN-identite.html) : remplacée par identite.html, ignorée et signalée
   const obsoleteIdentity = new Set();
-  const lots = site.lots.map((name) => {
+  const features = site.features.map((name) => {
     const dir = join(root, 'sources', name);
-    const lot = { name, ...JSON.parse(read(join(dir, 'lot.json'), '{}')) };
+    const feature = { name, ...JSON.parse(read(join(dir, featureFile(dir)), '{}')) };
     const files = readdirSync(dir)
       .filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f))
       .filter((f) => {
@@ -181,14 +196,14 @@ export function compileSite(root, options = {}) {
       .sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
     // En-tête : 000-header.html ou 000-header.mdx (mdx.mjs)
     const headerFile = files.find((f) => /^0+-/.test(f));
-    lot.header = '';
+    feature.header = '';
     if (headerFile?.endsWith('.mdx')) {
       const doc = parseMdx(read(join(dir, headerFile)), `${name}/${headerFile}`);
-      lot.header = withSource(renderMdx(doc), `${name}/${headerFile}`);
-      lot.headerMdx = partsOf(doc);
-    } else if (headerFile) lot.header = withSource(read(join(dir, headerFile)).trim(), `${name}/${headerFile}`);
+      feature.header = withSource(renderMdx(doc), `${name}/${headerFile}`);
+      feature.headerMdx = partsOf(doc);
+    } else if (headerFile) feature.header = withSource(read(join(dir, headerFile)).trim(), `${name}/${headerFile}`);
     let stateSeen = false;
-    lot.sections = files.filter((f) => !/^0+-/.test(f)).map((f) => {
+    feature.sections = files.filter((f) => !/^0+-/.test(f)).map((f) => {
       // Source MDX (mdx.mjs) : section d'index (règles, points ouverts, journal), dont l'ancre est le genre, ou état
       // d'écran, texte dans la source et maquettes dans <id>/desktop.html et <id>/mobile.html
       if (f.endsWith('.mdx')) {
@@ -197,7 +212,7 @@ export function compileSite(root, options = {}) {
         if (f.replace(/^\d+-|\.mdx$/g, '') !== doc.data.id) throw new Error(`${name}/${f}: id "${doc.data.id}" differs from the file name (expected NNN-${doc.data.id}.mdx).`);
         const frames = loadFrames(doc, dir, `${name}/${f}`);
         let section = renderMdx(doc, frames);
-        // Comme dans le gabarit, le premier état du lot, juste après les règles, est moins espacé (mt-10)
+        // Comme dans le gabarit, le premier état de la fonctionnalité, juste après les règles, est moins espacé (mt-10)
         if (!stateSeen) section = section.replace(/^(<section\b[^>]*\bclass=")mt-16\b/, '$1mt-10');
         stateSeen = true;
         const html = withSource(section, `${name}/${f}`);
@@ -210,43 +225,43 @@ export function compileSite(root, options = {}) {
       if (screen) stateSeen = true;
       return { file: f, id, screen, html };
     });
-    lot.style = read(join(dir, 'style.css')).trim();
-    lot.templates = extractTemplates(read(join(dir, 'templates.html')));
-    lot.allTemplates = [...sharedTemplates.filter((t) => !lot.templates.some((l) => l.id === t.id)), ...lot.templates];
+    feature.style = read(join(dir, 'style.css')).trim();
+    feature.templates = extractTemplates(read(join(dir, 'templates.html')));
+    feature.allTemplates = [...sharedTemplates.filter((t) => !feature.templates.some((l) => l.id === t.id)), ...feature.templates];
     // Pages d'écran : sections regroupées par numéro d'écran, dans l'ordre d'apparition
-    lot.pages = [];
-    for (const s of lot.sections.filter((s) => s.screen)) {
-      let page = lot.pages.find((p) => p.screen === s.screen);
-      if (!page) lot.pages.push((page = { screen: s.screen, sections: [] }));
+    feature.pages = [];
+    for (const s of feature.sections.filter((s) => s.screen)) {
+      let page = feature.pages.find((p) => p.screen === s.screen);
+      if (!page) feature.pages.push((page = { screen: s.screen, sections: [] }));
       page.sections.push(s);
     }
-    for (const page of lot.pages) {
+    for (const page of feature.pages) {
       const h2 = page.sections[0].html.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? '';
       const full = stripTags(h2.replace(/<span\b[^>]*>[\s\S]*?<\/span>/g, ''));
-      page.title = lot.screens?.[page.screen] ?? full.split(/\s[:·–—]\s/)[0] ?? page.screen.toUpperCase();
+      page.title = feature.screens?.[page.screen] ?? full.split(/\s[:·–—]\s/)[0] ?? page.screen.toUpperCase();
       page.path = `${name}/${page.screen}.html`;
-      page.status = statusOf(lot, page.screen);
+      page.status = statusOf(feature, page.screen);
       page.states = page.sections.map((s) => ({ id: s.id, title: stripTags((s.html.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1] ?? '').replace(/<span\b[^>]*>[\s\S]*?<\/span>/g, '')) }));
-      for (const s of page.sections) s.status = stateStatus(lot, s, page.status);
+      for (const s of page.sections) s.status = stateStatus(feature, s, page.status);
     }
-    lot.indexPath = `${name}/index.html`;
-    return lot;
+    feature.indexPath = `${name}/index.html`;
+    return feature;
   });
 
   // ---------- Réécriture des liens ----------
   const anchorPage = new Map(); // id → page (chemin depuis la racine du site)
-  const lotPage = new Map(); // nom de l'ancien document (connexion.html) → index du lot
+  const featurePage = new Map(); // nom de l'ancien document (connexion.html) → index de la fonctionnalité
   const duplicates = new Set();
-  for (const lot of lots) {
-    if (lot.output) lotPage.set(lot.output, lot.indexPath);
-    lotPage.set(`${lot.name}.html`, lot.indexPath);
-    for (const s of lot.sections) {
-      // Les ancres de section non-écran (ouverts, journal…) se répètent d'un lot à l'autre : seules les ancres d'écran doivent être uniques
-      if (s.screen && anchorPage.has(s.id)) duplicates.add(`${s.id} (${lot.name} and ${anchorPage.get(s.id).split('/')[0]})`);
-      if (s.screen || !anchorPage.has(s.id)) anchorPage.set(s.id, s.screen ? `${lot.name}/${s.screen}.html` : lot.indexPath);
+  for (const feature of features) {
+    if (feature.output) featurePage.set(feature.output, feature.indexPath);
+    featurePage.set(`${feature.name}.html`, feature.indexPath);
+    for (const s of feature.sections) {
+      // Les ancres de section non-écran (ouverts, journal…) se répètent d'une fonctionnalité à l'autre : seules les ancres d'écran doivent être uniques
+      if (s.screen && anchorPage.has(s.id)) duplicates.add(`${s.id} (${feature.name} and ${anchorPage.get(s.id).split('/')[0]})`);
+      if (s.screen || !anchorPage.has(s.id)) anchorPage.set(s.id, s.screen ? `${feature.name}/${s.screen}.html` : feature.indexPath);
     }
     // Renvoi vers un écran entier (« #e9 ») : sa page, quand aucun état ne porte déjà cet identifiant
-    for (const p of lot.pages) if (!anchorPage.has(p.screen)) anchorPage.set(p.screen, p.path);
+    for (const p of feature.pages) if (!anchorPage.has(p.screen)) anchorPage.set(p.screen, p.path);
   }
   // Ancre d'écran ou d'état (« #e13 », « #e13b ») : un lien vers un écran qui n'existe pas (retiré, renuméroté) est signalé
   const screenAnchor = (anchor) => /^#e\d+[a-z]?$/i.test(anchor ?? '');
@@ -271,8 +286,8 @@ export function compileSite(root, options = {}) {
       if (opened !== closed) unbalanced.add(`${path} (<${tag}> ${opened} opened, ${closed} closed)`);
     }
   };
-  // Ancres hors écran (ouverts, journal, regles…) de chaque lot : elles se répètent d'un lot à l'autre
-  const lotAnchors = new Map(lots.map((lot) => [lot.indexPath, new Set(lot.sections.filter((s) => !s.screen).map((s) => s.id))]));
+  // Ancres hors écran (ouverts, journal, regles…) de chaque fonctionnalité : elles se répètent d'une fonctionnalité à l'autre
+  const featureAnchors = new Map(features.map((feature) => [feature.indexPath, new Set(feature.sections.filter((s) => !s.screen).map((s) => s.id))]));
   // pagePath : page du site complet où la source s'affiche ; fromPath : page où le lien est écrit, quand elle est
   // ailleurs (vue partielle, dans un sous-dossier du site) : le lien vise alors toujours la page du site complet.
   function rewriteLinks(html, pagePath, fromPath = pagePath) {
@@ -280,18 +295,18 @@ export function compileSite(root, options = {}) {
     return html.replace(/href="([\w.-]+\.html)?(#[\w-]+)?"/g, (link, file, anchor) => {
       if (!file && !anchor) return link;
       if (file === 'propositions.html' && hasPropositions) return `href="${relativeTo(fromPath, 'propositions.html')}${anchor ?? ''}"`;
-      // Identité : la page générée, depuis « #identite » (ancienne annexe du lot) comme depuis « identite.html »
-      if (file === 'identite.html' || (anchor === '#identite' && (!file || lotPage.has(file)))) return `href="${relativeTo(fromPath, 'identite.html')}"`;
+      // Identité : la page générée, depuis « #identite » (ancienne annexe) comme depuis « identite.html »
+      if (file === 'identite.html' || (anchor === '#identite' && (!file || featurePage.has(file)))) return `href="${relativeTo(fromPath, 'identite.html')}"`;
       let target;
       const id = anchor?.slice(1);
-      // « chat.html#ouverts » vise l'index de ce lot-là, « #ouverts » celui du lot de la page : jamais le premier lot qui porte l'ancre
-      const lotIndex = file ? lotPage.get(file) : ownIndex;
-      if (anchor && lotIndex && lotAnchors.get(lotIndex)?.has(id)) target = lotIndex;
-      else if (anchor && anchorPage.has(id) && (!file || lotPage.has(file))) target = anchorPage.get(id);
+      // « chat.html#ouverts » vise l'index de cette fonctionnalité-là, « #ouverts » celui de la fonctionnalité de la page : jamais la première qui porte l'ancre
+      const featureIndex = file ? featurePage.get(file) : ownIndex;
+      if (anchor && featureIndex && featureAnchors.get(featureIndex)?.has(id)) target = featureIndex;
+      else if (anchor && anchorPage.has(id) && (!file || featurePage.has(file))) target = anchorPage.get(id);
       else if (screenAnchor(anchor)) {
         unresolved.add(`${file ?? ''}${anchor} (in ${pagePath}, unknown screen)`);
         return link;
-      } else if (file && lotPage.has(file)) target = lotPage.get(file);
+      } else if (file && featurePage.has(file)) target = featurePage.get(file);
       else if (file) {
         unresolved.add(`${file}${anchor ?? ''} (in ${pagePath})`);
         return link;
@@ -314,7 +329,7 @@ export function compileSite(root, options = {}) {
     }
     return available.filter((t) => used.has(t.id));
   }
-  function renderPage({ title, fonts, lotStyle = '', templates = [], body }) {
+  function renderPage({ title, fonts, featureStyle = '', templates = [], body }) {
     // daisyUI : seulement les feuilles des composants que la page emploie (maquettes et calques réutilisés)
     const daisyuiFiles = daisyui ? daisyuiComponents(`${body}\n${templates.map((t) => t.html).join('\n')}`) : [];
     const pageTheme = daisyui ? daisyuiTheme(theme, daisyuiOverrides) : theme;
@@ -333,7 +348,7 @@ ${fonts ? `<link rel="stylesheet" href="${fonts}">\n` : ''}${daisyuiFiles.length
 <style type="text/tailwindcss">
   /* ===== 1. Identité du produit : tokens.css ===== */
   ${pageTheme.replace(/\n/g, '\n  ')}
-${lotStyle ? `\n  /* ===== CSS propre au lot (style.css) ===== */\n  ${lotStyle.replace(/\n/g, '\n  ')}\n` : ''}
+${featureStyle ? `\n  /* ===== CSS propre à la fonctionnalité (style.css) ===== */\n  ${featureStyle.replace(/\n/g, '\n  ')}\n` : ''}
   ${chrome}
 </style>
 </head>
@@ -349,39 +364,39 @@ ${finalScript}
 </html>
 `;
   }
-  function lotNav(lot, pagePath) {
+  function featureNav(feature, pagePath) {
     const rel = (to) => relativeTo(pagePath, to);
-    return `<nav aria-label="${grouping.screens}" class="sticky top-[env(safe-area-inset-top,0px)] z-40 -mx-4 mb-6 flex flex-wrap items-center gap-2 bg-doc-bg/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6">
+    return `<nav aria-label="Écrans de la fonctionnalité" class="sticky top-[env(safe-area-inset-top,0px)] z-40 -mx-4 mb-6 flex flex-wrap items-center gap-2 bg-doc-bg/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6">
   <a href="${rel('index.html')}" class="text-sm text-doc-muted hover:text-doc-accent">${site.title}</a><span class="text-doc-muted">/</span>
-  ${chip(rel(lot.indexPath), lot.label ?? lot.name, pagePath === lot.indexPath)}
-  ${lot.pages.map((p) => chip(rel(p.path), `${p.status ? `${statusDot(p.status)} ` : ''}${p.screen.toUpperCase()} · ${p.title}`, pagePath === p.path)).join('\n  ')}
+  ${chip(rel(feature.indexPath), feature.label ?? feature.name, pagePath === feature.indexPath)}
+  ${feature.pages.map((p) => chip(rel(p.path), `${p.status ? `${statusDot(p.status)} ` : ''}${p.screen.toUpperCase()} · ${p.title}`, pagePath === p.path)).join('\n  ')}
 </nav>`;
   }
 
   // ---------- Génération ----------
   const pages = new Map(); // chemin → html
-  for (const lot of lots) {
-    // Index du lot : en-tête, liste des écrans, sections hors écran
-    // Un lot sans écran (revue, décisions à prendre) ne montre que ses sections
-    const screenList = !lot.pages.length ? '' : `<section id="ecrans" class="mt-10 scroll-mt-16">
-  <h2 class="text-xl font-semibold">${grouping.screens}</h2>
-  ${tracking ? `<p class="mt-1 text-sm text-doc-muted">Implémentation : ${progress(lot.pages)}</p>` : ''}
+  for (const feature of features) {
+    // Index de la fonctionnalité : en-tête, liste des écrans, sections hors écran
+    // Une fonctionnalité sans écran (revue, décisions à prendre) ne montre que ses sections
+    const screenList = !feature.pages.length ? '' : `<section id="ecrans" class="mt-10 scroll-mt-16">
+  <h2 class="text-xl font-semibold">Écrans de la fonctionnalité</h2>
+  ${tracking ? `<p class="mt-1 text-sm text-doc-muted">Implémentation : ${progress(feature.pages)}</p>` : ''}
   <ol class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    ${lot.pages.map((p) => `<li class="rounded-xl border border-doc-line bg-doc-card px-4 py-3"><a href="${relativeTo(lot.indexPath, p.path)}" class="font-semibold hover:text-doc-accent"><span class="font-mono text-sm text-doc-accent">${p.screen.toUpperCase()}</span> ${p.title}</a>${p.status ? ` ${statusBadge(p.status)}` : ''}${p.status?.note ? `<p class="mt-1 text-sm text-doc-gap">${p.status.note}</p>` : ''}<ul class="mt-1 text-sm text-doc-muted">${p.states.map((s) => `<li><a href="${relativeTo(lot.indexPath, p.path)}#${s.id}" class="hover:text-doc-accent"><span class="font-mono">${s.id.toUpperCase()}</span> ${s.title}</a></li>`).join('')}</ul></li>`).join('\n    ')}
+    ${feature.pages.map((p) => `<li class="rounded-xl border border-doc-line bg-doc-card px-4 py-3"><a href="${relativeTo(feature.indexPath, p.path)}" class="font-semibold hover:text-doc-accent"><span class="font-mono text-sm text-doc-accent">${p.screen.toUpperCase()}</span> ${p.title}</a>${p.status ? ` ${statusBadge(p.status)}` : ''}${p.status?.note ? `<p class="mt-1 text-sm text-doc-gap">${p.status.note}</p>` : ''}<ul class="mt-1 text-sm text-doc-muted">${p.states.map((s) => `<li><a href="${relativeTo(feature.indexPath, p.path)}#${s.id}" class="hover:text-doc-accent"><span class="font-mono">${s.id.toUpperCase()}</span> ${s.title}</a></li>`).join('')}</ul></li>`).join('\n    ')}
   </ol>
 </section>`;
     // Seul le contenu issu des sources est réécrit ; la navigation générée a déjà des liens relatifs
-    const indexBody = [lotNav(lot, lot.indexPath), rewriteLinks(lot.header, lot.indexPath), screenList, ...lot.sections.filter((s) => !s.screen).map((s) => rewriteLinks(s.html, lot.indexPath))].join('\n\n');
-    checkStructure(lot.indexPath, indexBody);
-    pages.set(lot.indexPath, renderPage({ title: `${lot.title ?? lot.label}`, fonts: lot.fonts, lotStyle: lot.style, templates: usedTemplates(indexBody, lot.allTemplates), body: indexBody }));
+    const indexBody = [featureNav(feature, feature.indexPath), rewriteLinks(feature.header, feature.indexPath), screenList, ...feature.sections.filter((s) => !s.screen).map((s) => rewriteLinks(s.html, feature.indexPath))].join('\n\n');
+    checkStructure(feature.indexPath, indexBody);
+    pages.set(feature.indexPath, renderPage({ title: `${feature.title ?? feature.label}`, fonts: feature.fonts, featureStyle: feature.style, templates: usedTemplates(indexBody, feature.allTemplates), body: indexBody }));
     // Une page par écran
-    lot.pages.forEach((p, i) => {
-      const prev = lot.pages[i - 1];
-      const next = lot.pages[i + 1];
+    feature.pages.forEach((p, i) => {
+      const prev = feature.pages[i - 1];
+      const next = feature.pages[i + 1];
       const pager = `<div class="mt-16 flex justify-between gap-4 border-t border-doc-line pt-4 text-sm">${prev ? `<a href="${relativeTo(p.path, prev.path)}" class="hover:text-doc-accent">← ${prev.screen.toUpperCase()} · ${prev.title}</a>` : '<span></span>'}${next ? `<a href="${relativeTo(p.path, next.path)}" class="hover:text-doc-accent">${next.screen.toUpperCase()} · ${next.title} →</a>` : '<span></span>'}</div>`;
-      const body = [lotNav(lot, p.path), statusNote(p.status), ...p.sections.map((s) => withStatus(rewriteLinks(s.html, p.path), s.status)), pager].filter(Boolean).join('\n\n');
+      const body = [featureNav(feature, p.path), statusNote(p.status), ...p.sections.map((s) => withStatus(rewriteLinks(s.html, p.path), s.status)), pager].filter(Boolean).join('\n\n');
       checkStructure(p.path, body);
-      pages.set(p.path, renderPage({ title: `${p.screen.toUpperCase()} · ${p.title} · ${site.title}`, fonts: lot.fonts, lotStyle: lot.style, templates: usedTemplates(body, lot.allTemplates), body }));
+      pages.set(p.path, renderPage({ title: `${p.screen.toUpperCase()} · ${p.title} · ${site.title}`, fonts: feature.fonts, featureStyle: feature.style, templates: usedTemplates(body, feature.allTemplates), body }));
     });
   }
   // Accueil du projet
@@ -390,26 +405,26 @@ ${finalScript}
   <h1 class="mt-1 text-3xl font-semibold tracking-tight text-balance">${site.heading ?? site.title}</h1>
   ${[site.intro ?? []].flat().map((paragraph) => `<p class="mt-4 text-doc-muted">${paragraph}</p>`).join('\n  ')}
 </header>
-${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold text-doc-fg">Implémentation</b> : ${progress(lots.flatMap((l) => l.pages))}</p>` : ''}
+${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold text-doc-fg">Implémentation</b> : ${progress(features.flatMap((l) => l.pages))}</p>` : ''}
 <p class="mt-6 flex flex-wrap gap-2">${hasPropositions ? `<a href="propositions.html" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Propositions d'interface et décision →</a>` : ''}<a href="identite.html" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Identité visuelle →</a></p>
-<section id="lots" class="mt-8">
-  <h2 class="text-xl font-semibold">${grouping.plural}</h2>
+<section id="fonctionnalites" class="mt-8">
+  <h2 class="text-xl font-semibold">Fonctionnalités</h2>
   <ol class="mt-3 grid gap-4 md:grid-cols-2">
-    ${lots.map((lot) => `<li class="rounded-xl border border-doc-line bg-doc-card px-5 py-4"><a href="${lot.indexPath}" class="text-lg font-semibold hover:text-doc-accent">${lot.label ?? lot.name}</a>${lot.pages.length ? `<p class="mt-1 text-sm text-doc-muted">${lot.pages.map((p) => `<a href="${p.path}" class="hover:text-doc-accent">${p.status ? `${statusDot(p.status)} ` : ''}${p.screen.toUpperCase()} ${p.title}</a>`).join(' · ')}</p>${tracking ? `<p class="mt-2 text-sm text-doc-muted">Implémentation : ${progress(lot.pages)}</p>` : ''}` : lot.summary ? `<p class="mt-1 text-sm text-doc-muted">${lot.summary}</p>` : ''}</li>`).join('\n    ')}
+    ${features.map((feature) => `<li class="rounded-xl border border-doc-line bg-doc-card px-5 py-4"><a href="${feature.indexPath}" class="text-lg font-semibold hover:text-doc-accent">${feature.label ?? feature.name}</a>${feature.pages.length ? `<p class="mt-1 text-sm text-doc-muted">${feature.pages.map((p) => `<a href="${p.path}" class="hover:text-doc-accent">${p.status ? `${statusDot(p.status)} ` : ''}${p.screen.toUpperCase()} ${p.title}</a>`).join(' · ')}</p>${tracking ? `<p class="mt-2 text-sm text-doc-muted">Implémentation : ${progress(feature.pages)}</p>` : ''}` : feature.summary ? `<p class="mt-1 text-sm text-doc-muted">${feature.summary}</p>` : ''}</li>`).join('\n    ')}
   </ol>
 </section>`;
-  pages.set('index.html', renderPage({ title: `${site.title} · Specs UI`, fonts: lots[0]?.fonts, body: homeBody }));
+  pages.set('index.html', renderPage({ title: `${site.title} · Specs UI`, fonts: features[0]?.fonts, body: homeBody }));
   // Identité visuelle, générée depuis tokens.css
   const identityNav = `<nav aria-label="Identité" class="sticky top-[env(safe-area-inset-top,0px)] z-40 -mx-4 mb-6 flex flex-wrap items-center gap-2 bg-doc-bg/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6">
   <a href="index.html" class="text-sm text-doc-muted hover:text-doc-accent">${site.title}</a><span class="text-doc-muted">/</span>
   ${chip('identite.html', 'Identité visuelle', true)}
 </nav>`;
-  pages.set('identite.html', renderPage({ title: `Identité visuelle · ${site.title}`, fonts: lots[0]?.fonts, body: `${identityNav}\n\n${identityBody(theme, { title: site.title, hasPropositions })}` }));
+  pages.set('identite.html', renderPage({ title: `Identité visuelle · ${site.title}`, fonts: features[0]?.fonts, body: `${identityNav}\n\n${identityBody(theme, { title: site.title, hasPropositions })}` }));
 
   return {
-    root, site, grouping, tracking, theme, lots, pages, hasPropositions, assetsDir, usedAssets, sharedTemplates,
+    root, site, tracking, theme, features, pages, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
-    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, obsoleteIdentity },
+    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, obsoleteIdentity, legacyFormat },
   };
 }
 

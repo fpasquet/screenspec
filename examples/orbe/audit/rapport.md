@@ -1,6 +1,6 @@
 # Audit · Orbe · prototype
 
-Périmètre : prototype du lot « Demandes », 3 pages (accueil, E1 file des demandes, E2 détail) · desktop 1440 × 900 et mobile 390 × 844 · 19/12/2026
+Périmètre : prototype de la fonctionnalité « Demandes », 3 pages (accueil, E1 file des demandes, E2 détail) · desktop 1440 × 900 et mobile 390 × 844 · 19/12/2026
 
 ## Synthèse
 

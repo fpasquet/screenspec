@@ -6,7 +6,7 @@
  *         node drift.mjs <projet>/prototype --mark [e3,e5]  note les écrans comme repris (tous sans liste)
  *         node drift.mjs <projet>/prototype --strict        code de sortie 1 s'il y a un écart (CI)
  *
- * L'empreinte d'un écran couvre ses fichiers sources dans les specs (sources/<lot>/NNN-eN*.html) ;
+ * L'empreinte d'un écran couvre ses fichiers sources dans les specs (sources/<feature>/NNN-eN*.html) ;
  * l'identité (tokens.css) et les coquilles partagées sont suivies à part. Les empreintes reprises sont
  * dans src/specs-sync.json, à versionner. Après un scaffold, ou après avoir reporté les changements des
  * specs dans une page (SKILL.md, « Suivre les specs »), lancer --mark sur les écrans concernés.
@@ -36,8 +36,8 @@ const current = {};
 const sharedDir = join(specsDir, 'sources', 'shared');
 current['tokens'] = sha([read(join(specsDir, 'tokens.css'))]);
 current['shared'] = sha(existsSync(sharedDir) ? readdirSync(sharedDir).sort().map((f) => read(join(sharedDir, f))) : []);
-for (const lot of site.lots ?? []) {
-  const dir = join(specsDir, 'sources', lot);
+for (const feature of site.features ?? site.lots ?? []) {
+  const dir = join(specsDir, 'sources', feature);
   if (!existsSync(dir)) continue;
   const byScreen = new Map();
   for (const f of readdirSync(dir).filter((f) => /^\d+-e\d+/i.test(f)).sort()) {
@@ -49,7 +49,7 @@ for (const lot of site.lots ?? []) {
     const screen = d.match(/^(e\d+)/i)[1].toLowerCase();
     byScreen.set(screen, [...(byScreen.get(screen) ?? []), ...readdirSync(join(dir, d)).sort().map((f) => read(join(dir, d, f)))]);
   }
-  byScreen.set(`templates:${lot}`, [read(join(dir, 'templates.html'))]);
+  byScreen.set(`templates:${feature}`, [read(join(dir, 'templates.html'))]);
   for (const [key, parts] of byScreen) current[key] = sha(parts);
 }
 
@@ -78,7 +78,7 @@ if (!existsSync(statePath)) {
 const pages = new Set((config.pages ?? []).map((p) => p.screen));
 const changed = Object.keys(current).filter((k) => synced[k] !== current[k]);
 const removed = Object.keys(synced).filter((k) => !(k in current));
-const describe = (k) => (k === 'tokens' ? 'identity (tokens.css)' : k === 'shared' ? 'shared shells and components' : k.startsWith('templates:') ? `templates of lot ${k.slice(10)}` : `${k.toUpperCase()}${pages.has(k) ? '' : ' (new screen, not in the prototype)'}`);
+const describe = (k) => (k === 'tokens' ? 'identity (tokens.css)' : k === 'shared' ? 'shared shells and components' : k.startsWith('templates:') ? `templates of feature ${k.slice(10)}` : `${k.toUpperCase()}${pages.has(k) ? '' : ' (new screen, not in the prototype)'}`);
 if (!changed.length && !removed.length) console.log('Prototype: in sync with the specs.');
 else {
   if (changed.length) console.log(`Prototype: specs changed since the last sync (${changed.length}): ${changed.map(describe).join(', ')}`);

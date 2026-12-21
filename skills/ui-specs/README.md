@@ -6,7 +6,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécific
 
 1. **Cadre** le projet : où vivent les specs (dans l'application ou dans un dépôt de specs), comment elles se lisent (artifact claude.ai, site statique), d'où vient l'identité.
 2. **Part d'une identité** : celle choisie avec le skill [`ui-directions`](../ui-directions/README.md) (trois propositions, ou reprise d'un site existant), une charte fournie, ou un produit existant reproduit en écran « E0 · Existant ».
-3. **Inventorie** les écrans et les parcours, par lots ou par fonctionnalités, et les fait valider avant de dessiner.
+3. **Inventorie** les écrans et les parcours, par fonctionnalités, et les fait valider avant de dessiner.
 4. **Rédige les specs** en sources par écran (`<projet>/ui/sources/`), construites par `build.mjs` en un site multi-pages (une page par écran). Chaque écran a une maquette desktop (1280 × 820) et mobile (390 × 844), une note, le flux (Depuis / Ensuite) et des annotations numérotées. S'y ajoutent les règles fonctionnelles, les parcours, les points ouverts et le journal des itérations.
 5. **Itère** sur les retours, sans toucher aux écrans déjà validés. Les retours arrivent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation ; l'agent ne relit que les sources qu'ils désignent.
 6. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome.
@@ -38,7 +38,7 @@ ui-specs/
 │   ├── site-existant.md         écran E0, options d'intégration, badges
 │   ├── developpements.md        statuts, écarts, PR de specs et PR de code, passage aux développements
 │   ├── retours.md               traiter les retours de relecture
-│   ├── regroupement.md          passer des lots aux fonctionnalités
+│   ├── regroupement.md          réorganiser les fonctionnalités, reprendre un projet en lots
 │   ├── delegation.md            répartir le travail entre modèles, fiche d'écran
 │   ├── tokens.md                chargement et vocabulaire des tokens (partagé)
 │   ├── qualite-ui.md            principes de qualité UI et grille de revue (partagé)
@@ -54,8 +54,8 @@ ui-specs/
     ├── site.mjs, views.mjs      modules du build : compilation du site et de la page d'identité, vues de revue
     ├── typography.mjs           typographie française
     ├── daisyui.mjs              daisyUI dans les pages (partagé)
-    ├── split.mjs                crée un lot
-    ├── regroup.mjs              regroupe les écrans (lots → fonctionnalités), identifiants inchangés
+    ├── split.mjs                crée une fonctionnalité
+    ├── regroup.mjs              réorganise les fonctionnalités, identifiants inchangés
     ├── stage.mjs                assemble les livrables d'un projet en un site statique
     ├── pr-scope.mjs             specs dans l'application : la branche touche-t-elle les specs, le code, les deux ?
     ├── capture.mjs              contrôles et captures (partagé)
@@ -75,7 +75,7 @@ Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine 
 
 ## Exemples de demandes
 
-- « L'identité est validée : maquette le lot 1, la liste des abonnements et la fiche abonné. »
+- « L'identité est validée : maquette la fonctionnalité Abonnements, la liste et la fiche abonné. »
 - « Voici notre charte (bleu #003b71, police Marianne) : maquette le parcours de dépôt de dossier, desktop et mobile. »
 - « Ajoute une page "Mes alertes" à notre espace client, dans le style du site. »
 - « Sur E3, remplace la modale par un panneau latéral et ajoute un filtre par auteur. »

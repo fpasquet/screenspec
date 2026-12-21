@@ -12,7 +12,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.0.6"
+  version: "1.0.7"
 ---
 
 # Directions d'interface : disposition + thème
@@ -122,7 +122,7 @@ node <skill>/scripts/extract-identity.mjs https://exemple.fr/espace-client --scr
 node <skill>/scripts/extract-identity.mjs ./chemin/du/front                 # code source : valeurs exactes, fichiers à lire
 ```
 
-Croiser le rapport et les captures (la fréquence d'une couleur ne dit pas son rôle), puis écrire `tokens.css` avec les **valeurs exactes** et l'origine de chacune en commentaire, sans les corriger : un contraste insuffisant se signale dans les points ouverts (§3). Pour un site sous daisyUI, faire correspondre son thème au vocabulaire commun, et déclarer `"daisyui": "<version>"` dans `sources/site.json` au premier lot des specs. Un site sous Tailwind qui a ses propres noms de tokens les garde.
+Croiser le rapport et les captures (la fréquence d'une couleur ne dit pas son rôle), puis écrire `tokens.css` avec les **valeurs exactes** et l'origine de chacune en commentaire, sans les corriger : un contraste insuffisant se signale dans les points ouverts (§3). Pour un site sous daisyUI, faire correspondre son thème au vocabulaire commun, et déclarer `"daisyui": "<version>"` dans `sources/site.json` à la première fonctionnalité des specs. Un site sous Tailwind qui a ses propres noms de tokens les garde.
 
 Vérifier avec `check-contrast.mjs <projet>/ui/tokens.css`, puis noter dans `CONTEXTE.md` l'identité, la disposition observée (navigation, en-tête, gabarits) et les pages capturées. La suite se fait dans les specs : reproduction d'une page en **E0 · Existant** à côté de sa capture, validation de la fidélité, options d'intégration si l'emplacement de la fonctionnalité est incertain (`site-existant.md` du skill `ui-specs`).
 
@@ -146,7 +146,7 @@ Terminer par le chemin, le lien, un résumé court des trois propositions (ou de
 Un choix composite se reformule précisément avant d'être appliqué. S'il reste ambigu sans moyen de demander, retenir l'interprétation la plus plausible, l'écrire comme hypothèse et la poser en première question. Puis (`propositions.md` §8) :
 
 - **thème** : recopier les valeurs `--t-*` du thème retenu dans `tokens.css`, au format `@theme` standard (`--color-primary: #…`), avec la source et la date, et relancer `check-contrast.mjs`. Un thème dérivé (« le thème de C, mais en clair ») est un nouveau jeu de tokens : le construire, le vérifier et le montrer sous la décision, appliqué à la disposition retenue ;
-- **disposition** : la décrire dans `CONTEXTE.md` → « Identité et disposition » (navigation, organisation des écrans, interactions, contenu des coquilles desktop et mobile). Le skill `ui-specs` en fait les coquilles `tpl-shell-desktop` et `tpl-shell-mobile` au premier lot ;
+- **disposition** : la décrire dans `CONTEXTE.md` → « Identité et disposition » (navigation, organisation des écrans, interactions, contenu des coquilles desktop et mobile). Le skill `ui-specs` en fait les coquilles `tpl-shell-desktop` et `tpl-shell-mobile` à la première fonctionnalité ;
 - **`propositions.html`** : ajouter en tête un encadré « Décision » (choix, retouches, date, réponses aux questions) et marquer « À valider » comme tranché. **Ne jamais supprimer `propositions.html`** : il montre pourquoi ce choix a été fait, et le site des specs le reprend ;
 - republier, et mettre `CONTEXTE.md` à jour (« Décisions », « Prochaine étape »).
 

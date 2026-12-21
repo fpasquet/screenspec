@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/prototype.schema.json",
   "title": "Prototype (prototype/src/prototype.json)",
-  "description": "Format 1 des projets de screenspec. Lu par ui-prototype et stage.mjs (ui-specs), et par requirements-doc (fpasquet/skills). Les clés inconnues sont tolérées.",
+  "description": "Format 2 des projets de screenspec. Lu par ui-prototype et stage.mjs (ui-specs), et par requirements-doc (fpasquet/skills). Les clés inconnues sont tolérées.",
   "type": "object",
   "required": ["title", "pages"],
   "properties": {
@@ -12,7 +12,7 @@
     "specs": { "type": "string", "description": "Chemin des specs, relatif au prototype (défaut : ../ui)." },
     "artifact": { "type": "string", "description": "URL de l'artifact claude.ai, vide tant qu'il n'est pas publié." },
     "url": { "type": "string", "description": "Adresse du prototype sur le site statique." },
-    "fonts": { "type": "string", "description": "URL Google Fonts (défaut : celle du premier lot des specs)." },
+    "fonts": { "type": "string", "description": "URL Google Fonts (défaut : celle de la première fonctionnalité des specs)." },
     "start": { "type": "string", "description": "Page d'entrée du prototype (e1.html)." },
     "pages": {
       "type": "array",
@@ -22,7 +22,8 @@
         "properties": {
           "screen": { "type": "string", "pattern": "^e[0-9]+$" },
           "title": { "type": "string" },
-          "lot": { "type": "string" }
+          "feature": { "type": "string", "description": "Fonctionnalité de l'écran, pour regrouper les pages sur l'accueil." },
+          "lot": { "type": "string", "description": "Ancien nom de feature (format 1), encore lu." }
         }
       }
     },

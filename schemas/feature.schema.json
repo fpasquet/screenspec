@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/lot.schema.json",
-  "title": "Lot ou fonctionnalité (ui/sources/<lot>/lot.json)",
-  "description": "Format 1 des projets de screenspec. Lu par build.mjs (ui-specs), ui-prototype, et requirements-doc et design-system (fpasquet/skills). Les clés inconnues sont tolérées.",
+  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/feature.schema.json",
+  "title": "Fonctionnalité (ui/sources/<feature>/feature.json)",
+  "description": "Format 2 des projets de screenspec (ui-specs 3.0.0), qui remplace lot.json du format 1, encore lu. Lu par build.mjs (ui-specs), ui-prototype, et requirements-doc et design-system (fpasquet/skills). Les clés inconnues sont tolérées.",
   "type": "object",
   "properties": {
-    "label": { "type": "string", "description": "Libellé complet (« Lot 2 · Projets et dépôts »)." },
-    "title": { "type": "string", "description": "Titre de la page d'index du lot." },
-    "fonts": { "type": "string", "description": "URL de la feuille Google Fonts des pages du lot." },
-    "summary": { "type": "string", "description": "Description de la carte du lot sur l'accueil (lot sans écran, par exemple)." },
+    "label": { "type": "string", "description": "Libellé affiché (« Projets et dépôts »)." },
+    "title": { "type": "string", "description": "Titre de la page d'index de la fonctionnalité." },
+    "fonts": { "type": "string", "description": "URL de la feuille Google Fonts des pages de la fonctionnalité." },
+    "summary": { "type": "string", "description": "Description de la carte de la fonctionnalité sur l'accueil (fonctionnalité sans écran, par exemple)." },
     "screens": {
       "type": "object",
       "description": "Titre court de chaque écran.",

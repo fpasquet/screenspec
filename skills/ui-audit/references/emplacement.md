@@ -15,7 +15,7 @@ Dans les deux cas, les livrables se lisent dans un **artifact** claude.ai, sur u
 |---|---|---|
 | Revue | PR de specs dans le dépôt de l'application, preview et vue des changements ; PR de code empilée dessus | PR dans le dépôt de specs ; l'application reçoit ensuite l'export |
 | Agents de code | lisent `specs/` directement, sans clone voisin | clone voisin, ou export (`docs/requirements/`) |
-| Droits de lecture | ceux du code : quiconque lit le code lit aussi le chiffrage du cahier des charges | gérés à part : pour un client ou une autre équipe sans accès au code |
+| Droits de lecture | ceux du code : quiconque lit le code lit aussi les specs et le cahier des charges | gérés à part : pour un client ou une autre équipe sans accès au code |
 | Projet | une application | pas encore de code, ou plusieurs projets dans un dépôt partagé |
 
 Recommandation : **dans l'application** pour un produit dont le code existe et dont l'équipe de développement relit les specs ; **un dépôt de specs** tant qu'il n'y a pas de code, quand le client relit le dépôt, ou pour regrouper plusieurs projets. Ne pas trancher à la place de la personne : poser la question avec une option recommandée, de préférence l'emplacement déjà connu s'il y en a un (dossier `specs/` de l'application, dépôt de specs nommé ou cloné à côté).

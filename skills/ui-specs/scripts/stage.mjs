@@ -166,7 +166,7 @@ if (existsSync(requirementsDir)) {
     mkdirSync(join(out, 'requirements'), { recursive: true });
     copyFileSync(page, join(out, 'requirements', 'index.html'));
     copied++;
-    deliverables.push({ href: 'requirements/index.html', label: 'Cahier des charges', text: 'Critères d\'acceptation, exigences, architecture, stack, estimations.' });
+    deliverables.push({ href: 'requirements/index.html', label: 'Cahier des charges', text: 'Critères d\'acceptation, exigences, architecture, stack, risques.' });
     if (existsSync(join(requirementsDir, 'changes.html'))) {
       copyFileSync(join(requirementsDir, 'changes.html'), join(out, 'requirements', 'changes.html'));
       copied++;

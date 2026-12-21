@@ -4,7 +4,7 @@ Mémoire de l'audit, lue en premier à chaque reprise. Le détail est dans `rapp
 
 ## Cadrage
 
-- **Interface** : prototype du lot « Demandes » (`examples/orbe/prototype/site`, construit par `npm run example`)
+- **Interface** : prototype de la fonctionnalité « Demandes » (`examples/orbe/prototype/site`, construit par `npm run example`)
 - **Accès** : fichiers locaux, sans connexion
 - **Utilisateurs et usage dominant** : conseillères du support, au bureau (desktop) et en déplacement (mobile) ; trier la file et traiter une demande
 - **Objectif** : relecture avant les tests utilisateurs du prototype
