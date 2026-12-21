@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.1.4 · 21/12/2026
+
+- **README** : la section « Reprendre un prototype de `prototype-ui` » est retirée. Le format des projets ne change pas.
+
 ## 1.1.3 · 19/12/2026
 
 - **`mdx.mjs`**, recopié de `ui-specs` 1.2.0 : il lit aussi l'en-tête et les sections d'index en MDX (le prototype ne lit que les états d'écran). Une valeur du frontmatter qui commence par « # », ou qui contient un deux-points suivi d'une espace, s'écrit entre guillemets, comme l'exige YAML.

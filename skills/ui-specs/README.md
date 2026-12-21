@@ -91,7 +91,3 @@ npx skills add fpasquet/screenspec --skill ui-directions ui-specs
 ```
 
 Le README du dépôt décrit les autres modes (global, versions épinglées, CI, chat claude.ai).
-
-## Reprendre un projet de `specs-ui`
-
-Le format des projets est le même : un projet de `specs-ui` 3.x (`fpasquet/skills`) se reprend tel quel avec `ui-specs`. Les documents plus anciens, en un seul fichier sans sources, se migrent d'abord avec `specs-ui` (`upgrade.mjs`, `split.mjs`).

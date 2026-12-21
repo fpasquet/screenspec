@@ -4,15 +4,13 @@
 
 📖 **Documentation** : [screenspec.pages.dev](https://screenspec.pages.dev/), avec la méthode, chaque skill, la galerie (exemple Orbe) et le format des projets. Pour un agent : [`llms.txt`](https://screenspec.pages.dev/llms.txt).
 
-Ces skills reprennent `specs-ui` (3.15.0) et `prototype-ui` (2.7.0) de [`fpasquet/skills`](https://github.com/fpasquet/skills), sous de nouveaux noms : le format des projets ne change pas, et un projet existant se reprend tel quel. La migration suit [`PLAN.md`](PLAN.md).
-
 ## 📦 Skills
 
 | Skill | Rôle | État |
 |---|---|---|
 | [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; ou l'identité d'un site existant | 1.0.4 |
-| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind : écrans desktop et mobile annotés, parcours, règles, points ouverts, publiées comme un site | 1.2.0 |
-| [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 1.1.3 |
+| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind : écrans desktop et mobile annotés, parcours, règles, points ouverts, publiées comme un site | 1.2.1 |
+| [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 1.1.4 |
 | [`ui-audit`](skills/ui-audit/README.md) | Audit UX et accessibilité d'une interface existante : contrôles automatiques en desktop et mobile, captures, grille de qualité, rapport priorisé | 0.1.1 |
 
 Un _skill_ est un ensemble d'instructions réutilisables qui étend les capacités d'un agent : un dossier, un fichier `SKILL.md`, et au besoin des références, des gabarits et des scripts. Ces skills suivent la [spécification Agent Skills](https://agentskills.io) et s'installent avec le CLI [`skills`](https://github.com/vercel-labs/skills) vers la plupart des agents de code (Claude Code, Cursor, Codex, opencode…).

@@ -19,12 +19,6 @@ npx skills add fpasquet/screenspec --skill ui-directions ui-specs ui-prototype -
 npx skills update
 ```
 
-<Callout title="Depuis specs-ui et prototype-ui">
-  `ui-directions` et `ui-specs` remplacent `specs-ui`, et `ui-prototype` remplace `prototype-ui`, tous deux issus du dépôt `fpasquet/skills`. Un projet existant se reprend tel quel : il suffit d'installer les skills de screenspec à la place des anciens, puis de reconstruire. Le premier build modifie le commentaire d'en-tête de chaque page ; la publication suivante renvoie donc toutes les pages, une seule fois.
-
-  Mettre à jour en même temps `requirements-doc` (3.0.0 ou plus) et `design-system` (1.3.0 ou plus), qui renvoient désormais à `ui-specs`. `specs-ui` et `prototype-ui` ont quitté `fpasquet/skills`, mais leur dernière version reste installable à son commit, par exemple pour utiliser `migrate-layout.mjs`, qui réorganise un projet à l'ancienne disposition : `npx skills add fpasquet/skills#c35fa33a6c2c2555390dc4d883e642c93682c0e0 --skill specs-ui`.
-</Callout>
-
 ## Versions épinglées et CI
 
 Installés pour un projet, les skills sont inscrits dans un `skills-lock.json` à sa racine. C'est ce fichier que l'on versionne, et non les copies (`.claude/skills/` et `.agents/` sont à exclure de git) : toute l'équipe et la CI réinstallent ainsi les mêmes versions. Pour figer une version, indiquer un tag ou un commit dans la source ; le fichier de verrouillage garde alors une `ref` par skill :

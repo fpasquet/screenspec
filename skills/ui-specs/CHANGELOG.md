@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.2.1 · 21/12/2026
+
+- **README** : la section « Reprendre un projet de `specs-ui` » est retirée. Le format des projets ne change pas.
+
 ## 1.2.0 · 19/12/2026
 
 - **En-tête et sections d'index en MDX (essai)** : `000-header.mdx`, `NNN-regles.mdx`, `NNN-ouverts.mdx` et `NNN-journal.mdx`, rendus comme le HTML du gabarit (format dans l'en-tête de `scripts/mdx.mjs`). L'identifiant d'une règle (`data-rf`) ouvre sa puce, entre accents graves. L'annexe d'identité reste en HTML. L'exemple Orbe est converti.
