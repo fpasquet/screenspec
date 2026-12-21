@@ -16,7 +16,7 @@ Depuis la racine du dépôt (`<projet>` vaut `specs` dans l'application) :
 | Ce qui reste à développer | `build.mjs <projet>/ui --status` (`--status gap` pour les seuls écarts) |
 
 - **`stage.mjs`** (skill `ui-specs`) assemble ce qui est construit : un accueil, `ui/`, `prototype/`, les vues de revue, et `changes.md`, le résumé pour le commentaire de la PR. Les fichiers de suivi des artifacts (`.published.json`) n'y figurent pas.
-- **La vue des changements** (`--changes`) ne montre que les états d'écran ajoutés, modifiés, déplacés ou retirés, chacun avec sa version d'avant, puis les sections modifiées des index (règles, points ouverts, journal). Elle compare au point de départ de la branche, comme le diff d'une PR : la CI récupère donc tout l'historique (`fetch-depth: 0`). La vue se construit aussi en local, avant d'ouvrir la PR.
+- **La vue des changements** (`--changes`) ne montre que les états d'écran ajoutés, modifiés, déplacés ou retirés, chacun avec sa version d'avant, puis les sections modifiées des index (règles, points ouverts, journal). Une maquette modifiée s'y montre avant et après, côte à côte, les zones changées encadrées : la relecture va droit à l'endroit du changement. Elle compare au point de départ de la branche, comme le diff d'une PR : la CI récupère donc tout l'historique (`fetch-depth: 0`). La vue se construit aussi en local, avant d'ouvrir la PR.
 - **La vue « À développer et écarts »** (`--status`) ne garde que les états non livrés, par statut.
 - Les pages chargent Tailwind, les polices et les icônes depuis un CDN : le navigateur du lecteur doit pouvoir y accéder. Pour une lecture hors ligne, il reste la version autonome (`bundle.mjs`).
 
