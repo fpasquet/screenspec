@@ -165,7 +165,7 @@ function oklchToHex(L, C, H) {
 
 // ---------- daisyUI ----------
 // Variables du thème daisyUI → token du vocabulaire commun (references/tokens.md), même correspondance que le skill
-// design-system (fpasquet/skills). Les couleurs d'état de daisyUI sont des fonds (btn-success, avec success-content), le token est une
+// design-system. Les couleurs d'état de daisyUI sont des fonds (btn-success, avec success-content), le token est une
 // couleur de texte sur surface : à vérifier (check-contrast.mjs), le fond clair allant dans <état>-soft.
 const DAISYUI_TOKENS = [
   ['--color-base-100', 'surface'], ['--color-base-200', 'surface-alt'], ['--color-base-300', 'line'], ['--color-base-content', 'ink'],

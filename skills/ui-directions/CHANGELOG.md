@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.0.8 · 21/12/2026
+
+- `references/emplacement.md` (copie de `shared/`) : `design-system` est un skill de screenspec, qui lit le même format ; seul `requirements-doc` vient de `fpasquet/skills`. Commentaire de `extract-identity.mjs` dans le même sens.
+
 ## 1.0.7 · 21/12/2026
 
 - **Fonctionnalités** (`ui-specs` 3.0.0) : la direction retenue prépare la première fonctionnalité des specs, plus le premier lot.

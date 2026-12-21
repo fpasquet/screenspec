@@ -12,7 +12,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.0.7"
+  version: "1.0.8"
 ---
 
 # Directions d'interface : disposition + thème

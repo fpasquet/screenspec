@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.2.1 · 21/12/2026
+
+- `references/emplacement.md` (copie de `shared/`) : `design-system` est un skill de screenspec, qui lit le même format ; seul `requirements-doc` vient de `fpasquet/skills`.
+
 ## 1.2.0 · 21/12/2026
 
 - **Fonctionnalités des specs** (`ui-specs` 3.0.0) : `scaffold.mjs`, `build.mjs` et `drift.mjs` lisent `site.json` → `features` et `feature.json`, et toujours `lots` et `lot.json` d'un projet plus ancien.
