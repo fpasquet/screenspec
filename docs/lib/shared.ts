@@ -1,6 +1,6 @@
 export const appName = 'screenspec';
 export const appDescription =
-  "Skills d'agents pour concevoir une interface avant de la développer : directions, specs UI maquettées, prototype cliquable.";
+  "Skills d'agents pour concevoir une interface avant de la développer : directions, specs UI maquettées, prototype cliquable, puis design system de l'application.";
 export const docsRoute = '/docs';
 
 export const gitConfig = {

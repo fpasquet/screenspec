@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.1.4 · 21/12/2026
+
+- `references/emplacement.md` (copie de `shared/`) : `design-system` est un skill de screenspec, qui lit le même format ; seul `requirements-doc` vient de `fpasquet/skills`. Commentaire de `extract-identity.mjs` dans le même sens.
+
 ## 0.1.3 · 21/12/2026
 
 - **`emplacement.md`**, recopié de `shared/` : les droits de lecture ne parlent plus du chiffrage, que `requirements-doc` ne fait plus.

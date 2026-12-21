@@ -21,6 +21,12 @@ const skills = [
     text: 'Un prototype tiré des specs, en HTML, Tailwind et Alpine.js, avec des données simulées et des scénarios guidés pour les tests utilisateurs et les démos.',
   },
   {
+    name: 'design-system',
+    step: "Dans l'application",
+    title: 'Passer au code',
+    text: 'Les tokens des specs copiés avec leur provenance, des classes sémantiques, des composants shadcn/ui ou daisyUI et Storybook, dans une application React.',
+  },
+  {
     name: 'ui-audit',
     step: 'Une fois en ligne',
     title: 'Auditer',
@@ -51,7 +57,7 @@ export default function HomePage() {
         </pre>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {skills.map((skill) => (
           <Link
             key={skill.name}

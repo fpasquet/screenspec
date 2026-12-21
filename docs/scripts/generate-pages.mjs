@@ -134,7 +134,7 @@ function formatPage() {
   const order = ['site', 'feature', 'prototype', 'published'];
   files.sort((a, b) => order.indexOf(a.split('.')[0]) - order.indexOf(b.split('.')[0]));
   let body =
-    "Le format des projets est un contrat : les skills de screenspec l'écrivent, et `requirements-doc` et `design-system` (dépôt `fpasquet/skills`) le lisent. Les schémas JSON de [`schemas/`](" +
+    "Le format des projets est un contrat : les skills de conception de screenspec l'écrivent, `design-system` le lit pour l'application, et `requirements-doc` (dépôt `fpasquet/skills`) pour le cahier des charges. Les schémas JSON de [`schemas/`](" +
     `${REPO.replace('/blob/main', '/tree/main')}/schemas) en sont la référence ; cette page en est tirée. Les clés inconnues sont tolérées, sauf dans les étapes des scénarios. Un projet complet : [l'exemple Orbe](/docs/galerie).\n`;
   for (const file of files) {
     const schema = JSON.parse(read(`schemas/${file}`));
@@ -161,7 +161,7 @@ function scriptsPage() {
     `\n## ${title}\n\n${intro}\n` +
     entries.map(([file, header]) => `\n### \`${file}\`\n\n\`\`\`text\n${header ?? '(pas d’en-tête)'}\n\`\`\`\n`).join('');
   let body =
-    "L'en-tête de chaque script, tel qu'il est dans le code : usage, options et sorties. Les scripts se lancent avec Node 18 ou plus, sans dépendance, depuis la racine du dépôt qui contient les specs (`node <dossier du skill>/scripts/build.mjs specs/ui`). Les agents les appellent d'eux-mêmes ; cette page sert à les lancer à la main ou en CI.\n";
+    "L'en-tête de chaque script, tel qu'il est dans le code : usage, options et sorties. Les scripts se lancent avec Node 18 ou plus, sans dépendance, depuis la racine du dépôt qui contient les specs (`node <dossier du skill>/scripts/build.mjs specs/ui`), ou de l'application pour `design-system`. Les agents les appellent d'eux-mêmes ; cette page sert à les lancer à la main ou en CI.\n";
   for (const skill of skills) {
     const dir = join(ROOT, 'skills', skill, 'scripts');
     if (!existsSync(dir)) continue;

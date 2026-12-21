@@ -56,7 +56,7 @@ Une PR qui mélange specs et code se relit mal : des centaines de lignes de HTML
 **PR de code** : ne touche pas `specs/`.
 
 1. Créer la branche **depuis la branche de specs** (`git switch -c feat/<sujet> docs/specs-<sujet>`), et ouvrir la PR **vers la branche de specs** : son diff ne montre que le code. `pr-scope.mjs specs --base docs/specs-<sujet>` répond `code`.
-2. Elle contient le code, les tests (qui citent les critères CA), la copie des tokens si l'identité change (`tokens.mjs` du skill `design-system`, dépôt `fpasquet/skills`) et, s'il y en a un, l'export du cahier des charges (§4).
+2. Elle contient le code, les tests (qui citent les critères CA), la copie des tokens si l'identité change (`tokens.mjs` du skill `design-system`) et, s'il y en a un, l'export du cahier des charges (§4).
 3. La PR de specs est fusionnée en premier. Si la branche de specs est supprimée à la fusion (réglage « Automatically delete head branches »), GitHub redirige la PR de code vers la branche principale ; sinon, changer sa base à la main. Après une fusion **squash** de la PR de specs, rebaser la branche de code pour en retirer les commits de specs qu'elle contient encore : `git rebase --onto origin/main docs/specs-<sujet> feat/<sujet>` (avec la branche de specs locale, d'avant sa suppression), puis `git push --force-with-lease`, avec l'accord de la personne.
 
 **Statuts et écarts pendant l'implémentation** : jamais dans la PR de code.
@@ -74,7 +74,7 @@ L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : 
 
 | Dans le code | D'où | Commande |
 |---|---|---|
-| `<styles>/tokens.css` : copie des tokens, avec sa provenance | `<projet>/ui/tokens.css` | `tokens.mjs` du skill `design-system` (`fpasquet/skills`), dans la PR de code |
+| `<styles>/tokens.css` : copie des tokens, avec sa provenance | `<projet>/ui/tokens.css` | `tokens.mjs` du skill `design-system`, dans la PR de code |
 | `docs/requirements/` : règles et critères par groupe, exigences non fonctionnelles, architecture, stack | cahier des charges | `export.mjs` du skill `requirements-doc` (`fpasquet/skills`) : nécessaire depuis un dépôt de specs, **facultatif** dans l'application |
 
 - **Specs dans l'application** : le code, les agents et `trace.mjs specs/requirements` lisent le cahier des charges sur place (`specs/requirements/sources/features/<feature>-criteres.md`, `sources/generated/feature-<feature>.md`), sans export. Un export reste possible pour donner aux agents un dossier court (`export.mjs specs/requirements --to docs/requirements`), dans la PR de code. La copie des tokens reste une copie : l'identité modifiée dans la PR de specs ne change l'application qu'avec la PR de code.

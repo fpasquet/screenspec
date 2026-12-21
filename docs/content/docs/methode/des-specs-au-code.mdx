@@ -1,0 +1,22 @@
+---
+title: "Des specs au code"
+description: "Ce qui passe des specs à l'application : la copie des tokens et, s'il y a lieu, les classes de daisyUI. Le skill design-system s'en charge."
+---
+
+Les specs et le prototype restent dans `<projet>/`. Le skill [`design-system`](/docs/skills/design-system) crée, fait évoluer ou migre le design system d'une application React (Next.js ou Vite) avec Tailwind CSS v4 et, au choix, shadcn/ui et Storybook, ou daisyUI. Il s'installe dans le dépôt de l'application :
+
+```bash
+npx skills add fpasquet/screenspec --skill design-system
+```
+
+## Ce qui passe des specs au code
+
+- **Tokens** : `tokens.mjs` copie `<projet>/ui/tokens.css` (le bloc `@theme` choisi avec `ui-directions`) dans les styles de l'application, en indiquant sa provenance. Comme c'est une copie, une identité modifiée dans une PR de specs ne change l'application qu'avec la PR de code qui la recopie. `tokens.mjs --check` signale en CI une copie en retard sur les specs ou modifiée à la main.
+- **daisyUI** : quand les specs le déclarent (`sources/site.json` → `daisyui`), elles emploient ses classes ; `scaffold.mjs --specs` en déduit les classes et la version de daisyUI à utiliser dans l'application.
+- **Contraste** : `check-contrast.mjs` de `ui-specs` vérifie le contraste des paires de couleurs des tokens (WCAG AA), avant comme après la copie.
+
+Rien d'autre ne passe des specs au code, ni les maquettes ni le prototype. Les composants se construisent dans l'application, et Storybook en documente chaque état.
+
+## Sans specs
+
+`design-system` fonctionne aussi sans projet de specs : il relève alors les couleurs et les classes de l'application existante pour en tirer les tokens et les composants.

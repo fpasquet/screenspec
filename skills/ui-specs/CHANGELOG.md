@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.0.1 · 21/12/2026
+
+- Renvois vers `design-system` sans nom de dépôt, le skill rejoignant screenspec : `SKILL.md`, `developpements.md`, `tailwind.md` et `emplacement.md` (copie de `shared/`). Seul `requirements-doc` vient encore de `fpasquet/skills`.
+
 ## 3.0.0 · 21/12/2026
 
 - **Specs découpées par fonctionnalités uniquement** (rupture) : le découpage en lots disparaît. Le format des projets passe en version 2 : `sources/site.json` liste les fonctionnalités dans `features`, et chacune est décrite par `sources/<feature>/feature.json`. La clé `grouping` est retirée, et les titres du site parlent de fonctionnalités.

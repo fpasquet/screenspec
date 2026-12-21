@@ -1,6 +1,6 @@
 ---
 title: "La méthode"
-description: "Concevoir une interface avant de la développer, en trois skills qui se passent la main par des fichiers."
+description: "Concevoir une interface avant de la développer, en trois skills qui se passent la main par des fichiers, puis la reporter dans le code."
 ---
 
 screenspec réunit des skills d'agents qui conçoivent une interface **avant** son développement. Ils suivent la [spécification Agent Skills](https://agentskills.io) : Claude Code, Cursor, Codex et les autres agents de code les chargent d'eux-mêmes quand une demande les concerne (« maquette-moi l'écran de connexion », « fais un prototype cliquable du parcours de commande »).
@@ -14,6 +14,10 @@ screenspec réunit des skills d'agents qui conçoivent une interface **avant** s
 | 3. Prototyper | [`ui-prototype`](/docs/skills/ui-prototype) | un prototype en HTML, Tailwind et Alpine.js, avec données simulées et scénarios de test guidés |
 
 Chaque étape lit ce que la précédente a écrit : les specs partent de `tokens.css`, le prototype part des écrans des specs, et `drift.mjs` signale les specs modifiées depuis. On peut s'arrêter après n'importe quelle étape : des specs sans prototype forment un livrable complet, et `ui-specs` peut aussi partir d'une charte fournie ou d'un site existant.
+
+## Passer au code
+
+[`design-system`](/docs/skills/design-system) travaille dans l'application React : il y copie les tokens des specs, avec leur provenance, et en tire les classes sémantiques, les composants (shadcn/ui ou daisyUI) et Storybook. Une identité modifiée dans les specs ne change le code qu'à la copie suivante ([Des specs au code](/docs/methode/des-specs-au-code)). Il fonctionne aussi sans specs, à partir de l'application existante.
 
 ## Auditer une interface existante
 

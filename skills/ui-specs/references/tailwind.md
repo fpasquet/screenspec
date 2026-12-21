@@ -268,7 +268,7 @@ Le script final appelle `lucide.createIcons()`. Noms au format kebab-case du sit
 
 ## 9. Produit sous daisyUI
 
-Quand l'application emploie daisyUI (site existant, ou choix noté dans `CONTEXTE.md`), les maquettes emploient ses classes : `btn btn-primary`, et non une suite d'utilitaires qui l'imite. Les développeurs les reprennent telles quelles, et le skill `design-system` (dépôt `fpasquet/skills`) pose le même thème dans l'application.
+Quand l'application emploie daisyUI (site existant, ou choix noté dans `CONTEXTE.md`), les maquettes emploient ses classes : `btn btn-primary`, et non une suite d'utilitaires qui l'imite. Les développeurs les reprennent telles quelles, et le skill `design-system` pose le même thème dans l'application.
 
 - **Déclarer** la version dans `sources/site.json` : `"daisyui": "5.7.50"`, une version exacte. `build.mjs` intègre à chaque page les feuilles des composants qu'elle emploie (lues une fois sur le CDN puis gardées en cache : un artifact bloque les feuilles externes hors Google Fonts), et un thème daisyUI qui pointe vers les tokens (`base-100` → `surface`, `error` → `danger`, `radius-field` → `radius-control`, `size-field` tiré de `spacing-control`). Ne jamais écrire ces liens ni ce thème à la main. Le prototype suit la même déclaration.
 - **Produit existant dont le thème s'écarte de cette correspondance** (`base-100` qui n'est pas la surface, `radius-selector` propre…) : déclarer les écarts sous la forme objet, `"daisyui": { "version": "5.7.50", "theme": { "--color-base-100": "var(--color-canvas)", "--radius-selector": "0.5rem" } }`, chaque variable de daisyUI pointant vers un token. Sans ces écarts déclarés, une classe reprise des maquettes ne rend pas la même chose dans l'application.

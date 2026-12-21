@@ -1,6 +1,6 @@
 {
   "description": "Demandes de personnes et skill qui doit se déclencher (null : aucun skill de screenspec). Les cas proches vérifient qu'une description ne prend pas la demande d'un voisin.",
-  "skills": ["ui-directions", "ui-specs", "ui-prototype", "ui-audit"],
+  "skills": ["ui-directions", "ui-specs", "ui-prototype", "design-system", "ui-audit"],
   "cases": [
     { "prompt": "Propose-moi trois directions graphiques pour notre outil de gestion des stocks avant de maquetter.", "expected": "ui-directions" },
     { "prompt": "On n'a pas encore de charte : quelles couleurs et quelle typo pour l'appli de réservation ?", "expected": "ui-directions" },
@@ -28,6 +28,15 @@
     { "prompt": "Câble le formulaire de création de demande dans le prototype, avec les erreurs de saisie.", "expected": "ui-prototype" },
     { "prompt": "Une démo interactive de l'onboarding, avec des données fictives qu'on peut réinitialiser.", "expected": "ui-prototype" },
 
+    { "prompt": "Mets en place le design system de l'application : tokens, composants shadcn et Storybook.", "expected": "design-system" },
+    { "prompt": "Ajoute le composant Select de shadcn en suivant nos conventions.", "expected": "design-system" },
+    { "prompt": "On migre de Tailwind v3 et de nos CSS Modules vers des classes sémantiques.", "expected": "design-system" },
+    { "prompt": "On utilise daisyUI : branche-le sur nos tokens.", "expected": "design-system" },
+    { "prompt": "Ajoute un mode sombre à l'application.", "expected": "design-system" },
+    { "prompt": "Les couleurs ont changé dans les specs : mets à jour les tokens de l'application.", "expected": "design-system", "note": "proche de ui-specs : la copie des tokens dans le code, pas les specs" },
+    { "prompt": "Fais l'état des lieux de nos composants React : qu'est-ce qui ne respecte pas les conventions du design system ?", "expected": "design-system", "note": "proche de ui-audit : conventions du code, pas l'UX de l'interface" },
+    { "prompt": "Change la couleur primaire de la marque dans les maquettes.", "expected": "ui-specs", "note": "proche de design-system : l'identité se change dans les specs" },
+
     { "prompt": "Fais un audit UX de notre espace client, on prépare une refonte.", "expected": "ui-audit" },
     { "prompt": "Est-ce que notre site respecte les contrastes WCAG ? Vérifie les pages principales.", "expected": "ui-audit" },
     { "prompt": "Avant la mise en ligne, passe en revue l'accessibilité de l'appli qui tourne sur localhost:3000.", "expected": "ui-audit" },
@@ -37,7 +46,6 @@
 
     { "prompt": "Rédige le cahier des charges pour l'équipe de développement à partir des specs.", "expected": null, "note": "requirements-doc, hors de screenspec" },
     { "prompt": "Implémente l'écran de connexion en React avec notre API.", "expected": null, "note": "code de production" },
-    { "prompt": "Mets en place le design system de l'application : tokens, composants shadcn et Storybook.", "expected": null, "note": "design-system, hors de screenspec" },
     { "prompt": "Crée un logo pour notre startup.", "expected": null },
     { "prompt": "Corrige le bug d'alignement du bouton dans le header de notre site en production.", "expected": null },
     { "prompt": "Estime le coût de développement de la fonctionnalité Compte.", "expected": null, "note": "chiffrage : hors des skills" },
