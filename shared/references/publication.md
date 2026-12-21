@@ -39,7 +39,7 @@ La CI construit les livrables et assemble le site à chaque push sur la branche 
 
 - **Skills** : la CI les installe aux versions de `skills-lock.json` (script `install-skills.mjs`, README de screenspec).
 - **Portée** (specs dans l'application) : `pr-scope.mjs` du skill `ui-specs` refuse une PR qui mêle specs et code, et seule une PR de specs a une preview (`developpements.md` §3). Dans un dépôt de specs, retirer cette étape.
-- **Hébergement** : n'importe quel hébergement de fichiers statiques, derrière une authentification s'il le faut. L'exemple ci-dessous utilise Cloudflare Pages ; la documentation de screenspec décrit aussi Google Cloud (bucket privé, Cloud Run et IAP, avec GitHub Actions ou Cloud Build). Le skill ne crée aucune infrastructure.
+- **Hébergement** : n'importe quel hébergement de fichiers statiques, derrière une authentification s'il le faut. L'exemple ci-dessous utilise Cloudflare Pages. Le skill ne crée aucune infrastructure.
 
 ### Cloudflare Pages
 

@@ -3,6 +3,7 @@
 ## 1.2.1 · 21/12/2026
 
 - **README** : la section « Reprendre un projet de `specs-ui` » est retirée. Le format des projets ne change pas.
+- **`publication.md`** : ne renvoie plus à la recette Google Cloud de la documentation, retirée. L'exemple Cloudflare Pages reste le seul décrit.
 
 ## 1.2.0 · 19/12/2026
 

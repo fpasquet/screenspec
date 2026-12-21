@@ -3,6 +3,7 @@
 ## 1.1.4 · 21/12/2026
 
 - **README** : la section « Reprendre un prototype de `prototype-ui` » est retirée. Le format des projets ne change pas.
+- **`publication.md`** : ne renvoie plus à la recette Google Cloud de la documentation, retirée. L'exemple Cloudflare Pages reste le seul décrit.
 
 ## 1.1.3 · 19/12/2026
 

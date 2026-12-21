@@ -74,7 +74,7 @@ Site Fumadocs (Next.js) en export statique, déployé sur Cloudflare Pages par `
 - Ne rien ajouter au `package.json` de la racine qui ne serve pas à valider le dépôt.
 - Ne pas créer de `CONTRIBUTING.md` : `README.md` et la documentation pour les humains, ce fichier pour les agents.
 - Ne pas coder en dur un nom de skill dans `scripts/validate-skills.mjs`, `scripts/sync-shared.mjs` ni `commitlint.config.mjs` : le premier et le dernier lisent les skills de `skills/`, le deuxième lit `shared/manifest.json`.
-- Ne pas reprendre ce que `PLAN.md` écarte : export vers Claude Design, outils de migration des anciennes dispositions, hébergement Google Cloud dans les skills (il va dans la documentation).
+- Ne pas reprendre ce que `PLAN.md` écarte : export vers Claude Design, outils de migration des anciennes dispositions, hébergement Google Cloud (ni dans les skills ni dans la documentation).
 
 ## Validation
 
