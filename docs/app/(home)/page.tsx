@@ -76,8 +76,8 @@ export default function HomePage() {
       <section className="flex flex-col gap-3 text-fd-muted-foreground">
         <h2 className="text-xl font-semibold text-fd-foreground">Des fichiers, pas une plateforme</h2>
         <p className="max-w-3xl">
-          Tout vit dans un dossier du dépôt : sources HTML et Tailwind, mémoire de projet courte, sites construits en
-          quelques secondes. Les livrables se lisent dans un artifact claude.ai ou sur un site statique déployé par la
+          Tout vit dans un dossier du dépôt : texte des specs en MDX, maquettes en HTML et Tailwind, mémoire de projet
+          courte, sites construits en quelques secondes. Les livrables se lisent dans un artifact claude.ai ou sur un site statique déployé par la
           CI, avec une preview et la vue des seuls changements pour chaque PR. Les skills suivent la spécification Agent
           Skills : Claude Code, Cursor, Codex et les autres agents de code les utilisent.
         </p>

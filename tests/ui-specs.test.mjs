@@ -332,13 +332,34 @@ test("to-mdx : l'exemple remis en HTML revient au MDX actuel, et le site ne chan
   assert.equal(run(script('build'), [ui]).code, 0);
 });
 
-test('to-mdx : le gabarit découpé passe en MDX, une section libre reste en HTML, un site qui changerait reste intact', (t) => {
+/** Projet neuf : tokens d'Orbe, première fonctionnalité « demandes » découpée dans le gabarit. */
+function splitProject(t) {
   const ui = join(tempDir(t), 'ui');
   mkdirSync(join(ui, 'sources'), { recursive: true });
   cpSync(join(EXAMPLE, 'ui', 'tokens.css'), join(ui, 'tokens.css'));
   writeFileSync(join(ui, 'sources', 'site.json'), '{ "title": "Essai", "features": [] }\n');
-  assert.equal(run(script('split'), ['--new', 'demandes', '--root', ui]).code, 0);
-  const dir = join(ui, 'sources', 'demandes');
+  const split = run(script('split'), ['--new', 'demandes', '--root', ui]);
+  assert.equal(split.code, 0, split.output);
+  return { ui, dir: join(ui, 'sources', 'demandes'), output: split.output };
+}
+
+test('split --new : la première fonctionnalité découpe le gabarit en sources MDX, maquettes à part', (t) => {
+  const { ui, dir, output } = splitProject(t);
+  assert.match(output, /header \+ 5 sections: 6 in MDX/);
+  assert.deepEqual(readdirSync(dir, { recursive: true }).sort(), [
+    '000-header.mdx', '010-regles.mdx', '020-e1.mdx', '030-e2.mdx', '040-ouverts.mdx', '050-journal.mdx',
+    'e1', 'e1/desktop.html', 'e1/mobile.html', 'e2', 'e2/desktop.html', 'e2/mobile.html', 'feature.json',
+  ]);
+  assert.match(readFileSync(join(dir, 'e1', 'desktop.html'), 'utf8'), /^<div data-frame="e1-desktop"/);
+  const build = run(script('build'), [ui]);
+  assert.equal(build.code, 0, build.output);
+  assert.doesNotMatch(build.output, /WARNING/, build.output);
+  assert.match(readFileSync(join(ui, 'site', 'demandes', 'e1.html'), 'utf8'), /<section [^>]*id="e1" class="mt-10/, 'premier état moins espacé, comme dans le gabarit');
+});
+
+test('to-mdx : des sources HTML écrites au gabarit passent en MDX, une section libre reste en HTML, un site qui changerait reste intact', async (t) => {
+  const { ui, dir } = splitProject(t);
+  await backToHtml(dir);
   writeFileSync(join(dir, '060-ecarts.html'), '<section id="ecarts" class="mt-16"><h2>Écarts</h2><p>Texte libre.</p></section>\n');
   // Un état qui n'est pas le premier, mais espacé comme le premier : le MDX le rendrait autrement
   const e2 = readFileSync(join(dir, '030-e2.html'), 'utf8');
@@ -353,7 +374,7 @@ test('to-mdx : le gabarit découpé passe en MDX, une section libre reste en HTM
   assert.equal(result.code, 0, result.output);
   assert.match(result.output, /060-ecarts\.html: no MDX format for this section/);
   assert.deepEqual(readdirSync(dir).filter((f) => /^\d+-/.test(f)).sort(), [
-    '000-header.mdx', '010-regles-fonctionnelles.mdx', '020-e1.mdx', '030-e2.mdx', '040-ouverts.mdx', '050-journal.mdx', '060-ecarts.html',
+    '000-header.mdx', '010-regles.mdx', '020-e1.mdx', '030-e2.mdx', '040-ouverts.mdx', '050-journal.mdx', '060-ecarts.html',
   ]);
   assert.match(readFileSync(join(dir, 'e1', 'desktop.html'), 'utf8'), /^<div data-frame="e1-desktop"/);
   const build = run(script('build'), [ui]);
@@ -366,6 +387,7 @@ test('split --new ajoute une fonctionnalité vide, inscrite dans site.json et co
   const ui = join(project, 'ui');
   const split = run(script('split'), ['--new', 'reporting', '--root', ui]);
   assert.equal(split.code, 0, split.output);
+  assert.deepEqual(readdirSync(join(ui, 'sources', 'reporting')).sort(), ['000-header.mdx', '010-regles.mdx', '900-ouverts.mdx', '910-journal.mdx', 'feature.json']);
   assert.deepEqual(readJson(join(ui, 'sources', 'site.json')).features, ['demandes', 'reporting']);
   assert.deepEqual(readJson(join(ui, 'sources', 'reporting', 'feature.json')).label, 'reporting', 'libellé sans « Lot »');
   const build = run(script('build'), [ui]);

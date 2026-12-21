@@ -41,9 +41,9 @@
  *   - <template> propres aux fonctionnalités et style.css : repris des fonctionnalités d'origine. Une ancienne annexe
  *     d'identité (NNN-identite.html) n'est pas reprise : build.mjs génère identite.html depuis tokens.css ;
  *   - sources MDX (mdx.mjs) : un état garde sa source et ses maquettes. L'en-tête, les règles, les points ouverts et le
- *     journal sont lus tels que le build les rend, et réécrits en MDX quand une fonctionnalité d'origine les avait en
- *     MDX ; s'ils ne rentrent plus dans le format (texte libre venu d'une source HTML…), ils restent en HTML, et
- *     c'est signalé ;
+ *     journal sont lus tels que le build les rend, et écrits en MDX ; s'ils ne rentrent pas dans le format (texte
+ *     libre venu d'une source HTML…), ils restent en HTML, ce qui est signalé quand une fonctionnalité d'origine les
+ *     avait en MDX ;
  *   - feature.json : libellé, titre, polices, écrans et statuts (écran et états) ;
  *   - liens : « ancien.html#e12 » devient « #e12 », « ancien.html#ouverts » vise l'héritier ; dans sources/shared/
  *     et dans site.json (« ancien/index.html », « ancien/e3.html ») aussi.
@@ -715,14 +715,15 @@ if (rulesBefore !== rulesAfter || openBefore !== openAfter) {
   process.exit(1);
 }
 
-// En-tête et sections d'index réécrits en MDX quand une fonctionnalité d'origine les avait dans ce format, s'ils y rentrent encore
+// En-tête et sections d'index écrits en MDX quand ils rentrent dans le format ; sinon en HTML, signalé si une
+// fonctionnalité d'origine les avait en MDX
 for (const [g, files] of output) {
   for (const [file, kind] of [['000-header.html', 'header'], ['010-regles.html', 'regles'], ['900-ouverts.html', 'ouverts'], ['910-journal.html', 'journal']]) {
-    if (!files.has(file) || !mdxKinds.get(g).has(kind)) continue;
+    if (!files.has(file)) continue;
     const name = file.replace(/\.html$/, '.mdx');
     const mdx = htmlToMdx(files.get(file), `${g.name}/${name}`);
     if (!mdx) {
-      warnings.push(`${g.name}/${file}: written in HTML, its content no longer fits the MDX format (text or markup from an HTML source); rewrite it in ${name} if you can`);
+      if (mdxKinds.get(g).has(kind)) warnings.push(`${g.name}/${file}: written in HTML, its content no longer fits the MDX format (text or markup from an HTML source); rewrite it in ${name} if you can`);
       continue;
     }
     files.delete(file);

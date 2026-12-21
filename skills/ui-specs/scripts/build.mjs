@@ -35,12 +35,13 @@
  *                                   Une fonctionnalité sans écran (revue, décisions à prendre) n'a que des sections ;
  *                                   "summary" la décrit sur l'accueil du site.
  *   ui/sources/<feature>/style.css  (facultatif) CSS propre à la fonctionnalité
- *   ui/sources/<feature>/NNN-*.html 000-header.html, une section par fichier (ordre numérique) :
- *                                   les sections eN… vont sur la page de l'écran N, les autres
- *                                   (règles, points ouverts, journal) sur l'index de la fonctionnalité
- *   ui/sources/<feature>/NNN-*.mdx  (essai) la même chose en MDX restreint (format : en-tête de mdx.mjs) : un état
- *                                   d'écran NNN-<id>.mdx, ses maquettes dans <id>/desktop.html et <id>/mobile.html ;
- *                                   000-header.mdx ; NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx
+ *   ui/sources/<feature>/NNN-*.mdx  une section par fichier (ordre numérique), en MDX restreint (format : en-tête de
+ *                                   mdx.mjs) : 000-header.mdx ; un état d'écran NNN-<id>.mdx, ses maquettes dans
+ *                                   <id>/desktop.html et <id>/mobile.html ; NNN-regles.mdx, NNN-ouverts.mdx,
+ *                                   NNN-journal.mdx. Les états eN… vont sur la page de l'écran N, les autres
+ *                                   sections sur l'index de la fonctionnalité
+ *   ui/sources/<feature>/NNN-*.html la même chose en HTML : une section libre (écarts…), ou un projet d'avant le MDX
+ *                                   (to-mdx.mjs le convertit)
  *   ui/sources/<feature>/templates.html (facultatif) <template> propres à la fonctionnalité (même id = remplace le partagé)
  *
  * Images (logos, illustrations, photos du produit) : les sources les citent par « assets/<chemin> »

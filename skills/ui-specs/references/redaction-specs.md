@@ -54,18 +54,18 @@ L'identité visuelle n'est pas une section d'une fonctionnalité : `build.mjs` g
 
 ## 3. Anatomie d'un écran
 
+Un état d'écran est une source MDX, `sources/<feature>/NNN-<id>.mdx`, et ses maquettes, `<id>/desktop.html` et `<id>/mobile.html` (format : en-tête de `scripts/mdx.mjs`) :
+
 ```
-<section id="e3b">
-  h2      : ID (E3b) · titre qui décrit l'état (« Nouvelle demande : erreurs de saisie ») · badge Nouveau / Modifié / Existant
-  note    : 1 à 3 phrases. Ce que voit l'utilisateur et pourquoi l'écran est conçu ainsi.
-  flux    : Depuis … (liens) · Ensuite … (liens, avec l'action qui y mène)
-  desktop : cadre 1280 × 820
-  mobile  : cadre 390 × 844, à gauche
-  annotations : liste numérotée, à droite du mobile, + paragraphe « Mobile : … » si le mobile diffère
-</section>
+frontmatter      : id (e3b) · title qui décrit l'état (« Nouvelle demande : erreurs de saisie ») · badge Nouveau / Modifié / Existant
+                   from : Depuis … (liens) · next : Ensuite … (liens, avec l'action qui y mène)
+note             : 1 à 3 phrases. Ce que voit l'utilisateur et pourquoi l'écran est conçu ainsi.
+<Frame desktop>  : e3b/desktop.html, cadre 1280 × 820
+<Frame mobile>   : e3b/mobile.html, cadre 390 × 844, à gauche des annotations
+## Annotations   : liste numérotée, un numéro par pastille de la maquette, + paragraphe « **Mobile** : … » si le mobile diffère
 ```
 
-**Variantes de disposition** : quand l'organisation d'un écran fait débat, le maquetter en deux ou trois variantes `E5-A`, `E5-B`, `E5-C` dans la même section, chacune avec une phrase « À choisir si » et ses points de vigilance. Après le choix, la variante retenue reprend le numéro `E5` et le journal note la décision.
+**Variantes de disposition** : quand l'organisation d'un écran fait débat, le maquetter en deux ou trois variantes `E5-A`, `E5-B`, `E5-C` dans la même section (en HTML : le format MDX n'a encore qu'un cadre par taille), chacune avec une phrase « À choisir si » et ses points de vigilance. Après le choix, la variante retenue reprend le numéro `E5` et le journal note la décision.
 
 **Identifiants** : `E1`, `E2`… dans l'ordre du parcours. Un état distinct du même écran prend une lettre (`E3a` formulaire vide, `E3b` formulaire avec erreurs). Les identifiants sont stables : un écran ajouté entre E2 et E3 devient `E2c`, on ne renumérote jamais (les tickets et les échanges y font référence). Un écran supprimé disparaît du document et le journal le mentionne.
 
@@ -91,7 +91,7 @@ Parcourir cette liste pour chaque écran. Tous ne méritent pas une maquette, ma
 - **Confirmation et retour** : toast, redirection, action d'annulation.
 - **Désactivé** : quand et pourquoi une action est indisponible.
 
-**Plusieurs cadres pour un même état** (une variante qui ne mérite pas un état à part, par exemple GitHub Issues et Jira) : un cadre par variante dans la même section, nommés `data-frame="e4c-desktop"` et `data-frame="e4c-jira-desktop"`, avec une légende au-dessus de chacun.
+**Plusieurs cadres pour un même état** (une variante qui ne mérite pas un état à part, par exemple GitHub Issues et Jira) : un cadre par variante dans la même section, nommés `data-frame="e4c-desktop"` et `data-frame="e4c-jira-desktop"`, avec une légende au-dessus de chacun. Un tel état s'écrit encore en HTML (`NNN-e4c.html`, la section entière).
 
 **Mobile simplifié** (quand la personne l'a accepté pour les écrans de configuration) : une maquette mobile de l'état principal, puis une annotation par état qui n'est pas maquetté. Ajouter un paragraphe « Mobile : » qui indique ce qu'on peut faire sur téléphone (consulter, revérifier, révoquer…) et ce qui renvoie vers l'ordinateur (saisir un jeton, créer un projet), avec la maquette du message de renvoi s'il existe.
 
@@ -109,7 +109,7 @@ Un état qui change l'écran de façon importante devient un écran à lui seul 
 
 Chaque retour de la personne (« E3 : ajoute un filtre par auteur », « on ne veut plus de modale ») suit ce cycle :
 
-1. Modifier **seulement** les fichiers sources des écrans concernés (`sources/<feature>/NNN-<id>.html`), plus ceux que le changement touche (parcours, liens « Depuis / Ensuite », règles), puis reconstruire avec `build.mjs`. Ne pas réécrire le reste : la personne a déjà validé ces écrans et ne doit pas tout relire, et relire tout le document coûte cher.
+1. Modifier **seulement** les sources des écrans concernés (`sources/<feature>/NNN-<id>.mdx` pour le texte, `<id>/desktop.html` ou `<id>/mobile.html` pour une maquette), plus celles que le changement touche (parcours, liens « Depuis / Ensuite », règles), puis reconstruire avec `build.mjs`. Ne pas réécrire le reste : la personne a déjà validé ces écrans et ne doit pas tout relire, et relire tout le document coûte cher.
 2. Incrémenter le badge d'itération, mettre à jour la date.
 3. Ajouter une entrée en tête du journal : ce qui a changé, écran par écran, avec des liens.
 4. Mettre à jour les points ouverts : retirer ceux qui sont tranchés (et reporter la décision dans la règle ou l'annotation concernée), ajouter les nouveaux.

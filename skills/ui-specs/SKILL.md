@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "3.1.0"
+  version: "3.2.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -31,7 +31,7 @@ Documents, libellés, annotations et échanges sont en français. Le code (scrip
 Un projet de specs grossit vite : une fonctionnalité d'une dizaine d'écrans en une seule page dépasse 300 Ko. C'est pourquoi les specs sont découpées en **pages par écran**, et pourquoi il ne faut jamais relire ce qui n'est pas utile. Règles :
 
 1. **`<projet>/ui/CONTEXTE.md` est la mémoire du projet.** En reprise, le lire en premier et s'en contenter autant que possible. Il contient les décisions, l'identité, la disposition, les personas, les **faits du fil rouge en chaînes exactes** (identifiants, libellés, heures : à y ajouter dès qu'un écran en crée), l'inventaire avec les ancres, l'état des fonctionnalités et leurs URL, les conventions propres au projet, les points ouverts et la prochaine étape. Le créer depuis `templates/contexte.md` s'il n'existe pas encore (le skill `ui-directions` le crée d'habitude), et le **mettre à jour à la fin de chaque étape**. Il doit rester sous 200 lignes.
-2. **Ne jamais lire les pages construites (`<projet>/ui/site/`).** Les specs vivent dans `<projet>/ui/sources/` : un fichier par état d'écran. Ne lire et modifier que les fichiers utiles (`sources/<feature>/070-e15d.html`, `sources/shared/shells.html`), puis reconstruire (étape 3).
+2. **Ne jamais lire les pages construites (`<projet>/ui/site/`).** Les specs vivent dans `<projet>/ui/sources/` : un fichier par état d'écran. Ne lire et modifier que les fichiers utiles (`sources/<feature>/070-e15d.mdx`, sa maquette `e15d/mobile.html`, `sources/shared/shells.html`), puis reconstruire (étape 3).
 3. **Relire ses captures en commençant par le moins cher.** Lire d'abord les alertes de `capture.mjs`, puis la planche réduite (`--sheet`, environ 1 000 tokens pour plusieurs écrans), et n'ouvrir un cadre isolé qu'en cas de doute. Les captures de section (`--sections`) coûtent cher : à réserver aux mises en page de document.
 4. **Limiter au travail en cours** : `--ids` pour ne capturer que les écrans modifiés, références du skill lues selon la table ci-dessous.
 5. **Déléguer sobrement, au bon modèle** (voir « Répartir le travail entre modèles »). Un sous-agent reçoit le chemin de `CONTEXTE.md` et sa tâche, pas un résumé de tout le projet. Deux sous-agents en parallèle ne travaillent jamais sur les mêmes fichiers, et l'inventaire révisé (ID, titres, ancres) est écrit dans `CONTEXTE.md` avant de les lancer.
@@ -77,7 +77,8 @@ Les skills de screenspec rangent les livrables d'un projet dans un seul dossier,
 ├── sources/
 │   ├── site.json               titre, introduction, adresses de lecture (artifact, url du site), liste ordonnée des fonctionnalités (features), dossier des images
 │   ├── shared/shells.html      coquilles <template id="tpl-shell-…"> communes à toutes les fonctionnalités
-│   └── <feature>/              feature.json, 000-header.html, NNN-<id>.html (un état d'écran par fichier), templates.html ; ou .mdx (essai)
+│   └── <feature>/              feature.json, 000-header.mdx, NNN-<id>.mdx (un état d'écran par fichier) et ses maquettes
+│                               <id>/desktop.html et <id>/mobile.html, règles, points ouverts et journal en .mdx, templates.html
 └── site/                       construit par build.mjs, ne pas modifier à la main :
                                 index.html (accueil), <feature>/index.html (en-tête, règles, écrans, points ouverts,
                                 journal), <feature>/eN.html (une page par écran, tous ses états), identite.html (tokens
@@ -148,14 +149,14 @@ Suivre `references/redaction-specs.md` §1. Avant toute maquette, présenter le 
 node <skill>/scripts/split.mjs --new <feature> --root <projet>/ui     # → sources/<feature>/, inscrite dans sources/site.json
 ```
 
-La première fonctionnalité découpe le template du skill : ses coquilles d'exemple vont dans `sources/shared/shells.html`, à adapter à la disposition retenue (étape 1). Dans un projet qui a déjà ses coquilles, une fonctionnalité démarre d'un squelette vide (en-tête, règles, points ouverts, journal à remplir) : partir des écrans modèles cités dans `CONTEXTE.md`.
+La première fonctionnalité découpe le template du skill : ses coquilles d'exemple vont dans `sources/shared/shells.html`, à adapter à la disposition retenue (étape 1), et ses écrans d'exemple deviennent des sources MDX. Dans un projet qui a déjà ses coquilles, une fonctionnalité démarre d'un squelette vide (en-tête, règles, points ouverts, journal à remplir) : partir des écrans modèles cités dans `CONTEXTE.md`.
 Puis, dans `sources/<feature>/` :
 
 - renseigner `feature.json` : `label` (« Projets et dépôts »), `title`, `fonts`, `screens` (titre court de chaque écran : `{ "e4": "Assistant de création" }`) ;
-- renseigner l'en-tête (`000-header.html`) : contexte, règles, parcours ;
-- écrire **un fichier par état d'écran** (`020-e4a.html`, `030-e4b.html`…) en remplaçant les écrans d'exemple. Les sections `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal) vont sur l'index de la fonctionnalité.
+- renseigner l'en-tête (`000-header.mdx`) : surtitre, titre, pastilles, contexte, parcours ; puis les règles (`010-regles.mdx`) ;
+- écrire **un fichier par état d'écran** (`020-e4a.mdx`, `030-e4b.mdx`…) en remplaçant les écrans d'exemple, avec ses maquettes dans `e4a/desktop.html` et `e4a/mobile.html`. Les états `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal) vont sur l'index de la fonctionnalité.
 
-Un état peut aussi être écrit en MDX (essai) : `NNN-<id>.mdx` porte le texte, `<id>/desktop.html` et `<id>/mobile.html` les maquettes. L'en-tête et les sections d'index aussi : `000-header.mdx`, `NNN-regles.mdx`, `NNN-ouverts.mdx`, `NNN-journal.mdx`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs`. Modifier une source MDX dans ce format. Une nouvelle source s'écrit en HTML tant que l'essai n'est pas conclu ; les maquettes d'un nouvel état peuvent partir de celles d'un état MDX. `to-mdx.mjs <projet>/ui` passe les sources HTML d'un projet en MDX sans changer aucune page : il n'écrit rien si le site reconstruit diffère, et dit quelles sections restent en HTML (section libre, plusieurs maquettes par état, balisage hors du gabarit).
+Les sources s'écrivent en MDX : le texte dans le `.mdx`, chaque maquette dans son fichier HTML (élément racine `data-frame="e4a-desktop"`), cité par `<Frame src="e4a/desktop.html" />`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs` ; `build.mjs` refuse tout écart, avec le fichier et la ligne. Les maquettes d'un nouvel état partent de celles d'un état existant. Une section libre (écarts…) et un état à plusieurs maquettes par taille (variantes, cadre propre à une intégration) s'écrivent encore en HTML : `NNN-<id>.html`, la section entière. Un projet aux sources HTML passe en MDX avec `to-mdx.mjs <projet>/ui`, sans changer aucune page : il n'écrit rien si le site reconstruit diffère, et dit quelles sections restent en HTML.
 
 Une page peut n'avoir aucun écran : une revue des points ouverts ou une liste de décisions à prendre, composée uniquement de sections (tableaux à commenter), avec `"summary"` dans `feature.json` pour sa carte sur l'accueil.
 

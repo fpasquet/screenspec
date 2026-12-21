@@ -1,7 +1,7 @@
 // Les schémas de schemas/ décrivent le format des projets : l'exemple doit les respecter, les erreurs courantes
 // doivent être refusées, et ce que les scripts écrivent (split, scaffold) doit déjà être valide.
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { EXAMPLE, ROOT, readJson, run, schema, tempDir, validate } from './helpers.mjs';
@@ -64,6 +64,35 @@ test('split.mjs --new écrit un site.json et un feature.json valides', (t) => {
   assert.equal(code, 0, output);
   valid('site', readJson(join(ui, 'sources', 'site.json')));
   valid('feature', readJson(join(ui, 'sources', 'connexion', 'feature.json')));
+});
+
+// Frontmatter de chaque source MDX d'un dossier de fonctionnalité, lu par mdx.mjs
+async function frontmatters(dir) {
+  const { parseMdx } = await import('../skills/ui-specs/scripts/mdx.mjs');
+  return readdirSync(dir).filter((f) => f.endsWith('.mdx')).map((f) => [f, parseMdx(readFileSync(join(dir, f), 'utf8'), `x/${f}`).data]);
+}
+
+test("sources MDX : l'exemple et ce qu'écrit split.mjs respectent le schéma du frontmatter", async (t) => {
+  const ui = join(tempDir(t), 'ui');
+  run('skills/ui-specs/scripts/split.mjs', ['--new', 'connexion', '--root', ui]);
+  run('skills/ui-specs/scripts/split.mjs', ['--new', 'profil', '--root', ui]);
+  for (const dir of [join(EXAMPLE, 'ui', 'sources', 'demandes'), join(ui, 'sources', 'connexion'), join(ui, 'sources', 'profil')]) {
+    const files = await frontmatters(dir);
+    assert.ok(files.length >= 4, dir);
+    for (const [file, data] of files) assert.deepEqual(validate(schema('mdx'), data), [], `${dir}/${file}`);
+  }
+});
+
+test('sources MDX : frontmatters refusés', () => {
+  valid('mdx', { id: 'e3b', title: 'Erreurs', badge: 'Modifié', from: '[E3a](#e3a) à l\'envoi' });
+  valid('mdx', { kicker: 'Orbe · Specs UI', title: 'Demandes', pills: ['Itération 1'] });
+  valid('mdx', { title: 'Points ouverts' });
+  invalid('mdx', { id: 'E3', title: 'Majuscule' });
+  invalid('mdx', { id: 'e3', title: 'Badge', badge: 'Neuf' });
+  invalid('mdx', { id: 'e3', title: 'Une <b>balise</b>' });
+  invalid('mdx', { kicker: 'Orbe', title: 'Pastilles vides', pills: [] });
+  invalid('mdx', { title: 'Clé inconnue', status: 'done' });
+  invalid('mdx', { title: '' });
 });
 
 test('scaffold.mjs écrit un prototype.json valide', (t) => {

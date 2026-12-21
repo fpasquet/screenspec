@@ -4,16 +4,21 @@
  *
  * Usage : node split.mjs --new <feature> --root <projet>/ui [--force]
  *
+ * Les sources s'écrivent en MDX (format : en-tête de mdx.mjs) : 000-header.mdx, un NNN-<id>.mdx par état d'écran avec
+ * ses maquettes dans <id>/desktop.html et <id>/mobile.html, les règles, points ouverts et journal en .mdx. Une section
+ * qui n'a pas de format MDX (section libre, pied de page) reste en HTML.
+ *
  * Première fonctionnalité du projet (pas encore de coquilles) : découpe le template du skill (templates/specs.html)
- * en sources par écran dans <projet>/ui/sources/<feature>/ (feature.json, 000-header.html, un NNN-<id>.html par
- * section, templates.html) et place les coquilles (<template id="tpl-shell-…">) dans
- * <projet>/ui/sources/shared/shells.html. Fonctionnalités suivantes : un squelette vide (en-tête, règles, points
- * ouverts, journal). L'identité n'en fait pas partie : build.mjs génère identite.html depuis tokens.css.
+ * en sources par section dans <projet>/ui/sources/<feature>/ (feature.json, en-tête, une source par section,
+ * templates.html) et place les coquilles (<template id="tpl-shell-…">) dans <projet>/ui/sources/shared/shells.html.
+ * Fonctionnalités suivantes : un squelette vide (en-tête, règles, points ouverts, journal). L'identité n'en fait pas
+ * partie : build.mjs génère identite.html depuis tokens.css.
  * La fonctionnalité est inscrite dans sources/site.json (features). Reconstruire ensuite avec build.mjs.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { htmlStateToMdx, htmlToMdx, mdxKind, stringifyMdx } from './mdx.mjs';
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
@@ -59,44 +64,19 @@ if (existsSync(join(sharedDir, 'shells.html'))) {
   const firstFeatureJson = config.features.map((f) => describedBy(join(root, 'sources', f))).find(Boolean) ?? {};
   const product = config.title ?? 'Produit';
   writeFileSync(join(featureDir, 'feature.json'), JSON.stringify({ label: name, title: `${product} · ${name}`, fonts: firstFeatureJson.fonts ?? '', screens: {} }, null, 2) + '\n');
-  writeFileSync(join(featureDir, '000-header.html'), `<header>
-  <p class="font-mono text-xs font-medium tracking-wider text-doc-accent uppercase">${product} · ${name}</p>
-  <h1 class="mt-1 text-3xl font-semibold tracking-tight text-balance">TITRE DE LA FONCTIONNALITÉ</h1>
-  <div class="mt-3 flex flex-wrap gap-2 text-sm text-doc-muted"><span class="rounded-full border border-doc-line bg-doc-card px-2.5 py-0.5">Itération 1 · DATE</span></div>
-  <p class="mt-4 max-w-[75ch] text-doc-muted">CONTEXTE EN DEUX OU TROIS PHRASES, AVEC L'EXEMPLE FIL ROUGE.</p>
-</header>
-`);
-  writeFileSync(join(featureDir, '010-regles.html'), `<section id="regles" class="mt-6 max-w-[100ch] rounded-xl border border-doc-line border-l-4 border-l-doc-accent bg-doc-card px-5 py-4">
-  <h2 class="text-base font-semibold">Règles fonctionnelles</h2>
-  <ul class="mt-2 list-disc space-y-1 pl-5 text-[15px]">
-    <li><b>RÈGLE</b> : DÉTAIL.</li>
-  </ul>
-</section>
-`);
-  writeFileSync(join(featureDir, '900-ouverts.html'), `<section id="ouverts" class="mt-16 scroll-mt-16">
-  <h2 class="text-xl font-semibold">Points ouverts</h2>
-  <div class="mt-3 overflow-x-auto rounded-xl border border-doc-line bg-doc-card">
-    <table class="w-full min-w-[640px] text-left text-[15px]">
-      <thead class="border-b border-doc-line text-sm text-doc-muted"><tr><th class="px-4 py-2 font-medium">Question</th><th class="px-4 py-2 font-medium">Recommandé</th><th class="px-4 py-2 font-medium">À trancher par</th><th class="px-4 py-2 font-medium">Écrans</th></tr></thead>
-      <tbody class="divide-y divide-doc-line">
-        <tr><td class="px-4 py-2.5">QUESTION</td><td class="px-4 py-2.5">RÉPONSE RECOMMANDÉE</td><td class="px-4 py-2.5 text-doc-muted">QUI</td><td class="px-4 py-2.5">ÉCRANS</td></tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-`);
-  writeFileSync(join(featureDir, '910-journal.html'), `<section id="journal" class="mt-16 scroll-mt-16">
-  <h2 class="text-xl font-semibold">Journal des itérations</h2>
-  <ol class="mt-3 flex flex-col gap-3 text-[15px]">
-    <li class="rounded-xl border border-doc-line bg-doc-card px-4 py-3"><b class="font-semibold">Itération 1</b> <span class="text-doc-muted">· DATE</span><p class="mt-1 text-doc-muted">Première version : ÉCRANS.</p></li>
-  </ol>
-</section>
-`);
+  // Squelette en MDX : les MAJUSCULES sont à remplacer
+  const skeleton = [
+    ['000-header', { kind: 'header', data: { kicker: `${product} · ${name}`, title: 'TITRE DE LA FONCTIONNALITÉ', pills: ['Itération 1 · DATE'] }, intro: ["CONTEXTE EN DEUX OU TROIS PHRASES, AVEC L'EXEMPLE FIL ROUGE."], journeys: [{ label: 'PARCOURS', steps: [{ text: 'ÉCRAN' }, { text: 'ÉCRAN' }] }] }],
+    ['010-regles', { kind: 'regles', data: { title: 'Règles fonctionnelles' }, rules: [{ id: null, text: '**RÈGLE** : DÉTAIL.' }] }],
+    ['900-ouverts', { kind: 'ouverts', data: { title: 'Points ouverts' }, rows: [['QUESTION', 'RÉPONSE RECOMMANDÉE', 'QUI', 'ÉCRANS']] }],
+    ['910-journal', { kind: 'journal', data: { title: 'Journal des itérations' }, entries: [{ title: 'Itération 1', date: 'DATE', paragraphs: ['Première version : ÉCRANS.'] }] }],
+  ];
+  for (const [base, doc] of skeleton) writeFileSync(join(featureDir, `${base}.mdx`), stringifyMdx(doc));
   const added = registerFeature(product);
   console.log(`New feature skeleton: ${featureDir}`);
-  console.log('  - feature.json, 000-header.html, 010-regles.html, 900-ouverts.html, 910-journal.html');
+  console.log(`  - feature.json, ${skeleton.map(([base]) => `${base}.mdx`).join(', ')}`);
   if (added) console.log(`  - feature "${name}" added to sources/site.json`);
-  console.log('  Write one file per screen state (020… to 890…), starting from a model screen listed in CONTEXTE.md, then fill the UPPERCASE placeholders.');
+  console.log('  Write one NNN-<id>.mdx per screen state (020… to 890…), its mockups in <id>/desktop.html and <id>/mobile.html, starting from a model screen listed in CONTEXTE.md, then fill the UPPERCASE placeholders.');
   process.exit(0);
 }
 
@@ -147,6 +127,24 @@ for (const m of body.matchAll(/<section\b[^>]*>|<\/section>/g)) {
   }
 }
 const pad = (n) => String(n).padStart(3, '0');
+// Une section s'écrit en MDX quand elle rentre dans le format (le MDX rendu redonne son HTML), sinon en HTML
+const sources = { mdx: 0, html: [] };
+const writeSource = (base, html) => {
+  const target = `${base}.mdx`;
+  const kind = mdxKind(target);
+  const result = kind === 'state' ? htmlStateToMdx(html, `${name}/${target}`) : kind ? { mdx: htmlToMdx(html, `${name}/${target}`), frames: [] } : null;
+  if (!result?.mdx) {
+    writeFileSync(join(featureDir, `${base}.html`), html.trim() + '\n');
+    sources.html.push(`${base}.html`);
+    return;
+  }
+  writeFileSync(join(featureDir, target), result.mdx);
+  for (const frame of result.frames) {
+    mkdirSync(dirname(join(featureDir, frame.src)), { recursive: true });
+    writeFileSync(join(featureDir, frame.src), `${frame.html}\n`);
+  }
+  sources.mdx++;
+};
 // En-tête : tout ce qui précède la première section, ou le <header> du document en entier quand il contient des
 // sections (règles fonctionnelles du template). Ces sections deviennent des sources à part, comme les autres :
 // l'en-tête garde le reste (parcours) et sa balise fermante, sinon la page s'ouvre sur un <header> jamais refermé.
@@ -173,23 +171,22 @@ if (headerStart === 0 && sections.length) {
     headerHtml = (headerHtml + body.slice(from, headerEnd)).replace(/\n\s*\n(\s*\n)+/g, '\n\n');
   }
 }
-writeFileSync(join(featureDir, '000-header.html'), headerHtml.trim() + '\n');
+writeSource('000-header', headerHtml.trim());
 sections.forEach((s, i) => {
   const html = body.slice(s.start, s.end);
   const heading = html.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1]?.replace(/<[^>]+>/g, '').trim() ?? '';
   const slug = heading.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
   const id = html.match(/^<section\b[^>]*\bid="([^"]+)"/)?.[1] ?? (slug || `section-${i + 1}`);
-  writeFileSync(join(featureDir, `${pad((i + 1) * 10)}-${id}.html`), html.trim() + '\n');
+  writeSource(`${pad((i + 1) * 10)}-${id}`, html.trim());
 });
 const after = body.slice(sections.at(-1)?.end ?? 0);
 const pageEnd = after.search(/<template\b|<script>/);
 // Retirer les commentaires (titres de blocs, descriptions de coquilles) puis la fermeture du conteneur #page
 const footer = (pageEnd >= 0 ? after.slice(0, pageEnd) : after).replace(/<!--[\s\S]*?-->/g, '').trim().replace(/<\/div>\s*$/, '').trim();
 if (footer) {
-  writeFileSync(join(featureDir, `${pad((sections.length + 1) * 10)}-footer.html`), footer + '\n');
-  report.push('footer');
+  writeSource(`${pad((sections.length + 1) * 10)}-footer`, footer);
 }
-report.push(`header + ${sections.length} sections`);
+report.push(`header + ${sections.length} sections${footer ? ' + footer' : ''}: ${sources.mdx} in MDX${sources.html.length ? `, ${sources.html.join(', ')} in HTML (no MDX format)` : ''}`);
 
 // Templates : coquilles en partagé (si absentes), le reste dans la fonctionnalité
 const templates = [...doc.matchAll(/(?:<!--(?:(?!-->)[\s\S])*-->\s*)?<template id="([^"]+)">[\s\S]*?<\/template>/g)].map((m) => ({ id: m[1], html: m[0] }));
