@@ -10,13 +10,12 @@ Site construit dans `site/`, publié {{comme un seul artifact : URL | sur un sit
 - **Emplacement** : {{`specs/` de l'application <dépôt> (PR de specs, puis PR de code empilée) | dépôt de specs <dépôt>, dossier <projet>}}
 - **Publication** : {{artifact | site statique, déployé par la CI (preview par PR) | les deux}}
 
-| Lot | Sources | Écrans | Itération | Statut |
+| Fonctionnalité | Sources | Écrans | Itération | Statut |
 |---|---|---|---|---|
 | Propositions et décision | `propositions.html` | écran représentatif | — | Décision du {{date}} |
-| 1 · {{nom}} | `sources/{{lot}}/` | E1–E3 | 1 | En relecture |
+| {{nom}} | `sources/{{feature}}/` | E1–E3 | 1 | En relecture |
 
-- **Découpage** : {{par lots (étapes de livraison) | par fonctionnalités (`site.json` → grouping : produit existant)}}
-- **Implémentation** : {{pas commencée | statut suivi dans `lot.json` → status (`site.json` → implementation), dépôt de l'application : …}}
+- **Implémentation** : {{pas commencée | statut suivi dans `feature.json` → status (`site.json` → implementation), dépôt de l'application : …}}
 
 **Prochaine étape** : {{ce qui doit être fait ensuite, et par qui}}
 
@@ -36,7 +35,7 @@ Site construit dans `site/`, publié {{comme un seul artifact : URL | sur un sit
 - **Coquilles** (`sources/shared/shells.html`) : `tpl-shell-desktop` ({{contenu}}), `tpl-shell-mobile` ({{contenu}}).
   - `data-nav` : {{liste des identifiants}}
   - `data-zone` : {{liste des zones retirables}}
-- **Polices** (`lot.json` → `fonts`) : {{URL Google Fonts}}
+- **Polices** (`feature.json` → `fonts`) : {{URL Google Fonts}}
 
 ## Personas et fil rouge
 
@@ -53,11 +52,11 @@ Tout ce qu'un écran doit reprendre à l'identique : un agent ne doit jamais avo
 
 ## Inventaire (référence de numérotation)
 
-| ID | Écran | États (ancres) | Lot / document | Statut |
+| ID | Écran | États (ancres) | Fonctionnalité | Statut |
 |---|---|---|---|---|
-| E1 | {{écran}} | `#e1a` {{état}}, `#e1b` {{état}} | 1 · {{lot}}.html | Fait (it. 1) |
+| E1 | {{écran}} | `#e1a` {{état}}, `#e1b` {{état}} | {{feature}} | Fait (it. 1) |
 
-Ordre des lots : {{1, 5, 3…}}. Nouveaux écrans : prochain numéro libre, ou une lettre (`E5c`).
+Nouveaux écrans : prochain numéro libre, ou une lettre (`E5c`).
 
 ## Conventions propres au projet
 

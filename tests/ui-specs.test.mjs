@@ -16,7 +16,7 @@ function builtExample(t, ...args) {
   return { project, ui, site: join(ui, 'site'), output: result.output };
 }
 
-test("build construit l'accueil, l'index du lot et une page par écran, sans avertissement", (t) => {
+test("build construit l'accueil, l'index de la fonctionnalité et une page par écran, sans avertissement", (t) => {
   const { site, output } = builtExample(t);
   for (const page of ['index.html', 'propositions.html', 'demandes/index.html', 'demandes/e1.html', 'demandes/e2.html']) {
     assert.ok(existsSync(join(site, page)), `${page} absent\n${output}`);
@@ -67,7 +67,7 @@ test('source MDX : texte et maquettes à part, rendus comme une source HTML', (t
   const e2 = readFileSync(join(site, 'demandes', 'e2.html'), 'utf8');
   assert.match(e2, /<section data-source="demandes\/030-e2\.mdx" id="e2" class="mt-16 /);
   const e1 = readFileSync(join(site, 'demandes', 'e1.html'), 'utf8');
-  assert.match(e1, /<section data-source="demandes\/020-e1\.mdx" id="e1" class="mt-10 /, 'premier état du lot moins espacé, comme dans le gabarit');
+  assert.match(e1, /<section data-source="demandes\/020-e1\.mdx" id="e1" class="mt-10 /, 'premier état de la fonctionnalité moins espacé, comme dans le gabarit');
   assert.match(e2, /Desktop · 1280 × 820<\/p>/, 'la taille vient de la maquette');
   assert.match(e2, /data-frame="e2-desktop"[\s\S]*data-frame="e2-mobile"/);
   assert.match(e2, /<b class="text-doc-fg">Réponse au client<\/b>/, 'Markdown en ligne rendu avec les classes du document');
@@ -174,7 +174,7 @@ test("source MDX : l'en-tête, les règles, les points ouverts et le journal ren
   assert.match(index, /<b class="font-semibold">Itération 1<\/b> <span class="text-doc-muted">· [^<]*<\/span><p class="mt-1 text-doc-muted">Première version/);
 });
 
-test("identite.html : générée depuis tokens.css, groupes, usages et composants ; plus d'annexe dans le lot", (t) => {
+test("identite.html : générée depuis tokens.css, groupes, usages et composants ; plus d'annexe dans la fonctionnalité", (t) => {
   const { site } = builtExample(t);
   const page = readFileSync(join(site, 'identite.html'), 'utf8');
   assert.match(page, /<h1 [^>]*>Identité visuelle<\/h1>/);
@@ -190,13 +190,13 @@ test("identite.html : générée depuis tokens.css, groupes, usages et composant
   assert.doesNotMatch(readFileSync(join(site, 'demandes', 'index.html'), 'utf8'), /Annexe · Identité/);
 });
 
-test("build : une ancienne annexe d'identité de lot est ignorée et signalée, ses liens mènent à identite.html", (t) => {
+test("build : une ancienne annexe d'identité est ignorée et signalée, ses liens mènent à identite.html", (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
   writeFileSync(join(ui, 'sources', 'demandes', '060-identite.html'), '<section id="identite" class="mt-16 scroll-mt-16">\n  <h2 class="text-xl font-semibold">Annexe · Identité visuelle</h2>\n</section>\n');
   const { code, output } = run(script('build'), [ui]);
   assert.equal(code, 0, output);
-  assert.match(output, /NOTE: the identity page is now generated from tokens\.css \(identite\.html\); these lot annexes are ignored, delete them: demandes\/060-identite\.html/);
+  assert.match(output, /NOTE: the identity page is now generated from tokens\.css \(identite\.html\); these old annexes are ignored, delete them: demandes\/060-identite\.html/);
   assert.doesNotMatch(output, /WARNING/, output);
   const index = readFileSync(join(ui, 'site', 'demandes', 'index.html'), 'utf8');
   assert.doesNotMatch(index, /Annexe · Identité/);
@@ -300,18 +300,19 @@ test("htmlToMdx : le HTML d'une section redonne sa source MDX ; ce qui sort du f
   assert.equal(htmlToMdx(open.replace('>Support<', '><i>Support</i><'), 'demandes/040-ouverts.mdx'), null);
 });
 
-test('split --new ajoute un lot vide, inscrit dans site.json et construit', (t) => {
+test('split --new ajoute une fonctionnalité vide, inscrite dans site.json et construite', (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
   const split = run(script('split'), ['--new', 'reporting', '--root', ui]);
   assert.equal(split.code, 0, split.output);
-  assert.deepEqual(readJson(join(ui, 'sources', 'site.json')).lots, ['demandes', 'reporting']);
+  assert.deepEqual(readJson(join(ui, 'sources', 'site.json')).features, ['demandes', 'reporting']);
+  assert.deepEqual(readJson(join(ui, 'sources', 'reporting', 'feature.json')).label, 'reporting', 'libellé sans « Lot »');
   const build = run(script('build'), [ui]);
   assert.equal(build.code, 0, build.output);
   assert.ok(existsSync(join(ui, 'site', 'reporting', 'index.html')), build.output);
 });
 
-test('regroup --plan écrit un plan avec un groupe par lot et liste les règles', (t) => {
+test('regroup --plan écrit un plan avec un groupe par fonctionnalité et liste les règles', (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
   const { code, output } = run(script('regroup'), [ui, '--plan']);
@@ -325,7 +326,6 @@ test("regroup : un plan par fonctionnalités se simule, puis s'applique sans per
   const project = copyExample(t);
   const ui = join(project, 'ui');
   writeFileSync(join(ui, 'regroup.json'), JSON.stringify({
-    grouping: 'features',
     groups: [
       { name: 'file', label: 'File des demandes', screens: ['e1'] },
       { name: 'detail', label: 'Détail', screens: ['e2'] },
@@ -333,16 +333,16 @@ test("regroup : un plan par fonctionnalités se simule, puis s'applique sans per
   }));
   const dryRun = run(script('regroup'), [ui, '--dry-run']);
   assert.equal(dryRun.code, 0, dryRun.output);
-  assert.match(dryRun.output, /Regroup 1 lots into 2 groups \(features\): 3 rules, 2 open points, none lost\./);
+  assert.match(dryRun.output, /Regroup 1 features into 2 groups: 3 rules, 2 open points, none lost\./);
   assert.match(dryRun.output, /Dry run: nothing written\./);
-  assert.deepEqual(readJson(join(ui, 'sources', 'site.json')).lots, ['demandes']);
+  assert.deepEqual(readJson(join(ui, 'sources', 'site.json')).features, ['demandes']);
 
   const apply = run(script('regroup'), [ui]);
   assert.equal(apply.code, 0, apply.output);
   const site = readJson(join(ui, 'sources', 'site.json'));
-  assert.deepEqual([site.lots, site.grouping], [['file', 'detail'], 'features']);
+  assert.deepEqual(site.features, ['file', 'detail']);
   assert.deepEqual(validate(schema('site'), site), []);
-  for (const lot of site.lots) assert.deepEqual(validate(schema('lot'), readJson(join(ui, 'sources', lot, 'lot.json'))), [], lot);
+  for (const feature of site.features) assert.deepEqual(validate(schema('feature'), readJson(join(ui, 'sources', feature, 'feature.json'))), [], feature);
   // Les sections d'index de l'exemple sont en MDX : elles le restent, identifiants des règles compris
   const files = readdirSync(join(ui, 'sources', 'file'));
   for (const name of ['000-header.mdx', '010-regles.mdx', '900-ouverts.mdx', '910-journal.mdx']) assert.ok(files.includes(name), `${name} absent : ${files.join(', ')}`);
@@ -354,6 +354,58 @@ test("regroup : un plan par fonctionnalités se simule, puis s'applique sans per
   assert.equal(build.code, 0, build.output);
   assert.doesNotMatch(build.output, /WARNING/, build.output);
   assert.ok(existsSync(join(ui, 'site', 'detail', 'e2.html')), build.output);
+});
+
+/** Copie de l'exemple remise au format d'avant ui-specs 3.0.0 : site.json → lots et grouping, lot.json, libellé « Lot 1 · … ». */
+function legacyExample(t) {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const { features, ...site } = readJson(join(ui, 'sources', 'site.json'));
+  writeFileSync(join(ui, 'sources', 'site.json'), JSON.stringify({ ...site, lots: features, grouping: 'lots' }, null, 2));
+  const dir = join(ui, 'sources', 'demandes');
+  writeFileSync(join(dir, 'lot.json'), JSON.stringify({ ...readJson(join(dir, 'feature.json')), label: 'Lot 1 · Demandes' }, null, 2));
+  rmSync(join(dir, 'feature.json'));
+  return { project, ui };
+}
+
+test("build : un projet d'avant la 3.0.0 (lots, lot.json, grouping) se construit, avec une note qui dit quoi renommer", (t) => {
+  const { ui } = legacyExample(t);
+  const { code, output } = run(script('build'), [ui]);
+  assert.equal(code, 0, output);
+  assert.doesNotMatch(output, /WARNING/, output);
+  assert.match(output, /NOTE: names from before ui-specs 3\.0\.0, still read: sources\/site\.json: rename "lots" to "features"; sources\/site\.json: delete "grouping"; sources\/demandes\/lot\.json: rename it feature\.json\./);
+  const home = readFileSync(join(ui, 'site', 'index.html'), 'utf8');
+  assert.match(home, /<h2 class="text-xl font-semibold">Fonctionnalités<\/h2>/);
+  assert.match(home, />Lot 1 · Demandes<\/a>/, 'le libellé reste celui de lot.json');
+  assert.ok(existsSync(join(ui, 'site', 'demandes', 'e2.html')));
+});
+
+test("regroup : un projet d'avant la 3.0.0 passe au nouveau format, libellés sans numéro de lot", (t) => {
+  const { ui } = legacyExample(t);
+  const planned = run(script('regroup'), [ui, '--plan']);
+  assert.equal(planned.code, 0, planned.output);
+  const plan = readJson(join(ui, 'regroup.json'));
+  assert.deepEqual(plan, { groups: [{ name: 'demandes', label: 'Demandes', screens: ['e1', 'e2'] }] });
+  const apply = run(script('regroup'), [ui]);
+  assert.equal(apply.code, 0, apply.output);
+  const site = readJson(join(ui, 'sources', 'site.json'));
+  assert.deepEqual([site.features, 'lots' in site, 'grouping' in site], [['demandes'], false, false]);
+  const dir = join(ui, 'sources', 'demandes');
+  assert.deepEqual([existsSync(join(dir, 'feature.json')), existsSync(join(dir, 'lot.json'))], [true, false]);
+  assert.equal(readJson(join(dir, 'feature.json')).label, 'Demandes');
+  const build = run(script('build'), [ui]);
+  assert.equal(build.code, 0, build.output);
+  assert.doesNotMatch(build.output, /NOTE: names from before/, build.output);
+});
+
+test("split --new : dans un projet d'avant la 3.0.0, site.json passe à features", (t) => {
+  const { ui } = legacyExample(t);
+  const { code, output } = run(script('split'), ['--new', 'reporting', '--root', ui]);
+  assert.equal(code, 0, output);
+  const site = readJson(join(ui, 'sources', 'site.json'));
+  assert.deepEqual([site.features, 'lots' in site, 'grouping' in site], [['demandes', 'reporting'], false, false]);
+  assert.ok(existsSync(join(ui, 'sources', 'reporting', 'feature.json')));
+  assert.equal(readJson(join(ui, 'sources', 'reporting', 'feature.json')).fonts, readJson(join(ui, 'sources', 'demandes', 'lot.json')).fonts, 'polices reprises du lot.json existant');
 });
 
 test('prepare-publish : toutes les pages, puis confirmation et état à jour', (t) => {
@@ -368,7 +420,7 @@ test('prepare-publish : toutes les pages, puis confirmation et état à jour', (
   assert.equal(confirm.code, 0, confirm.output);
   const published = readJson(join(site, '.published.json'));
   assert.deepEqual(validate(schema('published'), published), []);
-  assert.ok(published['demandes/e1.html'], 'les pages des lots sont suivies');
+  assert.ok(published['demandes/e1.html'], 'les pages des fonctionnalités sont suivies');
 
   const check = run(script('prepare-publish'), [site, '--check', '--strict']);
   assert.equal(check.code, 0, check.output);

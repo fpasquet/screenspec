@@ -13,7 +13,7 @@ Une fois les développements lancés, les specs restent **la référence** : ell
 
 ## 1. Statut d'implémentation
 
-L'activer dans `sources/site.json` (`"implementation": true`), puis le tenir à jour dans le `lot.json` de chaque lot :
+L'activer dans `sources/site.json` (`"implementation": true`), puis le tenir à jour dans le `feature.json` de chaque fonctionnalité :
 
 ```json
 "status": { "e1": "done", "e2": "doing", "e3": { "status": "gap", "note": "Codex pas encore pris en charge" }, "e4": "change", "e4d": "todo" }
@@ -21,15 +21,15 @@ L'activer dans `sources/site.json` (`"implementation": true`), puis le tenir à 
 
 - Valeurs : `todo` (À développer, par défaut), `doing` (En cours), `done` (Livré), `change` (À faire évoluer : l'écran est livré, mais des états ajoutés ou retouchés restent à développer ; la note précise lesquels), `gap` (Écart : l'application diffère des specs ; la note précise en quoi). Un statut change dès qu'on l'apprend, par exemple `doing` quand une demande cite un écran en développement.
 - Un état peut porter son propre statut, sous son identifiant (`"e4d": "todo"`) : un écran livré auquel on ajoute un état passe en `change` ; l'état ajouté est marqué `todo`, un état retouché `change`, et les autres restent « Livré ». Une fois tout développé, l'écran repasse en `done` et les statuts d'état sont retirés. Un écran `change` dont aucun état n'a son statut est signalé par `build.mjs` : tous ses états s'afficheraient « Livré ». Sa note s'affiche après « À faire évoluer » : elle commence par les états qui évoluent et ce qui change (« E5b : … »), puis, s'il le faut, « Déjà livré : … » sans liste d'états, pour qu'un état inchangé n'y apparaisse pas comme à faire évoluer.
-- Le build remplace le badge « Nouveau » de chaque état par le statut (celui de l'état s'il en a un, sinon celui de l'écran), met une pastille dans la navigation et affiche l'avancement sur l'index des lots et l'accueil. Le cahier des charges reprend les statuts à l'extraction.
+- Le build remplace le badge « Nouveau » de chaque état par le statut (celui de l'état s'il en a un, sinon celui de l'écran), met une pastille dans la navigation et affiche l'avancement sur l'index des fonctionnalités et l'accueil. Le cahier des charges reprend les statuts à l'extraction.
 
 ## 2. Écarts constatés pendant le développement
 
 **Un écart constaté pendant le développement** est tranché, puis reporté dans les specs, jamais dans la PR de code : sur la branche de specs si sa PR est ouverte, sinon dans une PR de specs (specs dans l'application, §3), ou dans le dépôt de specs ; le commit cite la PR de code :
 
-1. **Le code a raison** (contrainte technique, meilleure idée validée) : modifier les sources de l'écran, incrémenter l'itération et noter au journal du lot « aligné sur l'implémentation », avec la raison. Garder les identifiants (écrans, états, numéros de règles) : le code et les tests les citent.
+1. **Le code a raison** (contrainte technique, meilleure idée validée) : modifier les sources de l'écran, incrémenter l'itération et noter au journal de la fonctionnalité « aligné sur l'implémentation », avec la raison. Garder les identifiants (écrans, états, numéros de règles) : le code et les tests les citent.
 2. **Les specs ont raison** : le code est corrigé ; d'ici là, statut `gap` avec une note.
-3. **Question ouverte** : point ouvert du lot et de `CONTEXTE.md`, statut `gap`.
+3. **Question ouverte** : point ouvert de la fonctionnalité et de `CONTEXTE.md`, statut `gap`.
 
 Puis, dans l'ordre :
 
@@ -77,9 +77,9 @@ L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : 
 | `<styles>/tokens.css` : copie des tokens, avec sa provenance | `<projet>/ui/tokens.css` | `tokens.mjs` du skill `design-system` (`fpasquet/skills`), dans la PR de code |
 | `docs/requirements/` : règles et critères par groupe, exigences non fonctionnelles, architecture, stack | cahier des charges | `export.mjs` du skill `requirements-doc` (`fpasquet/skills`) : nécessaire depuis un dépôt de specs, **facultatif** dans l'application |
 
-- **Specs dans l'application** : le code, les agents et `trace.mjs specs/requirements` lisent le cahier des charges sur place (`specs/requirements/sources/lots/<groupe>-criteres.md`, `sources/generated/lot-<groupe>.md`), sans export. Un export reste possible pour donner aux agents un dossier court et sans chiffrage (`export.mjs specs/requirements --to docs/requirements`), dans la PR de code. La copie des tokens reste une copie : l'identité modifiée dans la PR de specs ne change l'application qu'avec la PR de code.
+- **Specs dans l'application** : le code, les agents et `trace.mjs specs/requirements` lisent le cahier des charges sur place (`specs/requirements/sources/features/<feature>-criteres.md`, `sources/generated/feature-<feature>.md`), sans export. Un export reste possible pour donner aux agents un dossier court (`export.mjs specs/requirements --to docs/requirements`), dans la PR de code. La copie des tokens reste une copie : l'identité modifiée dans la PR de specs ne change l'application qu'avec la PR de code.
 - Des specs qui déclarent daisyUI (`sources/site.json` → `daisyui`) ne donnent rien de plus à copier : `scaffold.mjs --specs` du skill `design-system` en déduit les classes et la version de daisyUI.
-- Rien d'autre : ni maquettes, ni prototype, ni chiffrage dans le code. L'export et la copie sont générés et ne se modifient jamais à la main : `trace.mjs --strict` (sur l'export) et l'audit du design system (sur les tokens) le signalent.
+- Rien d'autre : ni maquettes ni prototype dans le code. L'export et la copie sont générés et ne se modifient jamais à la main : `trace.mjs --strict` (sur l'export) et l'audit du design system (sur les tokens) le signalent.
 - Les ADR que l'équipe écrit pendant les développements restent dans le code, hors du dossier de l'export. Un ADR qui remplace une décision DT du cahier des charges s'y reporte (`requirements-doc`, « Maintenir pendant les développements »).
 
 ## 5. Ordre et suivi

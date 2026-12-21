@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 3.0.0 · 21/12/2026
+
+- **Specs découpées par fonctionnalités uniquement** (rupture) : le découpage en lots disparaît. Le format des projets passe en version 2 : `sources/site.json` liste les fonctionnalités dans `features`, et chacune est décrite par `sources/<feature>/feature.json`. La clé `grouping` est retirée, et les titres du site parlent de fonctionnalités.
+- **Projets d'avant la 3.0.0 toujours lus** : `site.json` → `lots`, `lot.json` et `grouping` sont encore acceptés par `build.mjs`, `split.mjs` et `capture.mjs`, et `build.mjs` affiche une note qui dit quoi renommer. Les pages construites ne changent pas d'adresse.
+- **`regroup.mjs` reprend un ancien projet** : il écrit `features` et `feature.json`, retire le préfixe « Lot N · » des libellés et signale les textes qui parlent encore de lots. `regroupement.md` devient « Réorganiser les fonctionnalités ».
+- **`split.mjs --new <feature>`** écrit `feature.json` ; **`capture.mjs --feature`** remplace `--lot`, gardé comme alias.
+- **Mémoire de projet** : le tableau de `CONTEXTE.md` liste les fonctionnalités, sans ligne « Découpage ».
+- **Cahier des charges** : `developpements.md` suit `requirements-doc`, qui ne chiffre ni ne planifie plus. Le site statique décrit le cahier des charges sans « estimations ».
+- **Références** recopiées de `shared/` : `emplacement.md` (droits de lecture, sans chiffrage), `capture.mjs`, `bundle.mjs` et `mdx.mjs` (commentaires).
+
 ## 2.1.0 · 21/12/2026
 
 - **Page d'identité générée** : `build.mjs` écrit `site/identite.html` depuis `tokens.css`, une page pour tout le site au lieu d'une annexe recopiée dans chaque lot. Chaque token est rangé sous le commentaire de groupe qui le précède (`/* Surfaces */`), avec son aperçu (couleur, police, rayon, ombre, espacement), sa valeur et son commentaire d'usage ; suivent les composants de base (boutons, champ, pastilles). L'accueil et la navigation y mènent.

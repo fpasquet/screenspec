@@ -10,15 +10,14 @@ Projet d'exemple de screenspec (`examples/orbe/`) : sources seules, site constru
 - **Emplacement** : dossier `examples/orbe/` du dépôt `fpasquet/screenspec`
 - **Publication** : site statique, construit par `scripts/build-example.mjs`
 
-| Lot | Sources | Écrans | Itération | Statut |
+| Fonctionnalité | Sources | Écrans | Itération | Statut |
 |---|---|---|---|---|
 | Propositions et décision | `propositions.html` | écran représentatif (file des demandes) | — | Décision du 18/12/2026 |
-| 1 · Demandes | `sources/demandes/` | E1–E2 | 1 | Validé |
+| Demandes | `sources/demandes/` | E1–E2 | 1 | Validé |
 
-- **Découpage** : par lots
-- **Implémentation** : statut suivi dans `lot.json` → status (`site.json` → implementation) ; E1 livré, E2 en écart
+- **Implémentation** : statut suivi dans `feature.json` → status (`site.json` → implementation) ; E1 livré, E2 en écart
 
-**Prochaine étape** : lot 2 (réponse au client et modèles de réponse), puis câblage du parcours « Traiter une demande » dans le prototype.
+**Prochaine étape** : fonctionnalité « Réponses » (réponse au client et modèles de réponse), puis câblage du parcours « Traiter une demande » dans le prototype.
 
 ## Décisions
 
@@ -35,7 +34,7 @@ Projet d'exemple de screenspec (`examples/orbe/`) : sources seules, site constru
 - **Classes des composants** : suites d'utilitaires du catalogue (`tailwind.md` §6 du skill `ui-specs`).
 - **Disposition** : barre latérale à sections, indicateurs en tête de la file, tableau des demandes ; le détail s'ouvre en page.
 - **Coquilles** (`sources/shared/shells.html`) : `tpl-shell-desktop` (barre latérale, zone principale), `tpl-shell-mobile` (en-tête, onglets du bas).
-- **Polices** (`lot.json` → `fonts`) : Public Sans 400 à 700, JetBrains Mono 400 et 500
+- **Polices** (`feature.json` → `fonts`) : Public Sans 400 à 700, JetBrains Mono 400 et 500
 
 ## Personas et fil rouge
 
@@ -50,10 +49,10 @@ Projet d'exemple de screenspec (`examples/orbe/`) : sources seules, site constru
 
 ## Inventaire (référence de numérotation)
 
-| ID | Écran | États (ancres) | Lot / document | Statut |
+| ID | Écran | États (ancres) | Fonctionnalité | Statut |
 |---|---|---|---|---|
-| E1 | Liste des demandes | `#e1` | 1 · demandes | Livré |
-| E2 | Détail d'une demande | `#e2` | 1 · demandes | Écart : notes internes absentes de l'historique |
+| E1 | Liste des demandes | `#e1` | demandes | Livré |
+| E2 | Détail d'une demande | `#e2` | demandes | Écart : notes internes absentes de l'historique |
 
 Nouveaux écrans : numéro libre suivant (E3) ou lettre pour un état (`E2b`).
 

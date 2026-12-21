@@ -20,27 +20,27 @@ test('les schémas sont des JSON Schema 2020-12 avec un $id', () => {
 test("l'exemple respecte les schémas", () => {
   const site = readJson(join(EXAMPLE, 'ui', 'sources', 'site.json'));
   valid('site', site);
-  for (const lot of site.lots) valid('lot', readJson(join(EXAMPLE, 'ui', 'sources', lot, 'lot.json')));
+  for (const feature of site.features) valid('feature', readJson(join(EXAMPLE, 'ui', 'sources', feature, 'feature.json')));
   valid('prototype', readJson(join(EXAMPLE, 'prototype', 'src', 'prototype.json')));
 });
 
 test('site.json : variantes acceptées et erreurs refusées', () => {
-  valid('site', { title: 'X', lots: [], intro: 'Un seul paragraphe', daisyui: '5.7.50', grouping: 'features', extra: 1 });
-  valid('site', { title: 'X', lots: ['a-b'], daisyui: { version: '5.7.50', theme: { '--color-primary': 'oklch(0.5 0.1 250)' } } });
-  invalid('site', { lots: [] });
-  invalid('site', { title: 'X', lots: ['Connexion'] });
-  invalid('site', { title: 'X', lots: ['a', 'a'] });
-  invalid('site', { title: 'X', lots: [], grouping: 'pages' });
-  invalid('site', { title: 'X', lots: [], daisyui: '5' });
-  invalid('site', { title: 'X', lots: [], daisyui: { version: '5.7.50', css: true } });
+  valid('site', { title: 'X', features: [], intro: 'Un seul paragraphe', daisyui: '5.7.50', extra: 1 });
+  valid('site', { title: 'X', features: ['a-b'], daisyui: { version: '5.7.50', theme: { '--color-primary': 'oklch(0.5 0.1 250)' } } });
+  invalid('site', { features: [] });
+  invalid('site', { title: 'X', lots: ['a'] });
+  invalid('site', { title: 'X', features: ['Connexion'] });
+  invalid('site', { title: 'X', features: ['a', 'a'] });
+  invalid('site', { title: 'X', features: [], daisyui: '5' });
+  invalid('site', { title: 'X', features: [], daisyui: { version: '5.7.50', css: true } });
 });
 
-test('lot.json : statuts et identifiants', () => {
-  valid('lot', { screens: { e12: 'Profil' }, status: { e12: 'change', e12b: 'todo', e13: { status: 'gap', note: '…' } } });
-  invalid('lot', { status: { e1: 'finished' } });
-  invalid('lot', { status: { e1: { note: 'sans statut' } } });
-  invalid('lot', { screens: { E1: 'Majuscule' } });
-  invalid('lot', { screens: { e1a: 'Un état, pas un écran' } });
+test('feature.json : statuts et identifiants', () => {
+  valid('feature', { screens: { e12: 'Profil' }, status: { e12: 'change', e12b: 'todo', e13: { status: 'gap', note: '…' } } });
+  invalid('feature', { status: { e1: 'finished' } });
+  invalid('feature', { status: { e1: { note: 'sans statut' } } });
+  invalid('feature', { screens: { E1: 'Majuscule' } });
+  invalid('feature', { screens: { e1a: 'Un état, pas un écran' } });
 });
 
 test('prototype.json : pages et scénarios', () => {
@@ -58,12 +58,12 @@ test('.published.json : chemins et empreintes SHA-1', () => {
   invalid('published', { 'index.html': 'A'.repeat(40) });
 });
 
-test('split.mjs --new écrit un site.json et un lot.json valides', (t) => {
+test('split.mjs --new écrit un site.json et un feature.json valides', (t) => {
   const ui = join(tempDir(t), 'ui');
   const { code, output } = run('skills/ui-specs/scripts/split.mjs', ['--new', 'connexion', '--root', ui]);
   assert.equal(code, 0, output);
   valid('site', readJson(join(ui, 'sources', 'site.json')));
-  valid('lot', readJson(join(ui, 'sources', 'connexion', 'lot.json')));
+  valid('feature', readJson(join(ui, 'sources', 'connexion', 'feature.json')));
 });
 
 test('scaffold.mjs écrit un prototype.json valide', (t) => {
@@ -74,5 +74,7 @@ test('scaffold.mjs écrit un prototype.json valide', (t) => {
   const { code, output } = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', out]);
   assert.equal(code, 0, output);
   assert.ok(existsSync(join(out, 'src', 'pages')), output);
-  valid('prototype', readJson(join(out, 'src', 'prototype.json')));
+  const prototype = readJson(join(out, 'src', 'prototype.json'));
+  valid('prototype', prototype);
+  assert.ok(prototype.pages.length && prototype.pages.every((p) => p.feature && !('lot' in p)), 'pages[].feature, plus de lot');
 });

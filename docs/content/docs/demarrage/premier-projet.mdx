@@ -1,6 +1,6 @@
 ---
 title: "Premier projet"
-description: "D'un brief à un premier lot de specs publié, puis à un prototype, sur l'exemple Orbe."
+description: "D'un brief à une première fonctionnalité spécifiée et publiée, puis à un prototype, sur l'exemple Orbe."
 ---
 
 Ce parcours suit l'exemple de la [galerie](/docs/galerie) : Orbe, un outil de traitement des demandes clients pour une équipe de support. Les phrases citées sont des demandes adressées à l'agent ; les skills se déclenchent d'eux-mêmes.
@@ -23,13 +23,13 @@ La décision est consignée en tête de `propositions.html`, et le thème retenu
 
 ## 3. Inventorier, puis maquetter
 
-`ui-specs` propose l'inventaire des écrans et des parcours, regroupés en lots (`E1 · Liste des demandes`, `E2 · Détail d'une demande`), et le fait valider avant de dessiner. Il écrit ensuite les sources dans `ui/sources/demandes/`, un fichier par écran, puis en construit un site :
+`ui-specs` propose l'inventaire des écrans et des parcours, regroupés par fonctionnalité (`E1 · Liste des demandes`, `E2 · Détail d'une demande`), et le fait valider avant de dessiner. Il écrit ensuite les sources dans `ui/sources/demandes/`, un fichier par écran, puis en construit un site :
 
 ```bash
 node .claude/skills/ui-specs/scripts/build.mjs ui
 ```
 
-Chaque écran a ses maquettes desktop et mobile, une note, sa place dans le parcours (« Depuis », « Ensuite ») et des annotations numérotées. L'index du lot réunit les règles fonctionnelles, les parcours, les points ouverts et le journal. L'agent vérifie le rendu (captures, contrastes) avant de vous montrer quoi que ce soit.
+Chaque écran a ses maquettes desktop et mobile, une note, sa place dans le parcours (« Depuis », « Ensuite ») et des annotations numérotées. L'index de la fonctionnalité réunit les règles fonctionnelles, les parcours, les points ouverts et le journal. L'agent vérifie le rendu (captures, contrastes) avant de vous montrer quoi que ce soit.
 
 ## 4. Publier et recueillir les retours
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Construit le site de specs d'un projet à partir de ses sources : une page d'accueil, une page
- * d'index par lot, une page par écran (tous les états d'un écran sur la même page) et la page de l'identité
+ * d'index par fonctionnalité, une page par écran (tous les états d'un écran sur la même page) et la page de l'identité
  * visuelle, générée depuis tokens.css.
  *
  * Usage : node build.mjs <projet>/ui [--changes [<ref>]] [--status [<statuts>]] [--url <adresse de _changes/>]
@@ -23,25 +23,25 @@
  *   ui/propositions.html            (facultatif) copié tel quel dans le site
  *   ui/sources/site.json            { "title", "heading", "intro" (texte ou liste de paragraphes), "artifact" (URL de
  *                                   l'artifact), "url" (adresse du site statique déployé, lue par les outils qui reprennent les specs),
- *                                   "lots": ["connexion", …], "implementation": true (statut d'implémentation affiché),
+ *                                   "features": ["connexion", …] (fonctionnalités, dans l'ordre d'affichage),
+ *                                   "implementation": true (statut d'implémentation affiché),
  *                                   "assets": "../../apps/web/public/assets" (facultatif : dossier des images, voir plus bas),
- *                                   "daisyui": "5.7.50" ou { "version", "theme" } (facultatif : le produit emploie daisyUI),
- *                                   "grouping": "features" (facultatif : découpage affiché, voir plus bas) }
- *   ui/sources/shared/*.html        <template> partagés par tous les lots : shells.html (coquilles),
+ *                                   "daisyui": "5.7.50" ou { "version", "theme" } (facultatif : le produit emploie daisyUI) }
+ *   ui/sources/shared/*.html        <template> partagés par toutes les fonctionnalités : shells.html (coquilles),
  *                                   components.html (composants communs : en-tête de projet…)
- *   ui/sources/<lot>/lot.json       { "label", "title", "fonts", "screens": { "e13": "titre court" },
+ *   ui/sources/<feature>/feature.json { "label", "title", "fonts", "screens": { "e13": "titre court" },
  *                                   "status": { "e13": "done", "e14": { "status": "gap", "note": "…" },
  *                                               "e15": "change", "e15c": "todo" } } (un état peut avoir le sien)
- *                                   Un lot sans écran (revue, décisions à prendre) n'a que des sections ; "summary"
- *                                   le décrit sur l'accueil du site.
- *   ui/sources/<lot>/style.css      (facultatif) CSS propre au lot
- *   ui/sources/<lot>/NNN-*.html     000-header.html, une section par fichier (ordre numérique) :
+ *                                   Une fonctionnalité sans écran (revue, décisions à prendre) n'a que des sections ;
+ *                                   "summary" la décrit sur l'accueil du site.
+ *   ui/sources/<feature>/style.css  (facultatif) CSS propre à la fonctionnalité
+ *   ui/sources/<feature>/NNN-*.html 000-header.html, une section par fichier (ordre numérique) :
  *                                   les sections eN… vont sur la page de l'écran N, les autres
- *                                   (règles, points ouverts, journal) sur l'index du lot
- *   ui/sources/<lot>/NNN-*.mdx      (essai) la même chose en MDX restreint (format : en-tête de mdx.mjs) : un état
+ *                                   (règles, points ouverts, journal) sur l'index de la fonctionnalité
+ *   ui/sources/<feature>/NNN-*.mdx  (essai) la même chose en MDX restreint (format : en-tête de mdx.mjs) : un état
  *                                   d'écran NNN-<id>.mdx, ses maquettes dans <id>/desktop.html et <id>/mobile.html ;
  *                                   000-header.mdx ; NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx
- *   ui/sources/<lot>/templates.html (facultatif) <template> propres au lot (même id = remplace le partagé)
+ *   ui/sources/<feature>/templates.html (facultatif) <template> propres à la fonctionnalité (même id = remplace le partagé)
  *
  * Images (logos, illustrations, photos du produit) : les sources les citent par « assets/<chemin> »
  * (src, href, poster, url(…)). Le dossier vient de site.json → assets (chemin relatif à ui/, par exemple le
@@ -49,18 +49,18 @@
  * images citées sont copiées dans site/assets/, et chaque page les cite par un chemin relatif.
  *
  * Statut d'implémentation (site.json → implementation) : todo (défaut), doing, done, gap. Le badge remplace
- * le badge « Nouveau » de chaque état, et l'avancement apparaît dans la navigation, l'index du lot et l'accueil.
+ * le badge « Nouveau » de chaque état, et l'avancement apparaît dans la navigation, l'index de la fonctionnalité et
+ * l'accueil.
  *
- * Découpage (site.json → grouping) : « lots » par défaut (produit à construire, un lot par étape de livraison),
- * « features » pour un produit existant ou livré (un groupe par fonctionnalité, sans ordre de livraison). Il change
- * seulement les libellés affichés (« Lots », « Écrans du lot ») ; les dossiers et lot.json gardent leur nom.
+ * Projet d'avant ui-specs 3.0.0 (site.json → lots, <lot>/lot.json, site.json → grouping) : toujours lu, avec une note
+ * qui dit quoi renommer. Un projet découpé en lots se réorganise en fonctionnalités avec regroup.mjs.
  *
  * daisyUI (site.json → daisyui, version exacte) : chaque page intègre les feuilles des composants de
  * daisyUI qu'elle emploie, et un thème daisyUI pointé sur les tokens (scripts/daisyui.mjs). Un produit dont le
  * thème s'en écarte déclare ses écarts dans daisyui.theme ({ "--color-success": "var(--color-success-soft)" }).
  *
- * Sortie : ui/site/index.html, site/identite.html, site/<lot>/index.html, site/<lot>/eN.html, site/propositions.html.
- * Une ancienne annexe d'identité de lot (NNN-identite.html) est ignorée et signalée : identite.html la remplace.
+ * Sortie : ui/site/index.html, site/identite.html, site/<feature>/index.html, site/<feature>/eN.html,
+ * site/propositions.html. Une ancienne annexe d'identité (NNN-identite.html) est ignorée et signalée : identite.html la remplace.
  * Le build est déterministe (aucune date) : le site construit ne change que si ses sources changent.
  * Les liens « #e13b », « sessions.html#e13b », « propositions.html#retenu » ou « #identite » sont réécrits vers la bonne page.
  * L'habillage, le script et la version viennent du template du skill ; la typographie française est appliquée.
@@ -99,8 +99,8 @@ try {
   console.error(e.message);
   process.exit(1);
 }
-const { pages, hasPropositions, assetsDir, usedAssets, tracking, lots } = ctx;
-const { unresolved, unbalanced, duplicates, invalidStatuses, obsoleteIdentity } = ctx.warnings;
+const { pages, hasPropositions, assetsDir, usedAssets, tracking, features } = ctx;
+const { unresolved, unbalanced, duplicates, invalidStatuses, obsoleteIdentity, legacyFormat } = ctx.warnings;
 
 // ---------- Vues partielles ----------
 const views = new Map(); // chemin → html (sous site/_changes/ ou site/_status/)
@@ -187,7 +187,7 @@ for (const file of listFiles(join(outDir, 'assets'))) {
     removedAssets.push(`assets/${path}`);
   }
 }
-// Pages sans source (écran retiré, lot retiré) : supprimées, pour ne jamais les publier par erreur
+// Pages sans source (écran retiré, fonctionnalité retirée) : supprimées, pour ne jamais les publier par erreur
 const listPages = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listPages(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []));
 const removed = [];
 for (const file of listPages(outDir)) {
@@ -212,7 +212,7 @@ const sizes = [...pages.values()].map((h) => h.length);
 console.log(`Built ${relative(process.cwd(), outDir) || outDir}: ${pages.size + (hasPropositions ? 1 : 0)} pages (largest ${Math.round(Math.max(...sizes) / 1024)} KB), template ${version}.`);
 console.log(changed.length ? `Changed pages (${changed.length}): ${changed.join(', ')}` : 'No page changed.');
 for (const report of viewReports) console.log(report);
-if (duplicates.size) console.log(`WARNING: screen ids used in several lots (links will be wrong): ${[...duplicates].join(', ')}`);
+if (duplicates.size) console.log(`WARNING: screen ids used in several features (links will be wrong): ${[...duplicates].join(', ')}`);
 if (removed.length) console.log(`Removed pages without source: ${removed.join(', ')}`);
 if (usedAssets.size) console.log(`Images: ${usedAssets.size} cited, copied from ${relative(process.cwd(), assetsDir) || assetsDir}.`);
 if (removedAssets.length) console.log(`Removed images no page cites: ${removedAssets.join(', ')}`);
@@ -220,9 +220,10 @@ if (missingAssets.length) console.log(`WARNING: images not found in ${relative(p
 if (invalidStatuses.size) console.log(`WARNING: unknown implementation status (todo, doing, done, change, gap): ${[...invalidStatuses].join(', ')}`);
 // Écran « À faire évoluer » sans aucun état marqué : tous ses états s'affichent « Livré », et rien ne dit ce qui reste à développer
 const changeWithoutStates = tracking
-  ? lots.flatMap((lot) => lot.pages.filter((p) => p.status?.code === 'change' && !p.sections.some((s) => s.id && s.id !== p.screen && lot.status?.[s.id] !== undefined)).map((p) => `${lot.name}/${p.screen}`))
+  ? features.flatMap((feature) => feature.pages.filter((p) => p.status?.code === 'change' && !p.sections.some((s) => s.id && s.id !== p.screen && feature.status?.[s.id] !== undefined)).map((p) => `${feature.name}/${p.screen}`))
   : [];
-if (changeWithoutStates.length) console.log(`WARNING: screens to evolve (change) without any state marked, all their states show as delivered: ${changeWithoutStates.join(', ')}. Mark the added states "todo" and the retouched ones "change" in lot.json → status (e.g. "e4d": "todo").`);
+if (changeWithoutStates.length) console.log(`WARNING: screens to evolve (change) without any state marked, all their states show as delivered: ${changeWithoutStates.join(', ')}. Mark the added states "todo" and the retouched ones "change" in feature.json → status (e.g. "e4d": "todo").`);
 if (unbalanced.size) console.log(`WARNING: unclosed or extra tags, the layout breaks after them (${unbalanced.size}): ${[...unbalanced].join(', ')}`);
-if (obsoleteIdentity.size) console.log(`NOTE: the identity page is now generated from tokens.css (identite.html); these lot annexes are ignored, delete them: ${[...obsoleteIdentity].join(', ')}`);
+if (obsoleteIdentity.size) console.log(`NOTE: the identity page is now generated from tokens.css (identite.html); these old annexes are ignored, delete them: ${[...obsoleteIdentity].join(', ')}`);
+if (legacyFormat.length) console.log(`NOTE: names from before ui-specs 3.0.0, still read: ${legacyFormat.join('; ')}.`);
 if (unresolved.size) console.log(`WARNING: unresolved links (${unresolved.size}): ${[...unresolved].slice(0, 15).join(', ')}${unresolved.size > 15 ? ', …' : ''}`);

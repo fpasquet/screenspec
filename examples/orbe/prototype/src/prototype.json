@@ -9,12 +9,12 @@
     {
       "screen": "e1",
       "title": "Liste des demandes",
-      "lot": "Lot 1 · Demandes"
+      "feature": "Demandes"
     },
     {
       "screen": "e2",
       "title": "Détail d'une demande",
-      "lot": "Lot 1 · Demandes"
+      "feature": "Demandes"
     }
   ],
   "nav": {

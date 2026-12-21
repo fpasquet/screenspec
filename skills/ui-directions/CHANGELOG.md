@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.0.7 · 21/12/2026
+
+- **Fonctionnalités** (`ui-specs` 3.0.0) : la direction retenue prépare la première fonctionnalité des specs, plus le premier lot.
+- **Copies de `shared/`** : `contexte.md` (tableau des fonctionnalités), `emplacement.md` (droits de lecture, sans chiffrage), `capture.mjs` (`--feature`, `--lot` en alias) et `bundle.mjs` (commentaires).
+
 ## 1.0.6 · 21/12/2026
 
 - **Retours de relecture**, recopié de `shared/` : le bouton « Retours » des specs est retiré (`ui-specs` 2.0.0). Les retours passent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation : `publication.md`, `emplacement.md` et `claude-ai.md` le disent.

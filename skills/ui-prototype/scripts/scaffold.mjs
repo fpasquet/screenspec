@@ -8,7 +8,7 @@
  * Écrit dans <out>/src/ :
  *   pages/eN.html     un bloc <section data-state="eNa"> par état, affiché selon ?state=eNa (premier état par
  *                     défaut) ; desktop (lg et plus) et mobile (sous lg) ; racine marquée data-proto-static
- *   shells.html       coquilles et composants partagés des specs, plus les templates propres aux lots
+ *   shells.html       coquilles et composants partagés des specs, plus les templates propres aux fonctionnalités
  *   data.js, actions.js, prototype.json, et <out>/PROTOTYPE.md (s'ils n'existent pas encore)
  * Une page déjà présente n'est jamais écrasée sans --force : la version issue des specs va alors dans
  * src/_from-specs/ pour comparaison (utile quand les specs ont changé après le câblage).
@@ -33,6 +33,9 @@ if (!specsDir || !outDir || !existsSync(join(specsDir, 'sources', 'site.json')))
 const skillDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path, fallback = '') => (existsSync(path) ? readFileSync(path, 'utf8') : fallback);
 const site = JSON.parse(read(join(specsDir, 'sources', 'site.json')));
+// Fonctionnalités des specs : site.json → features et feature.json (lots et lot.json avant ui-specs 3.0.0)
+const featureList = site.features ?? site.lots ?? [];
+const describedBy = (dir) => ['feature.json', 'lot.json'].map((f) => join(dir, f)).find(existsSync);
 const report = [];
 
 // Retire l'habillage des specs : pastilles, action suivante, attributs de contrôle
@@ -77,11 +80,11 @@ function toFullScreen(frame, device) {
 
 // ---------- Écrans ----------
 // Un état écrit en MDX (skill ui-specs) : la section qu'en tire le build des specs, maquettes comprises
-function fromMdx(lotDir, lotName, file) {
-  const where = `sources/${lotName}/${file}`;
+function fromMdx(featureDir, featureName, file) {
+  const where = `sources/${featureName}/${file}`;
   try {
-    const doc = parseMdx(read(join(lotDir, file)), where);
-    return renderMdx(doc, loadFrames(doc, lotDir, where));
+    const doc = parseMdx(read(join(featureDir, file)), where);
+    return renderMdx(doc, loadFrames(doc, featureDir, where));
   } catch (e) {
     if (!(e instanceof MdxError)) throw e;
     console.error(e.message);
@@ -91,14 +94,14 @@ function fromMdx(lotDir, lotName, file) {
 
 const pages = [];
 mkdirSync(join(outDir, 'src', 'pages'), { recursive: true });
-for (const name of site.lots) {
-  const lotDir = join(specsDir, 'sources', name);
-  if (!existsSync(join(lotDir, 'lot.json'))) continue;
-  const lot = JSON.parse(read(join(lotDir, 'lot.json')));
-  const files = readdirSync(lotDir).filter((f) => /^\d+-e\d.*\.(?:html|mdx)$/i.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+for (const name of featureList) {
+  const featureDir = join(specsDir, 'sources', name);
+  if (!describedBy(featureDir)) continue;
+  const feature = JSON.parse(read(describedBy(featureDir)));
+  const files = readdirSync(featureDir).filter((f) => /^\d+-e\d.*\.(?:html|mdx)$/i.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
   const screens = new Map();
   for (const f of files) {
-    const html = f.endsWith('.mdx') ? fromMdx(lotDir, name, f) : read(join(lotDir, f));
+    const html = f.endsWith('.mdx') ? fromMdx(featureDir, name, f) : read(join(featureDir, f));
     const id = html.match(/^\s*<section\b[^>]*\bid="([^"]+)"/)?.[1];
     if (!id) continue;
     const screen = id.match(/^e\d+/i)[0].toLowerCase();
@@ -114,7 +117,7 @@ for (const name of site.lots) {
   }
   for (const [screen, states] of screens) {
     if (onlyPages && !onlyPages.includes(screen)) continue;
-    const title = lot.screens?.[screen] ?? screen.toUpperCase();
+    const title = feature.screens?.[screen] ?? screen.toUpperCase();
     const blocks = states
       .map((s, i) => {
         const parts = [s.desktop && toFullScreen(linkToPrototype(stripSpecsChrome(s.desktop)), s.mobile ? 'desktop' : 'only'), s.mobile && toFullScreen(linkToPrototype(stripSpecsChrome(s.mobile)), 'mobile')].filter(Boolean);
@@ -141,7 +144,7 @@ ${root}
     } else {
       writeFileSync(target, page);
     }
-    pages.push({ screen, title, lot: lot.label ?? name });
+    pages.push({ screen, title, feature: feature.label ?? name });
   }
 }
 report.push(`${pages.length} page(s): ${pages.map((p) => p.screen).join(', ')}`);
@@ -160,7 +163,7 @@ for (const p of pages) {
 const templateBlocks = [];
 const sharedDir = join(specsDir, 'sources', 'shared');
 if (existsSync(sharedDir)) for (const f of readdirSync(sharedDir).filter((f) => f.endsWith('.html')).sort()) templateBlocks.push(`<!-- ui-specs : shared/${f} -->\n${read(join(sharedDir, f)).trim()}`);
-for (const name of site.lots) {
+for (const name of featureList) {
   const t = read(join(specsDir, 'sources', name, 'templates.html')).trim();
   if (t) templateBlocks.push(`<!-- ui-specs : ${name}/templates.html -->\n${t}`);
 }
@@ -173,7 +176,7 @@ if (existsSync(shellsPath) && (!force || onlyPages)) {
   report.push('shells.html kept, specs version written to src/_from-specs/shells.html');
 } else {
   writeFileSync(shellsPath, shells);
-  report.push('shells.html (shared shells, components and lot templates)');
+  report.push('shells.html (shared shells, components and feature templates)');
 }
 
 // ---------- Fichiers de départ ----------
@@ -204,7 +207,7 @@ writeIfMissing(
       specs: relative(outDir, specsDir),
       artifact: '',
       start: pages[0] ? `${pages[0].screen}.html` : 'index.html',
-      pages: pages.map((p) => ({ screen: p.screen, title: p.title, lot: p.lot })),
+      pages: pages.map((p) => ({ screen: p.screen, title: p.title, feature: p.feature })),
       nav: navGuess,
       params: {},
       scenarios: [],

@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * Crée un lot de specs dans les sources d'un projet.
+ * Crée une fonctionnalité dans les sources d'un projet de specs.
  *
- * Usage : node split.mjs --new <lot> --root <projet>/ui [--force]
+ * Usage : node split.mjs --new <feature> --root <projet>/ui [--force]
  *
- * Premier lot du projet (pas encore de coquilles) : découpe le template du skill (templates/specs.html) en sources
- * par écran dans <projet>/ui/sources/<lot>/ (lot.json, 000-header.html, un NNN-<id>.html par section,
- * templates.html) et place les coquilles (<template id="tpl-shell-…">) dans <projet>/ui/sources/shared/shells.html.
- * Lots suivants : un squelette vide (en-tête, règles, points ouverts, journal). L'identité n'est pas une section de
- * lot : build.mjs génère identite.html depuis tokens.css.
- * Le lot est inscrit dans sources/site.json. Reconstruire ensuite avec build.mjs.
+ * Première fonctionnalité du projet (pas encore de coquilles) : découpe le template du skill (templates/specs.html)
+ * en sources par écran dans <projet>/ui/sources/<feature>/ (feature.json, 000-header.html, un NNN-<id>.html par
+ * section, templates.html) et place les coquilles (<template id="tpl-shell-…">) dans
+ * <projet>/ui/sources/shared/shells.html. Fonctionnalités suivantes : un squelette vide (en-tête, règles, points
+ * ouverts, journal). L'identité n'en fait pas partie : build.mjs génère identite.html depuis tokens.css.
+ * La fonctionnalité est inscrite dans sources/site.json (features). Reconstruire ensuite avec build.mjs.
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
@@ -17,56 +17,63 @@ import { fileURLToPath } from 'node:url';
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
-const newLot = valueOf('--new');
+const newFeature = valueOf('--new');
 // Le template du skill, découpé dans le dossier des specs indiqué par --root
 const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates', 'specs.html');
-if (!newLot || !valueOf('--root')) {
-  console.error('Usage: node split.mjs --new <lot> --root <projet>/ui [--force]');
+if (!newFeature || !valueOf('--root')) {
+  console.error('Usage: node split.mjs --new <feature> --root <projet>/ui [--force]');
   process.exit(2);
 }
-const name = newLot;
+const name = newFeature;
 const root = resolve(valueOf('--root'));
-const lotDir = join(root, 'sources', name);
+const featureDir = join(root, 'sources', name);
 const sharedDir = join(root, 'sources', 'shared');
-if (existsSync(lotDir) && readdirSync(lotDir).length && !args.includes('--force')) {
-  console.error(`${lotDir} already exists (use --force to overwrite).`);
+
+// site.json : liste des fonctionnalités dans features (lots dans un projet d'avant ui-specs 3.0.0, renommé ici ;
+// grouping, retiré, est supprimé)
+const readConfig = (path) => {
+  const { lots, grouping, ...config } = JSON.parse(readFileSync(path, 'utf8'));
+  return { ...config, features: config.features ?? lots ?? [] };
+};
+// Description d'une fonctionnalité : feature.json, ou lot.json d'avant ui-specs 3.0.0
+const describedBy = (dir) => ['feature.json', 'lot.json'].map((f) => join(dir, f)).filter(existsSync).map((f) => JSON.parse(readFileSync(f, 'utf8')))[0];
+if (existsSync(featureDir) && readdirSync(featureDir).length && !args.includes('--force')) {
+  console.error(`${featureDir} already exists (use --force to overwrite).`);
   process.exit(1);
 }
-mkdirSync(lotDir, { recursive: true });
+mkdirSync(featureDir, { recursive: true });
 mkdirSync(sharedDir, { recursive: true });
-// Nouveau lot dans un projet qui a déjà ses coquilles : squelette vide plutôt que les exemples du template
-const registerLot = (title) => {
+// Inscrit la fonctionnalité dans site.json (features ; un ancien site.json → features est renommé au passage)
+const registerFeature = (title) => {
   const sitePath = join(root, 'sources', 'site.json');
-  const config = existsSync(sitePath) ? JSON.parse(readFileSync(sitePath, 'utf8')) : { title, heading: '', intro: '', artifact: '', lots: [] };
-  if (config.lots.includes(name)) return false;
-  config.lots.push(name);
+  const config = existsSync(sitePath) ? readConfig(sitePath) : { title, heading: '', intro: '', artifact: '', features: [] };
+  if (config.features.includes(name)) return false;
+  config.features.push(name);
   writeFileSync(sitePath, JSON.stringify(config, null, 2) + '\n');
   return true;
 };
+// Nouvelle fonctionnalité dans un projet qui a déjà ses coquilles : squelette vide plutôt que les exemples du template
 if (existsSync(join(sharedDir, 'shells.html'))) {
   const sitePath = join(root, 'sources', 'site.json');
-  const config = existsSync(sitePath) ? JSON.parse(readFileSync(sitePath, 'utf8')) : { lots: [] };
-  const firstLot = config.lots.find((l) => existsSync(join(root, 'sources', l, 'lot.json')));
-  const firstLotJson = firstLot ? JSON.parse(readFileSync(join(root, 'sources', firstLot, 'lot.json'), 'utf8')) : {};
+  const config = existsSync(sitePath) ? readConfig(sitePath) : { features: [] };
+  const firstFeatureJson = config.features.map((f) => describedBy(join(root, 'sources', f))).find(Boolean) ?? {};
   const product = config.title ?? 'Produit';
-  // Produit existant découpé par fonctionnalités : ni numéro ni mot « Lot » dans le libellé
-  const byFeature = config.grouping === 'features';
-  writeFileSync(join(lotDir, 'lot.json'), JSON.stringify({ label: byFeature ? name : `Lot · ${name}`, title: `${product} · ${name}`, fonts: firstLotJson.fonts ?? '', screens: {} }, null, 2) + '\n');
-  writeFileSync(join(lotDir, '000-header.html'), `<header>
-  <p class="font-mono text-xs font-medium tracking-wider text-doc-accent uppercase">${product} · ${byFeature ? name : `Lot ${name}`}</p>
-  <h1 class="mt-1 text-3xl font-semibold tracking-tight text-balance">${byFeature ? 'TITRE DE LA FONCTIONNALITÉ' : 'TITRE DU LOT'}</h1>
+  writeFileSync(join(featureDir, 'feature.json'), JSON.stringify({ label: name, title: `${product} · ${name}`, fonts: firstFeatureJson.fonts ?? '', screens: {} }, null, 2) + '\n');
+  writeFileSync(join(featureDir, '000-header.html'), `<header>
+  <p class="font-mono text-xs font-medium tracking-wider text-doc-accent uppercase">${product} · ${name}</p>
+  <h1 class="mt-1 text-3xl font-semibold tracking-tight text-balance">TITRE DE LA FONCTIONNALITÉ</h1>
   <div class="mt-3 flex flex-wrap gap-2 text-sm text-doc-muted"><span class="rounded-full border border-doc-line bg-doc-card px-2.5 py-0.5">Itération 1 · DATE</span></div>
   <p class="mt-4 max-w-[75ch] text-doc-muted">CONTEXTE EN DEUX OU TROIS PHRASES, AVEC L'EXEMPLE FIL ROUGE.</p>
 </header>
 `);
-  writeFileSync(join(lotDir, '010-regles.html'), `<section id="regles" class="mt-6 max-w-[100ch] rounded-xl border border-doc-line border-l-4 border-l-doc-accent bg-doc-card px-5 py-4">
+  writeFileSync(join(featureDir, '010-regles.html'), `<section id="regles" class="mt-6 max-w-[100ch] rounded-xl border border-doc-line border-l-4 border-l-doc-accent bg-doc-card px-5 py-4">
   <h2 class="text-base font-semibold">Règles fonctionnelles</h2>
   <ul class="mt-2 list-disc space-y-1 pl-5 text-[15px]">
     <li><b>RÈGLE</b> : DÉTAIL.</li>
   </ul>
 </section>
 `);
-  writeFileSync(join(lotDir, '900-ouverts.html'), `<section id="ouverts" class="mt-16 scroll-mt-16">
+  writeFileSync(join(featureDir, '900-ouverts.html'), `<section id="ouverts" class="mt-16 scroll-mt-16">
   <h2 class="text-xl font-semibold">Points ouverts</h2>
   <div class="mt-3 overflow-x-auto rounded-xl border border-doc-line bg-doc-card">
     <table class="w-full min-w-[640px] text-left text-[15px]">
@@ -78,17 +85,17 @@ if (existsSync(join(sharedDir, 'shells.html'))) {
   </div>
 </section>
 `);
-  writeFileSync(join(lotDir, '910-journal.html'), `<section id="journal" class="mt-16 scroll-mt-16">
+  writeFileSync(join(featureDir, '910-journal.html'), `<section id="journal" class="mt-16 scroll-mt-16">
   <h2 class="text-xl font-semibold">Journal des itérations</h2>
   <ol class="mt-3 flex flex-col gap-3 text-[15px]">
     <li class="rounded-xl border border-doc-line bg-doc-card px-4 py-3"><b class="font-semibold">Itération 1</b> <span class="text-doc-muted">· DATE</span><p class="mt-1 text-doc-muted">Première version : ÉCRANS.</p></li>
   </ol>
 </section>
 `);
-  const added = registerLot(product);
-  console.log(`New lot skeleton: ${lotDir}`);
-  console.log('  - lot.json, 000-header.html, 010-regles.html, 900-ouverts.html, 910-journal.html');
-  if (added) console.log(`  - lot "${name}" added to sources/site.json`);
+  const added = registerFeature(product);
+  console.log(`New feature skeleton: ${featureDir}`);
+  console.log('  - feature.json, 000-header.html, 010-regles.html, 900-ouverts.html, 910-journal.html');
+  if (added) console.log(`  - feature "${name}" added to sources/site.json`);
   console.log('  Write one file per screen state (020… to 890…), starting from a model screen listed in CONTEXTE.md, then fill the UPPERCASE placeholders.');
   process.exit(0);
 }
@@ -97,13 +104,13 @@ const doc = readFileSync(file, 'utf8');
 const report = [];
 const warnings = [];
 
-// lot.json
-const lot = {
+// feature.json
+const feature = {
   title: doc.match(/<title>([^<]*)<\/title>/)?.[1] ?? name,
   fonts: doc.match(/<link rel="stylesheet" href="(https:\/\/fonts\.googleapis\.com\/css2[^"]*)"/)?.[1]?.replace(/&amp;/g, '&') ?? '',
   artifact: doc.match(/<!--\s*artifact\s*:\s*(https:\/\/\S+)\s*-->/)?.[1] ?? '',
 };
-writeFileSync(join(lotDir, 'lot.json'), JSON.stringify(lot, null, 2) + '\n');
+writeFileSync(join(featureDir, 'feature.json'), JSON.stringify(feature, null, 2) + '\n');
 
 // Style : retirer le @theme produit (repris de tokens.css) et l'habillage (repris du template)
 const style = doc.match(/<style type="text\/tailwindcss">([\s\S]*?)<\/style>/)?.[1] ?? '';
@@ -116,8 +123,8 @@ const rest = (chromeStart >= 0 ? style.slice(0, chromeStart) : style)
   .replace(/\/\*[\s\S]*?\*\//g, '')
   .trim();
 if (rest) {
-  writeFileSync(join(lotDir, 'style.css'), rest + '\n');
-  report.push('style.css (lot-specific CSS)');
+  writeFileSync(join(featureDir, 'style.css'), rest + '\n');
+  report.push('style.css (feature-specific CSS)');
 }
 
 // Page : en-tête, sections de premier niveau, pied éventuel
@@ -166,57 +173,57 @@ if (headerStart === 0 && sections.length) {
     headerHtml = (headerHtml + body.slice(from, headerEnd)).replace(/\n\s*\n(\s*\n)+/g, '\n\n');
   }
 }
-writeFileSync(join(lotDir, '000-header.html'), headerHtml.trim() + '\n');
+writeFileSync(join(featureDir, '000-header.html'), headerHtml.trim() + '\n');
 sections.forEach((s, i) => {
   const html = body.slice(s.start, s.end);
   const heading = html.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)?.[1]?.replace(/<[^>]+>/g, '').trim() ?? '';
   const slug = heading.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
   const id = html.match(/^<section\b[^>]*\bid="([^"]+)"/)?.[1] ?? (slug || `section-${i + 1}`);
-  writeFileSync(join(lotDir, `${pad((i + 1) * 10)}-${id}.html`), html.trim() + '\n');
+  writeFileSync(join(featureDir, `${pad((i + 1) * 10)}-${id}.html`), html.trim() + '\n');
 });
 const after = body.slice(sections.at(-1)?.end ?? 0);
 const pageEnd = after.search(/<template\b|<script>/);
 // Retirer les commentaires (titres de blocs, descriptions de coquilles) puis la fermeture du conteneur #page
 const footer = (pageEnd >= 0 ? after.slice(0, pageEnd) : after).replace(/<!--[\s\S]*?-->/g, '').trim().replace(/<\/div>\s*$/, '').trim();
 if (footer) {
-  writeFileSync(join(lotDir, `${pad((sections.length + 1) * 10)}-footer.html`), footer + '\n');
+  writeFileSync(join(featureDir, `${pad((sections.length + 1) * 10)}-footer.html`), footer + '\n');
   report.push('footer');
 }
 report.push(`header + ${sections.length} sections`);
 
-// Templates : coquilles en partagé (si absentes), le reste dans le lot
+// Templates : coquilles en partagé (si absentes), le reste dans la fonctionnalité
 const templates = [...doc.matchAll(/(?:<!--(?:(?!-->)[\s\S])*-->\s*)?<template id="([^"]+)">[\s\S]*?<\/template>/g)].map((m) => ({ id: m[1], html: m[0] }));
 const shellsPath = join(sharedDir, 'shells.html');
 const shells = existsSync(shellsPath) ? readFileSync(shellsPath, 'utf8') : '';
 const newShells = [];
-const lotTemplates = [];
+const featureTemplates = [];
 const normalize = (html) => html.replace(/^<!--[\s\S]*?-->\s*/, '').replace(/\s+/g, ' ');
 for (const t of templates) {
   if (!t.id.startsWith('tpl-shell')) {
-    lotTemplates.push(t.html);
+    featureTemplates.push(t.html);
     continue;
   }
-  // Nouveau lot dans un projet qui a déjà ses coquilles : celles d'exemple du template sont ignorées
+  // Nouvelle fonctionnalité dans un projet qui a déjà ses coquilles : celles d'exemple du template sont ignorées
   if (shells) continue;
   const existing = shells.match(new RegExp(`<template id="${t.id}">[\\s\\S]*?</template>`))?.[0];
   if (!existing) newShells.push(t.html);
   else if (normalize(existing) !== normalize(t.html)) {
-    lotTemplates.push(t.html);
-    warnings.push(`${t.id} differs from the shared shell: kept in the lot templates.html (align it with the shared version if possible)`);
+    featureTemplates.push(t.html);
+    warnings.push(`${t.id} differs from the shared shell: kept in the feature templates.html (align it with the shared version if possible)`);
   }
 }
 if (newShells.length) {
   writeFileSync(shellsPath, [shells.trim(), ...newShells].filter(Boolean).join('\n\n') + '\n');
   report.push(`${newShells.length} shell(s) added to sources/shared/shells.html`);
 }
-if (lotTemplates.length) {
-  writeFileSync(join(lotDir, 'templates.html'), lotTemplates.join('\n\n') + '\n');
-  report.push(`${lotTemplates.length} lot-specific template(s)`);
+if (featureTemplates.length) {
+  writeFileSync(join(featureDir, 'templates.html'), featureTemplates.join('\n\n') + '\n');
+  report.push(`${featureTemplates.length} feature-specific template(s)`);
 }
 
-if (registerLot(lot.title.split(' · ')[0])) report.push(`lot "${name}" added to sources/site.json`);
+if (registerFeature(feature.title.split(' · ')[0])) report.push(`feature "${name}" added to sources/site.json`);
 
-console.log(`Split: ${file} → ${lotDir}`);
+console.log(`Split: ${file} → ${featureDir}`);
 report.forEach((r) => console.log(`  - ${r}`));
 warnings.forEach((w) => console.log(`  WARNING: ${w}`));
 console.log(`Next: node build.mjs ${root}, then capture.mjs ${join(root, 'site')} <tmp> --sheet.`);

@@ -29,14 +29,14 @@ Questions avant de commencer : (2 ou 3 au maximum)
 
 Pour les règles et les cas limites, demander ce qui manque vraiment (volumes, droits, cas d'erreur métier). Pour le reste, faire des hypothèses explicites : les lister sous l'inventaire, puis les reporter dans les annotations et les points ouverts du document à l'étape 3.
 
-**L'inventaire validé fait référence** pour la numérotation et le découpage : le relire (section « À valider » des propositions, ou début du premier document) avant chaque nouveau lot, et ne jamais le reconstituer de mémoire. Un écran ajouté en cours de route prend une lettre (`E5c`) ou le numéro libre suivant, et l'inventaire est mis à jour.
+**L'inventaire validé fait référence** pour la numérotation et le découpage : le relire (section « À valider » des propositions, ou début du premier document) avant chaque nouvelle fonctionnalité, et ne jamais le reconstituer de mémoire. Un écran ajouté en cours de route prend une lettre (`E5c`) ou le numéro libre suivant, et l'inventaire est mis à jour.
 
-**Brief en plusieurs groupes.** Quand le brief couvre plusieurs fonctionnalités (connexion, projets, sessions…), regrouper les écrans en groupes cohérents : des **lots** (étapes de livraison d'un produit à construire) ou des **fonctionnalités** (espaces d'un produit existant ou livré, `site.json` → `"grouping": "features"`), selon le découpage choisi au cadrage (SKILL.md, étape 2) :
+**Brief en plusieurs fonctionnalités.** Quand le brief couvre plusieurs fonctionnalités (connexion, projets, sessions…), regrouper les écrans par fonctionnalité ou espace du produit, sans ordre de livraison (SKILL.md, étape 2) :
 
-- un dossier de sources par groupe (`<projet>/ui/sources/connexion/`, `<projet>/ui/sources/sessions/`…), tous avec le même `tokens.css` et les mêmes coquilles ;
-- une numérotation **unique pour tout le projet** (E1 à E16 répartis entre les groupes), pour qu'un « E12 » cité dans un ticket ou une conversation ne soit jamais ambigu ;
-- un lien « Depuis / Ensuite » vers un écran d'un autre groupe s'écrit comme les autres (`#e12`) : `build.mjs` le fait pointer vers la bonne page, et l'accueil du site relie les groupes ;
-- l'inventaire présente les groupes comme des intertitres du tableau ; les lots s'accompagnent d'un ordre de réalisation, les fonctionnalités n'en ont pas.
+- un dossier de sources par fonctionnalité (`<projet>/ui/sources/connexion/`, `<projet>/ui/sources/sessions/`…), toutes avec le même `tokens.css` et les mêmes coquilles ;
+- une numérotation **unique pour tout le projet** (E1 à E16 répartis entre les fonctionnalités), pour qu'un « E12 » cité dans un ticket ou une conversation ne soit jamais ambigu ;
+- un lien « Depuis / Ensuite » vers un écran d'une autre fonctionnalité s'écrit comme les autres (`#e12`) : `build.mjs` le fait pointer vers la bonne page, et l'accueil du site relie les fonctionnalités ;
+- l'inventaire présente les fonctionnalités comme des intertitres du tableau.
 
 ## 2. Structure du document
 
@@ -50,7 +50,7 @@ Celle de `templates/specs.html`, dans cet ordre :
 6. **Points ouverts** : un tableau à quatre colonnes, dans cet ordre : question, réponse recommandée (appliquée dans les maquettes en attendant la décision, « — » s'il n'y en a pas), qui tranche, écrans concernés. Pas de colonne de numéro : l'extraction du cahier des charges lit les colonnes par leur en-tête.
 7. **Journal des itérations**.
 
-L'identité visuelle n'est pas une section du lot : `build.mjs` génère `site/identite.html` depuis `tokens.css`, une page pour tout le site. Chaque token y est rangé sous le commentaire de groupe qui le précède (`/* Surfaces */`), avec son commentaire d'usage en fin de ligne, puis viennent les composants de base (boutons, champ, pastilles). Un commentaire d'usage court sur chaque token rend la page utile.
+L'identité visuelle n'est pas une section d'une fonctionnalité : `build.mjs` génère `site/identite.html` depuis `tokens.css`, une page pour tout le site. Chaque token y est rangé sous le commentaire de groupe qui le précède (`/* Surfaces */`), avec son commentaire d'usage en fin de ligne, puis viennent les composants de base (boutons, champ, pastilles). Un commentaire d'usage court sur chaque token rend la page utile.
 
 ## 3. Anatomie d'un écran
 
@@ -109,7 +109,7 @@ Un état qui change l'écran de façon importante devient un écran à lui seul 
 
 Chaque retour de la personne (« E3 : ajoute un filtre par auteur », « on ne veut plus de modale ») suit ce cycle :
 
-1. Modifier **seulement** les fichiers sources des écrans concernés (`sources/<lot>/NNN-<id>.html`), plus ceux que le changement touche (parcours, liens « Depuis / Ensuite », règles), puis reconstruire avec `build.mjs`. Ne pas réécrire le reste : la personne a déjà validé ces écrans et ne doit pas tout relire, et relire tout le document coûte cher.
+1. Modifier **seulement** les fichiers sources des écrans concernés (`sources/<feature>/NNN-<id>.html`), plus ceux que le changement touche (parcours, liens « Depuis / Ensuite », règles), puis reconstruire avec `build.mjs`. Ne pas réécrire le reste : la personne a déjà validé ces écrans et ne doit pas tout relire, et relire tout le document coûte cher.
 2. Incrémenter le badge d'itération, mettre à jour la date.
 3. Ajouter une entrée en tête du journal : ce qui a changé, écran par écran, avec des liens.
 4. Mettre à jour les points ouverts : retirer ceux qui sont tranchés (et reporter la décision dans la règle ou l'annotation concernée), ajouter les nouveaux.
@@ -117,13 +117,13 @@ Chaque retour de la personne (« E3 : ajoute un filtre par auteur », « on ne v
 6. Mettre à jour `CONTEXTE.md` (état, décisions, points ouverts, prochaine étape).
 7. Résumer en quelques lignes dans la conversation ce qui a changé, et poser les questions encore ouvertes.
 
-**Évolution transverse** (une fonctionnalité qui touche plusieurs lots, ajoutée en cours de route : marketplace, rôles, facturation…) : ne pas la loger seulement dans le prochain lot. Procéder ainsi :
+**Évolution transverse** (un besoin qui touche plusieurs fonctionnalités, ajouté en cours de route : marketplace, rôles, facturation…) : ne pas le loger seulement dans une fonctionnalité. Procéder ainsi :
 
-1. **Analyse d'impact**, présentée avant de produire : écrans des lots faits qui changent (coquille, écrans touchés), écrans des lots à venir qui changent, nouveaux écrans, règles nouvelles ou modifiées.
+1. **Analyse d'impact**, présentée avant de produire : écrans existants qui changent (coquille, écrans touchés), par fonctionnalité, nouveaux écrans, règles nouvelles ou modifiées.
 2. **Décisions fermées** posées avec l'outil de questions (niveaux, partage, sécurité, ordre), réponses reportées dans les règles.
 3. **Inventaire révisé** dans `CONTEXTE.md` (ID, titre, ancres, document) et dans la section « À valider » des propositions (« révision n », date), nouveaux écrans aux numéros libres suivants. L'écrire **avant** de produire, surtout si plusieurs agents travaillent en parallèle : c'est leur table commune. Un lien vers un écran à plusieurs états pointe sur l'ancre du premier état (`#e7a`).
    Profiter du changement pour factoriser ce qui se répète dans les écrans touchés (barre d'onglets recopiée, fond de calque recopié au lieu d'un `data-backdrop`).
-4. **Production** : le lot qui porte le cœur de l'évolution d'abord, puis les lots faits mis à jour (nouvelle itération si un écran change, maintenance si seule la coquille change), puis les lots suivants.
+4. **Production** : la fonctionnalité qui porte le cœur de l'évolution d'abord, puis les autres fonctionnalités touchées (nouvelle itération si un écran change, maintenance si seule la coquille change).
 
 **Brief qui s'appuie sur une bibliothèque ou une documentation** (package, API, SDK) : la lire avant de concevoir, pour comprendre les concepts et leurs limites, puis les traduire en **vocabulaire fonctionnel**. Ce que la bibliothèque ne couvre pas (niveaux, versions, partage…) devient des décisions explicites, pas des suppositions silencieuses. La bibliothèque elle-même n'apparaît jamais dans les specs : ni son nom, ni ses fonctions, ni sa notation. Elle sert d'inspiration, pas de contenu.
 
@@ -135,7 +135,7 @@ Chaque retour de la personne (« E3 : ajoute un filtre par auteur », « on ne v
 
 Un concept technique se dit avec les mots de l'interface : « dépend de l'outil playwright-run » et non `requires: tool:playwright-run` ; « empreinte de configuration » et non `fingerprint` ; « si l'élément n'est pas pris en charge par le harness : avertir ou bloquer » et non `onUnsupported`. Ce que l'interface affiche réellement à l'utilisateur reste tel quel (une commande à copier dans un parcours guidé, un nom de branche, un nom de secret) : c'est du contenu d'écran, pas une mention de code. Les classes Tailwind du balisage ne sont pas concernées : elles servent la maquette, pas le texte.
 
-**Retouche de maintenance** d'un lot déjà validé (liens vers un nouveau lot, coquille corrigée, faute de frappe, mise à niveau du template) : pas de nouvelle itération, mais une entrée « Maintenance · date » dans le journal qui indique ce qui a été modifié. Toute modification d'un écran ou d'une règle reste une itération.
+**Retouche de maintenance** d'une fonctionnalité déjà validée (liens vers une nouvelle fonctionnalité, coquille corrigée, faute de frappe, mise à niveau du template) : pas de nouvelle itération, mais une entrée « Maintenance · date » dans le journal qui indique ce qui a été modifié. Toute modification d'un écran ou d'une règle reste une itération.
 
 Une décision qui touche l'identité (couleur, police, rayon) s'applique dans `tokens.css`, puis les documents sont reconstruits ; jamais par une classe isolée dans un écran.
 

@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.2.0 · 21/12/2026
+
+- **Fonctionnalités des specs** (`ui-specs` 3.0.0) : `scaffold.mjs`, `build.mjs` et `drift.mjs` lisent `site.json` → `features` et `feature.json`, et toujours `lots` et `lot.json` d'un projet plus ancien.
+- **`prototype.json` → `pages[].feature`** remplace `pages[].lot`, encore lu. `scaffold.mjs` écrit `feature`.
+- **Copies de `shared/`** : `emplacement.md` (droits de lecture, sans chiffrage), `bundle.mjs` et `mdx.mjs` (commentaires).
+
 ## 1.1.6 · 21/12/2026
 
 - **`mdx.mjs`**, recopié de `shared/` : commentaires mis à jour, l'annexe d'identité des specs étant remplacée par une page générée (`ui-specs` 2.1.0). Aucun changement de comportement.

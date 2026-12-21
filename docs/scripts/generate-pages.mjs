@@ -131,7 +131,7 @@ function schemaTables(schema, root, path = '') {
 
 function formatPage() {
   const files = readdirSync(join(ROOT, 'schemas')).filter((f) => f.endsWith('.schema.json')).sort();
-  const order = ['site', 'lot', 'prototype', 'published'];
+  const order = ['site', 'feature', 'prototype', 'published'];
   files.sort((a, b) => order.indexOf(a.split('.')[0]) - order.indexOf(b.split('.')[0]));
   let body =
     "Le format des projets est un contrat : les skills de screenspec l'écrivent, et `requirements-doc` et `design-system` (dépôt `fpasquet/skills`) le lisent. Les schémas JSON de [`schemas/`](" +
@@ -146,7 +146,7 @@ function formatPage() {
       body += def.properties ? schemaTables(def, schema) : `${escapeText(typeLabel(def, schema))}\n`;
     }
   }
-  return frontmatter({ title: 'Format des projets', description: 'Les fichiers de configuration des projets, tirés des schémas JSON (format 1).', source: 'schemas' }) + body;
+  return frontmatter({ title: 'Format des projets', description: 'Les fichiers de configuration des projets, tirés des schémas JSON (format 2).', source: 'schemas' }) + body;
 }
 
 // Scripts : l'en-tête /** … */ de chaque script, tel quel ; les copies de shared/ une seule fois

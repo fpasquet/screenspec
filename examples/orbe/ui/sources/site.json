@@ -3,10 +3,10 @@
   "heading": "Orbe · Specs UI",
   "intro": [
     "Exemple de screenspec : un outil de traitement des demandes clients pour une équipe support, maquetté avec les skills ui-directions, ui-specs et ui-prototype.",
-    "Le lot « Demandes » couvre la file de l'équipe et le détail d'une demande, en desktop et en mobile, avec les règles et les points ouverts."
+    "La fonctionnalité « Demandes » couvre la file de l'équipe et le détail d'une demande, en desktop et en mobile, avec les règles et les points ouverts."
   ],
   "artifact": "",
-  "lots": [
+  "features": [
     "demandes"
   ],
   "implementation": true

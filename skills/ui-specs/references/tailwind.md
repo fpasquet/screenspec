@@ -47,7 +47,7 @@ Chaque écran est livré deux fois : desktop puis mobile. Les cadres ont une tai
 
 ## 4. Blocs réutilisables (`data-use`)
 
-Les templates incluent un petit script d'assemblage. Il évite de recopier la coquille de l'application (navigation, barre du haut) dans chaque écran et la garde cohérente. Les coquilles vivent dans `<projet>/ui/sources/shared/shells.html`, communes à tous les lots ; un `<template>` propre à un lot (fond de calque, contenu réutilisé) va dans `sources/<lot>/templates.html`.
+Les templates incluent un petit script d'assemblage. Il évite de recopier la coquille de l'application (navigation, barre du haut) dans chaque écran et la garde cohérente. Les coquilles vivent dans `<projet>/ui/sources/shared/shells.html`, communes à toutes les fonctionnalités ; un `<template>` propre à une fonctionnalité (fond de calque, contenu réutilisé) va dans `sources/<feature>/templates.html`.
 
 ```html
 <template id="tpl-shell-desktop">
@@ -67,7 +67,7 @@ Les templates incluent un petit script d'assemblage. Il évite de recopier la co
 - Les blocs peuvent s'imbriquer, mais les paramètres (`data-slot-*`, `data-active`, `data-omit`, `data-anno-*`) ne s'appliquent qu'au template de l'hôte direct. Pour paramétrer un écran réutilisé qui contient une coquille, garder la coquille sur l'hôte extérieur et mettre le contenu dans un `tpl-contenu-…` inséré à l'intérieur.
 - Un `data-slot-<nom>` absent laisse le contenu par défaut du template à cet emplacement (souvent vide) : prévoir dans le template un contenu par défaut lisible, ou toujours fournir le slot.
 - `data-backdrop` fonctionne sur n'importe quel conteneur (règle CSS), pas seulement sur un hôte `data-use`.
-- Composants partagés entre lots, hors coquille (en-tête de projet avec onglets, en-tête mobile d'écran poussé…) : `sources/shared/components.html`. Tous les fichiers de `sources/shared/` sont disponibles dans chaque page.
+- Composants partagés entre fonctionnalités, hors coquille (en-tête de projet avec onglets, en-tête mobile d'écran poussé…) : `sources/shared/components.html`. Tous les fichiers de `sources/shared/` sont disponibles dans chaque page.
 - `data-count="<sélecteur>"` affiche le nombre d'éléments correspondants (« Points ouverts · <span data-count="#ouverts tbody tr"></span> ») : pas de compteur tenu à la main.
 
 - `data-omit="views profile"` : retire de la coquille, pour cet écran, les éléments `[data-zone="views"]`, `[data-zone="profile"]` (premier usage sans projets, écran simplifié…). Poser des `data-zone` sur les parties optionnelles de la coquille.

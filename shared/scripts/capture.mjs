@@ -10,7 +10,7 @@
  *   --thumbnails       test de la vignette : cadres desktop à 320 px sur une ligne
  *   --sections         une capture par section[id] (via ?only=<id>) ; la plus coûteuse à relire
  *   --ids e13,e15c     limite aux cadres, sections et pages de ces identifiants (e1 : E1 et ses états, pas E10)
- *   --lot projets      (site) limite aux pages de ce lot
+ *   --feature projets  (site) limite aux pages de cette fonctionnalité
  *   --themes c,a,b     applique ces thèmes aux propositions, dans l'ordre (via ?themes=)
  *   --height 1500      hauteur de fenêtre des captures de section · --width 1440 largeur
  *
@@ -35,7 +35,7 @@ const TEMPLATE_VERSION = templateVersion('specs.html');
 const PROPOSITIONS_VERSION = templateVersion('propositions.html');
 
 const args = process.argv.slice(2);
-const WITH_VALUE = new Set(['--ids', '--height', '--width', '--themes', '--lot']);
+const WITH_VALUE = new Set(['--ids', '--height', '--width', '--themes', '--feature', '--lot']);
 const option = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : fallback;
@@ -100,9 +100,10 @@ const suffix = themes ? `-themes-${themes.replace(/,/g, '')}` : '';
 const isDir = statSync(input).isDirectory();
 const listPages = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listPages(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []));
 const pageMatches = (f) => !onlyIds || matchesIds(basename(f, '.html')) || [...withoutCode(readFileSync(f, 'utf8')).matchAll(/data-frame="([^"]+)"/g)].some((m) => matchesIds(m[1]));
-const lotFilter = option('lot', null);
+// --lot : ancien nom de --feature (avant ui-specs 3.0.0)
+const featureFilter = option('feature', null) ?? option('lot', null);
 // Vues partielles (_changes/, _status/) : elles reprennent les sections du site complet, déjà contrôlées
-const files = isDir ? listPages(input).filter((f) => !relative(input, f).startsWith('_')).filter((f) => !lotFilter || relative(input, f).split(/[\\/]/)[0] === lotFilter).filter(pageMatches) : [input];
+const files = isDir ? listPages(input).filter((f) => !relative(input, f).startsWith('_')).filter((f) => !featureFilter || relative(input, f).split(/[\\/]/)[0] === featureFilter).filter(pageMatches) : [input];
 
 const shots = [];
 const framePngs = [];
