@@ -4,6 +4,8 @@
 
 📖 **Documentation** : [screenspec.pages.dev](https://screenspec.pages.dev/), avec la méthode, chaque skill, la galerie (exemple Orbe) et le format des projets. Pour un agent : [`llms.txt`](https://screenspec.pages.dev/llms.txt).
 
+🎨 **Tailwind CSS v4** : `ui-directions`, `ui-specs`, `ui-prototype` et `design-system` reposent sur Tailwind CSS v4. Les tokens sont un bloc `@theme`, et les maquettes comme le prototype sont écrits avec ses classes, sans rien installer : Tailwind est chargé depuis un CDN. L'application doit être en Tailwind CSS v4 pour reprendre ces tokens et ces classes tels quels ; `design-system` y migre au besoin des styles en Tailwind v3 ou en CSS modules. Seul `ui-audit` fonctionne sur n'importe quelle interface.
+
 ## 📦 Skills
 
 | Skill | Rôle | État |

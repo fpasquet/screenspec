@@ -5,6 +5,14 @@ description: "Concevoir une interface avant de la développer, en trois skills q
 
 screenspec réunit des skills d'agents qui conçoivent une interface **avant** son développement. Ils suivent la [spécification Agent Skills](https://agentskills.io) : Claude Code, Cursor, Codex et les autres agents de code les chargent d'eux-mêmes quand une demande les concerne (« maquette-moi l'écran de connexion », « fais un prototype cliquable du parcours de commande »).
 
+<Callout title="Tailwind CSS v4">
+  `ui-directions`, `ui-specs`, `ui-prototype` et `design-system` reposent sur Tailwind CSS v4. Les tokens sont un bloc
+  `@theme`, et les maquettes comme le prototype sont écrits avec ses classes, sans rien installer : Tailwind est chargé
+  depuis un CDN. L'application doit être en Tailwind CSS v4 pour reprendre ces tokens et ces classes tels quels ;
+  `design-system` y migre au besoin des styles en Tailwind v3 ou en CSS modules. Seul `ui-audit` fonctionne sur
+  n'importe quelle interface.
+</Callout>
+
 ## Trois étapes, trois skills
 
 | Étape | Skill | Produit |
