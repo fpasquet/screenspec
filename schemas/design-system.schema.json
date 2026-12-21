@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/design-system.schema.json",
+  "title": "Référence design (site/design-system/design-system.json)",
+  "description": "Index de la référence design : l'identité d'un produit et ses composants en fichiers ouverts, que toute personne et tout agent lisent sans connaître screenspec. Écrit par design-reference.mjs, depuis build.mjs (ui-specs) dans site/design-system/, à côté de README.md (le point d'entrée), tokens.json (format DTCG 2025.10) et components/<id>.md. Généré : ne pas le modifier à la main.",
+  "type": "object",
+  "required": ["format", "name", "readme", "tokens", "sources", "components"],
+  "properties": {
+    "$schema": { "type": "string", "description": "Adresse de ce schéma." },
+    "format": { "enum": [1], "description": "Version du format de la référence." },
+    "name": { "type": "string", "minLength": 1, "description": "Nom du produit (site.json → title)." },
+    "readme": { "type": "string", "description": "Point d'entrée, à lire en premier : règles d'usage, tokens par groupe, composants." },
+    "tokens": {
+      "type": "object",
+      "description": "Fichier des tokens.",
+      "required": ["file", "format", "count"],
+      "properties": {
+        "file": { "type": "string", "description": "Chemin du fichier, relatif à l'index." },
+        "format": { "enum": ["dtcg-2025.10"], "description": "Format du fichier : DTCG 2025.10 (W3C Design Tokens Community Group)." },
+        "count": { "type": "integer", "description": "Nombre de tokens du fichier." }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "Fichiers dont la référence est tirée, relatifs à ui/ (tokens.css, sources/shared/*.html)."
+    },
+    "components": {
+      "type": "array",
+      "description": "Composants : ceux de base que les tokens permettent (bouton, champ, pastille d'état), puis les composants partagés (<template id=\"tpl-…\">).",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "file", "source"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Identifiant (button, shell-desktop)." },
+          "name": { "type": "string", "description": "Nom lisible (« Bouton »)." },
+          "summary": { "type": "string", "description": "Rôle du composant, en une phrase." },
+          "file": { "type": "string", "description": "Fiche du composant (components/<id>.md) : usage, variantes ou emplacements, balisage." },
+          "source": { "type": "string", "description": "Fichier qui le définit." }
+        }
+      }
+    },
+    "skipped": {
+      "type": "array",
+      "description": "Tokens de tokens.css absents de tokens.json, faute de valeur que le format DTCG sache dire (var(), calc(), unité em…).",
+      "items": {
+        "type": "object",
+        "required": ["name", "reason"],
+        "properties": {
+          "name": { "type": "string", "description": "Variable CSS (--color-x)." },
+          "reason": { "type": "string", "description": "Raison de l'absence." }
+        }
+      }
+    }
+  }
+}

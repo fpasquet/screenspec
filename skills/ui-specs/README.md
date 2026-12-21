@@ -9,9 +9,10 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécific
 3. **Inventorie** les écrans et les parcours, par fonctionnalités, et les fait valider avant de dessiner.
 4. **Rédige les specs** en sources par écran (`<projet>/ui/sources/`) : le texte en MDX, chaque maquette dans son fichier HTML, pour une relecture et des diffs qui ne mélangent pas les deux. `build.mjs` en construit un site multi-pages (une page par écran). Chaque écran a une maquette desktop (1280 × 820) et mobile (390 × 844), une note, le flux (Depuis / Ensuite) et des annotations numérotées. S'y ajoutent les règles fonctionnelles, les parcours, les points ouverts et le journal des itérations.
 5. **Itère** sur les retours, sans toucher aux écrans déjà validés. Les retours arrivent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation ; l'agent ne relit que les sources qu'ils désignent.
-6. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome.
-7. **Se relit par ses changements** : la vue des changements d'une branche ne montre que les états d'écran ajoutés, modifiés ou retirés, chacun avec sa version d'avant, et un résumé pour la PR.
-8. **Suit l'implémentation** : chaque écran porte son statut (À développer, En cours, À faire évoluer, Livré, Écart) ; un écart se tranche, puis se reporte dans les specs. Une vue ne montre que ce qui reste à développer et les écarts.
+6. **Livre une référence design** avec le site (`site/design-system/`) : l'identité et les composants en fichiers ouverts, tokens au format DTCG compris, qu'une personne, un outil ou un agent lit sans connaître ces specs.
+7. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome.
+8. **Se relit par ses changements** : la vue des changements d'une branche ne montre que les états d'écran ajoutés, modifiés ou retirés, chacun avec sa version d'avant, et un résumé pour la PR.
+9. **Suit l'implémentation** : chaque écran porte son statut (À développer, En cours, À faire évoluer, Livré, Écart) ; un écart se tranche, puis se reporte dans les specs. Une vue ne montre que ce qui reste à développer et les écarts.
 
 La mémoire du projet, `<projet>/ui/CONTEXTE.md`, permet de reprendre le travail sans relire les specs : les agents lisent et modifient de petits fichiers plutôt que des documents de 300 Ko.
 
@@ -53,6 +54,7 @@ ui-specs/
     ├── build.mjs                construit le site depuis ses sources ; vues --changes et --status
     ├── site.mjs, views.mjs      modules du build : compilation du site et de la page d'identité, vues de revue
     ├── frame-diff.mjs           zones changées d'une maquette, encadrées dans la vue des changements
+    ├── design-reference.mjs     référence design : tokens DTCG et composants, lisibles par tout agent (partagé)
     ├── mdx.mjs                  lecture et rendu des sources MDX (partagé)
     ├── typography.mjs           typographie française
     ├── daisyui.mjs              daisyUI dans les pages (partagé)

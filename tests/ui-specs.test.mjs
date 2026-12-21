@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { EXAMPLE, copyExample, git, readJson, run, schema, tempDir, validate } from './helpers.mjs';
 import { diffFrame } from '../skills/ui-specs/scripts/frame-diff.mjs';
+import { designReference, dtcgColor, dtcgDimension, templateComponents } from '../skills/ui-specs/scripts/design-reference.mjs';
 
 const script = (name) => `skills/ui-specs/scripts/${name}.mjs`;
 
@@ -319,6 +320,100 @@ test("build : une ancienne annexe d'identité est ignorée et signalée, ses lie
   assert.match(index, /href="\.\.\/identite\.html"/);
 });
 
+test('build : référence design dans site/design-system, liée depuis identite.html et valide', (t) => {
+  const { site, output } = builtExample(t);
+  const dir = join(site, 'design-system');
+  assert.match(output, /Design reference: .*design-system\/README\.md \(34 tokens, 5 components\)\./);
+  assert.doesNotMatch(output, /NOTE: tokens left out/, 'tous les tokens d\'Orbe ont une valeur DTCG');
+  const index = readJson(join(dir, 'design-system.json'));
+  assert.deepEqual(validate(schema('design-system'), index), []);
+  assert.equal(index.name, 'Orbe');
+  assert.deepEqual(index.sources, ['tokens.css', 'sources/shared/shells.html']);
+  assert.deepEqual(index.components.map((c) => [c.id, c.name]), [['button', 'Bouton'], ['input', 'Champ de saisie'], ['badge', "Pastille d'état"], ['shell-desktop', 'Coquille desktop'], ['shell-mobile', 'Coquille mobile']]);
+  for (const c of index.components) assert.ok(existsSync(join(dir, c.file)), c.file);
+  const tokens = readJson(join(dir, 'tokens.json'));
+  const count = Object.entries(tokens).filter(([k]) => !k.startsWith('$')).reduce((n, [, group]) => n + Object.keys(group).length, 0);
+  assert.equal(count, 34);
+  assert.deepEqual(tokens.color.primary.$value, { colorSpace: 'srgb', components: [0.1451, 0.3294, 0.7804], hex: '#2554c7' });
+  assert.equal(tokens.color.primary.$extensions['com.github.fpasquet.screenspec'].variable, '--color-primary');
+  assert.equal(tokens.color.overlay.$value.alpha, 0.502, 'couleur #rrggbbaa : alpha');
+  assert.deepEqual(tokens.radius.control.$value, { value: 0.375, unit: 'rem' });
+  assert.equal(tokens.font.display.$type, 'fontFamily');
+  assert.ok(Array.isArray(tokens.font.display.$value));
+  assert.equal(tokens.shadow.card.$type, 'shadow');
+  const readme = readFileSync(join(dir, 'README.md'), 'utf8');
+  assert.match(readme, /^# Orbe · référence design\n\nIdentité visuelle et composants d'Orbe, /);
+  assert.match(readme, /Générée depuis `tokens\.css` et `sources\/shared\/shells\.html`/);
+  assert.match(readme, /\| `color` \| `bg-<nom>`, `text-<nom>`/);
+  assert.match(readme, /\| `--color-primary` \| `#2554c7` \|/);
+  assert.match(readme, /\| \[Coquille mobile\]\(components\/shell-mobile\.md\) \| Barre du haut \+ barre d'onglets en bas\. \|/);
+  const shell = readFileSync(join(dir, 'components', 'shell-desktop.md'), 'utf8');
+  assert.match(shell, /^# Coquille desktop\n/);
+  assert.match(shell, /- `content` : rempli par l'écran/);
+  assert.match(shell, /```html\n<div class="absolute inset-0 flex">/, 'balisage désindenté');
+  assert.match(readFileSync(join(dir, 'components', 'button.md'), 'utf8'), /\| `danger` \| Une action destructrice, confirmée\. \|/);
+  const page = readFileSync(join(site, 'identite.html'), 'utf8');
+  assert.match(page, /<section id="reference" [\s\S]*href="design-system\/README\.md"/);
+  assert.match(page, /href="design-system\/components\/shell-mobile\.md"[^>]*>Coquille mobile</);
+});
+
+test('build : la référence design suit les sources, un composant retiré perd sa fiche', (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const extra = join(ui, 'sources', 'shared', 'panneaux.html');
+  writeFileSync(extra, '<!-- Panneau latéral : détail ouvert à droite de la liste -->\n<template id="tpl-panel">\n  <aside class="w-96 border-l border-line bg-surface"><div data-slot="body"></div></aside>\n</template>\n');
+  let result = run(script('build'), [ui]);
+  assert.equal(result.code, 0, result.output);
+  assert.ok(existsSync(join(ui, 'site', 'design-system', 'components', 'panel.md')));
+  assert.deepEqual(readJson(join(ui, 'site', 'design-system', 'design-system.json')).sources, ['tokens.css', 'sources/shared/panneaux.html', 'sources/shared/shells.html']);
+  result = run(script('build'), [ui]);
+  assert.match(result.output, /No page changed\./, 'rien ne change sans changement de source');
+  rmSync(extra);
+  result = run(script('build'), [ui]);
+  assert.equal(result.code, 0, result.output);
+  assert.ok(!existsSync(join(ui, 'site', 'design-system', 'components', 'panel.md')));
+  assert.match(result.output, /Removed pages and files without source: design-system\/components\/panel\.md/);
+  assert.match(result.output, /Changed pages \(\d+\): .*design-system\/README\.md/);
+});
+
+test('design-reference : valeurs DTCG, tokens écartés, composants et élision', () => {
+  assert.deepEqual(dtcgColor('#fff'), { colorSpace: 'srgb', components: [1, 1, 1], hex: '#ffffff' });
+  assert.deepEqual(dtcgColor('rgb(255 0 0 / 50%)'), { colorSpace: 'srgb', components: [1, 0, 0], alpha: 0.5, hex: '#ff0000' });
+  assert.deepEqual(dtcgColor('rgba(0, 0, 255, 0.25)'), { colorSpace: 'srgb', components: [0, 0, 1], alpha: 0.25, hex: '#0000ff' });
+  assert.equal(dtcgColor('hsl(120 100% 25%)').hex, '#008000');
+  assert.deepEqual(dtcgColor('oklch(0.55 0.2 260)'), { colorSpace: 'oklch', components: [0.55, 0.2, 260] });
+  assert.deepEqual(dtcgColor('oklch(55% 0.2 260 / 0.8)'), { colorSpace: 'oklch', components: [0.55, 0.2, 260], alpha: 0.8 });
+  assert.equal(dtcgColor('var(--color-primary)'), '{color.primary}', 'alias DTCG');
+  assert.equal(dtcgColor('color-mix(in oklab, red, blue)'), null);
+  assert.deepEqual(dtcgDimension('12px'), { value: 12, unit: 'px' });
+  assert.deepEqual(dtcgDimension('0'), { value: 0, unit: 'px' });
+  assert.equal(dtcgDimension('1.5em'), null);
+  const { files, skipped, tokens, components } = designReference({
+    title: 'Atlas',
+    theme: `@theme {
+  /* Marque */
+  --color-primary: #2554c7;
+  --color-link: var(--color-primary);
+  --spacing-gutter: calc(1rem + 2px);
+  --text-lead: 1.25em;
+  --text-lead--line-height: 1.5;
+  --animate-spin: spin 1s linear infinite;
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 10%), inset 0 0 0 1px #0001;
+}`,
+  });
+  assert.equal(tokens, 3);
+  assert.deepEqual(skipped.map((s) => s.name), ['--spacing-gutter', '--text-lead', '--text-lead--line-height', '--animate-spin']);
+  const json = JSON.parse(files.get('tokens.json'));
+  assert.equal(json.color.link.$value, '{color.primary}');
+  assert.equal(json.shadow.pop.$value.length, 2, 'ombre à deux couches');
+  assert.equal(json.shadow.pop.$value[1].inset, true);
+  assert.deepEqual(components, [], 'pas de composant de base sans les tokens du gabarit');
+  assert.match(files.get('README.md'), /composants d'Atlas,/);
+  assert.match(files.get('README.md'), /Absents de `tokens\.json` : `--spacing-gutter` \(valeur que DTCG ne sait pas dire \(calc\(1rem \+ 2px\)\)\)/);
+  const [plain] = templateComponents('<!-- Une note sans nom -->\n<template id="tpl-note"><p data-slot="text"></p></template>', 'x.html');
+  assert.deepEqual([plain.id, plain.name, plain.summary, plain.slots], ['note', 'note', 'Une note sans nom', ['text']]);
+});
+
 test('parseTokens : groupes par commentaire, commentaire sur plusieurs lignes, token sans groupe, usage en fin de ligne', async () => {
   const { parseTokens } = await import('../skills/ui-specs/scripts/site.mjs');
   const groups = parseTokens(`@theme {
@@ -620,6 +715,7 @@ test('prepare-publish : toutes les pages, puis confirmation et état à jour', (
   const published = readJson(join(site, '.published.json'));
   assert.deepEqual(validate(schema('published'), published), []);
   assert.ok(published['demandes/e1.html'], 'les pages des fonctionnalités sont suivies');
+  assert.ok(published['design-system/tokens.json'], 'la référence design est publiée avec les pages');
 
   const check = run(script('prepare-publish'), [site, '--check', '--strict']);
   assert.equal(check.code, 0, check.output);
@@ -632,7 +728,7 @@ test('stage assemble les specs et leurs vues de revue, sans les fichiers de suiv
   const out = join(tempDir(t), 'public');
   const { code, output } = run(script('stage'), [project, out]);
   assert.equal(code, 0, output);
-  for (const path of ['index.html', 'ui/index.html', 'ui/demandes/e1.html', 'ui/_status/index.html', '.stage.json']) {
+  for (const path of ['index.html', 'ui/index.html', 'ui/demandes/e1.html', 'ui/_status/index.html', 'ui/design-system/README.md', 'ui/design-system/tokens.json', '.stage.json']) {
     assert.ok(existsSync(join(out, path)), `${path} absent\n${output}`);
   }
   assert.ok(!existsSync(join(out, 'ui', '.published.json')), 'les fichiers de suivi ne sont pas copiés');
