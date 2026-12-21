@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.0.2 · 21/12/2026
+
+- `mdx.mjs` (copie de `shared/`) : `status` et `note` sont refusés dans le frontmatter d'un état, avec un renvoi à `feature.json`, où vit le statut d'implémentation.
+
 ## 2.0.1 · 21/12/2026
 
 - `references/publication.md` (copie de `shared/`) : la vue des changements de `ui-specs` montre une maquette modifiée avant et après, côte à côte, les zones changées encadrées.

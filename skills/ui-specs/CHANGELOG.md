@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 4.2.0 · 21/12/2026
+
+- **Le statut d'implémentation reste dans `feature.json`** : il suit le code, pas la conception. Le mettre à jour ne touche aucune source d'écran, si bien que le diff des specs reste celui de la conception et que les empreintes du prototype ne bougent pas. `mdx.mjs` (copie de `shared/`) refuse `status` et `note` dans le frontmatter d'un état et renvoie à `feature.json`.
+- `build.mjs` signale un statut qui ne nomme plus aucun écran ni état (renommé ou retiré).
+- Schéma `feature.schema.json` : un statut peut porter sur une variante (`"e5-a": "todo"`).
+- `references/developpements.md` : pourquoi le statut vit dans `feature.json`.
+
 ## 4.1.0 · 21/12/2026
 
 - **Maquette modifiée, avant et après** : dans la vue des changements (`build.mjs --changes`), chaque cadre modifié d'un état s'affiche dans ses deux versions, côte à côte, réduit à la largeur d'une colonne, les zones changées encadrées (en rouge avant, en vert après). Le nouveau module `frame-diff.mjs` compare les deux cadres balise par balise, sans navigateur ; espaces et commentaires ne comptent pas. La relecture d'une PR qui retouche une maquette va droit à l'endroit du changement.
