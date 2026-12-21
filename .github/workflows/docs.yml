@@ -4,7 +4,7 @@
 # Il ne faut que deux secrets, CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID : le projet Pages se crée au premier
 # déploiement. Sans eux, le site se construit et le déploiement s'arrête sur un avertissement, sans échec. Adresse :
 # https://screenspec.pages.dev, ou la variable DOCS_SITE_URL (domaine personnalisé, ou nom suffixé par Cloudflare si
-# screenspec était pris). Voir README.md, « Développement ».
+# screenspec était pris).
 name: Docs
 
 on:
@@ -90,7 +90,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo '::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing: the documentation site is built but not deployed (see README.md, Développement).'
+            echo '::warning::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is missing: the documentation site is built but not deployed (see the header of .github/workflows/docs.yml).'
             echo 'ready=false' >> "$GITHUB_OUTPUT"
           else
             echo 'ready=true' >> "$GITHUB_OUTPUT"

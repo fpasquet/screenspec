@@ -63,8 +63,6 @@ npm run lint:commits      # messages des commits de la branche
 
 L'outillage demande Node 22.12 ou plus ; les scripts des skills, Node 18 ou plus.
 
-La documentation est publiée sur Cloudflare Pages à chaque push sur `main` (`.github/workflows/docs.yml`). Elle demande deux secrets du dépôt, `CLOUDFLARE_API_TOKEN` (droit « Cloudflare Pages : Edit ») et `CLOUDFLARE_ACCOUNT_ID` ; le projet `screenspec` est créé au premier déploiement. Pour un domaine personnalisé, ou si Cloudflare a suffixé le nom du projet, renseigner la variable `DOCS_SITE_URL`.
-
 Chaque changement passe par une branche et une PR fusionnée en squash. Les commits sont atomiques et suivent [Conventional Commits](https://www.conventionalcommits.org/) (`feat(ui-specs): …`) ; commitlint les contrôle à chaque commit et en CI, ainsi que le titre de la PR. Le détail, pour les personnes comme pour les agents, est dans [`AGENTS.md`](AGENTS.md).
 
 ## 📄 Licence
