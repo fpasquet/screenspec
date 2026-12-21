@@ -36,7 +36,7 @@ Chaque écran a ses maquettes desktop et mobile, une note, sa place dans le parc
 - **Artifact claude.ai** : l'agent publie le site comme un seul artifact multi-pages ; une mise à jour ne renvoie que les pages modifiées.
 - **Site statique** : la CI construit et déploie le site, avec, pour chaque PR, une preview et la vue de ses changements ([Site statique](/docs/publication/site-statique)).
 
-Les relecteurs annotent les pages avec le bouton « Retours » : ils cliquent sur un point d'une maquette ou d'un texte, écrivent leur commentaire, puis collent l'export Markdown dans la conversation. Cet export cite l'écran, l'état et le fichier source : l'agent sait où corriger, sans toucher aux écrans déjà validés.
+Les relecteurs commentent l'artifact ou la PR de specs, ou envoient leurs retours par écrit, en citant l'écran (E3, E3b) ou la règle. L'agent ne relit que les sources concernées et corrige sans toucher aux écrans déjà validés.
 
 ## 5. Prototyper
 

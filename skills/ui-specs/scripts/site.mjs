@@ -233,7 +233,6 @@ export function compileSite(root, options = {}) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="specs-ui-template" content="${version}">
-<meta name="specs-ui-site" content="${(site.title ?? '').replace(/"/g, '&quot;')}">
 <!-- Page construite par build.mjs (skill ui-specs) depuis les sources : modifier les sources, pas ce fichier. -->
 <title>${title}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">

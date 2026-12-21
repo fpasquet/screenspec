@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.2.1"
+  version: "2.0.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -50,7 +50,7 @@ Le modèle principal conçoit et décide (cadrage, inventaire, **fiches d'écran
 | Fonctionnalité sur un site existant | `site-existant.md` |
 | Inventaire, évolution transverse | `redaction-specs.md` §1 à §4 |
 | Changer de découpage (lots → fonctionnalités) | `regroupement.md` |
-| Retours de relecture (export du bouton « Retours ») | `retours.md` |
+| Retours de relecture (commentaires de l'artifact ou de la PR, texte collé) | `retours.md` |
 | Chat claude.ai | `claude-ai.md` |
 | Nouveau projet, emplacement des specs | `emplacement.md` |
 | Publication hors artifact, site statique, preview de PR, CI | `publication.md` |
@@ -160,7 +160,7 @@ Puis, dans `sources/<lot>/` :
 
 Un état peut aussi être écrit en MDX (essai) : `NNN-<id>.mdx` porte le texte, `<id>/desktop.html` et `<id>/mobile.html` les maquettes. L'en-tête et les sections d'index aussi : `000-header.mdx`, `NNN-regles.mdx`, `NNN-ouverts.mdx`, `NNN-journal.mdx` ; l'annexe d'identité reste en HTML. Le format est décrit dans l'en-tête de `scripts/mdx.mjs`. Modifier une source MDX dans ce format. Une nouvelle source s'écrit en HTML tant que l'essai n'est pas conclu ; les maquettes d'un nouvel état peuvent partir de celles d'un état MDX.
 
-Un lot peut n'avoir aucun écran : une revue des points ouverts ou une liste de décisions à prendre, composée uniquement de sections (tableaux à annoter avec « Retours »), avec `"summary"` dans `lot.json` pour sa carte sur l'accueil.
+Un lot peut n'avoir aucun écran : une revue des points ouverts ou une liste de décisions à prendre, composée uniquement de sections (tableaux à commenter), avec `"summary"` dans `lot.json` pour sa carte sur l'accueil.
 
 Les coquilles se modifient une seule fois dans `shells.html`, pour tous les lots ; les composants communs à plusieurs lots (en-tête de projet…) vont dans `sources/shared/components.html`. Les fonds de calque et contenus réutilisés vont dans `templates.html`. Les liens s'écrivent simplement (`#e13b`, `sessions.html#e13b`, `propositions.html#retenu`) : le build les réécrit vers la bonne page.
 
@@ -209,7 +209,7 @@ node <skill>/scripts/prepare-publish.mjs <projet>/ui/site <tmp>/publish    # pag
 - Après une publication réussie : `prepare-publish.mjs <projet>/ui/site --confirm`. Noter l'URL dans `sources/site.json` (`artifact`) et dans `CONTEXTE.md`.
 - Respecter les règles de l'outil Artifact pour la publication ; donner un titre de deux à quatre mots.
 
-Terminer par le chemin, le lien (artifact, site ou preview), un résumé court et les décisions attendues, et rappeler comment faire des retours : bouton « Retours » sur chaque page, puis coller l'export (`retours.md`). Mettre `CONTEXTE.md` à jour.
+Terminer par le chemin, le lien (artifact, site ou preview), un résumé court et les décisions attendues, et rappeler comment faire des retours : commentaires de l'artifact ou de la PR, ou par écrit dans la conversation, en citant l'écran (`retours.md`). Mettre `CONTEXTE.md` à jour.
 
 ## Étape 5 · Itérer
 
@@ -227,7 +227,7 @@ Selon le type de changement :
 - **évolution transverse** : analyse d'impact, décisions, inventaire révisé dans `CONTEXTE.md` et les propositions, puis production en commençant par le lot qui la porte ;
 - **question ouverte qui demande une analyse avant toute maquette** (coûts, faisabilité, plusieurs pistes) : la poser en point ouvert avec les pistes et une recommandation, et la trancher avant de maquetter.
 
-**Retours de relecture** : chaque page porte un bouton « Retours ». Pour traiter un export collé par la personne, suivre `retours.md` : ne lire que l'export et les sources qu'il cite, une itération par série de retours, et répondre par un tableau `Retour | Suite donnée | Écran`.
+**Retours de relecture** (commentaires de l'artifact ou de la PR, texte collé) : suivre `retours.md` : ne lire que les retours et les sources qu'ils désignent, une itération par série de retours, et répondre par un tableau `Retour | Suite donnée | Écran`.
 
 ## Étape 6 · Passer aux développements
 

@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 2.0.0 · 21/12/2026
+
+- **Bouton « Retours » retiré** des pages de specs (gabarit 4.0.0) : panneau, mode « Annoter », repères R1, R2…, export Markdown et stockage dans le navigateur. Les retours passent par les outils de lecture déjà en place : commentaires de l'artifact, commentaires de la PR sur les lignes des sources, ou texte dans la conversation. Les retours encore enregistrés dans un navigateur ne sont plus accessibles depuis les pages : les exporter avant de reconstruire.
+- **`retours.md`** décrit le traitement des retours quelle que soit leur source ; la méthode ne change pas (ne lire que les sources désignées, une itération par série, réponse en tableau).
+- **`<meta name="specs-ui-site">`** n'est plus écrit : seul le bouton le lisait.
+- `publication.md`, `emplacement.md` et `claude-ai.md`, recopiés de `shared/`, ne citent plus le bouton.
+
 ## 1.2.1 · 21/12/2026
 
 - **README** : la section « Reprendre un projet de `specs-ui` » est retirée. Le format des projets ne change pas.

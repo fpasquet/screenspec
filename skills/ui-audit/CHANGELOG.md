@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.1.2 · 21/12/2026
+
+- **Retours de relecture**, recopié de `shared/` : le bouton « Retours » des specs est retiré (`ui-specs` 2.0.0). Les retours passent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation : `emplacement.md` le dit.
+
 ## 0.1.1 · 19/12/2026
 
 - **Relecture du français**, sens inchangé : `SKILL.md`, `README.md`, `grille-audit.md`, gabarits `audit.md` et `rapport.md`, et les copies de `shared/` (`emplacement.md`, `qualite-ui.md`).
