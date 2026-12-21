@@ -17,6 +17,7 @@
 import { readFileSync, readdirSync, statSync, existsSync, mkdirSync } from 'node:fs';
 import { join, extname, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { DAISYUI_TOKENS } from './daisyui-theme.mjs';
 
 const args = process.argv.slice(2);
 const target = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--screenshots');
@@ -164,18 +165,7 @@ function oklchToHex(L, C, H) {
 }
 
 // ---------- daisyUI ----------
-// Variables du thème daisyUI → token du vocabulaire commun (references/tokens.md), même correspondance que le skill
-// design-system. Les couleurs d'état de daisyUI sont des fonds (btn-success, avec success-content), le token est une
-// couleur de texte sur surface : à vérifier (check-contrast.mjs), le fond clair allant dans <état>-soft.
-const DAISYUI_TOKENS = [
-  ['--color-base-100', 'surface'], ['--color-base-200', 'surface-alt'], ['--color-base-300', 'line'], ['--color-base-content', 'ink'],
-  ['--color-primary', 'primary'], ['--color-primary-content', 'on-primary'],
-  ['--color-success', 'success (text on surface: check AA)'], ['--color-warning', 'warning (text on surface: check AA)'],
-  ['--color-info', 'info (text on surface: check AA)'], ['--color-error', 'danger (text on surface: check AA)'], ['--color-error-content', 'on-danger'],
-  ['--color-secondary', '(no token: secondary of the product, to decide)'], ['--color-accent', '(no token: accent, to decide)'], ['--color-neutral', '(no token: neutral, to decide)'],
-  ['--radius-field', 'radius-control'], ['--radius-box', 'radius-card'], ['--radius-selector', '(badges, checkboxes)'],
-  ['--size-field', 'spacing-control (× 10)'], ['--border', '(border width)'],
-];
+// Variables du thème daisyUI → token du vocabulaire commun (references/tokens.md) : DAISYUI_TOKENS de daisyui-theme.mjs
 function daisyuiTheme({ html, css, daisyuiDep, builtinTheme }) {
   const plugin = css.match(/@plugin\s+["']daisyui["']\s*(?:;|\{([^}]*)\})/);
   const detected = Boolean(plugin || daisyuiDep || /🌼 daisyUI|--color-base-100\s*:/.test(css));

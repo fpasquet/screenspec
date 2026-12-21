@@ -3,9 +3,9 @@
  *
  * Les pages intègrent les seules feuilles de daisyUI utiles : ses propriétés de base et les composants
  * dont une classe apparaît dans la page. Jamais `daisyui.css` : il contient les thèmes intégrés, rangés dans la couche
- * base, qui l'emportent sur les tokens. Un thème pointé sur les tokens règle les composants, avec la même
- * correspondance que le skill design-system dans l'application (`templates/styles/theme.css`, section daisyUI) : les
- * maquettes rendent ce que l'application rendra.
+ * base, qui l'emportent sur les tokens. Un thème pointé sur les tokens règle les composants, avec la correspondance
+ * que le skill design-system pose dans l'application (DAISYUI_THEME de daisyui-theme.mjs) : les maquettes rendent ce
+ * que l'application rendra.
  *
  * Module partagé par build.mjs des specs (ui-specs) et du prototype (ui-prototype). La déclaration vient toujours du
  * projet de specs (`<projet>/ui/sources/site.json`).
@@ -15,6 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { DAISYUI_THEME } from './daisyui-theme.mjs';
 
 // Feuilles de composants de daisyUI 5 (dossier components/ du paquet) dont la classe racine diffère du nom du fichier
 const ROOTS = {
@@ -115,39 +116,6 @@ function daisyuiCss(version, path) {
 }
 
 /**
- * Tokens et thème daisyUI pour le bloc `<style type="text/tailwindcss">` : `@theme static` émet chaque token, même ceux
- * qu'aucune classe de la page n'emploie (`btn-primary` lit `--color-primary` sans que Tailwind le voie).
- */
-// Correspondance par défaut entre le thème daisyUI et les tokens (même correspondance que le skill design-system) :
-// primary, success, warning et info sont les tokens eux-mêmes ; le texte posé sur une couleur d'état reprend la surface.
-const DEFAULT_THEME = [
-  ['--color-base-100', 'var(--color-surface)'],
-  ['--color-base-200', 'var(--color-surface-alt)'],
-  ['--color-base-300', 'var(--color-line)'],
-  ['--color-base-content', 'var(--color-ink)'],
-  ['--color-primary-content', 'var(--color-on-primary)'],
-  ['--color-secondary', 'var(--color-surface-alt)'],
-  ['--color-secondary-content', 'var(--color-ink)'],
-  ['--color-accent', 'var(--color-surface-alt)'],
-  ['--color-accent-content', 'var(--color-ink)'],
-  ['--color-neutral', 'var(--color-ink)'],
-  ['--color-neutral-content', 'var(--color-surface)'],
-  ['--color-info-content', 'var(--color-surface)'],
-  ['--color-success-content', 'var(--color-surface)'],
-  ['--color-warning-content', 'var(--color-surface)'],
-  ['--color-error', 'var(--color-danger)'],
-  ['--color-error-content', 'var(--color-on-danger)'],
-  ['--radius-selector', 'var(--radius-control)'],
-  ['--radius-field', 'var(--radius-control)'],
-  ['--radius-box', 'var(--radius-card)'],
-  ['--size-selector', '0.25rem'],
-  ['--size-field', 'calc(var(--spacing-control) / 10)'],
-  ['--border', '1px'],
-  ['--depth', '0'],
-  ['--noise', '0'],
-];
-
-/**
  * Écarts du thème daisyUI du produit (`site.json` → `"daisyui": { "version", "theme": { "--color-base-100":
  * "var(--color-canvas)" } }`), pour un produit existant dont le thème ne suit pas la correspondance par défaut :
  * son base-100 n'est pas la surface, son radius-selector est propre… Sans eux, une classe de composant reprise des
@@ -161,13 +129,17 @@ export function daisyuiThemeOverrides(site) {
   return overrides;
 }
 
+/**
+ * Tokens et thème daisyUI pour le bloc `<style type="text/tailwindcss">` : `@theme static` émet chaque token, même ceux
+ * qu'aucune classe de la page n'emploie (`btn-primary` lit `--color-primary` sans que Tailwind le voie).
+ */
 export function daisyuiTheme(theme, overrides = {}) {
   // Une variable définie dans tokens.css est un token : daisyUI la lit telle quelle. La redéfinir ici changerait le
   // token lui-même (mêmes noms : --color-success, --color-secondary…), voire créerait une référence circulaire.
   const tokens = new Set([...theme.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map((m) => m[1]));
   const clashes = Object.keys(overrides).filter((name) => tokens.has(name));
   if (clashes.length) throw new Error(`site.json: daisyui.theme redefines tokens of tokens.css (${clashes.join(', ')}): change them in tokens.css instead, giving them daisyUI's meaning`);
-  const entries = new Map(DEFAULT_THEME.filter(([name]) => !tokens.has(name)));
+  const entries = new Map(DAISYUI_THEME.filter(([name]) => !tokens.has(name)).map(([name, value]) => [name, value]));
   for (const [name, value] of Object.entries(overrides)) entries.set(name, value);
   const custom = Object.keys(overrides).length ? ' Écarts propres au produit : site.json → daisyui.theme.' : '';
   return `${theme.replace(/^@theme\s*\{/, '@theme static {')}
