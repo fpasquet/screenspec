@@ -11,7 +11,7 @@
 | [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; ou l'identité d'un site existant | 1.0.8 |
 | [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind : écrans desktop et mobile annotés, parcours, règles, points ouverts, publiées comme un site | 3.0.1 |
 | [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 1.2.1 |
-| [`design-system`](skills/design-system/README.md) | Design system de l'application React avec Tailwind CSS v4 : copie des tokens des specs, classes sémantiques, composants shadcn/ui ou daisyUI, Storybook | 1.4.0 |
+| [`design-system`](skills/design-system/README.md) | Design system de l'application React avec Tailwind CSS v4 : copie des tokens des specs, classes sémantiques, composants shadcn/ui ou daisyUI, Storybook | 1.4.1 |
 | [`ui-audit`](skills/ui-audit/README.md) | Audit UX et accessibilité d'une interface existante : contrôles automatiques en desktop et mobile, captures, grille de qualité, rapport priorisé | 0.1.4 |
 
 Un _skill_ est un ensemble d'instructions réutilisables qui étend les capacités d'un agent : un dossier, un fichier `SKILL.md`, et au besoin des références, des gabarits et des scripts. Ces skills suivent la [spécification Agent Skills](https://agentskills.io) et s'installent avec le CLI [`skills`](https://github.com/vercel-labs/skills) vers la plupart des agents de code (Claude Code, Cursor, Codex, opencode…).

@@ -29,6 +29,22 @@ les états passent par les attributs d'accessibilité et les pseudo-classes (`ar
 Chaque famille de classes a sa section ci-dessous, avec un exemple rendu dans `<Unstyled>` : une classe ajoutée au
 design system s'ajoute ici dans le même changement (`audit.mjs` signale celles qui manquent).
 
+## Calques
+
+Posées par le socle (`{{styles}}/classes/overlay.css`). `overlay` est le voile des fenêtres modales : plein écran
+sous la fenêtre, il apparaît et disparaît en fondu selon son état. `popup` fait apparaître les calques flottants (menus,
+popovers, infobulles, listes déroulantes) du côté où la primitive les place (`data-side`). Les deux s'arrêtent quand le
+système demande moins de mouvement.
+
+<Unstyled>
+  <div className="relative h-24 overflow-hidden border">
+    <div className="overlay absolute" />
+  </div>
+  <div className="popup mt-4 w-fit border p-2" data-side="bottom">
+    Calque flottant
+  </div>
+</Unstyled>
+
 {/* Une section par famille : ## Boutons, ## Cartes et encadrés, ## Formulaires, ## Badges… */}
 {/* if:daisyui */}
 {/* Avec daisyUI : une section par composant de daisyUI utilisé, avec les variantes retenues par le projet et ses réglages. */}

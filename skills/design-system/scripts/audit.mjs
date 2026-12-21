@@ -26,7 +26,7 @@
  */
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
-import { DAISYUI_THEME_VARIABLES, daisyuiCatalog, detectProject, isDir, lintConfigText, parseArgs, parseTokensCopy, read, readJsonc, rel, scaleChecker, walk } from './project.mjs';
+import { DAISYUI_THEME_VARIABLES, daisyuiCatalog, detectProject, isDir, lintConfigText, parseArgs, parseTokensCopy, read, readJsonc, rel, scaleChecker, scaleReset, stripCssComments, walk } from './project.mjs';
 
 const { options, positional } = parseArgs(process.argv.slice(2), ['json', 'strict']);
 if (!positional[0] || !isDir(positional[0])) {
@@ -90,7 +90,6 @@ const findings = Object.fromEntries(Object.keys(RULES).map((id) => [id, []]));
 const add = (id, file, line, detail) => findings[id].push({ file: rel(project, file), line, detail });
 
 const lineOf = (text, index) => text.slice(0, index).split('\n').length;
-const stripCssComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
 const stripJsComments = (code) =>
   code.replace(/("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (match, string) =>
     string ?? match.replace(/[^\n]/g, ' '),
@@ -172,7 +171,7 @@ function classLists(code) {
 }
 
 const offScale = scaleChecker(project);
-const spacingRestricted = /--spacing-\*\s*:\s*initial/.test(`${read(project.tokens)}\n${read(project.theme)}`);
+const spacingRestricted = scaleReset('spacing', `${read(project.tokens)}\n${read(project.theme)}`);
 const repeated = new Map();
 for (const file of codeFiles) {
   const code = stripJsComments(read(file));
@@ -498,7 +497,9 @@ for (const file of [project.tokens, project.theme].filter((f, i, all) => f && al
 if (project.tokens) {
   const css = `${read(project.tokens)}\n${read(project.theme)}`;
   for (const family of ['spacing', 'text']) {
-    if (!new RegExp(`--${family}-\\*\\s*:\\s*initial`).test(css)) add('unrestricted-scale', project.tokens, 1, `--${family}-*`);
+    // Copie des specs : l'échelle se restreint dans les specs, jamais dans la copie
+    const where = tokensCopy ? ` (copy of the specs: restrict it in ${tokensCopy.source}, then tokens.mjs)` : '';
+    if (!scaleReset(family, css)) add('unrestricted-scale', project.tokens, 1, `--${family}-*${where}`);
   }
 }
 
@@ -541,11 +542,13 @@ if (project.tokens && !project.designSystemPackage) {
     (alias && ['.ts', '.tsx', '.js', '/index.ts'].map((ext) => join(project.src, `${alias}${ext}`)).find(existsSync)) ||
     codeFiles.find((file) => /export\s+(const|function)\s+cn\b/.test(read(file)));
   const helperText = read(helper);
-  const configured = /extendTailwindMerge|extendTailwindMerge\(|twMergeConfig/.test(helperText);
+  // Rien ne fusionne encore les classes (socle posé avant la CLI de shadcn) : aucune fonction à configurer
+  const merges = Boolean(helper) || Boolean(project.deps['tailwind-merge']) || Boolean(project.deps.cn);
+  const configured = /extendTailwindMerge|twMergeConfig/.test(helperText);
   // tailwind-merge 2 est écrit pour Tailwind v3 : il ne connaît ni la syntaxe ni les familles de la v4
   const mergeVersion = readJsonc(join(project.root, 'node_modules', 'tailwind-merge', 'package.json'))?.version;
   if (mergeVersion && Number(mergeVersion.split('.')[0]) < 3) add('merge-config', helper ?? project.root, 1, `tailwind-merge ${mergeVersion}: version 3 or later for Tailwind v4`);
-  for (const name of custom) {
+  for (const name of merges ? custom : []) {
     const bare = name.replace(/^(text|spacing)-/, '');
     if (!configured || !new RegExp(`['"]${bare}['"]`).test(helperText)) add('merge-config', helper ?? project.tokens, 1, name);
   }
@@ -603,6 +606,8 @@ if (docFiles.length) {
     for (const m of text.matchAll(/`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`/g)) {
       const name = m[1];
       if (isPackage(name, text, m.index)) continue;
+      // Nom d'un skill d'agent (« skill `ui-specs` ») : pas une classe
+      if (/\bskills?(?: d'agent)? $/.test(text.slice(Math.max(0, m.index - 20), m.index))) continue;
       const semantic = !UTILITY.test(name) && !known.has(name) && !pathNames.has(name) && !/^(use|on|aria|data|eslint|prefers)-/.test(name);
       // Un nom de paquet, d'option ou de fichier n'est pas une classe : seulement s'il apparaît comme classe ailleurs
       // dans la page (className, liste de classes) ou s'il a la forme d'un utilitaire de token

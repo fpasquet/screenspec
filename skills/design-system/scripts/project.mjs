@@ -506,13 +506,22 @@ export function shadcnTokenizer(project) {
   return { toTokens, count: () => count };
 }
 
+/** Feuille sans ses commentaires, remplacés par des espaces : les numéros de ligne restent justes. */
+export const stripCssComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, ' '));
+
+/**
+ * Famille d'échelle remise à zéro (`--spacing-*: initial`) dans ces feuilles. Les commentaires ne comptent pas : celui
+ * de `theme.css` qui explique la remise à zéro ne restreint pas l'échelle de tokens qui ne la font pas (specs).
+ */
+export const scaleReset = (family, css) => new RegExp(`--${family}-\\*\\s*:\\s*initial`).test(stripCssComments(css));
+
 /**
  * Échelles restreintes : une famille remise à zéro dans les tokens (`--spacing-*: initial`) ne garde que les pas
  * redéclarés (tokens et thème). Renvoie la famille d'un utilitaire hors de l'échelle (`p-5` → `spacing`), sinon null.
  */
 export function scaleChecker(project) {
-  const css = `${read(project.tokens)}\n${read(project.theme)}`;
-  const reset = (family) => new RegExp(`--${family}-\\*\\s*:\\s*initial`).test(css);
+  const css = stripCssComments(`${read(project.tokens)}\n${read(project.theme)}`);
+  const reset = (family) => scaleReset(family, css);
   const declared = (family) => new Set([...css.matchAll(new RegExp(`--${family}-([\\w\\\\.-]+?)\\s*:`, 'g'))].map((m) => m[1].replace('\\.', '.')));
   const families = Object.fromEntries(['spacing', 'text', 'radius', 'shadow'].filter(reset).map((family) => [family, declared(family)]));
   const SPACING = /^-?(?:p[xytrblse]?|m[xytrblse]?|gap(?:-[xy])?|space-[xy]|w|h|size|min-w|min-h|max-w|max-h|inset(?:-[xy])?|top|left|right|bottom|start|end|translate-[xy]|scroll-[mp][xytrblse]?|basis|indent)-(\d+(?:\.\d+)?|px)$/;

@@ -26,7 +26,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
-import { cssImports, daisyuiCatalog, detectProject, isDir, kebab, lintConfigText, parseArgs, pascal, rel, scaleChecker, shadcnTokenizer, walk } from './project.mjs';
+import { cssImports, daisyuiCatalog, detectProject, isDir, kebab, lintConfigText, parseArgs, pascal, rel, scaleChecker, scaleReset, shadcnTokenizer, walk } from './project.mjs';
 
 const { options, positional } = parseArgs(process.argv.slice(2), ['dry-run', 'keep-classes']);
 const [appDir, name] = positional;
@@ -39,7 +39,7 @@ const project = detectProject(appDir, options);
 const daisyui = project.classes === 'daisyui' ? daisyuiCatalog(project) : null;
 // Échelle d'espacement restreinte (--spacing-*: initial) : plus de variable --spacing, donc plus de --spacing(n)
 const readIf = (file) => (file && existsSync(file) ? readFileSync(file, 'utf8') : '');
-const spacingRestricted = /--spacing-\*\s*:\s*initial/.test(`${readIf(project.tokens)}\n${readIf(project.theme)}`);
+const spacingRestricted = scaleReset('spacing', `${readIf(project.tokens)}\n${readIf(project.theme)}`);
 const source = [join(project.ui, `${name}.tsx`), join(project.ui, `${name}.jsx`)].find(existsSync);
 // Fichier déjà dans son dossier (profiles-table/profiles-table.tsx) : découpé sur place, à côté de lui
 const inPlace = Boolean(source) && basename(dirname(source)) === name.split('/').pop();

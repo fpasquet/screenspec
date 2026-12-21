@@ -1,5 +1,15 @@
 # Journal des versions
 
+## 1.4.1 · 21/12/2026
+
+- **Audit d'un socle neuf sans erreur**, avec ou sans specs (vérifié sur les specs d'Orbe, `tests/design-system.test.mjs`) :
+  - la remise à zéro d'une échelle (`--spacing-*: initial`) se lit hors des commentaires. Celui de `theme.css` qui l'explique faisait croire à une échelle restreinte quand les tokens viennent de specs qui ne la restreignent pas : les pages Storybook des tokens et `overlay.css` sortaient alors de l'échelle (`off-scale`), à tort. `rehome.mjs` lit l'échelle de la même façon ;
+  - `merge-config` ne s'applique qu'à un projet qui a une fonction `cn` ou tailwind-merge : avant la CLI de shadcn, rien ne fusionne encore les classes ;
+  - un nom de skill cité par les conventions (« skill `ui-specs` ») n'est plus pris pour une classe (`doc-unknown-name`) ;
+  - la page Classes du gabarit documente `overlay` et `popup`, que le socle pose (`undocumented-class`).
+- `unrestricted-scale` sur une copie des tokens des specs indique de restreindre l'échelle dans les specs, puis de recopier, et non dans la copie.
+- Conventions : la copie des tokens ne dit plus « dépôt de specs », les specs pouvant vivre dans l'application.
+
 ## 1.4.0 · 21/12/2026
 
 - **Rejoint `fpasquet/screenspec`**, à côté de `ui-directions`, `ui-specs` et `ui-prototype`, dont il lit le format (`tokens.css`, `sources/site.json` → `daisyui`) : il s'installe avec `npx skills add fpasquet/screenspec --skill design-system`. Les scripts, les gabarits et la copie des tokens ne changent pas : une application équipée avec la 1.3.1 se reprend telle quelle, seule la source de l'installation change (`skills-lock.json`).

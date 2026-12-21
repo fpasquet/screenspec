@@ -80,3 +80,49 @@ test('audit reconnaît le socle posé et la copie des tokens des specs', (t) => 
   assert.match(output, /^ {2}theme +src\/styles\/theme\.css$/m);
   assert.doesNotMatch(output, /tokens-copy-edited/);
 });
+
+test("un socle neuf passe l'audit sans erreur, avec ou sans specs", (t) => {
+  for (const args of [['app', '--specs', 'orbe/ui'], ['app']]) {
+    const { exec } = setup(t);
+    assert.equal(exec('scaffold', args).code, 0);
+    const { output } = exec('audit', ['app', '--limit', '0']);
+    assert.doesNotMatch(output, /^Errors/m, `${args.join(' ')}\n${output}`);
+    // Classes du socle documentées, nom de skill pas pris pour une classe
+    assert.doesNotMatch(output, /undocumented-class|  ui-specs$/m, output);
+  }
+});
+
+test("l'échelle restreinte se lit hors des commentaires, et une copie des specs se restreint dans les specs", (t) => {
+  // Socle sans specs : les tokens du gabarit restreignent l'espacement, un pas absent est signalé
+  const plain = setup(t);
+  assert.equal(plain.exec('scaffold', ['app']).code, 0);
+  writeFileSync(join(plain.app, 'src', 'app', 'page.tsx'), 'export default () => <main className="p-7" />;\n');
+  assert.match(plain.exec('audit', ['app', '--rule', 'off-scale']).output, /page\.tsx:1 +p-7/);
+
+  // Copie d'Orbe, non restreinte : le commentaire de theme.css sur --spacing-*: initial ne restreint rien
+  const specs = setup(t);
+  assert.equal(specs.exec('scaffold', ['app', '--specs', 'orbe/ui']).code, 0);
+  writeFileSync(join(specs.app, 'src', 'app', 'page.tsx'), 'export default () => <main className="p-7" />;\n');
+  const { output } = specs.exec('audit', ['app', '--limit', '0']);
+  assert.doesNotMatch(output, /off-scale/, output);
+  assert.match(output, /--spacing-\* \(copy of the specs: restrict it in orbe\/ui\/tokens\.css, then tokens\.mjs\)/);
+});
+
+test('merge-config : seulement quand une fonction cn fusionne les classes', (t) => {
+  const { app, exec } = setup(t);
+  assert.equal(exec('scaffold', ['app', '--specs', 'orbe/ui']).code, 0);
+  assert.doesNotMatch(exec('audit', ['app', '--rule', 'merge-config']).output, /spacing-control/, 'aucune fonction cn encore');
+
+  const utils = join(app, 'src', 'lib', 'utils.ts');
+  mkdirSync(join(app, 'src', 'lib'), { recursive: true });
+  writeFileSync(utils, "import { twMerge } from 'tailwind-merge';\nexport const cn = (...inputs: string[]) => twMerge(inputs.join(' '));\n");
+  const plain = exec('audit', ['app', '--rule', 'merge-config']).output;
+  assert.match(plain, /src\/lib\/utils\.ts:1 +spacing-control/, plain);
+  assert.match(plain, /spacing-row/);
+
+  writeFileSync(
+    utils,
+    "import { extendTailwindMerge } from 'tailwind-merge';\nconst twMerge = extendTailwindMerge({ extend: { theme: { spacing: ['control', 'row'] } } });\nexport const cn = (...inputs: string[]) => twMerge(inputs.join(' '));\n",
+  );
+  assert.doesNotMatch(exec('audit', ['app', '--rule', 'merge-config']).output, /spacing-/);
+});
