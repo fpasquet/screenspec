@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="specs-ui-template" content="4.1.0">
+<meta name="specs-ui-template" content="4.2.0">
 <!-- artifact : (URL claude.ai à reporter ici après la première publication) -->
 <title>Orbe · Specs UI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,6 +85,10 @@
     /* Met en évidence l'action suivante du parcours. Important : les composants de daisyUI (.btn) sont rangés dans la
        couche utilities et posent leur propre box-shadow, qui l'emporterait sur cette couche */
     .next-step { @apply ring-4! ring-anno ring-offset-1!; }
+    /* Zone changée d'une maquette, dans la vue des changements (build.mjs --changes) : en rouge dans la version d'avant,
+       en vert dans la version courante ; trait de 2 px à l'écran quelle que soit la réduction du cadre (--diff-scale) */
+    [data-diff] { --diff: var(--doc-new); outline: calc(2px / var(--diff-scale, 1)) solid var(--diff) !important; outline-offset: calc(2px / var(--diff-scale, 1)) !important; box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--diff) 14%, transparent) !important; }
+    [data-diff="before"] { --diff: var(--doc-gap); }
   }
 </style>
 </head>

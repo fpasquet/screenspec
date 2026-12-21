@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 4.1.0 · 21/12/2026
+
+- **Maquette modifiée, avant et après** : dans la vue des changements (`build.mjs --changes`), chaque cadre modifié d'un état s'affiche dans ses deux versions, côte à côte, réduit à la largeur d'une colonne, les zones changées encadrées (en rouge avant, en vert après). Le nouveau module `frame-diff.mjs` compare les deux cadres balise par balise, sans navigateur ; espaces et commentaires ne comptent pas. La relecture d'une PR qui retouche une maquette va droit à l'endroit du changement.
+- **Gabarit 4.2.0** : règle `[data-diff]` qui encadre ces zones. Reconstruire les pages pour que `capture.mjs` ne les signale pas.
+- `references/publication.md` (copie de `shared/`) : la vue des changements montre les maquettes modifiées avant et après.
+
 ## 4.0.0 · 21/12/2026
 
 - **Sources HTML abandonnées** (rupture) : les états d'écran, l'en-tête et les sections d'index (règles, points ouverts, journal) s'écrivent en MDX. `build.mjs` refuse leurs sources HTML, les liste et renvoie à **`to-mdx.mjs <projet>/ui`**, qui convertit le projet sans changer aucune page. Seules les sections libres (écarts…) restent en HTML. **Migration** : lancer `to-mdx.mjs`, réécrire à la main les sections qu'il garde en HTML et que le build refuse, reconstruire. Faire la conversion dans une PR à part.

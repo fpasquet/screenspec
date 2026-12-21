@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.0.0"
+  version: "4.1.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -102,7 +102,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `templates/specs.html` | Squelette d'un document de specs : habillage, script, deux écrans d'exemple |
 | `templates/tokens.css`, `templates/contexte.md` | Fichier d'identité, mémoire du projet |
 | `scripts/build.mjs` | Construit le site depuis les sources : pages, liens entre pages, page d'identité (`identite.html`, depuis `tokens.css`), tokens, coquilles, habillage, typographie, daisyUI s'il est déclaré ; liste les pages modifiées. Vues de revue : `--changes [<ref>]` (changements depuis la branche de base, avec leur version d'avant) et `--status [<statuts>]` (à développer, écarts) |
-| `scripts/site.mjs`, `scripts/views.mjs`, `scripts/typography.mjs`, `scripts/daisyui.mjs` | Modules de `build.mjs` : compilation du site, vues de revue, typographie française, daisyUI |
+| `scripts/site.mjs`, `scripts/views.mjs`, `scripts/frame-diff.mjs`, `scripts/typography.mjs`, `scripts/daisyui.mjs` | Modules de `build.mjs` : compilation du site, vues de revue, zones changées d'une maquette, typographie française, daisyUI |
 | `scripts/split.mjs` | Crée une fonctionnalité (`--new <feature> --root <projet>/ui`) : la première découpe le template, les suivantes partent d'un squelette vide |
 | `scripts/capture.mjs` | Contrôles d'un fichier ou de tout le site ; images : `--sheet`, `--frames`, `--thumbnails`, `--sections`, `--themes`, `--ids` |
 | `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens |

@@ -52,6 +52,7 @@ ui-specs/
 └── scripts/
     ├── build.mjs                construit le site depuis ses sources ; vues --changes et --status
     ├── site.mjs, views.mjs      modules du build : compilation du site et de la page d'identité, vues de revue
+    ├── frame-diff.mjs           zones changées d'une maquette, encadrées dans la vue des changements
     ├── mdx.mjs                  lecture et rendu des sources MDX (partagé)
     ├── typography.mjs           typographie française
     ├── daisyui.mjs              daisyUI dans les pages (partagé)

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.0.1 · 21/12/2026
+
+- `references/publication.md` (copie de `shared/`) : la vue des changements de `ui-specs` montre une maquette modifiée avant et après, côte à côte, les zones changées encadrées.
+
 ## 2.0.0 · 21/12/2026
 
 - **Specs en MDX uniquement** (rupture, suit `ui-specs` 4.0.0) : `scaffold.mjs` ne lit plus d'état d'écran écrit en HTML ; il les liste et demande de convertir les specs avec `to-mdx.mjs` du skill `ui-specs`, qui ne change aucune page. `drift.mjs` suit les sources `NNN-eN*.mdx` et le dossier de leurs maquettes : les empreintes d'un projet déjà en MDX ne changent pas.

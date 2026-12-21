@@ -3,7 +3,8 @@
  *
  *   site/_changes/   changements depuis une référence git (revue d'une PR de specs) : seuls les états d'écran
  *                    ajoutés, modifiés, déplacés ou retirés, avec leur version d'avant (<écran>.before.html), et les
- *                    sections des index des fonctionnalités (règles, points ouverts, journal) qui ont changé ;
+ *                    sections des index des fonctionnalités (règles, points ouverts, journal) qui ont changé ; une
+ *                    maquette modifiée s'y montre avant et après, côte à côte, zones changées encadrées (frame-diff.mjs) ;
  *                    summary.md résume les changements en Markdown (commentaire de PR).
  *   site/_status/    écrans et états qui ne sont pas livrés (à développer, en cours, à faire évoluer, écarts).
  *
@@ -14,6 +15,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { STATUSES, chip, relativeTo, statusBadge, statusDot, statusNote, stripTags, withStatus } from './site.mjs';
 import { mdxReasons, mdxTextDiff, wordOps } from './mdx.mjs';
+import { diffFrame, framesOf } from './frame-diff.mjs';
 
 export const VIEW_DIRS = ['_changes', '_status'];
 
@@ -148,6 +150,7 @@ function changedPair({ before, after }) {
       .replace(new RegExp(`</${keep}><${keep} class="${cls}">`, 'g'), '');
   return `<li class="text-doc-muted"><span aria-hidden="true" class="font-mono text-doc-gap">− </span>${side('del', 'rounded-sm bg-doc-gap/15 text-doc-gap')}</li><li class="text-doc-muted"><span aria-hidden="true" class="font-mono text-doc-new">+ </span>${side('ins', 'rounded-sm bg-doc-new/15 text-doc-new no-underline')}</li>`;
 }
+const plural = (k, word) => `${k} ${word}${k > 1 ? 's' : ''}`;
 // Sources MDX des deux côtés : textes comparés champ par champ (titre, note, parcours, annotation, règle, point ouvert,
 // entrée du journal), sans les maquettes
 function textDiffBlock(before, after, beforeParts, afterParts) {
@@ -155,9 +158,30 @@ function textDiffBlock(before, after, beforeParts, afterParts) {
   const changed = diff?.changed ?? [];
   if (!diff || (!diff.removed.length && !diff.added.length && !changed.length)) return '';
   const items = [...changed.map(changedPair), ...diff.removed.map((t) => `<li class="text-doc-gap"><del>${escapeHtml(t)}</del></li>`), ...diff.added.map((t) => `<li class="text-doc-new">${escapeHtml(t)}</li>`)];
-  const plural = (k, word) => `${k} ${word}${k > 1 ? 's' : ''}`;
   const counts = [changed.length && plural(changed.length, 'modifié'), diff.removed.length && plural(diff.removed.length, 'retiré'), diff.added.length && plural(diff.added.length, 'ajouté')].filter(Boolean).join(', ');
   return `<details class="mb-4 max-w-[100ch] rounded-xl border border-doc-line bg-doc-card px-4 py-2 text-sm"${items.length <= 12 ? ' open' : ''}><summary class="cursor-pointer font-semibold">Textes modifiés · ${counts}</summary><ul class="mt-2 space-y-1">${items.join('')}</ul></details>`;
+}
+// Maquettes modifiées d'un état : version d'avant et version courante côte à côte, réduites à la largeur d'une colonne,
+// les zones changées encadrées (frame-diff.mjs, data-diff que le gabarit met en évidence)
+function frameCompare(id, beforeHtml, afterHtml) {
+  const before = framesOf(beforeHtml);
+  const blocks = [];
+  for (const [name, a] of framesOf(afterHtml)) {
+    const b = before.get(name);
+    if (!b) continue;
+    const d = diffFrame(b.html, a.html);
+    if (!d.removed && !d.added) continue;
+    const [, variant, size] = name.slice(id.length + 1).match(/^(?:(.+)-)?(desktop|mobile)$/) ?? [null, null, name];
+    const pane = (label, html, f, count) => {
+      const scale = Math.min(1, Math.round((620 / f.width) * 1000) / 1000);
+      // Copie du cadre : data-frame reste unique dans la page (capture.mjs, ?frame=)
+      const frame = html.replace(/^(<[a-z]+\b[^>]*?)\sdata-frame="/i, '$1 data-frame-copy="');
+      const body = scale < 1 ? `<div class="w-fit origin-top-left scale-[${scale}] [--diff-scale:${scale}]">${frame}</div>` : frame;
+      return `<figure><figcaption class="mb-1.5 font-mono text-xs text-doc-muted">${label} · ${count ? plural(count, 'zone') : 'aucune zone'}</figcaption><div class="overflow-hidden rounded-lg border border-doc-line p-3"><div class="h-[${Math.round(f.height * scale)}px] w-[${Math.round(f.width * scale)}px]">${body}</div></div></figure>`;
+    };
+    blocks.push(`<div data-frame-diff="${name}" class="mb-4 w-fit max-w-full overflow-x-auto rounded-xl border border-doc-line bg-doc-card px-4 py-3"><p class="text-sm font-semibold">Maquette ${size}${variant ? ` (${variant})` : ''} modifiée <span class="font-normal text-doc-muted">· zones changées encadrées</span></p><div class="mt-3 flex flex-wrap items-start gap-4">${pane('Avant', d.before, b, d.removed)}${pane('Après', d.after, a, d.added)}</div></div>`);
+  }
+  return blocks.join('\n');
 }
 const statusText = (st) => (st ? `${st.label}${st.note ? ` (${stripTags(st.note)})` : ''}` : '');
 
@@ -314,7 +338,12 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
       const body = [
         viewNav(head, { home, homeLabel: label, pagePath: path, feature: g.feature, entries }),
         statusNote(g.page.status),
-        ...shown.map((c) => `${bar(c, 'after', path)}\n${c.base && c.head.markup !== c.base.markup ? textDiffBlock(c.base.section.html, c.head.section.html, c.base.parts, c.head.parts) : ''}${withStatus(head.rewriteLinks(c.head.section.html, `${g.feature.name}/${g.page.screen}.html`, path), c.head.section.status)}`),
+        ...shown.map((c) => {
+          const html = head.rewriteLinks(c.head.section.html, `${g.feature.name}/${g.page.screen}.html`, path);
+          const changed = c.base && c.head.markup !== c.base.markup;
+          const frames = changed ? frameCompare(c.id, base.rewriteLinks(c.base.section.html, `${c.base.feature.name}/${c.base.page.screen}.html`, path), html) : '';
+          return `${bar(c, 'after', path)}\n${changed ? textDiffBlock(c.base.section.html, c.head.section.html, c.base.parts, c.head.parts) : ''}${frames}${withStatus(html, c.head.section.status)}`;
+        }),
       ].filter(Boolean).join('\n\n');
       pages.set(path, head.renderPage({ title: `${g.page.screen.toUpperCase()} · changements · ${head.site.title}`, fonts: g.feature.fonts, featureStyle: g.feature.style, templates: head.usedTemplates(body, g.feature.allTemplates), body }));
     }

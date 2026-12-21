@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.0.10 · 21/12/2026
+
+- `references/publication.md` (copie de `shared/`) : la vue des changements de `ui-specs` montre une maquette modifiée avant et après, côte à côte, les zones changées encadrées.
+
 ## 1.0.9 · 21/12/2026
 
 - `extract-identity.mjs` lit la correspondance daisyUI ↔ tokens dans `scripts/daisyui-theme.mjs`, copie de `shared/` commune à tous les skills qui en ont besoin. Sortie inchangée.
