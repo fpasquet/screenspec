@@ -4,6 +4,7 @@ import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, write
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { EXAMPLE, copyExample, git, readJson, run, schema, tempDir, validate } from './helpers.mjs';
+import { diffFrame } from '../skills/ui-specs/scripts/frame-diff.mjs';
 
 const script = (name) => `skills/ui-specs/scripts/${name}.mjs`;
 
@@ -58,6 +59,45 @@ test('--changes compare la branche à son point de départ, même écrit en HTML
   assert.match(output, /0 added, 1 modified, 0 moved, 0 removed state\(s\)/, 'la conversion seule ne change rien');
   const summary = readFileSync(join(ui, 'site', '_changes', 'summary.md'), 'utf8');
   assert.match(summary, /Modifié · \[E1 · Liste des demandes ouvertes\]\(demandes\/e1\.html#e1\)/);
+});
+
+test('--changes montre une maquette modifiée avant et après, côte à côte, les zones changées encadrées', (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  git(project, 'init', '-q', '-b', 'main');
+  git(project, 'add', '-A');
+  git(project, 'commit', '-qm', 'init');
+  const frame = join(ui, 'sources', 'demandes', 'e2', 'desktop.html');
+  const contact = '<p class="text-xs text-muted">camille.roux@exemple.fr · 6 commandes</p>';
+  writeFileSync(frame, readFileSync(frame, 'utf8')
+    .replace('Remboursement non reçu après retour', 'Remboursement toujours non reçu')
+    .replace(contact, `${contact}\n        <p class="mt-2 text-xs text-warning">Cliente fidèle</p>`));
+  const { code, output } = run(script('build'), [ui, '--changes', 'main']);
+  assert.equal(code, 0, output);
+  const page = readFileSync(join(ui, 'site', '_changes', 'demandes', 'e2.html'), 'utf8');
+  assert.equal([...page.matchAll(/data-frame-diff="([^"]+)"/g)].map((m) => m[1]).join(), 'e2-desktop', 'seule la maquette desktop a changé');
+  const marked = [...page.matchAll(/<(\w+) data-diff="(before|after)"[^>]*>([^<]*)/g)].map((m) => `${m[2]} ${m[1]} ${m[3]}`);
+  assert.deepEqual(marked, ['before h3 Remboursement non reçu après retour', 'after h3 Remboursement toujours non reçu', 'after p Cliente fidèle']);
+  assert.match(page, /Avant · 1 zone<\/figcaption>/);
+  assert.match(page, /Après · 2 zones<\/figcaption>/);
+  assert.equal(page.match(/data-frame="e2-desktop"/g).length, 1, 'les copies ne reprennent pas data-frame');
+});
+
+test('frame-diff : encadre l\'élément touché, le plus extérieur, sans déborder sur un voisin semblable', () => {
+  const marks = (html) => [...html.matchAll(/<(\w+) data-diff="\w+"[^>]*>([^<]*)/g)].map((m) => `${m[1]} ${m[2]}`);
+  const list = '<ul class="p-2"><li class="r">A</li><li class="r">B</li></ul>';
+  // Élément ajouté entre deux éléments semblables : le nouveau, pas son voisin
+  assert.deepEqual(marks(diffFrame(list, list.replace('<li class="r">B', '<li class="r">A</li><li class="r">B')).after), ['li A']);
+  assert.deepEqual(marks(diffFrame(list, '<ul class="p-2"><li class="r">B</li></ul>').before), ['li A']);
+  // Classe changée : l'élément lui-même, des deux côtés
+  const cls = diffFrame(list, list.replace('p-2', 'p-4'));
+  assert.deepEqual([cls.removed, cls.added], [1, 1]);
+  assert.match(cls.after, /^<ul data-diff="after" class="p-4">/);
+  // Nouvel élément autour d'un autre : seul le plus extérieur est encadré
+  assert.deepEqual(marks(diffFrame('<div><p>x</p></div>', '<div><section><p>x</p></section></div>').after), ['section ']);
+  // Espaces et commentaires : aucun changement
+  const same = diffFrame(list, `<!-- note -->\n${list.replace('><', '>\n  <')}`);
+  assert.deepEqual([same.removed, same.added], [0, 0]);
 });
 
 test('build refuse une source HTML d\'état, d\'en-tête ou de section d\'index, et renvoie à to-mdx ; une section libre reste en HTML', async (t) => {

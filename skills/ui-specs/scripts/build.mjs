@@ -12,7 +12,8 @@
  *   --changes [<ref>]       site/_changes/ : ce qui a changé depuis <ref> (défaut : la branche par défaut du dépôt,
  *                           origin/HEAD), comparé au point de départ de la branche comme une PR : états d'écran
  *                           ajoutés, modifiés (maquette, composant partagé, statut), déplacés ou retirés, avec leur
- *                           version d'avant, et sections des index de groupe modifiées. Les modifications pas
+ *                           version d'avant (une maquette modifiée côte à côte avec la sienne, zones changées
+ *                           encadrées), et sections des index des fonctionnalités modifiées. Les modifications pas
  *                           encore dans un commit comptent. site/_changes/summary.md résume en Markdown (commentaire de PR) ;
  *                           --url <adresse de site/_changes/ une fois déployé> y rend les liens absolus.
  *   --status [<statuts>]    site/_status/ : états à développer et écarts (défaut : gap,change,doing,todo ; statut
