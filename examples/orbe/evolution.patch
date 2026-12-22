@@ -1,0 +1,101 @@
+Évolution de l'exemple Orbe, d'où la documentation tire son ticket d'évolution (scripts/example-tickets.mjs).
+
+Le support a décidé d'une confirmation courte avant de résoudre une demande. L'itération suit le cycle de
+redaction-specs.md §6 (ui-specs) : annotation 3, lien « Ensuite » et bouton « Résoudre… » de E2, nouvelle règle,
+point ouvert retiré, entrée du journal et pastille d'itération.
+
+Ce patch ne s'applique jamais à examples/orbe : example-tickets.mjs l'applique à une copie des specs, sur une branche
+d'un dépôt git temporaire. Une modification d'un fichier qu'il touche peut l'empêcher de s'appliquer : le refaire
+alors sur une copie (modifications ci-dessous, puis git diff depuis le dossier de l'exemple).
+
+diff --git a/ui/sources/demandes/000-header.mdx b/ui/sources/demandes/000-header.mdx
+index 9d9c33c..ca16c99 100644
+--- a/ui/sources/demandes/000-header.mdx
++++ b/ui/sources/demandes/000-header.mdx
+@@ -2,7 +2,7 @@
+ kicker: Orbe · Specs UI
+ title: Traitement des demandes clients
+ pills:
+-  - Itération 1 · 13 oct. 2026
++  - Itération 2 · 22 déc. 2026
+   - "Interface : proposition A (disposition « Pilotage », thème « Sobre ») · [voir l'identité](#identite)"
+ ---
+ 
+diff --git a/ui/sources/demandes/010-regles.mdx b/ui/sources/demandes/010-regles.mdx
+index b8c2a67..dc8b14a 100644
+--- a/ui/sources/demandes/010-regles.mdx
++++ b/ui/sources/demandes/010-regles.mdx
+@@ -5,3 +5,4 @@ title: Règles fonctionnelles
+ - **Une demande a un seul statut** : à traiter, en cours, en attente client, résolue. Seule une demande résolue peut être rouverte.
+ - **Une réponse part par e-mail au client** ; une note interne n'est visible que de l'équipe.
+ - **Toute modification est tracée** dans l'historique de la demande (qui, quoi, quand).
++- **Une demande se résout après confirmation**, jamais avec une réponse en brouillon.
+diff --git a/ui/sources/demandes/030-e2.mdx b/ui/sources/demandes/030-e2.mdx
+index f036796..d549778 100644
+--- a/ui/sources/demandes/030-e2.mdx
++++ b/ui/sources/demandes/030-e2.mdx
+@@ -3,7 +3,7 @@ id: e2
+ title: Détail d'une demande
+ badge: Nouveau
+ from: "[E1](#e1) au clic sur une ligne"
+-next: "[E1](#e1) après « Résoudre » ou le retour"
++next: "[E1](#e1) après « Résoudre… » ou le retour"
+ ---
+ 
+ La conversation occupe la place principale ; tout ce qui qualifie la demande (statut, priorité, personne assignée, client) reste visible à droite sans quitter l'échange.
+@@ -16,5 +16,5 @@ La conversation occupe la place principale ; tout ce qui qualifie la demande (st
+ 
+ 1. Statut, priorité et personne assignée se modifient directement dans le panneau ; chaque changement est enregistré et apparaît dans l'historique (4). Sur mobile, ces champs passent dans l'onglet « Infos ».
+ 2. Le champ de saisie bascule entre **Réponse au client** (envoyée par e-mail) et **Note interne** (fond jaune, visible de l'équipe seulement) pour éviter d'envoyer une note au client par erreur.
+-3. « Résoudre » passe la demande en Résolue et revient à [E1](#e1). Désactivé tant qu'une réponse est en brouillon. **À valider avec le support** : faut-il une confirmation ?
++3. « Résoudre… » demande une confirmation courte (« Résoudre la demande #4821 ? »), puis passe la demande en Résolue et revient à [E1](#e1). Désactivé tant qu'une réponse est en brouillon.
+ 4. Historique antichronologique : messages, notes et changements de champs, avec l'auteur. Les actions automatiques sont attribuées à « Système » avec leur raison.
+diff --git a/ui/sources/demandes/040-ouverts.mdx b/ui/sources/demandes/040-ouverts.mdx
+index 423d809..65db32a 100644
+--- a/ui/sources/demandes/040-ouverts.mdx
++++ b/ui/sources/demandes/040-ouverts.mdx
+@@ -4,5 +4,4 @@ title: Points ouverts
+ 
+ | Question | Recommandé | À trancher par | Écrans |
+ | --- | --- | --- | --- |
+-| Faut-il confirmer avant de résoudre une demande ? | Oui, une confirmation courte | Support | [E2](#e2) |
+ | Les comptes professionnels ont-ils une file de demandes séparée ? | Non en V1, un filtre suffit | Produit | [E1](#e1) |
+diff --git a/ui/sources/demandes/050-journal.mdx b/ui/sources/demandes/050-journal.mdx
+index 953b767..b24c4b6 100644
+--- a/ui/sources/demandes/050-journal.mdx
++++ b/ui/sources/demandes/050-journal.mdx
+@@ -2,6 +2,10 @@
+ title: Journal des itérations
+ ---
+ 
++## Itération 2 · 22 déc. 2026
++
++Décision du support : une confirmation courte avant de résoudre une demande. [E2](#e2) : annotation 3 et bouton « Résoudre… », nouvelle règle, point ouvert retiré.
++
+ ## Itération 1 · 13 oct. 2026
+ 
+ Première version : [E1](#e1) liste des demandes, [E2](#e2) détail d'une demande.
+diff --git a/ui/sources/demandes/e2/desktop.html b/ui/sources/demandes/e2/desktop.html
+index 6c89d04..c0389b0 100644
+--- a/ui/sources/demandes/e2/desktop.html
++++ b/ui/sources/demandes/e2/desktop.html
+@@ -7,7 +7,7 @@
+           <h3 class="mt-1 font-display text-lg font-semibold">Remboursement non reçu après retour</h3>
+         </div>
+         <button type="button" aria-label="Autres actions" class="inline-flex h-control items-center gap-2 rounded-control border border-line-strong bg-surface px-4 font-medium"><i data-lucide="ellipsis" class="size-4"></i></button>
+-        <button type="button" class="next-step relative inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary"><span class="anno -top-3 -right-3">3</span><i data-lucide="check" class="size-4"></i>Résoudre</button>
++        <button type="button" class="next-step relative inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary"><span class="anno -top-3 -right-3">3</span><i data-lucide="check" class="size-4"></i>Résoudre…</button>
+       </div>
+       <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-6">
+         <div class="max-w-[620px] rounded-card border border-line bg-surface p-4">
+diff --git a/ui/sources/demandes/e2/mobile.html b/ui/sources/demandes/e2/mobile.html
+index da61b1c..b8a8a70 100644
+--- a/ui/sources/demandes/e2/mobile.html
++++ b/ui/sources/demandes/e2/mobile.html
+@@ -10,5 +10,5 @@
+     <div class="rounded-card border border-warning/30 bg-warning-soft p-3"><p class="text-xs text-warning"><b class="font-medium">Note interne</b> · Karim D.</p><p class="mt-1.5 leading-relaxed">Retour bien réceptionné, remboursement bloqué : motif de retour non saisi.</p></div>
+   </div>
+   <div class="relative flex items-center gap-2 border-t border-line bg-surface p-3"><span class="anno -top-3 left-2">2</span><span class="flex h-control flex-1 items-center rounded-full border border-line-strong px-4 text-muted">Répondre…</span><span class="grid size-10 place-items-center rounded-full bg-primary text-on-primary"><i data-lucide="send" class="size-4"></i></span></div>
+-  <div class="relative bg-surface px-3 pb-4"><span class="anno -top-1 right-2">3</span><button type="button" class="next-step flex h-control w-full items-center justify-center gap-2 rounded-control bg-primary font-medium text-on-primary"><i data-lucide="check" class="size-4"></i>Résoudre</button></div>
++  <div class="relative bg-surface px-3 pb-4"><span class="anno -top-1 right-2">3</span><button type="button" class="next-step flex h-control w-full items-center justify-center gap-2 rounded-control bg-primary font-medium text-on-primary"><i data-lucide="check" class="size-4"></i>Résoudre…</button></div>
+ </div>
