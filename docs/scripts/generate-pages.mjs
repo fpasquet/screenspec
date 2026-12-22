@@ -7,17 +7,13 @@
  *   content/docs/reference/sources-mdx.md  format des sources MDX : en-tête de mdx.mjs, schéma du frontmatter,
  *                                          fichiers et état E2 de l'exemple Orbe
  *   content/docs/reference/scripts.md      en-têtes des scripts des skills (usage et options)
- *   content/docs/reference/tickets.md      tickets de l'exemple Orbe, nouvelles specs et évolution, tels que tickets.mjs
- *                                          (ui-specs) les écrit : les lots de la galerie (npm run gallery, lancé avant au
- *                                          build), avec leurs captures, ou à défaut des lots sans captures, écrits à part
- *                                          par scripts/example-tickets.mjs
+ *   content/docs/reference/tickets.mdx     tickets de l'exemple Orbe, nouvelles specs et évolution : les lots que la galerie
+ *                                          écrit (npm run gallery, lancé avant au build), affichés par <TicketPreview>
  *
  * Les deux dossiers sont entièrement générés (et ignorés par git) : ne rien y écrire à la main.
  * Usage : node scripts/generate-pages.mjs   (lancé par npm run dev et npm run build)
  */
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -206,53 +202,37 @@ function scriptsPage() {
   return frontmatter({ title: 'Scripts', description: 'Usage et options des scripts des skills, tirés de leurs en-têtes.', source: 'shared/scripts' }) + escapeText(body);
 }
 
-// Tickets : les lots de la galerie et leurs captures (servies depuis public/), ou à défaut des lots sans captures
+// Tickets : les deux lots de l'exemple, que la galerie écrit (npm run gallery, lancé avant au build) et que la page
+// affiche avec <TicketPreview> ; sans galerie, la page le dit et les aperçus aussi
 function ticketsPage() {
-  const gallery = join(DOCS, 'public', 'galerie');
-  const lots = ['tickets', 'tickets-changes'];
-  const fromGallery = lots.every((lot) => existsSync(join(gallery, lot, 'tickets.json')));
-  const temp = fromGallery ? null : mkdtempSync(join(tmpdir(), 'screenspec-tickets-'));
-  const base = temp ?? gallery;
-  if (temp) execFileSync(process.execPath, [join(ROOT, 'scripts', 'example-tickets.mjs'), temp, '--no-images'], { stdio: 'pipe' });
-  const [created, changed] = lots.map((lot) => {
-    const index = JSON.parse(readFileSync(join(base, lot, 'tickets.json'), 'utf8'));
-    const ticket = index.tickets[0];
-    // Le corps tel quel, ses titres descendus d'un niveau sous celui de la section, ses images servies par la galerie
-    const body = escapeText(readFileSync(join(base, lot, ticket.file), 'utf8'))
-      .replace(/^(#{2,5}) /gm, '#$1 ')
-      .replace(/\]\(images\//g, `](/galerie/${lot}/images/`)
-      .trim();
-    return { index, ticket, body };
-  });
-  if (temp) rmSync(temp, { recursive: true, force: true });
-  const files = ['tickets.json', created.ticket.file, ...created.ticket.attachments];
-  const note =
-    fromGallery && created.index.images && changed.index.images
-      ? ''
-      : "\nCes lots ont été écrits sans captures : sans navigateur, ou sans la galerie construite avant cette page (`npm run gallery`).\n";
+  const indexFile = join(DOCS, 'public', 'galerie', 'tickets', 'tickets.json');
+  const index = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : null;
+  const ticket = index?.tickets[0];
+  const lot = index
+    ? `\`\`\`text\n${['tickets.json', ticket.file, ...ticket.attachments].join('\n')}\n\`\`\``
+    : "La galerie n'est pas construite : `npm run gallery` écrit les lots de l'exemple, puis `npm run pages` cette page.";
+  const indexBlock = index ? `\`\`\`json\n${JSON.stringify(index, null, 2)}\n\`\`\`` : '';
   const body = `\`tickets.mjs\` (skill \`ui-specs\`) tire des specs un lot de tickets pour n'importe quel outil de suivi : GitHub, GitLab, Jira, Linear, Trello… L'agent l'envoie ensuite avec l'accès disponible (connecteur, CLI ou API de l'outil), en suivant les conventions de la cible, puis inscrit la référence du ticket créé dans \`feature.json\`. Le skill ne contient aucun code propre à un outil : voir [\`tickets.md\`](${REPO}/skills/ui-specs/references/tickets.md) pour l'envoi, et [Scripts](/docs/reference/scripts) pour les options (\`--by screen\`, \`--record\`…).
 
 Cette page montre deux lots de [l'exemple Orbe](/docs/galerie), écrits à chaque build de la documentation : celui des specs telles qu'elles sont, puis celui d'une évolution.
-${note}
+
 ## Le lot
 
 \`\`\`bash
 node skills/ui-specs/scripts/tickets.mjs examples/orbe/ui
 \`\`\`
 
-\`\`\`text
-${files.join('\n')}
-\`\`\`
+${lot}
 
 - \`tickets.json\` : l'index du lot, à lire plutôt que les corps (schéma : [Format des projets](/docs/reference/format-projet)).
-- \`${created.ticket.file}\` : le corps du ticket, en Markdown standard sans HTML. Les annotations des écrans et les règles fonctionnelles y deviennent des critères d'acceptation.
+- \`demandes.md\` : le corps du ticket, en Markdown standard sans HTML. Les annotations des écrans et les règles fonctionnelles y deviennent des critères d'acceptation.
 - \`images/\` : une capture par maquette, jointe au ticket quand l'outil le permet. Sinon, le ticket renvoie à l'écran du site publié.
 
 ## Ticket de nouvelles specs
 
-Titre proposé : **${escapeText(created.ticket.title)}**. Le corps de \`${created.ticket.file}\`, tel qu'un outil de suivi l'affiche :
+Le titre proposé et le corps de \`demandes.md\`, tels qu'un outil de suivi les affiche :
 
-${created.body}
+<TicketPreview lot="tickets" height="full" />
 
 ## Ticket d'évolution
 
@@ -262,9 +242,7 @@ Le support a décidé d'une confirmation courte avant de résoudre une demande :
 node skills/ui-specs/scripts/tickets.mjs <projet>/ui --changes main
 \`\`\`
 
-Titre proposé : **${escapeText(changed.ticket.title)}**. Le corps de \`${changed.ticket.file}\` :
-
-${changed.body}
+<TicketPreview lot="tickets-changes" height="full" />
 
 Si le ticket de la fonctionnalité a déjà été créé et inscrit (\`--record\`), le lot le rappelle (\`existing\`) : l'agent le complète, par un commentaire ou un ticket lié, plutôt que d'en créer un doublon.
 
@@ -272,9 +250,7 @@ Si le ticket de la fonctionnalité a déjà été créé et inscrit (\`--record\
 
 \`tickets.json\` du premier lot. Celui d'une évolution a \`"kind": "changes"\` et la branche de base (\`base\`).
 
-\`\`\`json
-${JSON.stringify(created.index, null, 2)}
-\`\`\`
+${indexBlock}
 `;
   return frontmatter({ title: 'Tickets', description: "Les tickets que ui-specs tire des specs pour n'importe quel outil de suivi : nouvelles specs et évolution, sur l'exemple Orbe.", source: 'skills/ui-specs/scripts/tickets.mjs' }) + body;
 }
@@ -284,7 +260,7 @@ for (const [folder, pages, meta] of [
   ['skills', skills.map((name) => [`${name}.md`, skillPage(name)]), { title: 'Skills', pages: skills }],
   [
     'reference',
-    [['format-projet.md', formatPage()], ['sources-mdx.md', mdxPage()], ['tickets.md', ticketsPage()], ['scripts.md', scriptsPage()]],
+    [['format-projet.md', formatPage()], ['sources-mdx.md', mdxPage()], ['tickets.mdx', ticketsPage()], ['scripts.md', scriptsPage()]],
     { title: 'Référence', pages: ['format-projet', 'sources-mdx', 'tickets', 'scripts'] },
   ],
 ]) {
