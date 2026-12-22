@@ -80,7 +80,7 @@ Identité : quand le rapport doit parler de cohérence visuelle (trop de gris, d
 
 Ce que les contrôles automatiques ne voient pas se teste à la main quand c'est possible (§8), et va sinon dans « Non vérifié ». Un audit de conformité (RGAA, déclaration d'accessibilité) demande en plus un test au lecteur d'écran et l'examen de tous les critères : le préciser si la demande s'en approche.
 
-## 6. Mobile
+## 6. Mobile et cible du produit
 
 1. **Repensé ou réduit ?** Un tableau qui défile horizontalement, un panneau latéral écrasé ou une navigation de bureau tassée signalent une version réduite (`qualite-ui.md` §8).
 2. **Zone du pouce** : action principale et navigation atteignables en bas de l'écran ?
@@ -88,6 +88,19 @@ Ce que les contrôles automatiques ne voient pas se teste à la main quand c'est
 4. **Texte** : 16 px dans les champs (en dessous, iOS zoome à la saisie), 14 px au moins pour le texte courant **(auto : moins de 12 px)**.
 5. **Saisie** : clavier adapté (`type="email"`, `inputmode="numeric"`), remplissage automatique (`autocomplete`).
 6. **Survol** : aucune information ni action accessible seulement au survol.
+
+**Application mobile** (iOS, Android) :
+
+1. **Conventions de la plateforme** : retour (geste, bouton système d'Android), barre d'onglets ou navigation en bas, feuilles et dialogues natifs ; une interface commune aux deux systèmes reste cohérente sur chacun.
+2. **Zones sûres** : rien sous la barre d'état, l'encoche ou l'indicateur d'accueil.
+3. **Taille du texte du système** (Dynamic Type, police d'Android) : l'écran tient à 200 % sans texte coupé.
+4. **Hors ligne et lenteur** : ce qui s'affiche sans réseau, et pendant une synchronisation.
+
+**Application desktop** (macOS, Windows, Linux) :
+
+1. **Fenêtre** : l'écran tient à la taille minimale de la fenêtre sans défilement horizontal, et profite d'une grande fenêtre.
+2. **Clavier** : raccourcis des actions fréquentes, conventions du système (⌘ sur macOS, Ctrl sur Windows), menus ou palette de commandes.
+3. **Barre de titre** : boutons de la fenêtre à la place attendue, zone de déplacement libre.
 
 ## 7. États
 
