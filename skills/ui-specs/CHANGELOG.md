@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 4.5.0 · 22/12/2026
+
+- **Cible du produit** : `sources/site.json` → `platform` vaut `web` (site ou application web responsive, par défaut), `mobile` (application iOS, Android) ou `desktop` (application macOS, Windows, Linux). Elle dit les formats de maquette permis : `build.mjs` refuse une maquette d'un autre format, avec le fichier et la cible.
+- **Format tablette** : `<id>/tablet.html` (`data-frame="e2-tablet"`), cité entre desktop et mobile, rendu sur toute la largeur avec sa légende (« Tablette · 820 × 1180 »). `mdx.mjs` (copie de `shared/`) vérifie l'ordre desktop, tablette, mobile ; `to-mdx.mjs` retrouve le cadre ; la vue des changements et les tickets le nomment « maquette tablette ».
+- `split.mjs --platform` inscrit la cible à la création de `site.json` et ne reprend du gabarit que les cadres et les coquilles de ses formats. Le cadre mobile de E2 du gabarit porte la pastille 4 : une application mobile garde toutes les annotations.
+- Nouvelle référence `plateformes.md` : choix de la cible, formats et tailles, un design pour iOS et Android avec des variantes là où leurs conventions diffèrent, coquilles (barre d'état, barre de titre d'une fenêtre), sujets propres à une application mobile ou desktop, tokens d'une application native par `tokens.json`.
+- Cadrage : la cible se demande et se note dans `CONTEXTE.md` (gabarit partagé).
+
 ## 4.4.0 · 22/12/2026
 
 - **Tickets tirés des specs, pour n'importe quel outil de suivi** : `tickets.mjs` écrit un lot neutre dans `site/_tickets/`, que l'agent envoie ensuite avec l'accès disponible (connecteur, CLI, API). Le skill ne contient aucun code propre à un outil. Le lot contient :

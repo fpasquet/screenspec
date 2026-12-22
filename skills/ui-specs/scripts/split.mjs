@@ -2,11 +2,16 @@
 /**
  * Crée une fonctionnalité dans les sources d'un projet de specs.
  *
- * Usage : node split.mjs --new <feature> --root <projet>/ui [--force]
+ * Usage : node split.mjs --new <feature> --root <projet>/ui [--platform web|mobile|desktop] [--force]
  *
  * Les sources s'écrivent en MDX (format : en-tête de mdx.mjs) : 000-header.mdx, un NNN-<id>.mdx par état d'écran avec
  * ses maquettes dans <id>/desktop.html et <id>/mobile.html, les règles, points ouverts et journal en .mdx. Une section
  * qui n'a pas de format MDX (section libre, pied de page) reste en HTML.
+ *
+ * --platform : cible du produit, inscrite dans sources/site.json à sa création (web par défaut). Elle dit les formats
+ * de maquette (PLATFORMS de mdx.mjs) : les cadres et les coquilles du gabarit d'un autre format ne sont pas repris
+ * (application mobile : pas de cadre desktop ; application desktop : ni tablette ni mobile). Une cible déjà inscrite
+ * ne change pas ici : la modifier dans site.json, puis reprendre les maquettes.
  *
  * Première fonctionnalité du projet (pas encore de coquilles) : découpe le template du skill (templates/specs.html)
  * en sources par section dans <projet>/ui/sources/<feature>/ (feature.json, en-tête, une source par section,
@@ -18,7 +23,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { htmlStateToMdx, htmlToMdx, mdxKind, stringifyMdx } from './mdx.mjs';
+import { PLATFORMS, htmlStateToMdx, htmlToMdx, mdxKind, parseMdx, stringifyMdx } from './mdx.mjs';
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
@@ -26,7 +31,12 @@ const newFeature = valueOf('--new');
 // Le template du skill, découpé dans le dossier des specs indiqué par --root
 const file = join(dirname(fileURLToPath(import.meta.url)), '..', 'templates', 'specs.html');
 if (!newFeature || !valueOf('--root')) {
-  console.error('Usage: node split.mjs --new <feature> --root <projet>/ui [--force]');
+  console.error('Usage: node split.mjs --new <feature> --root <projet>/ui [--platform web|mobile|desktop] [--force]');
+  process.exit(2);
+}
+const platformOption = valueOf('--platform');
+if (platformOption && !PLATFORMS[platformOption]) {
+  console.error(`Unknown platform "${platformOption}" (expected: ${Object.keys(PLATFORMS).join(', ')}).`);
   process.exit(2);
 }
 const name = newFeature;
@@ -42,6 +52,20 @@ const readConfig = (path) => {
 };
 // Description d'une fonctionnalité : feature.json, ou lot.json d'avant ui-specs 3.0.0
 const describedBy = (dir) => ['feature.json', 'lot.json'].map((f) => join(dir, f)).filter(existsSync).map((f) => JSON.parse(readFileSync(f, 'utf8')))[0];
+// Cible du produit : celle de site.json, sinon --platform, sinon web ; --platform ne contredit pas site.json
+const sitePath = join(root, 'sources', 'site.json');
+const recorded = existsSync(sitePath) ? JSON.parse(readFileSync(sitePath, 'utf8')).platform : undefined;
+if (recorded && !PLATFORMS[recorded]) {
+  console.error(`sources/site.json: unknown platform "${recorded}" (expected: ${Object.keys(PLATFORMS).join(', ')}).`);
+  process.exit(1);
+}
+if (platformOption && existsSync(sitePath) && platformOption !== (recorded ?? 'web')) {
+  console.error(`sources/site.json says platform "${recorded ?? 'web'}": change it there if the product target changed, then rework the mockups.`);
+  process.exit(1);
+}
+const platform = recorded ?? platformOption ?? 'web';
+const formats = PLATFORMS[platform];
+const mockups = formats.map((f) => `<id>/${f}.html`).join(', ');
 if (existsSync(featureDir) && readdirSync(featureDir).length && !args.includes('--force')) {
   console.error(`${featureDir} already exists (use --force to overwrite).`);
   process.exit(1);
@@ -50,16 +74,22 @@ mkdirSync(featureDir, { recursive: true });
 mkdirSync(sharedDir, { recursive: true });
 // Inscrit la fonctionnalité dans site.json (features ; un ancien site.json → features est renommé au passage)
 const registerFeature = (title) => {
-  const sitePath = join(root, 'sources', 'site.json');
-  const config = existsSync(sitePath) ? readConfig(sitePath) : { title, heading: '', intro: '', artifact: '', features: [] };
-  if (config.features.includes(name)) return false;
-  config.features.push(name);
+  let config = existsSync(sitePath) ? readConfig(sitePath) : { title, heading: '', intro: '', artifact: '', features: [] };
+  // Cible inscrite à la création de site.json, ou par --platform dans un site.json qui n'en a pas : avant features
+  const addPlatform = !config.platform && (!existsSync(sitePath) || platformOption);
+  const known = config.features.includes(name);
+  if (known && !addPlatform) return false;
+  if (addPlatform) {
+    const entries = Object.entries(config);
+    entries.splice(entries.findIndex(([key]) => key === 'features'), 0, ['platform', platform]);
+    config = Object.fromEntries(entries);
+  }
+  if (!known) config.features.push(name);
   writeFileSync(sitePath, JSON.stringify(config, null, 2) + '\n');
-  return true;
+  return !known;
 };
 // Nouvelle fonctionnalité dans un projet qui a déjà ses coquilles : squelette vide plutôt que les exemples du template
 if (existsSync(join(sharedDir, 'shells.html'))) {
-  const sitePath = join(root, 'sources', 'site.json');
   const config = existsSync(sitePath) ? readConfig(sitePath) : { features: [] };
   const firstFeatureJson = config.features.map((f) => describedBy(join(root, 'sources', f))).find(Boolean) ?? {};
   const product = config.title ?? 'Produit';
@@ -76,7 +106,7 @@ if (existsSync(join(sharedDir, 'shells.html'))) {
   console.log(`New feature skeleton: ${featureDir}`);
   console.log(`  - feature.json, ${skeleton.map(([base]) => `${base}.mdx`).join(', ')}`);
   if (added) console.log(`  - feature "${name}" added to sources/site.json`);
-  console.log('  Write one NNN-<id>.mdx per screen state (020… to 890…), its mockups in <id>/desktop.html and <id>/mobile.html, starting from a model screen listed in CONTEXTE.md, then fill the UPPERCASE placeholders.');
+  console.log(`  Write one NNN-<id>.mdx per screen state (020… to 890…), its mockups in ${mockups} (platform "${platform}"), starting from a model screen listed in CONTEXTE.md, then fill the UPPERCASE placeholders.`);
   process.exit(0);
 }
 
@@ -138,8 +168,16 @@ const writeSource = (base, html) => {
     sources.html.push(`${base}.html`);
     return;
   }
+  // Cadres des formats de la cible seulement (le gabarit a les cadres desktop et mobile d'un site responsive)
+  const sizeOf = (src) => src.match(/(desktop|tablet|mobile)\.html$/)[1];
+  const kept = result.frames.filter((f) => formats.includes(sizeOf(f.src)));
+  if (kept.length < result.frames.length) {
+    const doc = parseMdx(result.mdx, `${name}/${target}`);
+    doc.frames = doc.frames.filter((f) => formats.includes(sizeOf(f.src)));
+    result.mdx = stringifyMdx(doc);
+  }
   writeFileSync(join(featureDir, target), result.mdx);
-  for (const frame of result.frames) {
+  for (const frame of kept) {
     mkdirSync(dirname(join(featureDir, frame.src)), { recursive: true });
     writeFileSync(join(featureDir, frame.src), `${frame.html}\n`);
   }
@@ -200,8 +238,11 @@ for (const t of templates) {
     featureTemplates.push(t.html);
     continue;
   }
-  // Nouvelle fonctionnalité dans un projet qui a déjà ses coquilles : celles d'exemple du template sont ignorées
+  // Nouvelle fonctionnalité dans un projet qui a déjà ses coquilles : celles d'exemple du template sont ignorées.
+  // Coquille d'un format que la cible n'a pas (tpl-shell-desktop d'une application mobile) : écartée
   if (shells) continue;
+  const shellSize = t.id.match(/-(desktop|tablet|mobile)$/)?.[1];
+  if (shellSize && !formats.includes(shellSize)) continue;
   const existing = shells.match(new RegExp(`<template id="${t.id}">[\\s\\S]*?</template>`))?.[0];
   if (!existing) newShells.push(t.html);
   else if (normalize(existing) !== normalize(t.html)) {
@@ -223,4 +264,5 @@ if (registerFeature(feature.title.split(' · ')[0])) report.push(`feature "${nam
 console.log(`Split: ${file} → ${featureDir}`);
 report.forEach((r) => console.log(`  - ${r}`));
 warnings.forEach((w) => console.log(`  WARNING: ${w}`));
+if (platform !== 'web') console.log(`Platform "${platform}": mockups in ${mockups} only; adapt the shells to the platform conventions (references/plateformes.md).`);
 console.log(`Next: node build.mjs ${root}, then capture.mjs ${join(root, 'site')} <tmp> --sheet.`);

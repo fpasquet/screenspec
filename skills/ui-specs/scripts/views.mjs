@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { STATUSES, chip, relativeTo, statusBadge, statusDot, statusNote, stripTags, withStatus } from './site.mjs';
-import { mdxReasons, mdxTextDiff, wordOps } from './mdx.mjs';
+import { frameName, mdxReasons, mdxTextDiff, wordOps } from './mdx.mjs';
 import { diffFrame, framesOf } from './frame-diff.mjs';
 
 export const VIEW_DIRS = ['_changes', '_status'];
@@ -171,7 +171,6 @@ function frameCompare(id, beforeHtml, afterHtml) {
     if (!b) continue;
     const d = diffFrame(b.html, a.html);
     if (!d.removed && !d.added) continue;
-    const [, variant, size] = name.slice(id.length + 1).match(/^(?:(.+)-)?(desktop|mobile)$/) ?? [null, null, name];
     const pane = (label, html, f, count) => {
       const scale = Math.min(1, Math.round((620 / f.width) * 1000) / 1000);
       // Copie du cadre : data-frame reste unique dans la page (capture.mjs, ?frame=)
@@ -179,7 +178,7 @@ function frameCompare(id, beforeHtml, afterHtml) {
       const body = scale < 1 ? `<div class="w-fit origin-top-left scale-[${scale}] [--diff-scale:${scale}]">${frame}</div>` : frame;
       return `<figure><figcaption class="mb-1.5 font-mono text-xs text-doc-muted">${label} · ${count ? plural(count, 'zone') : 'aucune zone'}</figcaption><div class="overflow-hidden rounded-lg border border-doc-line p-3"><div class="h-[${Math.round(f.height * scale)}px] w-[${Math.round(f.width * scale)}px]">${body}</div></div></figure>`;
     };
-    blocks.push(`<div data-frame-diff="${name}" class="mb-4 w-fit max-w-full overflow-x-auto rounded-xl border border-doc-line bg-doc-card px-4 py-3"><p class="text-sm font-semibold">Maquette ${size}${variant ? ` (${variant})` : ''} modifiée <span class="font-normal text-doc-muted">· zones changées encadrées</span></p><div class="mt-3 flex flex-wrap items-start gap-4">${pane('Avant', d.before, b, d.removed)}${pane('Après', d.after, a, d.added)}</div></div>`);
+    blocks.push(`<div data-frame-diff="${name}" class="mb-4 w-fit max-w-full overflow-x-auto rounded-xl border border-doc-line bg-doc-card px-4 py-3"><p class="text-sm font-semibold">Maquette ${frameName(name.slice(id.length + 1))} modifiée <span class="font-normal text-doc-muted">· zones changées encadrées</span></p><div class="mt-3 flex flex-wrap items-start gap-4">${pane('Avant', d.before, b, d.removed)}${pane('Après', d.after, a, d.added)}</div></div>`);
   }
   return blocks.join('\n');
 }

@@ -6,7 +6,7 @@ Les maquettes sont écrites en Tailwind CSS v4, chargé dans le navigateur. Le b
 
 1. Chargement
 2. Vocabulaire des tokens
-3. Cadres desktop et mobile
+3. Cadres desktop, tablette et mobile
 4. Blocs réutilisables (`data-use`)
 5. Annotations et action suivante
 6. Catalogue de composants
@@ -22,9 +22,9 @@ Voir `tokens.md` §1 : versions de Tailwind et de Lucide, polices, contraintes d
 
 Voir `tokens.md` §2 : les maquettes n'utilisent que les tokens du vocabulaire commun pour le produit.
 
-## 3. Cadres desktop et mobile
+## 3. Cadres desktop, tablette et mobile
 
-Chaque écran est livré deux fois : desktop puis mobile. Les cadres ont une taille fixe pour qu'on puisse juger la densité réelle.
+Les cadres ont une taille fixe pour qu'on puisse juger la densité réelle. Pour un site responsive, chaque écran est livré deux fois : desktop puis mobile, avec une tablette (820 × 1180) entre les deux quand sa disposition diffère. Une application mobile n'a que des cadres mobiles (et tablette), une application desktop que des fenêtres : formats, tailles et coquilles dans `plateformes.md`.
 
 ```html
 <!-- Desktop -->

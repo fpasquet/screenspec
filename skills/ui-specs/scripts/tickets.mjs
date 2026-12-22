@@ -32,7 +32,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { diffFrame, framesOf } from './frame-diff.mjs';
-import { mdxTextDiff, parseMdx } from './mdx.mjs';
+import { frameName, mdxTextDiff, parseMdx } from './mdx.mjs';
 import { compileSite, featureFile, parseTokens } from './site.mjs';
 import { applyTypography } from './typography.mjs';
 import { diffSites, extractTree, resolveBase } from './views.mjs';
@@ -153,11 +153,8 @@ function docsOf(dir, name) {
 }
 const docs = new Map(ctx.features.map((f) => [f.name, docsOf(join(root, 'sources', f.name), f.name)]));
 
-// Légende d'un cadre : « desktop », « desktop (jira) »
-const frameLabel = (id, name) => {
-  const [, variant, size] = name.slice(id.length + 1).match(/^(?:(.+)-)?(desktop|mobile)$/) ?? [null, null, name];
-  return `${size}${variant ? ` (${variant})` : ''}`;
-};
+// Légende d'un cadre : « desktop », « desktop (jira) », « tablette »
+const frameLabel = (id, name) => frameName(name.slice(id.length + 1));
 
 // Captures demandées : côté (after : version courante, before : version d'avant), page du site d'où vient l'état,
 // cadres et image de chacun dans le lot

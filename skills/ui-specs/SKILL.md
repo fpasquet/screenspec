@@ -1,25 +1,26 @@
 ---
 name: ui-specs
 description: >-
-  Crée et fait évoluer des spécifications UI maquettées en HTML + Tailwind CSS : écrans desktop et
-  mobile annotés, parcours, règles fonctionnelles, points ouverts et journal des itérations, publiés
-  comme un petit site (artifact ou site statique), pour valider le fonctionnement et le rendu d'une
-  application avant de la développer. Part d'une identité choisie avec le skill ui-directions, d'une
-  charte fournie ou d'un site existant. Utiliser dès que la personne parle de maquettes, wireframes,
-  specs UI, spécifications fonctionnelles avec écrans, écrans ou parcours à maquetter, ou nouvelle
-  fonctionnalité à spécifier sur un produit existant, même sans prononcer le mot « specs ». Aussi
-  pendant les développements : statut des écrans, écarts avec l'implémentation, PR de specs relue par
-  la vue de ses seuls changements, site statique avec preview par PR, tickets tirés d'une spec
-  nouvelle ou modifiée pour tout outil de suivi (GitHub, Jira, Trello…), captures comprises.
+  Crée et fait évoluer des spécifications UI maquettées en HTML + Tailwind CSS pour un site
+  responsive, une application mobile (iOS, Android) ou desktop : écrans annotés, parcours, règles
+  fonctionnelles, points ouverts et journal des itérations, publiés comme un petit site (artifact ou
+  site statique), pour valider le fonctionnement et le rendu avant de développer. Part d'une identité
+  choisie avec le skill ui-directions, d'une charte fournie ou d'un site existant. Utiliser dès que la
+  personne parle de maquettes, wireframes, specs UI, spécifications fonctionnelles avec écrans, écrans
+  ou parcours à maquetter, ou nouvelle fonctionnalité à spécifier sur un produit existant, même sans
+  prononcer le mot « specs ». Aussi pendant les développements : statut des écrans, écarts avec
+  l'implémentation, PR de specs relue par la vue de ses seuls changements, site statique avec preview
+  par PR, tickets tirés d'une spec nouvelle ou modifiée pour tout outil de suivi (GitHub, Jira,
+  Trello…), captures comprises.
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Specs UI maquettées en Tailwind
 
-Ce skill produit un petit site de specs (une page par écran, publié comme un seul artifact multi-pages ou sur un site statique) qui sert de référence entre le métier et les développeurs : chaque écran y est maquetté en Tailwind (desktop et mobile), situé dans son parcours et annoté avec ses règles. On itère jusqu'à valider le fonctionnement et le rendu, puis les développements reprennent les mêmes tokens et les mêmes classes.
+Ce skill produit un petit site de specs (une page par écran, publié comme un seul artifact multi-pages ou sur un site statique) qui sert de référence entre le métier et les développeurs : chaque écran y est maquetté en Tailwind (desktop et mobile pour un site responsive, téléphone pour une application mobile, fenêtre pour une application desktop), situé dans son parcours et annoté avec ses règles. On itère jusqu'à valider le fonctionnement et le rendu, puis les développements reprennent les mêmes tokens et les mêmes classes.
 
 Documents, libellés, annotations et échanges sont en français. Le code (scripts, attributs, variables, identifiants techniques) est en anglais ; ses commentaires peuvent être en français.
 
@@ -48,6 +49,7 @@ Le modèle principal conçoit et décide (cadrage, inventaire, **fiches d'écran
 | Déléguer à des sous-agents | `delegation.md` |
 | Reprise, itération, retouche | `CONTEXTE.md`, puis les fichiers sources concernés ; `redaction-specs.md` §6 si besoin |
 | Nouvelle fonctionnalité à spécifier | `CONTEXTE.md`, `tokens.md` §2, `tailwind.md` §3 à §6, `qualite-ui.md` §9, un écran existant comme modèle, `shells.html` |
+| Application mobile ou desktop : formats, iOS et Android, coquilles, sujets propres | `plateformes.md` |
 | Fonctionnalité à intégrer dans un site existant | `site-existant.md` |
 | Inventaire, évolution transverse | `redaction-specs.md` §1 à §4 |
 | Réorganiser les fonctionnalités, reprendre un projet découpé en lots | `regroupement.md` |
@@ -77,10 +79,11 @@ Les skills de screenspec rangent les livrables d'un projet dans un seul dossier,
 ├── captures/                   captures du site existant (skill ui-directions, étape 1B)
 ├── assets/                     (facultatif) images du produit : logos, illustrations, photos de démonstration
 ├── sources/
-│   ├── site.json               titre, introduction, adresses de lecture (artifact, url du site), liste ordonnée des fonctionnalités (features), dossier des images
+│   ├── site.json               titre, introduction, adresses de lecture (artifact, url du site), cible (platform), liste ordonnée des fonctionnalités (features), dossier des images
 │   ├── shared/shells.html      coquilles <template id="tpl-shell-…"> communes à toutes les fonctionnalités
 │   └── <feature>/              feature.json, 000-header.mdx, NNN-<id>.mdx (un état d'écran par fichier) et ses maquettes
-│                               <id>/desktop.html et <id>/mobile.html, règles, points ouverts et journal en .mdx, templates.html
+│                               <id>/desktop.html, tablet.html, mobile.html selon la cible, règles, points ouverts et journal
+│                               en .mdx, templates.html
 └── site/                       construit par build.mjs, ne pas modifier à la main :
                                 index.html (accueil), <feature>/index.html (en-tête, règles, écrans, points ouverts,
                                 journal), <feature>/eN.html (une page par écran, tous ses états), identite.html (tokens
@@ -107,7 +110,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `templates/tokens.css`, `templates/contexte.md` | Fichier d'identité, mémoire du projet |
 | `scripts/build.mjs` | Construit le site depuis les sources : pages, liens entre pages, page d'identité (`identite.html`, depuis `tokens.css`), tokens, coquilles, habillage, typographie, daisyUI s'il est déclaré ; liste les pages modifiées. Vues de revue : `--changes [<ref>]` (changements depuis la branche de base, avec leur version d'avant) et `--status [<statuts>]` (à développer, écarts) |
 | `scripts/site.mjs`, `scripts/views.mjs`, `scripts/frame-diff.mjs`, `scripts/design-reference.mjs`, `scripts/typography.mjs`, `scripts/daisyui.mjs` | Modules de `build.mjs` : compilation du site, vues de revue, zones changées d'une maquette, référence design, typographie française, daisyUI |
-| `scripts/split.mjs` | Crée une fonctionnalité (`--new <feature> --root <projet>/ui`) : la première découpe le template, les suivantes partent d'un squelette vide |
+| `scripts/split.mjs` | Crée une fonctionnalité (`--new <feature> --root <projet>/ui`) : la première découpe le template, les suivantes partent d'un squelette vide ; `--platform` inscrit la cible |
 | `scripts/capture.mjs` | Contrôles d'un fichier ou de tout le site ; images : `--sheet`, `--frames`, `--thumbnails`, `--sections`, `--themes`, `--ids` |
 | `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens |
 | `scripts/prepare-publish.mjs` | Prépare la publication du site (page principale + pages modifiées) ou d'un document isolé ; `--check` indique si l'artifact est en retard sur le site local |
@@ -128,7 +131,8 @@ Les templates contiennent un produit fictif (« Orbe », demandes clients) qui n
 1. **Où ?** Le projet vit dans `<projet>/` : `specs/` dans l'application, ou un dossier d'un dépôt de specs. Pour un nouveau projet, demander l'emplacement (dans l'application, dépôt de specs dédié ou partagé) et la publication (artifact, site statique, les deux) s'ils ne sont pas connus ; questions et options recommandées dans `emplacement.md` §1 et `publication.md` §1. Noter les réponses dans `CONTEXTE.md`. Un emplacement existant se garde ; ne proposer de le changer que si la personne le demande ou si le travail en souffre.
 2. **Reprise ?** Si `<projet>/ui/` a des sources (`sources/site.json`), lire `CONTEXTE.md` et reprendre à l'étape utile.
 3. **Identité** : `<projet>/ui/tokens.css` existe-t-il ? **Non, et elle est à définir ou à reprendre d'un site existant** → skill `ui-directions` d'abord (propositions, ou identité du site), puis revenir ici. **Fournie** (charte, design system, tokens) → écrire directement `tokens.css` depuis `templates/tokens.css`, puis passer à l'étape 2. Un produit sous daisyUI se déclare dans `sources/site.json` (`"daisyui": "<version>"`) : les maquettes emploient ses classes (`tailwind.md` §9).
-4. **Besoin fonctionnel** : objectif, utilisateurs, règles, documents fournis. Un brief qui s'appuie sur une bibliothèque ou une documentation se lit avant de concevoir, puis se traduit en vocabulaire fonctionnel (`redaction-specs.md` §1). La bibliothèque n'apparaît jamais dans les specs.
+4. **Cible** : site ou application web responsive (par défaut), application mobile (iOS, Android) ou application desktop (macOS, Windows, Linux) ? Elle fixe les formats de maquette, les coquilles et les sujets à couvrir (`plateformes.md`). La noter dans `CONTEXTE.md` ; `split.mjs --platform` l'inscrit dans `sources/site.json` à la première fonctionnalité.
+5. **Besoin fonctionnel** : objectif, utilisateurs, règles, documents fournis. Un brief qui s'appuie sur une bibliothèque ou une documentation se lit avant de concevoir, puis se traduit en vocabulaire fonctionnel (`redaction-specs.md` §1). La bibliothèque n'apparaît jamais dans les specs.
 
 S'il manque des informations, les demander **toutes dans un seul message**. Si le brief suffit, ne rien demander : écrire les hypothèses et produire. Sans nom de produit, en choisir un provisoire et le signaler.
 
@@ -137,12 +141,12 @@ S'il manque des informations, les demander **toutes dans un seul message**. Si l
 L'identité et la disposition viennent du skill `ui-directions` (étapes 1A et 1B), d'une charte fournie, ou d'un produit existant :
 
 - **Thème** : `<projet>/ui/tokens.css`, injecté dans chaque page par `build.mjs`. Une couleur, une police ou un rayon ne change que là.
-- **Disposition** : la décision de `propositions.html` (et `CONTEXTE.md` → « Disposition ») devient les coquilles `tpl-shell-desktop` et `tpl-shell-mobile` de `sources/shared/shells.html`, à la première fonctionnalité (étape 3) : partir des coquilles du template, puis les adapter à la disposition retenue.
+- **Disposition** : la décision de `propositions.html` (et `CONTEXTE.md` → « Disposition ») devient les coquilles `tpl-shell-desktop` et `tpl-shell-mobile` de `sources/shared/shells.html`, à la première fonctionnalité (étape 3) : partir des coquilles du template, puis les adapter à la disposition retenue. Une application mobile ou desktop n'a que les coquilles de ses formats, avec la barre d'état ou la barre de titre du système (`plateformes.md` §4).
 - **Site existant** : la reproduction d'une page en **E0 · Existant**, à côté de sa capture, fournit les coquilles du vrai site (`site-existant.md` §1). Si l'emplacement de la fonctionnalité est incertain, proposer deux ou trois options d'intégration (`site-existant.md` §2).
 
 ## Étape 2 · Inventaire des écrans
 
-Suivre `references/redaction-specs.md` §1. Avant toute maquette, présenter le tableau des écrans (ID, objectif, états), les parcours, les règles comprises, les hypothèses et deux ou trois questions au plus. L'écrire aussi dans le document publié et dans `CONTEXTE.md`, avec l'ancre de chaque écran. Attendre la validation. Les specs se découpent **par fonctionnalités** : un dossier `sources/<feature>/` et une page d'index par fonctionnalité ou espace du produit (« Conversation », « Atelier de prompts »), sans numéro ni ordre de livraison, avec une numérotation globale des écrans. Proposer le découpage au cadrage, le faire valider et le noter dans `CONTEXTE.md`. Commencer par la fonctionnalité qui fixe la coquille. Le mobile est maquetté pour chaque écran, sauf portée réduite acceptée par la personne.
+Suivre `references/redaction-specs.md` §1. Avant toute maquette, présenter le tableau des écrans (ID, objectif, états), les parcours, les règles comprises, les hypothèses et deux ou trois questions au plus. L'écrire aussi dans le document publié et dans `CONTEXTE.md`, avec l'ancre de chaque écran. Attendre la validation. Les specs se découpent **par fonctionnalités** : un dossier `sources/<feature>/` et une page d'index par fonctionnalité ou espace du produit (« Conversation », « Atelier de prompts »), sans numéro ni ordre de livraison, avec une numérotation globale des écrans. Proposer le découpage au cadrage, le faire valider et le noter dans `CONTEXTE.md`. Commencer par la fonctionnalité qui fixe la coquille. Chaque écran est maquetté dans les formats de la cible (desktop et mobile pour un site responsive), sauf portée réduite acceptée par la personne ; les sujets propres à une application mobile ou desktop (permissions, hors ligne, menus, raccourcis…) sont dans `plateformes.md` §5.
 
 **Réorganiser les fonctionnalités** en cours de route (écrans à déplacer, fonctionnalité à scinder ou à fusionner), ou reprendre un projet d'avant la 3.0.0 découpé en lots (converti en MDX d'abord) : après un commit du projet, `regroup.mjs`, en suivant `regroupement.md`. Les identifiants (écrans, états, ancres, règles) ne changent pas.
 
@@ -151,17 +155,17 @@ Suivre `references/redaction-specs.md` §1. Avant toute maquette, présenter le 
 **Créer une fonctionnalité** :
 
 ```bash
-node <skill>/scripts/split.mjs --new <feature> --root <projet>/ui     # → sources/<feature>/, inscrite dans sources/site.json
+node <skill>/scripts/split.mjs --new <feature> --root <projet>/ui [--platform web|mobile|desktop]   # → sources/<feature>/, inscrite dans sources/site.json
 ```
 
-La première fonctionnalité découpe le template du skill : ses coquilles d'exemple vont dans `sources/shared/shells.html`, à adapter à la disposition retenue (étape 1), et ses écrans d'exemple deviennent des sources MDX. Dans un projet qui a déjà ses coquilles, une fonctionnalité démarre d'un squelette vide (en-tête, règles, points ouverts, journal à remplir) : partir des écrans modèles cités dans `CONTEXTE.md`.
+La première fonctionnalité découpe le template du skill : ses coquilles d'exemple vont dans `sources/shared/shells.html`, à adapter à la disposition retenue (étape 1), et ses écrans d'exemple deviennent des sources MDX. `--platform` inscrit la cible dans `site.json` et ne garde que ses formats. Dans un projet qui a déjà ses coquilles, une fonctionnalité démarre d'un squelette vide (en-tête, règles, points ouverts, journal à remplir) : partir des écrans modèles cités dans `CONTEXTE.md`.
 Puis, dans `sources/<feature>/` :
 
 - renseigner `feature.json` : `label` (« Projets et dépôts »), `title`, `fonts`, `screens` (titre court de chaque écran : `{ "e4": "Assistant de création" }`) ;
 - renseigner l'en-tête (`000-header.mdx`) : surtitre, titre, pastilles, contexte, parcours ; puis les règles (`010-regles.mdx`) ;
-- écrire **un fichier par état d'écran** (`020-e4a.mdx`, `030-e4b.mdx`…) en remplaçant les écrans d'exemple, avec ses maquettes dans `e4a/desktop.html` et `e4a/mobile.html`. Les états `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal) vont sur l'index de la fonctionnalité.
+- écrire **un fichier par état d'écran** (`020-e4a.mdx`, `030-e4b.mdx`…) en remplaçant les écrans d'exemple, avec ses maquettes dans les formats de la cible (`e4a/desktop.html` et `e4a/mobile.html` pour un site responsive). Les états `eN…` d'un même écran forment une page ; les autres sections (règles, points ouverts, journal) vont sur l'index de la fonctionnalité.
 
-Les sources s'écrivent en MDX : le texte dans le `.mdx`, chaque maquette dans son fichier HTML (élément racine `data-frame="e4a-desktop"`), cité par `<Frame src="e4a/desktop.html" />`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs` ; `build.mjs` refuse tout écart, avec le fichier et la ligne. Les maquettes d'un nouvel état partent de celles d'un état existant. Un état peut avoir plusieurs cadres de la même taille (variante propre à une intégration) : `<id>/<variante>-desktop.html`, cité avec sa légende (`label="Jira"`). Seule une section libre (écarts…) s'écrit en HTML : `NNN-<id>.html`, la section entière.
+Les sources s'écrivent en MDX : le texte dans le `.mdx`, chaque maquette dans son fichier HTML (élément racine `data-frame="e4a-desktop"`), cité par `<Frame src="e4a/desktop.html" />`. Le format est décrit dans l'en-tête de `scripts/mdx.mjs` ; `build.mjs` refuse tout écart, avec le fichier et la ligne. Les maquettes d'un nouvel état partent de celles d'un état existant. Trois formats, cités dans cet ordre : desktop, tablette (`<id>/tablet.html`) et mobile ; `build.mjs` refuse un format que la cible n'a pas. Un état peut avoir plusieurs cadres du même format (variante propre à une intégration, à iOS ou Android, taille minimale d'une fenêtre) : `<id>/<variante>-desktop.html`, cité avec sa légende (`label="Jira"`). Seule une section libre (écarts…) s'écrit en HTML : `NNN-<id>.html`, la section entière.
 
 **Projet d'avant la 4.0.0**, aux sources HTML : `build.mjs` refuse ces sources et renvoie à `to-mdx.mjs <projet>/ui`, qui les convertit sans changer aucune page. Il n'écrit rien si le site reconstruit diffère, et dit quelles sections restent en HTML ; réécrire à la main celles que `build.mjs` refuse encore. Faire la conversion dans une PR à part : sa vue des changements, qui lit encore l'ancienne version en HTML, ne montre aucun état modifié.
 
@@ -187,7 +191,7 @@ node <skill>/scripts/build.mjs <projet>/ui --status [gap,change] # site/_status/
 - `--changes` compare au point de départ de la branche, comme une PR, en incluant les modifications qui ne sont pas encore dans un commit : états ajoutés, modifiés, déplacés ou retirés, avec leur version d'avant (détail dans `publication.md` §2). `site/_changes/summary.md` les résume.
 - `--status` nécessite le statut d'implémentation (`developpements.md` §1).
 
-Contenu : suivre `tailwind.md` et `tokens.md` (tokens uniquement, catalogue de composants, annotations) et `qualite-ui.md` (usage dominant, point focal, hiérarchie). Chaque écran comporte un ID, un titre, un badge, une note, « Depuis / Ensuite », une maquette desktop, une maquette mobile repensée et 3 à 6 annotations. Écrire l'en-tête et le premier écran, construire, vérifier, puis écrire la suite.
+Contenu : suivre `tailwind.md` et `tokens.md` (tokens uniquement, catalogue de composants, annotations) et `qualite-ui.md` (usage dominant, point focal, hiérarchie). Chaque écran comporte un ID, un titre, un badge, une note, « Depuis / Ensuite », ses maquettes dans les formats de la cible (pour un site responsive : une maquette desktop et une maquette mobile repensée) et 3 à 6 annotations. Écrire l'en-tête et le premier écran, construire, vérifier, puis écrire la suite.
 
 ## Étape 4 · Vérifier, puis publier
 

@@ -9,6 +9,7 @@ Site construit dans `site/`, publié {{comme un seul artifact : URL | sur un sit
 
 - **Emplacement** : {{`specs/` de l'application <dépôt> (PR de specs, puis PR de code empilée) | dépôt de specs <dépôt>, dossier <projet>}}
 - **Publication** : {{artifact | site statique, déployé par la CI (preview par PR) | les deux}}
+- **Cible** : {{site ou application web responsive | application mobile (iOS, Android) | application desktop (macOS, Windows, Linux)}} (`sources/site.json` → `platform` ; formats et conventions : `plateformes.md` du skill `ui-specs`)
 
 | Fonctionnalité | Sources | Écrans | Itération | Statut |
 |---|---|---|---|---|
@@ -32,7 +33,7 @@ Site construit dans `site/`, publié {{comme un seul artifact : URL | sur un sit
 - **Thème** : {{nom}}, dans `tokens.css` ({{luminosité, couleur principale, polices, densité}}).
 - **Classes des composants** : {{suites d'utilitaires du catalogue (`tailwind.md` §6 du skill `ui-specs`) | daisyUI <version>, déclaré dans `sources/site.json` (`tailwind.md` §9)}}.
 - **Disposition** : {{structure : navigation, organisation des écrans}} ; interactions : {{raccourcis, panneaux…}}.
-- **Coquilles** (`sources/shared/shells.html`) : `tpl-shell-desktop` ({{contenu}}), `tpl-shell-mobile` ({{contenu}}).
+- **Coquilles** (`sources/shared/shells.html`), celles des formats de la cible : `tpl-shell-desktop` ({{contenu}}), `tpl-shell-mobile` ({{contenu}}).
   - `data-nav` : {{liste des identifiants}}
   - `data-zone` : {{liste des zones retirables}}
 - **Polices** (`feature.json` → `fonts`) : {{URL Google Fonts}}

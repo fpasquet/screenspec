@@ -72,7 +72,7 @@ function toFullScreen(frame, device) {
     .replace(/\s+data-frame="[^"]*"/, '')
     .replace(/class="([^"]*)"/, (_, cls) => {
       const kept = cls.split(/\s+/).filter((c) => c && !/^(h|w)-\[\d+px\]$|^rounded-\[2rem\]$|^ring-8$|^ring-zinc-900$/.test(c));
-      // Sans maquette mobile, la version desktop reste visible à toutes les tailles
+      // Sans maquette mobile (ou desktop), l'autre version reste visible à toutes les tailles
       const visibility = device === 'mobile' ? 'lg:hidden' : device === 'desktop' ? 'hidden lg:block' : 'block';
       return `class="${visibility} h-dvh w-full ${kept.join(' ')}"`;
     });
@@ -115,9 +115,10 @@ for (const name of featureList) {
     if (!id) continue;
     const screen = id.match(/^e\d+/i)[0].toLowerCase();
     if (!screens.has(screen)) screens.set(screen, []);
-    // Tous les cadres de la section : l'état principal et ses variantes (e4c-jira-desktop…)
+    // Tous les cadres de la section : l'état principal et ses variantes (e4c-jira-desktop…). Le cadre tablette
+    // n'est pas repris : le prototype passe du desktop au mobile
     const frames = [...html.matchAll(/data-frame="([^"]+)"/g)].map((m) => m[1]);
-    const names = [...new Set(frames.map((f) => f.replace(/-(desktop|mobile)$/, '')))];
+    const names = [...new Set(frames.map((f) => f.replace(/-(desktop|tablet|mobile)$/, '')))];
     for (const stateName of names) {
       const desktop = extractDiv(html, `data-frame="${stateName}-desktop"`);
       const mobile = extractDiv(html, `data-frame="${stateName}-mobile"`);
@@ -129,7 +130,7 @@ for (const name of featureList) {
     const title = feature.screens?.[screen] ?? screen.toUpperCase();
     const blocks = states
       .map((s, i) => {
-        const parts = [s.desktop && toFullScreen(linkToPrototype(stripSpecsChrome(s.desktop)), s.mobile ? 'desktop' : 'only'), s.mobile && toFullScreen(linkToPrototype(stripSpecsChrome(s.mobile)), 'mobile')].filter(Boolean);
+        const parts = [s.desktop && toFullScreen(linkToPrototype(stripSpecsChrome(s.desktop)), s.mobile ? 'desktop' : 'only'), s.mobile && toFullScreen(linkToPrototype(stripSpecsChrome(s.mobile)), s.desktop ? 'mobile' : 'only')].filter(Boolean);
         const missing = s.mobile ? '' : '\n  <!-- Pas de maquette mobile dans les specs (portée simplifiée) : prévoir un rendu mobile simple. -->';
         return `<section data-state="${s.state}" x-show="state === '${s.state}'"${i ? ' x-cloak' : ''}>${missing}\n  ${parts.join('\n  ')}\n</section>`;
       })
