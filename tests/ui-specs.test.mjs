@@ -744,3 +744,117 @@ test('stage publie les propositions seules tant que les specs ne sont pas constr
   assert.ok(existsSync(join(out, 'ui', 'propositions.html')), output);
   assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /href="ui\/propositions\.html"/);
 });
+
+// ---------- Tickets (tickets.mjs) ----------
+const lot = (ui) => join(ui, 'site', '_tickets');
+
+test('tickets : un ticket par fonctionnalité pour de nouvelles specs, en Markdown que tout outil reçoit', (t) => {
+  const { project, ui } = builtExample(t);
+  const result = run(script('tickets'), [ui, '--no-images', '--url', 'https://specs.orbe.dev/main/ui']);
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, /1 ticket\(s\) for the new specs:\n {2}demandes · Demandes · Traitement des demandes clients\n/);
+  const index = readJson(join(lot(ui), 'tickets.json'));
+  assert.deepEqual(validate(schema('tickets'), index), []);
+  assert.equal(index.kind, 'new');
+  assert.equal(index.images, false);
+  assert.deepEqual(index.tickets.map((x) => [x.id, x.kind, x.scope, x.screens.join(), x.spec]), [['demandes', 'new', 'feature', 'e1,e2', 'https://specs.orbe.dev/main/ui/demandes/index.html']]);
+  const body = readFileSync(join(lot(ui), 'demandes.md'), 'utf8');
+  assert.match(body, /^\*\*Specs\*\* : \[Demandes\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/index\.html\) · source `orbe\/ui\/sources\/demandes`, hors d'un dépôt git\./);
+  assert.match(body, /## Parcours\n\n- \*\*Traiter une demande\*\* : \[E1 Liste\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/e1\.html#e1\) → /);
+  assert.match(body, /## E2 · Détail d'une demande \(nouveau\)\n/);
+  assert.match(body, /\*\*Critères d'acceptation\*\*\n\n- \[ \] 1\. Statut, priorité et personne assignée/);
+  assert.match(body, /## Règles fonctionnelles\n\n- \[ \] \*\*Une demande a un seul statut\*\*/);
+  assert.match(body, /\| Question \| Recommandé \| À trancher par \| Écrans \|\n\|---\|---\|---\|---\|\n\| Faut-il confirmer/);
+  assert.doesNotMatch(body, /<[a-z]|\]\(#|!\[/, 'ni HTML, ni lien interne, ni image sans capture');
+
+  // Sans adresse du site, un lien interne garde son seul texte
+  assert.equal(run(script('tickets'), [ui, '--no-images']).code, 0);
+  assert.match(readFileSync(join(lot(ui), 'demandes.md'), 'utf8'), /Depuis : E1 au clic sur une ligne/);
+  // Le lot sert l'outil de suivi : stage.mjs ne le déploie pas avec le site
+  const out = join(tempDir(t), 'stage');
+  assert.equal(run(script('stage'), [project, out]).code, 0);
+  assert.ok(existsSync(join(out, 'ui', 'index.html')) && !existsSync(join(out, 'ui', '_tickets')));
+});
+
+test('tickets --changes : seulement ce qui change, par fonctionnalité, et un ticket pour les tokens', (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const sources = join(ui, 'sources', 'demandes');
+  writeFileSync(join(ui, '.gitignore'), 'site/\n');
+  git(project, 'init', '-q', '-b', 'main');
+  git(project, 'add', '-A');
+  git(project, 'commit', '-qm', 'init');
+  git(project, 'checkout', '-qb', 'feat');
+  // Un statut d'implémentation qui change n'est pas un changement des specs
+  const feature = join(sources, 'feature.json');
+  writeFileSync(feature, readFileSync(feature, 'utf8').replace('"e1": "done"', '"e1": "doing"'));
+  const none = run(script('tickets'), [ui, '--changes', 'main']);
+  assert.equal(none.code, 0, none.output);
+  assert.match(none.output, /0 ticket\(s\) for the changes since main \([0-9a-f]+\)\./);
+
+  const edit = (file, from, to) => writeFileSync(join(sources, file), readFileSync(join(sources, file), 'utf8').replace(from, to));
+  edit('030-e2.mdx', 'Désactivé tant qu\'une réponse est en brouillon.', 'Désactivé tant qu\'une réponse est en brouillon ; une confirmation courte précède la résolution.');
+  edit('e2/desktop.html', /Résoudre</, 'Résoudre la demande<');
+  edit('010-regles.mdx', /(- \*\*Toute modification est tracée\*\*[^\n]*)/, '$1\n- **Une demande résolue se rouvre** si le client répond dans les 7 jours.');
+  writeFileSync(join(ui, 'tokens.css'), readFileSync(join(ui, 'tokens.css'), 'utf8').replace(/--color-primary: #[0-9a-f]+/i, '--color-primary: #1e40af'));
+  const result = run(script('tickets'), [ui, '--changes', 'main', '--no-images']);
+  assert.equal(result.code, 0, result.output);
+  const index = readJson(join(lot(ui), 'tickets.json'));
+  assert.deepEqual(validate(schema('tickets'), index), []);
+  assert.equal(index.kind, 'changes');
+  assert.equal(index.base.ref, 'main');
+  assert.equal(index.dirty, true);
+  assert.deepEqual(index.tickets.map((x) => [x.id, x.kind, x.title]), [
+    ['identite', 'identity', 'Identité · 1 token modifié'],
+    ['demandes', 'change', 'Demandes · évolution : E2 modifié, règles fonctionnelles'],
+  ]);
+  const body = readFileSync(join(lot(ui), 'demandes.md'), 'utf8');
+  assert.match(body, /## Ce qui change\n\n- Modifié · E2 · Détail d'une demande : annotation 3, maquette desktop\n- Règles fonctionnelles : changements\n/);
+  assert.match(body, /- Modifié :\n {2}- avant : 3\. « Résoudre »[^\n]*brouillon\. \*\*À valider[^\n]*\n {2}- après : 3\.[^\n]*confirmation courte précède/);
+  assert.match(body, /\*\*Maquette desktop\*\* : modifiée\./);
+  assert.match(body, /\*\*Critères d'acceptation à revoir\*\*\n\n- \[ \] 3\. « Résoudre »/);
+  assert.match(body, /## Règles fonctionnelles \(changements\)\n\n\*\*Textes\*\*\n\n- Ajouté : \*\*Une demande résolue se rouvre\*\*/);
+  assert.doesNotMatch(body, /E1 · Liste/, 'E1 ne change pas');
+  assert.match(readFileSync(join(lot(ui), 'identite.md'), 'utf8'), /\| `--color-primary` \| `#2554c7` \| `#1e40af` \|/);
+});
+
+test('tickets --by screen et --record : le ticket créé est rappelé au lot suivant, sans doublon', (t) => {
+  const { ui } = builtExample(t);
+  assert.equal(run(script('tickets'), [ui, '--by', 'screen', '--no-images']).code, 0);
+  const index = readJson(join(lot(ui), 'tickets.json'));
+  assert.deepEqual(index.tickets.map((x) => [x.id, x.scope, x.screens.join()]), [['demandes-e1', 'screen', 'e1'], ['demandes-e2', 'screen', 'e2']]);
+  const e2 = readFileSync(join(lot(ui), 'demandes-e2.md'), 'utf8');
+  assert.match(e2, /## Règles fonctionnelles \(rappel\)\n\n- \*\*Une demande/, 'les règles de la fonctionnalité rappelées, sans case à cocher');
+  assert.match(e2, /\| Faut-il confirmer avant de résoudre une demande.\? \|/);
+  assert.doesNotMatch(e2, /comptes professionnels/, 'seuls les points ouverts de l\'écran');
+
+  const recorded = run(script('tickets'), [ui, '--record', 'demandes-e2', '--ticket', 'ACME-12', '--ticket-url', 'https://acme.example/browse/ACME-12']);
+  assert.equal(recorded.code, 0, recorded.output);
+  const feature = readJson(join(ui, 'sources', 'demandes', 'feature.json'));
+  assert.deepEqual(feature.tickets, [{ ref: 'ACME-12', url: 'https://acme.example/browse/ACME-12', screens: ['e2'] }]);
+  assert.deepEqual(validate(schema('feature'), feature), []);
+  const again = run(script('tickets'), [ui, '--by', 'screen', '--no-images']);
+  assert.match(again.output, /EXISTING: demandes-e2 already has ACME-12/);
+  assert.doesNotMatch(again.output, /EXISTING: demandes-e1/);
+  assert.deepEqual(readJson(join(lot(ui), 'tickets.json')).tickets.map((x) => x.existing.length), [0, 1]);
+  assert.match(run(script('build'), [ui]).output, /No page changed\./, 'le suivi des tickets ne change pas les specs');
+
+  assert.equal(run(script('tickets'), [ui, '--record', 'demandes-e9', '--ticket', 'X']).code, 1);
+  const other = join(tempDir(t), 'other');
+  mkdirSync(other);
+  writeFileSync(join(other, 'notes.md'), '# Notes\n');
+  const refused = run(script('tickets'), [ui, '--out', other, '--no-images']);
+  assert.equal(refused.code, 1, refused.output);
+  assert.match(refused.output, /holds other files than a ticket lot/);
+});
+
+test('tickets sans site construit : le lot sort sans captures, et le dit', (t) => {
+  const project = copyExample(t);
+  const result = run(script('tickets'), [join(project, 'ui')]);
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, /NOT CAPTURED: .*site is not built/);
+  const index = readJson(join(lot(join(project, 'ui')), 'tickets.json'));
+  assert.equal(index.images, false);
+  assert.deepEqual(index.tickets[0].attachments, []);
+  assert.doesNotMatch(readFileSync(join(lot(join(project, 'ui')), 'demandes.md'), 'utf8'), /!\[/);
+});

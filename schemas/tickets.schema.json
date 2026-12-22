@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/tickets.schema.json",
+  "title": "Lot de tickets (ui/site/_tickets/tickets.json)",
+  "description": "Index d'un lot de tickets tiré des specs par tickets.mjs (ui-specs), pour n'importe quel outil de suivi : chaque ticket a son corps en Markdown (<id>.md) et ses captures (images/). Généré, ni commité ni publié ; le ticket créé s'inscrit ensuite dans feature.json → tickets (tickets.mjs --record).",
+  "type": "object",
+  "required": ["format", "project", "kind", "commit", "images", "tickets", "notes"],
+  "properties": {
+    "format": { "enum": [1], "description": "Version du format du lot." },
+    "project": { "type": "string", "description": "Titre du projet (site.json → title)." },
+    "kind": { "enum": ["new", "changes"], "description": "Nouvelles specs, ou évolution depuis une référence (--changes)." },
+    "base": {
+      "type": "object",
+      "description": "Référence de l'évolution (--changes) : branche ou commit, et son commit court.",
+      "required": ["ref", "commit"],
+      "properties": {
+        "ref": { "type": "string", "description": "Branche ou commit comparé (main, origin/main)." },
+        "commit": { "type": "string", "description": "Commit court de cette référence." }
+      }
+    },
+    "commit": { "oneOf": [{ "type": "string" }, { "type": "null" }], "description": "Commit court des sources, null hors d'un dépôt git." },
+    "dirty": { "type": "boolean", "description": "Les sources ont des modifications non commitées." },
+    "images": { "type": "boolean", "description": "Le lot a des captures (faux sans navigateur, ou avec --no-images)." },
+    "tickets": {
+      "type": "array",
+      "description": "Tickets du lot, dans l'ordre d'envoi : le ticket d'identité d'abord, puis les fonctionnalités dans l'ordre de site.json.",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "kind", "feature", "scope", "screens", "file", "attachments", "spec", "existing"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Identifiant dans le lot (demandes, demandes-e2, identite), repris par --record." },
+          "title": { "type": "string", "description": "Titre proposé du ticket." },
+          "kind": { "enum": ["new", "change", "identity"], "description": "Nouvelle spec, évolution d'une spec, ou tokens modifiés." },
+          "feature": { "oneOf": [{ "type": "string" }, { "type": "null" }], "description": "Fonctionnalité (dossier de sources/), null pour l'identité." },
+          "scope": { "enum": ["feature", "screen", "project"], "description": "Portée : une fonctionnalité, un écran (--by screen), ou tout le projet (identité)." },
+          "screens": { "type": "array", "items": { "type": "string", "pattern": "^e[0-9]+$" }, "description": "Écrans concernés." },
+          "file": { "type": "string", "description": "Corps du ticket en Markdown (CommonMark, cases à cocher), relatif au lot." },
+          "attachments": { "type": "array", "items": { "type": "string" }, "description": "Captures citées par le corps, relatives au lot (images/e2-desktop.png), à joindre au ticket." },
+          "spec": { "oneOf": [{ "type": "string" }, { "type": "null" }], "description": "Page du site publié, null sans adresse (--url ou site.json → url)." },
+          "existing": {
+            "type": "array",
+            "description": "Tickets déjà créés pour cette fonctionnalité ou cet écran (feature.json → tickets) : à compléter plutôt qu'à doubler.",
+            "items": { "$ref": "#/$defs/ticket" }
+          }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" }, "description": "Changements sans ticket (fonctionnalité renommée ou retirée, ordre modifié…)." }
+  },
+  "$defs": {
+    "ticket": {
+      "type": "object",
+      "description": "Ticket créé dans l'outil de suivi.",
+      "required": ["ref"],
+      "properties": {
+        "ref": { "type": "string", "description": "Référence donnée par l'outil (ACME-12, owner/repo#42, identifiant de carte)." },
+        "url": { "type": "string", "description": "Adresse du ticket." },
+        "screens": { "type": "array", "items": { "type": "string", "pattern": "^e[0-9]+$" }, "description": "Écrans du ticket, s'il ne couvre pas toute la fonctionnalité." },
+        "commit": { "type": "string", "description": "Commit des sources au moment de l'envoi." }
+      }
+    }
+  }
+}

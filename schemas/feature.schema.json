@@ -30,6 +30,11 @@
           }
         ]
       }
+    },
+    "tickets": {
+      "type": "array",
+      "description": "Tickets créés dans l'outil de suivi à partir de ces specs (tickets.mjs --record, ui-specs) : un lot suivant les rappelle, pour les compléter plutôt que d'en créer d'autres.",
+      "items": { "$ref": "tickets.schema.json#/$defs/ticket" }
     }
   },
   "$defs": {

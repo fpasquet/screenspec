@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 4.4.0 · 22/12/2026
+
+- **Tickets tirés des specs, pour n'importe quel outil de suivi** : `tickets.mjs` écrit un lot neutre dans `site/_tickets/`, que l'agent envoie ensuite avec l'accès disponible (connecteur, CLI, API). Le skill ne contient aucun code propre à un outil. Le lot contient :
+  - par ticket, son corps en Markdown standard (`<id>.md`) : contexte, parcours, états d'écran avec leurs captures, annotations et règles en critères d'acceptation, points ouverts ;
+  - les captures de chaque cadre (`images/`), rendues comme les pages du site ;
+  - l'index `tickets.json` (schéma `tickets.schema.json`).
+- `--changes [<ref>]` : un ticket par fonctionnalité touchée depuis la branche de base, qui ne décrit que ce qui change : textes avant et après, maquettes avant et après avec les zones changées encadrées, critères à revoir. Un changement de `tokens.css` donne un ticket `identite`, avec la table des tokens modifiés. Un changement de statut d'implémentation ne donne aucun ticket.
+- `--by screen` : un ticket par écran. `--url` (ou `site.json` → `url`) rend absolus les liens vers les écrans.
+- `--record <id> --ticket <référence>` inscrit le ticket créé dans `feature.json` → `tickets` (`site.json` pour l'identité). Un lot suivant le rappelle (`existing`), pour compléter ce ticket plutôt que d'en créer un doublon.
+- Nouvelle référence `tickets.md` : choix de l'outil et de l'accès, conventions de la cible, envoi avec l'accord de la personne, pièces jointes selon ce que l'outil permet (lien vers le site publié pour les issues GitHub), suivi des specs qui évoluent.
+- `stage.mjs` ne déploie pas le lot avec le site.
+
 ## 4.3.1 · 21/12/2026
 
 - `design-reference.mjs` (copie de `shared/`) : l'index de la référence design donne le genre de chaque composant (`kind` : `base`, `template`), et le module sert aussi au skill `design-system`, qui décrit les composants React de l'application.

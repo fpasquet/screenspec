@@ -9,11 +9,12 @@ description: >-
   specs UI, spécifications fonctionnelles avec écrans, écrans ou parcours à maquetter, ou nouvelle
   fonctionnalité à spécifier sur un produit existant, même sans prononcer le mot « specs ». Aussi
   pendant les développements : statut des écrans, écarts avec l'implémentation, PR de specs relue par
-  la vue de ses seuls changements, site statique avec preview par PR.
+  la vue de ses seuls changements, site statique avec preview par PR, tickets tirés d'une spec
+  nouvelle ou modifiée pour tout outil de suivi (GitHub, Jira, Trello…), captures comprises.
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.3.1"
+  version: "4.4.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -55,6 +56,7 @@ Le modèle principal conçoit et décide (cadrage, inventaire, **fiches d'écran
 | Nouveau projet, emplacement des specs | `emplacement.md` |
 | Publication hors artifact, site statique, preview de PR, CI | `publication.md` |
 | Passage aux développements, statuts, écarts, PR de specs et PR de code | `developpements.md` |
+| Tickets d'une spec nouvelle ou modifiée, pour tout outil de suivi | `tickets.md` |
 
 ## Fichiers produits
 
@@ -110,6 +112,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens |
 | `scripts/prepare-publish.mjs` | Prépare la publication du site (page principale + pages modifiées) ou d'un document isolé ; `--check` indique si l'artifact est en retard sur le site local |
 | `scripts/stage.mjs` | Assemble les livrables construits d'un projet en un site statique à déployer, avec le résumé `changes.md` pour la PR |
+| `scripts/tickets.mjs` | Lot de tickets tiré des specs, pour tout outil de suivi : corps en Markdown, captures, index `tickets.json` ; `--changes [<ref>]` (seulement ce qui change), `--by screen`, `--record` (inscrit le ticket créé) |
 | `scripts/pr-scope.mjs` | Specs dans l'application : indique si une branche touche les specs, le code ou les deux (`--strict` refuse le mélange, pour la CI) |
 | `scripts/to-mdx.mjs` | Convertit en MDX les sources HTML d'un projet d'avant la 4.0.0 (`<projet>/ui [<fonctionnalité>,…] [--dry-run]`), sans rien écrire si le site reconstruit diffère |
 | `scripts/regroup.mjs` | Réorganise les fonctionnalités (écrans déplacés, fonctionnalités créées ou fusionnées) sans changer aucun identifiant ; reprend aussi un projet découpé en lots |
@@ -233,7 +236,7 @@ Selon le type de changement :
 
 ## Étape 6 · Passer aux développements
 
-Suivre `developpements.md` §6 : vérifier qu'aucun point ouvert ne bloque, activer le statut d'implémentation (`developpements.md` §1), proposer l'inventaire des composants récurrents, et rappeler que `tokens.css` se copie tel quel dans l'application, après `@import "tailwindcss";` (`tokens.mjs` du skill `design-system` pose cette copie et la tient à jour, avec sa provenance). Sur demande, découper en stories avec les annotations comme critères d'acceptation.
+Suivre `developpements.md` §6 : vérifier qu'aucun point ouvert ne bloque, activer le statut d'implémentation (`developpements.md` §1), proposer l'inventaire des composants récurrents, et rappeler que `tokens.css` se copie tel quel dans l'application, après `@import "tailwindcss";` (`tokens.mjs` du skill `design-system` pose cette copie et la tient à jour, avec sa provenance). Sur demande, préparer les tickets avec `tickets.mjs` et les envoyer dans l'outil de l'équipe, quel qu'il soit (`tickets.md`).
 
 Pour faire tester les parcours ou les montrer avant de développer, le skill `ui-prototype` transforme ces specs en prototype cliquable (mêmes écrans, données simulées, scénarios de test). D'autres outils lisent le même projet, comme `requirements-doc` (`fpasquet/skills`), qui en tire le cahier des charges de l'équipe.
 
@@ -244,9 +247,11 @@ Une fois les développements lancés, les specs restent **la référence** : ell
 - **statut par écran et par état** (`todo`, `doing`, `done`, `change`, `gap`) dans le `feature.json` de chaque fonctionnalité ; `build.mjs --status` montre ce qui reste à développer et les écarts (§1) ;
 - **un écart** se tranche, puis se reporte dans les specs, jamais dans la PR de code ; le prototype, le cahier des charges s'il y en a un, la publication et, côté code, l'export et les tokens sont ensuite mis à jour (§2) ;
 - **specs dans l'application** : une PR de specs, puis une PR de code empilée dessus, contrôlées par `pr-scope.mjs` (§3) ;
-- **numérotation stable** : une règle garde son numéro (`data-rf`), un écran ou un état retiré garde son identifiant réservé (§2).
+- **numérotation stable** : une règle garde son numéro (`data-rf`), un écran ou un état retiré garde son identifiant réservé (§2) ;
+- **specs modifiées après la création des tickets** : `tickets.mjs --changes` ne décrit que ce qui change, et rappelle le ticket existant pour le compléter (`tickets.md` §6).
 
 ## Ce que ce skill ne fait pas
 
 - Il ne code pas l'application : les maquettes sont statiques, et les specs restent la référence.
+- Il ne gère pas les tickets une fois créés (prise, suivi, livraison) : il en prépare le contenu, l'envoie avec l'accès disponible et garde leur référence.
 - Il ne copie pas l'identité d'un produit tiers : un site extérieur sert d'inspiration de structure, jamais de modèle visuel.
