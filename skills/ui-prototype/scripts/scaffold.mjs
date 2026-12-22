@@ -7,7 +7,8 @@
  *
  * Écrit dans <out>/src/ :
  *   pages/eN.html     un bloc <section data-state="eNa"> par état, affiché selon ?state=eNa (premier état par
- *                     défaut) ; desktop (lg et plus) et mobile (sous lg) ; racine marquée data-proto-static
+ *                     défaut) ; desktop (lg et plus) et mobile (sous lg), ou le seul format de l'état (application
+ *                     mobile ou desktop : site.json → platform) ; racine marquée data-proto-static
  *   shells.html       coquilles et composants partagés des specs, plus les templates propres aux fonctionnalités
  *   data.js, actions.js, prototype.json, et <out>/PROTOTYPE.md (s'ils n'existent pas encore)
  * Une page déjà présente n'est jamais écrasée sans --force : la version issue des specs va alors dans
@@ -33,6 +34,8 @@ if (!specsDir || !outDir || !existsSync(join(specsDir, 'sources', 'site.json')))
 const skillDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path, fallback = '') => (existsSync(path) ? readFileSync(path, 'utf8') : fallback);
 const site = JSON.parse(read(join(specsDir, 'sources', 'site.json')));
+// Cible du produit : une application desktop n'a pas de maquette mobile à prévoir
+const platform = site.platform ?? 'web';
 // Fonctionnalités des specs : site.json → features et feature.json (lots et lot.json avant ui-specs 3.0.0)
 const featureList = site.features ?? site.lots ?? [];
 const describedBy = (dir) => ['feature.json', 'lot.json'].map((f) => join(dir, f)).find(existsSync);
@@ -131,7 +134,7 @@ for (const name of featureList) {
     const blocks = states
       .map((s, i) => {
         const parts = [s.desktop && toFullScreen(linkToPrototype(stripSpecsChrome(s.desktop)), s.mobile ? 'desktop' : 'only'), s.mobile && toFullScreen(linkToPrototype(stripSpecsChrome(s.mobile)), s.desktop ? 'mobile' : 'only')].filter(Boolean);
-        const missing = s.mobile ? '' : '\n  <!-- Pas de maquette mobile dans les specs (portée simplifiée) : prévoir un rendu mobile simple. -->';
+        const missing = s.mobile || platform === 'desktop' ? '' : '\n  <!-- Pas de maquette mobile dans les specs (portée simplifiée) : prévoir un rendu mobile simple. -->';
         return `<section data-state="${s.state}" x-show="state === '${s.state}'"${i ? ' x-cloak' : ''}>${missing}\n  ${parts.join('\n  ')}\n</section>`;
       })
       .join('\n\n');

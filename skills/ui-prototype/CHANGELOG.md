@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 2.1.0 · 22/12/2026
+
+- **Cible du produit** des specs (`site.json` → `platform`) :
+  - `build.mjs` : pour une application mobile, chaque écran s'affiche dans un téléphone (390 × 844) sur un écran large, et en plein écran sur un téléphone ; les éléments fixes et les hauteurs d'écran (`h-dvh`) se rapportent au téléphone, l'accueil garde toute la largeur ;
+  - `check.mjs` contrôle et capture aux formats de la cible : desktop et mobile pour un site, mobile seul pour une application mobile, desktop seul pour une application desktop ;
+  - `scaffold.mjs` ne signale plus de maquette mobile manquante pour une application desktop.
+- `SKILL.md`, `alpine.md`, `redacteur.md` : un seul format à câbler pour une application.
+
 ## 2.0.3 · 22/12/2026
 
 - `mdx.mjs` (copie de `shared/`) : format tablette et formats de maquette permis par la cible du produit (`site.json` → `platform`).

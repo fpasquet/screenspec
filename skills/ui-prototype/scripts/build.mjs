@@ -8,6 +8,8 @@
  * shells.html (coquilles et templates), pages/eN.html (une page par écran).
  * L'identité vient du projet de specs indiqué par prototype.json → specs : tokens.css et polices de la première fonctionnalité ;
  * daisyUI aussi, quand les specs le déclarent (site.json → daisyui) : feuilles des composants de la page et thème.
+ * Cible du produit (site.json → platform) : pour une application mobile, chaque écran s'affiche dans un téléphone
+ * (390 × 844) sur un écran large, et en plein écran sur un téléphone.
  *
  * Sortie (<projet>/prototype/site/) : index.html (accueil : scénarios, exploration libre, liste des écrans) et une
  * page par écran. Chaque page embarque Tailwind, Alpine.js, Lucide, l'état simulé (store), les actions,
@@ -42,6 +44,7 @@ if (!theme) {
 }
 const tokenValue = (name, fallback) => theme.match(new RegExp(`${name}\\s*:\\s*([^;]+);`))?.[1].trim() ?? fallback;
 const site = JSON.parse(read(join(specsDir, 'sources', 'site.json'), '{}'));
+const platform = site.platform ?? 'web';
 // Fonctionnalités des specs : site.json → features et feature.json (lots et lot.json avant ui-specs 3.0.0)
 const describedBy = (dir) => ['feature.json', 'lot.json'].map((f) => join(dir, f)).find(existsSync);
 const firstFeature = (site.features ?? site.lots ?? []).map((f) => describedBy(join(specsDir, 'sources', f))).find(Boolean);
@@ -164,7 +167,20 @@ function usedTemplates(html) {
   return templates.filter((t) => used.has(t.id));
 }
 
+// Téléphone d'une application mobile, sur un écran large : les éléments fixes et les hauteurs d'écran (h-dvh)
+// se rapportent au téléphone, le panneau « Scénarios » reste dehors
+const deviceCss = `
+  @media (min-width: 640px) {
+    :root { background: #e4e4e7; }
+    :root body { background: transparent; padding: 32px 0; }
+    [data-proto-device] { position: relative; width: 390px; height: 844px; margin: 0 auto; overflow: hidden auto; border-radius: 44px; background: ${tokenValue('--color-canvas', '#ffffff')}; box-shadow: 0 0 0 10px #18181b, 0 24px 48px rgb(0 0 0 / 0.25); transform: translateZ(0); }
+    [data-proto-device] .h-dvh, [data-proto-device] .h-screen { height: 844px; }
+    [data-proto-device] .min-h-dvh, [data-proto-device] .min-h-screen { min-height: 844px; }
+  }`;
+
 function renderPage(title, body, name) {
+  // Écran d'une application mobile (l'accueil, habillage du prototype, garde toute la largeur)
+  const device = platform === 'mobile' && name !== 'index';
   const pageTemplates = usedTemplates(body);
   const daisyuiFiles = daisyui ? daisyuiComponents(`${body}\n${pageTemplates.map((t) => t.html).join('\n')}`) : [];
   const html = `<!doctype html>
@@ -183,14 +199,14 @@ ${checkHook.trim()}
   /* Fond de l'application et contenu masqué jusqu'au démarrage d'Alpine (et, en mode CDN, jusqu'à ce que
      Tailwind ait produit les styles) : jamais de page brute ni d'états superposés. store.js ajoute .proto-ready. */
   html { background: ${tokenValue('--color-canvas', '#ffffff')}; }
-  html:not(.proto-ready) body { opacity: 0; }${tailwindCli ? '' : '\n  html.proto-ready body { opacity: 1; transition: opacity 0.12s ease-out; }'}
+  html:not(.proto-ready) body { opacity: 0; }${tailwindCli ? '' : '\n  html.proto-ready body { opacity: 1; transition: opacity 0.12s ease-out; }'}${device ? deviceCss : ''}
 </style>
 ${fonts ? `<link rel="stylesheet" href="${fonts}">\n` : ''}${daisyuiFiles.length ? `${daisyuiHead(daisyui, daisyuiFiles)}\n` : ''}${tailwindCli ? '<style>/*__TAILWIND__*/</style>' : '<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.13"></script>'}
 ${vendorTag(vendor[1])}
 ${vendorTag(vendor[0])}
 ${tailwindCli ? '' : `<style type="text/tailwindcss">\n  ${pageTheme.replace(/\n/g, '\n  ')}\n  ${baseCss}\n</style>\n`}</head>
 <body>
-${body}
+${device ? `<div data-proto-device>\n${body}\n</div>` : body}
 
 ${pageTemplates.map((t) => t.html).join('\n\n')}
 

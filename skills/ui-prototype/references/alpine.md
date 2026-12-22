@@ -16,6 +16,8 @@ Sommaire : 1. Ce que contient une page · 2. Principe · 3. Store et données ·
 </div>
 ```
 
+Une application mobile ou desktop (cible des specs) n'a qu'un format : un seul `<div class="block h-dvh w-full …">` par état, sans préfixe `lg:`.
+
 Chaque `<section data-state>` est un état de la maquette, affiché selon `?state=` (le premier par défaut). `data-use` insère une coquille ou un bloc de `src/shells.html` au chargement, avant Alpine : les directives Alpine placées dans un bloc fonctionnent donc. Un `data-backdrop` est l'écran d'arrière-plan d'un panneau : c'est la page d'où l'on vient.
 
 Pour un aperçu rapide des états avant d'ouvrir le HTML : `node <skill>/scripts/outline.mjs <projet>/prototype e13`.

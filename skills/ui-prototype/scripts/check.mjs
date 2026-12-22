@@ -7,12 +7,14 @@
  *   (par défaut)   contrôles sans image :
  *                  - statiques : liens et go('…') vers des pages absentes, départs de scénarios, restes de
  *                    l'habillage des specs (pastilles, action suivante, cadres de maquette)
- *                  - dans Chrome, en desktop (1440 px) puis en mobile (390 px), données de départ :
+ *                  - dans Chrome, aux formats de la cible des specs (site.json → platform) : desktop (1440 px)
+ *                    puis mobile (390 px) pour un site, mobile seul pour une application mobile, desktop seul pour
+ *                    une application desktop ; données de départ :
  *                    erreurs JS et Alpine, icônes inconnues, blocs non assemblés, débordement horizontal,
  *                    pages encore statiques (data-proto-static) ; puis chaque étape de chaque scénario, sur
  *                    son écran, avec l'état reconstitué par ses presets (?scenario=<id>&scenario-step=<n>)
- *   --sheet        planches de revue : chaque page en desktop (6 par image) et en mobile (10 par image)
- *   --scenarios    planches des scénarios : chaque étape en desktop et en mobile, légendée par son texte
+ *   --sheet        planches de revue : chaque page en desktop (6 par image) et en mobile (10 par image), selon la cible
+ *   --scenarios    planches des scénarios : chaque étape aux formats de la cible, légendée par son texte
  *   --pages e2,e13 limite aux pages dont le nom commence par ces identifiants (index : --pages index ;
  *                  étapes des scénarios : --pages scenarios)
  *
@@ -158,7 +160,15 @@ for (const [name, apply] of Object.entries(presets)) {
 // ---------- Contrôles dans Chrome ----------
 // Cibles : chaque page, puis chaque étape de chaque scénario (?scenario=<id>&scenario-step=<n> reconstitue l'état de
 // l'étape à partir des presets, sur l'écran de l'étape)
-const sizes = { desktop: '1440,900', mobile: '390,844' };
+// Formats de la cible du produit (specs : site.json → platform ; site responsive par défaut)
+const specsDir = config.specs ? resolve(root, config.specs) : resolve(root, '../ui');
+let platform = 'web';
+try {
+  platform = JSON.parse(readFileSync(join(specsDir, 'sources', 'site.json'), 'utf8')).platform ?? 'web';
+} catch {}
+const SIZES = { desktop: '1440,900', mobile: '390,844' };
+const DEVICES = { web: ['desktop', 'mobile'], mobile: ['mobile'], desktop: ['desktop'] }[platform] ?? ['desktop', 'mobile'];
+const sizes = Object.fromEntries(DEVICES.map((d) => [d, SIZES[d]]));
 const withParams = (page, params) => {
   const [file, query = ''] = page.split('?');
   return `${pathToFileURL(join(siteDir, file)).href}?${[query, params].filter(Boolean).join('&')}`;
@@ -213,7 +223,7 @@ for (const r of runs) {
   if (result.unknownIcons.length) blocking.push(`${t.label}: unknown Lucide icons ${result.unknownIcons.join(', ')}`);
   if (result.unassembled.length) blocking.push(`${t.label}: blocks not assembled (missing template) ${result.unassembled.join(', ')}`);
   if (result.overflow) blocking.push(`${t.label} (${device}): horizontal overflow of ${result.overflow}px`);
-  if (device === 'desktop' && t.page) {
+  if (device === DEVICES[0] && t.page) {
     for (const w of new Set(result.warnings)) notes.push(`${t.label}: warning: ${w}`);
     if (result.staticStates) staticPages.push(`${t.label.replace('.html', '')} (${result.staticStates} states)`);
   }
@@ -238,7 +248,7 @@ const montage = (list, tileWidth, perRow, name) => {
   if (screenshot(pathToFileURL(page).href, png, `${Math.min(list.length, perRow) * (tileWidth + 12) + 12},${rows * (tileHeight + 30) + 12}`)) images.push(png);
 };
 const shoot = (list, prefix, nameOf) => {
-  const shots = { desktop: [], mobile: [] };
+  const shots = { desktop: [], mobile: [] };  // un format hors de la cible reste vide
   for (const t of list) {
     for (const [device, size] of Object.entries(sizes)) {
       const png = join(outputDir, `${prefix}${t.label.replace(/\.html$/, '').replace(/\s+/g, '-')}-${device}.png`);
@@ -264,7 +274,7 @@ if (scenarioSheets) {
 profiles.forEach((dir) => rmSync(dir, { recursive: true, force: true }));
 
 // ---------- Rapport ----------
-console.log(`Checked ${pages.length} page(s) and ${scenarioSteps.length} scenario step(s), in desktop and mobile.`);
+console.log(`Checked ${pages.length} page(s) and ${scenarioSteps.length} scenario step(s), in ${DEVICES.join(' and ')}.`);
 if (blocking.length) {
   console.log(`\nProblems (${blocking.length}):`);
   blocking.forEach((b) => console.log(`  - ${b}`));
