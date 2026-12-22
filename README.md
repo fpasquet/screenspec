@@ -10,7 +10,7 @@
 
 | Skill | Rôle | État |
 |---|---|---|
-| [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; ou l'identité d'un site existant | 1.0.11 |
+| [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; pour un site, une application mobile ou desktop ; ou l'identité d'un site existant | 1.1.0 |
 | [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind pour un site responsive, une application mobile ou desktop : écrans annotés, parcours, règles, points ouverts, publiées comme un site | 4.5.0 |
 | [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 2.1.0 |
 | [`design-system`](skills/design-system/README.md) | Design system de l'application React avec Tailwind CSS v4 : copie des tokens des specs, classes sémantiques, composants shadcn/ui ou daisyUI, Storybook | 1.6.0 |

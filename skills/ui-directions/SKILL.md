@@ -1,18 +1,19 @@
 ---
 name: ui-directions
 description: >-
-  Définit l'identité et la disposition d'une application avant ses specs : trois propositions
-  d'interface qui diffèrent par la disposition (navigation, organisation des écrans) et par le thème
-  (couleurs, typographie, formes), combinables en direct sur le même écran représentatif, ou reprise
-  fidèle de l'identité d'un site ou d'un code existant. Produit tokens.css (bloc @theme Tailwind),
-  propositions.html et une décision écrite, que le skill ui-specs reprend. Utiliser dès que la
-  personne parle de direction graphique, charte, thème, palette, identité visuelle, disposition ou
-  navigation d'une application à choisir, de pistes ou propositions d'interface, ou de reprendre le
-  style d'un site existant, même sans prononcer le mot « propositions ».
+  Définit l'identité et la disposition d'un site ou d'une application (web, mobile ou desktop) avant
+  ses specs : trois propositions d'interface qui diffèrent par la disposition (navigation,
+  organisation des écrans) et par le thème (couleurs, typographie, formes), combinables en direct
+  sur le même écran représentatif, ou reprise fidèle de l'identité d'un site ou d'un code existant.
+  Produit tokens.css (bloc @theme Tailwind), propositions.html et une décision écrite, que le skill
+  ui-specs reprend. Utiliser dès que la personne parle de direction graphique, charte, thème,
+  palette, identité visuelle, disposition ou navigation d'une application à choisir, de pistes ou
+  propositions d'interface, ou de reprendre le style d'un site existant, même sans prononcer le mot
+  « propositions ».
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.0.11"
+  version: "1.1.0"
 ---
 
 # Directions d'interface : disposition + thème
@@ -32,7 +33,7 @@ Documents, libellés, annotations et échanges sont en français. Le code (scrip
 
 ## Économiser le contexte (à lire en premier)
 
-Une page de propositions pèse vite 100 Ko : trois dispositions en desktop et mobile, trois thèmes. Ne relire que ce qui sert.
+Une page de propositions pèse vite 100 Ko : trois dispositions dans les formats de la cible, trois thèmes. Ne relire que ce qui sert.
 
 1. **`<projet>/ui/CONTEXTE.md` est la mémoire du projet.** En reprise, le lire en premier et s'en contenter autant que possible. Le créer depuis `templates/contexte.md` à l'étape 0 s'il n'existe pas, le mettre à jour à la fin de chaque étape (« Identité et disposition », « Décisions »), et le garder sous 200 lignes : le skill `ui-specs` le reprend tel quel.
 2. **Modifier `propositions.html` par morceaux.** Chercher le bloc à changer (`data-product-theme`, `tpl-desktop-b`, section « À valider ») plutôt que relire tout le fichier.
@@ -44,6 +45,7 @@ Une page de propositions pèse vite 100 Ko : trois dispositions en desktop et mo
 | Tâche | À lire |
 |---|---|
 | Trois propositions | `propositions.md`, `qualite-ui.md` §1 à §6, `tokens.md` §2 |
+| Application mobile ou desktop | `propositions.md` §6, puis `plateformes.md` du skill `ui-specs` §3 et §4 (conventions, coquilles) |
 | Reprendre un site ou un code existant | `identite-existante.md`, `tokens.md` §2 |
 | Revue avant publication | `qualite-ui.md` §9 |
 | Nouveau projet, emplacement | `emplacement.md` |
@@ -91,13 +93,13 @@ Le template contient un produit fictif (« Orbe », demandes clients) qui montre
    - **interface à inventer** → étape 1A ;
    - **produit existant** (site, application, back-office de la personne ou de son organisation) → étape 1B ;
    - **charte, design system ou tokens fournis** → pas de propositions : écrire `tokens.css` depuis `templates/tokens.css` avec les valeurs fournies et leur origine, vérifier les contrastes, puis passer à `ui-specs`. Seule la disposition peut encore faire l'objet de propositions (étape 1A, thème fixe).
-4. **Ce qu'il faut savoir** : utilisateurs et usages, contraintes imposées (marque, logo, police, accessibilité, mode sombre), ton recherché, densité (`propositions.md` §1). Pour une reprise : pages concernées, moyen d'accès (code, URL, captures), ce qui ne doit pas changer (`identite-existante.md` §1).
+4. **Ce qu'il faut savoir** : cible du produit (site ou application web responsive, application mobile iOS et Android, application desktop), utilisateurs et usages, contraintes imposées (marque, logo, police, accessibilité, mode sombre), ton recherché, densité (`propositions.md` §1). La cible fixe les formats des propositions ; la noter dans `CONTEXTE.md` → « Cible ». Pour une reprise : pages concernées, moyen d'accès (code, URL, captures), ce qui ne doit pas changer (`identite-existante.md` §1).
 
 S'il manque des informations, les demander **toutes dans un seul message**. Si le brief suffit, ne rien demander : écrire les hypothèses et produire. Sans nom de produit, en choisir un provisoire et le signaler.
 
 ## Étape 1A · Trois propositions : disposition + thème
 
-Suivre `references/propositions.md`. Une proposition associe une **disposition** et un **thème**. Les trois propositions diffèrent sur les deux plans (§2 et §3), sur le **même écran représentatif** (§6), avec le même contenu réel, desktop et mobile. Partir de `templates/propositions.html` : chaque disposition a son balisage, et des boutons appliquent n'importe quel thème à n'importe quelle disposition (§4).
+Suivre `references/propositions.md`. Une proposition associe une **disposition** et un **thème**. Les trois propositions diffèrent sur les deux plans (§2 et §3), sur le **même écran représentatif** (§6), avec le même contenu réel, dans les formats de la cible : desktop et mobile pour un site, le téléphone pour une application mobile, la fenêtre pour une application desktop. Partir de `templates/propositions.html` : chaque disposition a son balisage, et des boutons appliquent n'importe quel thème à n'importe quelle disposition (§4).
 
 Vérifier :
 
@@ -107,7 +109,7 @@ node <skill>/scripts/capture.mjs <projet>/ui/propositions.html <tmp>/captures --
 node <skill>/scripts/capture.mjs <projet>/ui/propositions.html <tmp>/captures --themes c,a,b   # combinaisons croisées
 ```
 
-Le **test de la vignette** : à taille réduite, les trois dispositions se distinguent au premier coup d'œil ; sinon elles ne diffèrent que par l'habillage, et il faut les reprendre. Appliquer ensuite la grille de `qualite-ui.md` §9, corriger les trois défauts les plus visibles, puis recapturer. Sans navigateur, le signaler.
+Le **test de la vignette** (`thumbnails.png`, ou `thumbnails-mobile.png` pour une application mobile) : à taille réduite, les trois dispositions se distinguent au premier coup d'œil ; sinon elles ne diffèrent que par l'habillage, et il faut les reprendre. Appliquer ensuite la grille de `qualite-ui.md` §9, corriger les trois défauts les plus visibles, puis recapturer. Sans navigateur, le signaler.
 
 Publier (voir « Publier » plus bas), puis demander un choix : une lettre, une combinaison (« disposition C, thème A ») ou une proposition avec retouches (`propositions.md` §7). **Si l'inventaire des écrans est déjà connu, le présenter au même point d'arrêt** dans la section « À valider » : la personne tranche les deux d'un coup, et `ui-specs` part de cet inventaire.
 
@@ -146,13 +148,13 @@ Terminer par le chemin, le lien, un résumé court des trois propositions (ou de
 Un choix composite se reformule précisément avant d'être appliqué. S'il reste ambigu sans moyen de demander, retenir l'interprétation la plus plausible, l'écrire comme hypothèse et la poser en première question. Puis (`propositions.md` §8) :
 
 - **thème** : recopier les valeurs `--t-*` du thème retenu dans `tokens.css`, au format `@theme` standard (`--color-primary: #…`), avec la source et la date, et relancer `check-contrast.mjs`. Un thème dérivé (« le thème de C, mais en clair ») est un nouveau jeu de tokens : le construire, le vérifier et le montrer sous la décision, appliqué à la disposition retenue ;
-- **disposition** : la décrire dans `CONTEXTE.md` → « Identité et disposition » (navigation, organisation des écrans, interactions, contenu des coquilles desktop et mobile). Le skill `ui-specs` en fait les coquilles `tpl-shell-desktop` et `tpl-shell-mobile` à la première fonctionnalité ;
+- **disposition** : la décrire dans `CONTEXTE.md` → « Identité et disposition » (navigation, organisation des écrans, interactions, contenu de la coquille de chaque format de la cible). Le skill `ui-specs` en fait les coquilles `tpl-shell-<format>` à la première fonctionnalité ;
 - **`propositions.html`** : ajouter en tête un encadré « Décision » (choix, retouches, date, réponses aux questions) et marquer « À valider » comme tranché. **Ne jamais supprimer `propositions.html`** : il montre pourquoi ce choix a été fait, et le site des specs le reprend ;
 - republier, et mettre `CONTEXTE.md` à jour (« Décisions », « Prochaine étape »).
 
 ## Étape 3 · Passer aux specs
 
-L'identité et la disposition sont prêtes : le skill `ui-specs` reprend `CONTEXTE.md`, `tokens.css` et la décision, et commence par l'inventaire des écrans (son étape 2). Le dire dans le message de fin, avec ce qui reste ouvert.
+L'identité et la disposition sont prêtes : le skill `ui-specs` reprend `CONTEXTE.md`, `tokens.css` et la décision, et commence par l'inventaire des écrans (son étape 2). La cible devient `platform` dans `sources/site.json` (`split.mjs --platform`, `plateformes.md` du skill `ui-specs`). Le dire dans le message de fin, avec ce qui reste ouvert.
 
 Plus tard, un changement d'identité passe toujours par `tokens.css` (puis un build des specs) ; une disposition remise en cause pour tout le produit se retravaille ici, dans le même `propositions.html`, avec un nouvel encadré « Décision ». Une disposition d'écran qui fait débat se règle dans les specs, par des variantes (`E5-A`, `E5-B`).
 

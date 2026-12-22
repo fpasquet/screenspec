@@ -6,6 +6,7 @@
 
 Tout demander en une seule fois, avec les questions de l'étape 0 du SKILL.md, et seulement ce que la conversation n'a pas déjà dit. Un brief détaillé suffit souvent : dans ce cas, ne rien demander et écrire les hypothèses.
 
+- **Cible du produit** : site ou application web responsive, application mobile (iOS, Android), application desktop (macOS, Windows, Linux). Elle fixe les formats des propositions (§6) et se note dans `CONTEXTE.md` → « Cible ».
 - **Qui utilise l'outil, combien de temps, sur quel support, pour faire quoi** : surveiller, traiter une file, configurer, comprendre… Souvent plusieurs profils coexistent, et chaque disposition peut en servir un en priorité.
 - **Contraintes imposées** : couleur de marque, logo, police sous licence, accessibilité renforcée, mode sombre.
 - **Ton recherché** : deux ou trois adjectifs, des produits aimés ou rejetés.
@@ -21,7 +22,8 @@ Chaque disposition répond à une hypothèse d'usage différente (voir `qualite-
 | Organisation de l'écran | Indicateurs + tableau · colonne centrée de cartes · liste et détail côte à côte · tableau de bord en grille · chronologie · tableau kanban |
 | Point focal | Chiffres du jour · prochaine action · objet ouvert · alerte |
 | Manière de travailler | Piloter et répartir · enchaîner au clavier · être guidé pas à pas |
-| Mobile | Onglets en bas + liste · cartes riches · liste compacte puis écran poussé |
+| Mobile (site ou application) | Onglets en bas + liste · cartes riches · liste compacte puis écran poussé · bouton d'action flottant · tiroir de navigation |
+| Application desktop | Barre latérale + barre d'outils · trois volets (sources, liste, détail) · onglets de documents · palette de commandes |
 
 Deux dispositions ne doivent pas partager à la fois la navigation **et** l'organisation de l'écran. Si c'est le cas, l'une des deux n'apporte rien : la remplacer.
 
@@ -50,7 +52,7 @@ Si la marque impose une couleur, les trois thèmes la gardent et diffèrent par 
 
 - Proposition A = disposition A + thème A, et ainsi de suite. Chaque thème doit aller avec sa disposition (un thème dense pour une disposition « enchaîner vite », un thème aéré pour une disposition « être guidé »).
 - Les dispositions n'utilisent **que** les tokens : n'importe quel thème s'applique à n'importe quelle disposition. Les boutons « Thème » du template le permettent en direct ; la personne peut répondre « disposition C avec le thème A ».
-- Test de la vignette : réduire les trois captures desktop à environ 320 px de large et les mettre côte à côte. Si deux se confondent, c'est la même proposition : en changer une.
+- Test de la vignette : réduire les trois captures desktop (mobiles pour une application mobile) à environ 320 px de large et les mettre côte à côte. Si deux se confondent, c'est la même proposition : en changer une.
 
 ## 5. Règles de construction des thèmes
 
@@ -73,7 +75,12 @@ Un seul écran, celui qui ressemble le plus au cœur de l'outil, avec de quoi ju
 
 - **Même contenu** dans les trois dispositions (mêmes objets, mêmes noms, mêmes valeurs) : seules l'organisation et l'apparence changent. Une disposition peut montrer plus ou moins d'éléments si c'est sa nature (une liste compacte en montre plus) ; le dire dans le comparatif.
 - Contenu réaliste, en français, issu du domaine. Jamais de lorem ipsum.
-- Desktop et mobile, chaque disposition ayant sa version mobile.
+- Dans les formats de la cible :
+  - **site ou application web** : desktop et mobile, chaque disposition ayant sa version mobile ;
+  - **application mobile** : le téléphone seul (la tablette attend les specs), avec la barre d'état et l'indicateur d'accueil. Une disposition peut suivre les conventions d'iOS, d'Android ou une interface commune : le dire dans sa description ;
+  - **application desktop** : la fenêtre seule, avec sa barre de titre (macOS ou Windows) ; pas de version mobile.
+
+  Les éléments de ces coquilles sont dans `plateformes.md` du skill `ui-specs` (§4).
 - Appliquer `qualite-ui.md` : point focal, hiérarchie, pas d'empilement de cartes identiques, détails de produit fini.
 
 ## 7. Présenter et faire choisir
@@ -82,7 +89,7 @@ Partir de `templates/propositions.html` :
 
 1. Remplir la section « À valider » : inventaire des écrans, parcours, hypothèses, questions numérotées (et leur nombre dans le lien de navigation). C'est ce que voit la personne qui n'ouvre que le lien.
 2. Remplacer le contexte, les trois blocs `[data-product-theme]` (valeurs `--t-*`), les textes de chaque proposition (disposition, thème, « À choisir si », points forts et de vigilance) et le comparatif (lignes Disposition et Thème).
-3. Remplacer les six templates d'écran (`tpl-desktop-a/b/c`, `tpl-mobile-a/b/c`) par l'écran du produit. Le template « Orbe » montre le niveau de finition attendu, pas une structure à recopier.
+3. Remplacer les six templates d'écran (`tpl-desktop-a/b/c`, `tpl-mobile-a/b/c`) par l'écran du produit. Pour une application mobile, supprimer les cadres « Desktop » et les templates `tpl-desktop-*` ; pour une application desktop, les cadres « Mobile » et les templates `tpl-mobile-*` (les points forts et de vigilance restent). Le template « Orbe » montre le niveau de finition attendu, pas une structure à recopier.
 4. Charger dans le `<link>` Google Fonts toutes les familles des trois thèmes.
 5. Vérifier les contrastes, capturer, passer la grille de revue de `qualite-ui.md`, faire le test de la vignette, publier.
 6. Demander de choisir (outil de questions interactives s'il existe, sinon dans le message) : une lettre, une combinaison (« disposition C, thème A »), ou une proposition avec retouches.
@@ -92,7 +99,7 @@ Si rien ne convient, faire un second tour à deux propositions en partant de ce 
 ## 8. Figer le choix
 
 - **Thème** : recopier les valeurs `--t-*` du thème retenu dans `tokens.css`, au format `@theme` standard (`--color-primary: #…`). Indiquer la source et la date. Relancer la vérification des contrastes.
-- **Disposition** : elle devient la coquille des specs (skill `ui-specs` : `tpl-shell-desktop`, `tpl-shell-mobile`) et le modèle d'organisation des écrans semblables. Noter en tête des specs la disposition retenue et les retouches demandées.
+- **Disposition** : elle devient la coquille des specs (skill `ui-specs` : `tpl-shell-<format>`, une par format de la cible) et le modèle d'organisation des écrans semblables. Noter en tête des specs la disposition retenue et les retouches demandées.
 - Garder `propositions.html`, ne jamais le supprimer : ajouter en tête un encadré « Décision » (choix, retouches, date, réponses aux questions) et marquer « À valider » comme tranché. Il montre pourquoi ce choix a été fait.
 - Un thème dérivé (« le thème de C, mais en clair ») est un nouveau jeu de tokens : le construire, le vérifier (contrastes), et le montrer dans `propositions.html` sous la décision, appliqué à la disposition retenue, avant de produire les specs.
 - L'itération continue dans les specs : un écran dont la disposition fait débat peut recevoir deux ou trois variantes (`E5-A`, `E5-B`), voir `redaction-specs.md` du skill `ui-specs`.
