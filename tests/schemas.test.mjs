@@ -123,3 +123,16 @@ test('design-system.json : index de la référence design', () => {
   valid('design-system', { ...index, page: 'index.html', components: [{ id: 'button', kind: 'react', name: 'Button', file: 'components/button.md', source: 'src/shared/ui/button/button.tsx', import: '@/shared/ui/button' }] });
   invalid('design-system', { ...index, components: [{ ...index.components[0], kind: 'widget' }] });
 });
+
+test('tickets.json : lot de tickets, et tickets inscrits dans feature.json et site.json', () => {
+  const ticket = { id: 'demandes', title: 'Demandes · Traitement des demandes clients', kind: 'new', feature: 'demandes', scope: 'feature', screens: ['e1', 'e2'], file: 'demandes.md', attachments: ['images/e1-desktop.png'], spec: null, existing: [] };
+  const index = { format: 1, project: 'Orbe', kind: 'new', commit: null, images: true, tickets: [ticket], notes: [] };
+  valid('tickets', index);
+  valid('tickets', { ...index, kind: 'changes', base: { ref: 'main', commit: 'abc1234' }, commit: 'def5678', dirty: true, tickets: [{ ...ticket, kind: 'identity', feature: null, scope: 'project', screens: [], existing: [{ ref: 'ACME-12', url: 'https://acme.example/browse/ACME-12' }] }] });
+  invalid('tickets', { ...index, kind: 'update' });
+  invalid('tickets', { ...index, tickets: [{ ...ticket, id: 'Demandes E2' }] });
+  invalid('tickets', { ...index, tickets: [{ ...ticket, existing: [{ url: 'https://acme.example' }] }] });
+  valid('feature', { label: 'Demandes', tickets: [{ ref: 'owner/app#42', screens: ['e2'], commit: 'abc1234' }] });
+  invalid('feature', { label: 'Demandes', tickets: [{ ref: 'ACME-12', screens: ['E2'] }] });
+  valid('site', { title: 'Orbe', features: ['demandes'], tickets: [{ ref: 'ACME-13' }] });
+});

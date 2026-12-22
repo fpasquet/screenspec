@@ -21,6 +21,11 @@
       "uniqueItems": true
     },
     "implementation": { "type": "boolean", "description": "Affiche le statut d'implémentation (feature.json → status)." },
+    "tickets": {
+      "type": "array",
+      "description": "Tickets de tout le projet créés dans l'outil de suivi (identité : tokens modifiés), inscrits par tickets.mjs --record.",
+      "items": { "$ref": "tickets.schema.json#/$defs/ticket" }
+    },
     "assets": { "type": "string", "description": "Dossier des images du produit, relatif à ui/ (défaut : ui/assets/)." },
     "daisyui": {
       "description": "Le produit emploie daisyUI : version exacte, ou version et écarts du thème.",

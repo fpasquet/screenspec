@@ -44,14 +44,21 @@ export function copyExample(t) {
 
 /**
  * Validation JSON Schema réduite aux mots-clés employés par schemas/ : type, enum, required, properties,
- * additionalProperties, propertyNames, items, minItems, uniqueItems, minLength, pattern, oneOf, $ref (#/$defs/…).
+ * additionalProperties, propertyNames, items, minItems, uniqueItems, minLength, pattern, oneOf, $ref (#/$defs/…, ou
+ * <autre>.schema.json#/$defs/… pour une définition d'un autre schéma de schemas/).
  * Renvoie la liste des erreurs, vide si le document est valide.
  */
-export function validate(root, value) {
+export function validate(root, value, path = '$', node = root) {
   const errors = [];
   const typeOf = (v) => (Array.isArray(v) ? 'array' : v === null ? 'null' : Number.isInteger(v) ? 'integer' : typeof v);
   const check = (s, v, path) => {
-    if (s.$ref) return check(s.$ref.replace(/^#\//, '').split('/').reduce((node, key) => node[key], root), v, path);
+    if (s.$ref) {
+      const [file, pointer] = s.$ref.split('#');
+      const other = file ? schema(file.replace(/\.schema\.json$/, '')) : root;
+      const target = pointer.replace(/^\//, '').split('/').reduce((node, key) => node[key], other);
+      if (file) return errors.push(...validate(other, v, path, target));
+      return check(target, v, path);
+    }
     if (s.oneOf) {
       const matches = s.oneOf.filter((option) => collect(option, v, path).length === 0).length;
       if (matches !== 1) errors.push(`${path} : ${matches} variantes de oneOf correspondent (une attendue)`);
@@ -87,6 +94,6 @@ export function validate(root, value) {
     check(s, v, path);
     return errors.splice(before);
   };
-  check(root, value, '$');
+  check(node, value, path);
   return errors;
 }

@@ -12,7 +12,8 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécific
 6. **Livre une référence design** avec le site (`site/design-system/`) : l'identité et les composants en fichiers ouverts, tokens au format DTCG compris, qu'une personne, un outil ou un agent lit sans connaître ces specs.
 7. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome.
 8. **Se relit par ses changements** : la vue des changements d'une branche ne montre que les états d'écran ajoutés, modifiés ou retirés, chacun avec sa version d'avant, et un résumé pour la PR.
-9. **Suit l'implémentation** : chaque écran porte son statut (À développer, En cours, À faire évoluer, Livré, Écart) ; un écart se tranche, puis se reporte dans les specs. Une vue ne montre que ce qui reste à développer et les écarts.
+9. **Prépare les tickets** pour n'importe quel outil de suivi (GitHub, GitLab, Jira, Linear, Trello…) : un lot neutre, avec un corps en Markdown par ticket, les captures des écrans et les critères d'acceptation tirés des annotations et des règles. Quand une spec change, le lot ne décrit que ce qui change, avec les maquettes avant et après, et rappelle le ticket déjà créé.
+10. **Suit l'implémentation** : chaque écran porte son statut (À développer, En cours, À faire évoluer, Livré, Écart) ; un écart se tranche, puis se reporte dans les specs. Une vue ne montre que ce qui reste à développer et les écarts.
 
 La mémoire du projet, `<projet>/ui/CONTEXTE.md`, permet de reprendre le travail sans relire les specs : les agents lisent et modifient de petits fichiers plutôt que des documents de 300 Ko.
 
@@ -38,6 +39,7 @@ ui-specs/
 │   ├── tailwind.md              cadres, annotations, catalogue de composants, images, daisyUI
 │   ├── site-existant.md         écran E0, options d'intégration, badges
 │   ├── developpements.md        statuts, écarts, PR de specs et PR de code, passage aux développements
+│   ├── tickets.md               envoyer un lot de tickets dans tout outil de suivi, pièces jointes, suivi
 │   ├── retours.md               traiter les retours de relecture
 │   ├── regroupement.md          réorganiser les fonctionnalités, reprendre un projet en lots
 │   ├── delegation.md            répartir le travail entre modèles, fiche d'écran
@@ -62,6 +64,7 @@ ui-specs/
     ├── regroup.mjs              réorganise les fonctionnalités, identifiants inchangés
     ├── to-mdx.mjs               convertit en MDX un projet d'avant la 4.0.0, pages inchangées
     ├── stage.mjs                assemble les livrables d'un projet en un site statique
+    ├── tickets.mjs              lot de tickets tiré des specs (nouvelles ou modifiées), pour tout outil de suivi
     ├── pr-scope.mjs             specs dans l'application : la branche touche-t-elle les specs, le code, les deux ?
     ├── capture.mjs              contrôles et captures (partagé)
     ├── check-contrast.mjs       contrôle WCAG AA des tokens (partagé)
@@ -88,6 +91,7 @@ Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine 
 - « E5 est livré, E6 est en cours ; sur E3 le code n'affiche pas Codex, note l'écart. »
 - « Ouvre la PR de specs pour le nouvel écran d'export, puis la PR de code par-dessus. »
 - « Montre-moi seulement ce qui a changé dans les specs sur cette branche. »
+- « Crée les tickets Jira des écrans modifiés sur cette branche, avec les captures. »
 
 ## Installation
 
