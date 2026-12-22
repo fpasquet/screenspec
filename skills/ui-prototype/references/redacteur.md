@@ -20,7 +20,7 @@ Ne lis ni `<projet>/ui/CONTEXTE.md`, ni `src/shells.html`, ni `site/`. Ne lis `s
 - **Garder la maquette** : classes, structure et textes mot pour mot. Tu ajoutes des directives Alpine et tu remplaces les valeurs en dur par des données. Tu ne redessines rien.
 - **La racine générée** `<div x-data="{ state: … }" data-proto-static>` est à compléter : ajoute-y l'état de la page (étape, onglet, panneau ouvert, getters de données). Garde `state` lisible par `?state=` si c'est possible. **Retire `data-proto-static` quand la page est câblée.**
 - **États** : `x-show` sur ce qui change. Les sections `data-state` peuvent rester si elles deviennent les états de la page (`x-show` sur une condition), ou être fusionnées.
-- **Desktop et mobile** sous le même `x-data`, câblés tous les deux.
+- **Desktop et mobile** sous le même `x-data`, câblés tous les deux (une application mobile ou desktop n'en a qu'un : ne pas ajouter l'autre).
 - **Store** :
   - `$store.app.data` ;
   - `$store.app.<action>(…)` ;

@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.1.0 · 22/12/2026
+
+- **Cible du produit** demandée au cadrage (site ou application web responsive, application mobile, application desktop) et notée dans `CONTEXTE.md`. Elle fixe les formats des propositions : desktop et mobile pour un site, le téléphone pour une application mobile (barre d'état, conventions iOS ou Android), la fenêtre pour une application desktop (barre de titre).
+- `propositions.md` : options de disposition propres au mobile et au desktop, cadres et templates à retirer selon la cible, test de la vignette sur les captures mobiles d'une application mobile.
+- `ui-specs` reprend la cible dans `sources/site.json` (`split.mjs --platform`).
+
 ## 1.0.11 · 22/12/2026
 
 - Gabarit `contexte.md` (copie de `shared/`) : la cible du produit (site responsive, application mobile ou desktop) et les coquilles de ses formats.

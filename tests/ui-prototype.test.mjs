@@ -1,9 +1,9 @@
 // Scripts du skill ui-prototype sur une copie de l'exemple : build, suivi des specs, résumé des pages, contrôle dans Chrome.
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { copyExample, run } from './helpers.mjs';
+import { EXAMPLE, copyExample, run, tempDir } from './helpers.mjs';
 
 const script = (name) => `skills/ui-prototype/scripts/${name}.mjs`;
 
@@ -89,4 +89,48 @@ test('check : aucun problème dans Chrome, en desktop et en mobile, scénarios c
   assert.equal(code, 0, output);
   assert.match(output, /Checked 3 page\(s\) and 2 scenario step\(s\)/);
   assert.match(output, /No problem found\./);
+});
+
+/** Specs d'une application (ui-specs : split --new --platform) et son prototype construit, pages non câblées. */
+function appPrototype(t, platform) {
+  const project = tempDir(t);
+  const ui = join(project, 'ui');
+  const prototype = join(project, 'prototype');
+  mkdirSync(ui, { recursive: true });
+  cpSync(join(EXAMPLE, 'ui', 'tokens.css'), join(ui, 'tokens.css'));
+  for (const [path, args] of [
+    ['skills/ui-specs/scripts/split.mjs', ['--new', 'demandes', '--root', ui, '--platform', platform]],
+    [script('scaffold'), ['--specs', ui, '--out', prototype]],
+    [script('build'), [prototype, '--cdn']],
+  ]) {
+    const result = run(path, args);
+    assert.equal(result.code, 0, result.output);
+  }
+  return prototype;
+}
+
+test("application mobile : chaque écran dans un téléphone sur un écran large, contrôlé en mobile seulement", { timeout: 120_000 }, (t) => {
+  const prototype = appPrototype(t, 'mobile');
+  const e1 = readFileSync(join(prototype, 'site', 'e1.html'), 'utf8');
+  assert.match(e1, /<body>\n<div data-proto-device>/, "l'écran est dans le téléphone");
+  assert.match(e1, /@media \(min-width: 640px\)[\s\S]*\[data-proto-device\] \.h-dvh/, 'hauteur d\'écran rapportée au téléphone');
+  assert.doesNotMatch(readFileSync(join(prototype, 'site', 'index.html'), 'utf8'), /data-proto-device/, "l'accueil garde toute la largeur");
+  const env = { ...process.env, CHROME_ARGS: process.env.CHROME_ARGS ?? '--no-sandbox' };
+  const { code, output } = run(script('check'), [prototype], { env });
+  if (/No Chrome\/Chromium found/.test(output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
+  assert.equal(code, 0, output);
+  assert.match(output, /Checked 3 page\(s\) and 0 scenario step\(s\), in mobile\./);
+});
+
+test('application desktop : pas de maquette mobile attendue, contrôle en desktop seulement', { timeout: 120_000 }, (t) => {
+  const prototype = appPrototype(t, 'desktop');
+  const page = readFileSync(join(prototype, 'src', 'pages', 'e1.html'), 'utf8');
+  assert.match(page, /class="block h-dvh w-full[^"]*"/, 'la fenêtre reste visible à toutes les tailles');
+  assert.doesNotMatch(page, /Pas de maquette mobile/);
+  assert.doesNotMatch(readFileSync(join(prototype, 'site', 'e1.html'), 'utf8'), /data-proto-device/);
+  const env = { ...process.env, CHROME_ARGS: process.env.CHROME_ARGS ?? '--no-sandbox' };
+  const { code, output } = run(script('check'), [prototype], { env });
+  if (/No Chrome\/Chromium found/.test(output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
+  assert.equal(code, 0, output);
+  assert.match(output, /Checked 3 page\(s\) and 0 scenario step\(s\), in desktop\./);
 });

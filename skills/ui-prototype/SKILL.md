@@ -11,7 +11,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "2.0.3"
+  version: "2.1.0"
 ---
 
 # Prototype UI à partir des specs
@@ -32,7 +32,7 @@ Une page de prototype pèse 35 à 70 Ko (10 000 à 20 000 tokens) et `shells.htm
 2. **Résumer avant de lire** : `outline.mjs <projet>/prototype e3 e4` résume chaque état d'une page avec ses lignes (environ douze fois plus court que le HTML), et `outline.mjs <projet>/prototype --shells` fait de même pour les coquilles. Lire ensuite **seulement les lignes utiles** (offset / limit). Jamais `site/`, jamais `shells.html` en entier.
 3. **Fiches de câblage enregistrées** dans `<projet>/prototype/fiches/eN.md` (modèle `templates/fiche.md`). Elles sont écrites une fois, puis mises à jour à chaque itération. Le rédacteur reçoit le chemin de sa fiche, pas un long message.
 4. **Rédacteurs sobres** : ils lisent `references/redacteur.md` (la consigne courte), pas `alpine.md` en entier. Ils lisent leur page par morceaux, font des modifications ciblées sans relire, lancent `build` et `check` une fois à la fin, n'écrivent aucun script de test et ne lisent aucune capture.
-5. **Contrôler avant de regarder** : le texte de `check.mjs` d'abord, puis la planche du scénario (`--scenarios`, une image par étape), et les planches de pages seulement en cas de doute. Desktop d'abord ; la planche mobile seulement pour les écrans dont la portée mobile est complète.
+5. **Contrôler avant de regarder** : le texte de `check.mjs` d'abord, puis la planche du scénario (`--scenarios`, une image par étape), et les planches de pages seulement en cas de doute. Desktop d'abord ; la planche mobile seulement pour les écrans dont la portée mobile est complète (pour une application mobile ou desktop, il n'y a que la planche de son format).
 6. **Ne câbler que les parcours choisis.** Une page non câblée ne coûte rien : elle montre les maquettes, chaque état étant accessible par `?state=`.
 7. **Publier seulement ce qui a changé** : le socle (`proto.js`) et les données (`data.js`) sont hors des pages, une correction du panneau ou des données ne publie donc qu'un seul fichier. Regrouper les retouches avant de publier.
 
@@ -81,7 +81,7 @@ L'identité vient des specs : `tokens.css`, polices, et daisyUI quand leur `site
 
 Le scaffold écrit :
 
-- `src/pages/eN.html` : chaque état de l'écran en desktop et en mobile, sans l'habillage des specs ; **chaque état s'affiche par `?state=<id>`**, et la racine est marquée `data-proto-static` tant que la page n'est pas câblée ;
+- `src/pages/eN.html` : chaque état de l'écran en desktop et en mobile (seulement en mobile ou en desktop pour une application : cible des specs, `sources/site.json` → `platform`), sans l'habillage des specs ; **chaque état s'affiche par `?state=<id>`**, et la racine est marquée `data-proto-static` tant que la page n'est pas câblée ;
 - `src/shells.html` : coquilles et blocs partagés des specs ;
 - `src/data.js`, `src/actions.js`, `src/prototype.json` (avec une table **`nav`** proposée : à relire, `references/alpine.md` §10), `PROTOTYPE.md`, `package.json`.
 
@@ -106,7 +106,7 @@ Les noter dans `PROTOTYPE.md`.
 Règles :
 
 - **garder la maquette** et n'y ajouter que du comportement ;
-- **câbler desktop et mobile** ;
+- **câbler tous les formats de la page** (desktop et mobile pour un site) ;
 - **ne rien inventer hors des specs**, sauf les **états dérivés** qu'un parcours rend inévitables : ils se composent avec les maquettes voisines et se notent dans `PROTOTYPE.md`, conformément à `alpine.md` §2 ;
 - **marquer les objets créés dans le prototype** (`fresh`).
 
@@ -128,7 +128,9 @@ node <skill>/scripts/check.mjs <projet>/prototype --scenarios   # --sheet pour l
 - liens absents, presets ou étapes inconnus ;
 - restes de l'habillage des specs ;
 - erreurs JS ou Alpine, icônes inconnues, blocs non assemblés ;
-- débordement horizontal en desktop et en mobile.
+- débordement horizontal, à chaque format de la cible : desktop et mobile pour un site, mobile seul pour une application mobile, desktop seul pour une application desktop.
+
+Pour une application mobile, chaque écran s'affiche dans un téléphone (390 × 844) sur un écran large, et en plein écran sur un téléphone : les éléments fixes et les hauteurs d'écran (`h-dvh`) se rapportent au téléphone. Pour une application desktop, la page tient lieu de fenêtre (barre de titre dans la coquille des specs).
 
 Chaque étape de chaque scénario est contrôlée sur son écran, avec son état reconstitué (`?scenario=<id>&scenario-step=<n>`). `--pages e2,e13` limite le contrôle (`--pages scenarios` pour les étapes seules). Relire la planche du scénario : bon écran, bon état, histoire qui se suit.
 
