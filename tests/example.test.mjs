@@ -1,11 +1,12 @@
-// L'exemple complet, tel que la documentation le publie : specs (avec la vue des écarts), prototype, audit et accueil.
+// Les exemples complets, tels que la documentation les publie : Orbe (specs avec la vue des écarts, prototype, audit,
+// tickets, accueil) et Orbe mobile (specs et prototype d'une application mobile, dans mobile/).
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { run, tempDir } from './helpers.mjs';
 
-test("build-example construit et assemble l'exemple Orbe", { timeout: 120_000 }, (t) => {
+test("build-example construit et assemble les exemples Orbe et Orbe mobile", { timeout: 120_000 }, (t) => {
   const out = join(tempDir(t), 'galerie');
   const { code, output } = run('scripts/build-example.mjs', [out]);
   assert.equal(code, 0, output);
@@ -20,4 +21,15 @@ test("build-example construit et assemble l'exemple Orbe", { timeout: 120_000 },
   const changes = JSON.parse(readFileSync(join(out, 'tickets-changes', 'tickets.json'), 'utf8'));
   assert.deepEqual(changes.tickets.map((x) => x.title), ['Demandes · évolution : E2 modifié, en-tête, règles fonctionnelles, points ouverts']);
   assert.match(readFileSync(join(out, 'tickets-changes', 'demandes.md'), 'utf8'), /- Retiré : Faut-il confirmer avant de résoudre/);
+  // Orbe mobile : maquettes de téléphone et de tablette, variante Android, prototype dans un téléphone
+  assert.match(output, /Staged .*orbe-mobile in .+mobile: Specs UI, Prototype/);
+  for (const path of ['mobile/index.html', 'mobile/ui/demandes/e1.html', 'mobile/ui/demandes/e2.html', 'mobile/prototype/e1.html']) {
+    assert.ok(existsSync(join(out, path)), `${path} absent\n${output}`);
+  }
+  const e1 = readFileSync(join(out, 'mobile', 'ui', 'demandes', 'e1.html'), 'utf8');
+  assert.match(e1, /data-frame="e1-tablet"/);
+  assert.match(e1, /data-frame="e1-mobile"/);
+  assert.doesNotMatch(e1, /data-frame="e1-desktop"/);
+  assert.match(readFileSync(join(out, 'mobile', 'ui', 'demandes', 'e2.html'), 'utf8'), /data-frame="e2-android-mobile"/);
+  assert.match(readFileSync(join(out, 'mobile', 'prototype', 'e1.html'), 'utf8'), /data-proto-device/);
 });

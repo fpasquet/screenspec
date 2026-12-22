@@ -1,6 +1,6 @@
 ---
 title: "Galerie"
-description: "L'exemple Orbe, produit avec les skills de screenspec et reconstruit par la CI à chaque version de la documentation."
+description: "Les exemples Orbe (outil web) et Orbe mobile (application iOS et Android), produits avec les skills de screenspec et reconstruits par la CI à chaque version de la documentation."
 ---
 
 **Orbe** est un outil de traitement des demandes clients pour une équipe de support. Le projet ne contient que ses sources, dans [`examples/orbe/`](https://github.com/fpasquet/screenspec/tree/main/examples/orbe) ; les pages ci-dessous sont construites par les scripts des skills à chaque déploiement de la documentation (`npm run example`). Les tests du dépôt s'exécutent sur ce même exemple.
@@ -59,8 +59,24 @@ L'audit du prototype avant ses tests utilisateurs : contrôles automatiques en d
 
 <GaleriePreview path="audit/index.html" title="ui-audit · rapport" height={720} />
 
+## Application mobile
+
+**Orbe mobile** reprend le même produit en application mobile (iOS, Android), avec la même identité, pour les astreintes et les déplacements. La cible est déclarée dans `sources/site.json` (`"platform": "mobile"`) : les maquettes sont celles d'un téléphone et d'une tablette, avec la barre d'état et l'indicateur d'accueil, et le prototype s'affiche dans un téléphone. Sources : [`examples/orbe-mobile/`](https://github.com/fpasquet/screenspec/tree/main/examples/orbe-mobile) (clé `platform` du [format des projets](/docs/reference/format-projet)).
+
+La liste des demandes, sur tablette (la liste et la demande choisie côte à côte), puis sur téléphone (puces de statut, geste « Prendre », bouton « + » de la barre du haut) :
+
+<GaleriePreview path="mobile/ui/demandes/e1.html" title="ui-specs · E1 · tablette et téléphone" height={720} />
+
+Le détail d'une demande, en écran poussé : un seul design, et une variante Android là où les conventions diffèrent (retour, onglets, bouton flottant).
+
+<GaleriePreview path="mobile/ui/demandes/e2.html" title="ui-specs · E2 · iOS et Android" height={720} />
+
+Sur un écran large, chaque écran du prototype s'affiche dans un téléphone ; sur un téléphone, en plein écran. Le scénario « Résoudre une demande depuis le téléphone » se lance depuis l'accueil du prototype ou depuis le panneau « Scénarios ».
+
+<GaleriePreview path="mobile/prototype/e1.html" title="ui-prototype · E1 dans un téléphone" height={920} />
+
 ## Tout parcourir
 
-- <GalerieLink path="index.html">Accueil de l'exemple</GalerieLink> : les livrables et les vues de revue, tels que `stage.mjs` les assemble pour un site statique.
-- Mémoires du projet : [`CONTEXTE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/ui/CONTEXTE.md), [`PROTOTYPE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/prototype/PROTOTYPE.md), [`AUDIT.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/audit/AUDIT.md).
+- <GalerieLink path="index.html">Accueil de l'exemple</GalerieLink> : les livrables et les vues de revue, tels que `stage.mjs` les assemble pour un site statique ; <GalerieLink path="mobile/index.html">celui d'Orbe mobile</GalerieLink>.
+- Mémoires du projet : [`CONTEXTE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/ui/CONTEXTE.md), [`PROTOTYPE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/prototype/PROTOTYPE.md), [`AUDIT.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/audit/AUDIT.md) ; pour Orbe mobile, [`CONTEXTE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe-mobile/ui/CONTEXTE.md) et [`PROTOTYPE.md`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe-mobile/prototype/PROTOTYPE.md).
 - Source d'un écran : [`020-e1.mdx`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/ui/sources/demandes/020-e1.mdx) et sa maquette [`e1/desktop.html`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/ui/sources/demandes/e1/desktop.html) ([format des sources](/docs/reference/sources-mdx)), et la page câblée correspondante dans le prototype : [`e1.html`](https://github.com/fpasquet/screenspec/blob/main/examples/orbe/prototype/src/pages/e1.html).

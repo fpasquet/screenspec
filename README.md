@@ -63,7 +63,7 @@ cd docs && npm ci && npm run dev   # documentation en local (npm run build : sit
 npm run lint:commits      # messages des commits de la branche
 ```
 
-[`schemas/`](schemas/) décrit le format des projets (`site.json`, `feature.json`, `prototype.json`, `.published.json`) et [`examples/orbe/`](examples/orbe/) en montre un, produit avec les trois skills. [`evals/declenchement.json`](evals/declenchement.json) associe des demandes au skill attendu, pour vérifier les descriptions à la main.
+[`schemas/`](schemas/) décrit le format des projets (`site.json`, `feature.json`, `prototype.json`, `.published.json`) et [`examples/orbe/`](examples/orbe/) en montre un, produit avec les trois skills ; [`examples/orbe-mobile/`](examples/orbe-mobile/), la même application en version mobile. [`evals/declenchement.json`](evals/declenchement.json) associe des demandes au skill attendu, pour vérifier les descriptions à la main.
 
 L'outillage demande Node 22.12 ou plus ; les scripts des skills, Node 18 ou plus.
 

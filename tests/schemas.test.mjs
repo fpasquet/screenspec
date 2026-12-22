@@ -17,11 +17,13 @@ test('les schémas sont des JSON Schema 2020-12 avec un $id', () => {
   }
 });
 
-test("l'exemple respecte les schémas", () => {
-  const site = readJson(join(EXAMPLE, 'ui', 'sources', 'site.json'));
-  valid('site', site);
-  for (const feature of site.features) valid('feature', readJson(join(EXAMPLE, 'ui', 'sources', feature, 'feature.json')));
-  valid('prototype', readJson(join(EXAMPLE, 'prototype', 'src', 'prototype.json')));
+test('les exemples respectent les schémas', () => {
+  for (const example of [EXAMPLE, join(ROOT, 'examples', 'orbe-mobile')]) {
+    const site = readJson(join(example, 'ui', 'sources', 'site.json'));
+    valid('site', site);
+    for (const feature of site.features) valid('feature', readJson(join(example, 'ui', 'sources', feature, 'feature.json')));
+    valid('prototype', readJson(join(example, 'prototype', 'src', 'prototype.json')));
+  }
 });
 
 test('site.json : variantes acceptées et erreurs refusées', () => {

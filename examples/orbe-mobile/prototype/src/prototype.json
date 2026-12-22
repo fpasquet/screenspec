@@ -1,0 +1,48 @@
+{
+  "id": "orbe-mobile",
+  "title": "Orbe mobile · Prototype",
+  "description": "Prototype d'exemple de screenspec pour une application mobile : la file et le détail d'une demande, dans un téléphone sur un écran large.",
+  "specs": "../ui",
+  "artifact": "",
+  "start": "e1.html",
+  "pages": [
+    {
+      "screen": "e1",
+      "title": "Liste des demandes",
+      "feature": "Demandes"
+    },
+    {
+      "screen": "e2",
+      "title": "Détail d'une demande",
+      "feature": "Demandes"
+    }
+  ],
+  "nav": {
+    "demandes": "e1.html"
+  },
+  "params": {},
+  "scenarios": [
+    {
+      "id": "resolve-on-call",
+      "title": "Résoudre une demande depuis le téléphone",
+      "persona": "Inès, agente support d'astreinte",
+      "goal": "Un samedi, Camille Roux attend toujours son remboursement. Depuis votre téléphone, ouvrez sa demande, relisez la note de Karim, puis résolvez-la.",
+      "start": "e1.html",
+      "steps": [
+        {
+          "text": "Ouvrir la demande de Camille Roux dans la file « À traiter »",
+          "page": "e1.html"
+        },
+        {
+          "text": "Relire la note interne de Karim, puis toucher « Résoudre »",
+          "page": "e2.html"
+        },
+        {
+          "text": "Vérifier que la demande a quitté la file « À traiter »",
+          "page": "e1.html",
+          "preset": "request-resolved"
+        }
+      ]
+    }
+  ]
+}

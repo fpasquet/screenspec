@@ -1,0 +1,20 @@
+<!-- Écran poussé (iOS) : barre d'état, retour vers la liste, sans barre d'onglets -->
+<div data-frame="e2-mobile" class="relative flex h-[844px] w-[390px] flex-col overflow-hidden rounded-[2rem] bg-canvas font-sans text-sm text-ink ring-8 ring-zinc-900">
+  <div data-use="status-bar" class="bg-surface"></div>
+  <header class="relative flex h-11 shrink-0 items-center bg-surface px-2"><span class="relative flex items-center text-primary"><i data-lucide="chevron-left" class="size-7"></i><span class="-ml-0.5 text-[17px]">Demandes</span><span class="anno top-1/2 -right-7 -translate-y-1/2">1</span></span><span class="absolute left-1/2 -translate-x-1/2 font-mono text-[15px] font-medium">#4821</span><i data-lucide="ellipsis" class="ml-auto mr-2 size-6 text-primary"></i></header>
+  <div class="border-b border-line bg-surface px-4 pt-1 pb-3">
+    <div class="flex items-center gap-2"><span class="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><span class="inline-flex items-center gap-1.5 text-xs text-danger"><span class="size-1.5 rounded-full bg-danger"></span>Haute</span></div>
+    <h2 class="mt-1.5 font-display text-lg font-semibold">Remboursement non reçu après retour</h2>
+    <div class="relative mt-3 grid grid-cols-2 rounded-control bg-surface-alt p-1 text-center"><span class="anno -top-2 -right-2">2</span><span class="rounded-control bg-surface py-1.5 font-medium shadow-card">Conversation</span><span class="py-1.5 text-muted">Infos</span></div>
+  </div>
+  <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-4" data-clip-ok>
+    <div class="rounded-card border border-line bg-surface p-3"><p class="text-xs text-muted"><b class="font-medium text-ink">Camille Roux</b> · 8 oct., 18:04</p><p class="mt-1.5 leading-relaxed">Bonjour, j'ai renvoyé la veste commandée le 22 septembre (commande 300-5521) et le colis a été livré chez vous le 30…</p></div>
+    <div class="rounded-card border border-warning/30 bg-warning-soft p-3"><p class="text-xs text-warning"><b class="font-medium">Note interne</b> · Karim D.</p><p class="mt-1.5 leading-relaxed">Retour bien réceptionné, remboursement bloqué : motif de retour non saisi.</p></div>
+  </div>
+  <div class="border-t border-line bg-surface px-3 pt-2.5 pb-1">
+    <div class="relative mb-2 flex gap-1 text-xs"><span class="anno top-1/2 right-0 -translate-y-1/2">3</span><span class="rounded-full bg-primary-soft px-2.5 py-1 font-medium text-primary">Réponse au client</span><span class="rounded-full px-2.5 py-1 text-muted">Note interne</span></div>
+    <div class="flex items-center gap-2"><span class="flex h-control flex-1 items-center rounded-full border border-line-strong px-4 text-muted">Répondre à Camille Roux…</span><span class="grid size-10 place-items-center rounded-full bg-primary text-on-primary"><i data-lucide="send" class="size-4"></i></span></div>
+    <div class="relative mt-2.5"><span class="anno -top-1 right-2">4</span><button type="button" class="next-step flex h-control w-full items-center justify-center gap-2 rounded-control bg-primary font-medium text-on-primary"><i data-lucide="check" class="size-4"></i>Résoudre</button></div>
+  </div>
+  <div data-use="home-indicator" class="bg-surface"></div>
+</div>

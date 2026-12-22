@@ -1,0 +1,31 @@
+<!--
+  E1 · Liste des demandes
+  Généré depuis ui-specs (demandes : 020-e1.mdx). États : e1.
+  Chaque état s'affiche avec ?state=<id>. À câbler : données du store ($store.app.data), actions, navigation,
+  conditions des états (étendre le x-data racine), puis retirer data-proto-static.
+-->
+<div x-data="{ state: $store.app.param('state') ?? 'e1', get request() { return $store.app.data.requests.find((r) => r.id === 'd-4821'); } }">
+<section data-state="e1" x-show="state === 'e1'">
+  <div class="block h-dvh w-full relative overflow-hidden bg-canvas font-sans text-sm text-ink" data-use="shell-mobile" data-active="demandes" data-slot-title="Demandes">
+          <div class="flex h-full flex-col">
+            <div class="relative shrink-0 px-4 pb-2"><div class="flex gap-2 overflow-hidden">
+              <span class="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-primary px-3.5 font-medium text-on-primary">À traiter <span class="text-xs opacity-80" x-text="request.status === 'resolved' ? 23 : 24">24</span></span>
+              <span class="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-muted">En cours <span class="text-xs">31</span></span>
+              <span class="flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-muted">En attente <span class="text-xs">9</span></span>
+              <span class="flex h-9 shrink-0 items-center rounded-full border border-line bg-surface px-3.5 text-muted">Résolues</span>
+            </div></div>
+            <p class="relative shrink-0 px-4 pb-2 text-xs text-muted">Mis à jour à 9:38 · tirer pour actualiser</p>
+            <div class="flex min-h-0 flex-1 flex-col gap-2.5 overflow-hidden px-4">
+              <div class="relative cursor-pointer rounded-card border border-primary bg-surface p-3.5 shadow-card" role="button" tabindex="0" x-show="request.status !== 'resolved'" @click="$store.app.go('e2.html?id=d-4821')" @keydown.enter="$store.app.go('e2.html?id=d-4821')"><div class="flex items-center justify-between text-xs text-muted"><span class="font-mono">#4821</span><span>il y a 12 min</span></div><b class="mt-1 block font-medium">Remboursement non reçu après retour</b><span class="text-xs text-muted">Camille Roux</span><div class="mt-2 flex gap-2"><span class="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><span class="inline-flex items-center gap-1.5 text-xs text-danger"><span class="size-1.5 rounded-full bg-danger"></span>Haute</span></div></div>
+              <div class="relative overflow-hidden rounded-card bg-primary">
+                <span class="absolute inset-y-0 right-0 flex w-24 flex-col items-center justify-center gap-1 text-xs font-medium text-on-primary"><i data-lucide="user-check" class="size-5"></i>Prendre</span>
+                <div class="-translate-x-24 rounded-card border border-line bg-surface p-3.5"><div class="flex items-center justify-between text-xs text-muted"><span class="font-mono">#4819</span><span>il y a 40 min</span></div><b class="mt-1 block font-medium">Impossible de modifier l'adresse de livraison</b><span class="text-xs text-muted">Hugo Martin</span><div class="mt-2 flex gap-2"><span class="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><span class="text-xs text-muted">Normale</span></div></div>
+              </div>
+              <div class="rounded-card border border-line bg-surface p-3.5"><div class="flex items-center justify-between text-xs text-muted"><span class="font-mono">#4815</span><span>09:12</span></div><b class="mt-1 block font-medium">Facture de septembre reçue en double</b><span class="text-xs text-muted">Société Lavande · Karim D.</span><div class="mt-2 flex gap-2"><span class="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><span class="text-xs text-muted">Normale</span></div></div>
+              <div class="rounded-card border border-line bg-surface p-3.5"><div class="flex items-center justify-between text-xs text-muted"><span class="font-mono">#4810</span><span>hier</span></div><b class="mt-1 block font-medium">Code promo refusé au paiement</b><span class="text-xs text-muted">Léa Fontaine</span><div class="mt-2 flex gap-2"><span class="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><span class="text-xs text-muted">Basse</span></div></div>
+              <div class="rounded-card border border-line bg-surface p-3.5"><div class="flex items-center justify-between text-xs text-muted"><span class="font-mono">#4806</span><span>hier</span></div><b class="mt-1 block font-medium">Colis marqué livré mais jamais reçu</b><span class="text-xs text-muted">Nadia Benali</span><div class="mt-2 flex gap-2"><span class="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><span class="text-xs text-muted">Normale</span></div></div>
+            </div>
+          </div>
+        </div>
+</section>
+</div>
