@@ -2,25 +2,27 @@
 name: ui-audit
 description: >-
   Audite l'UX et l'accessibilité d'une interface existante (site en ligne, application en local,
-  prototype ou specs construites) : contrôles automatiques en desktop et en mobile dans Chrome
-  (contraste WCAG AA, noms accessibles, clavier, cibles tactiles, débordements), captures relues
-  avec une grille de qualité (usage, composition, mobile, états, contenu), puis un rapport priorisé
-  avec des constats illustrés, leur gravité, leur effort et une recommandation, publiable comme
-  page. Refait l'audit après corrections et dit ce qui a changé. Utiliser dès que la personne
-  demande un audit, une revue UX ou ergonomique, un avis sur une interface existante, un contrôle
-  d'accessibilité ou de contrastes, ce qui ne va pas sur son site ou son application, ou une recette
-  visuelle avant mise en ligne, même sans prononcer le mot « audit ».
+  prototype ou specs construites) : contrôles automatiques dans Chrome, aux formats de sa cible
+  (desktop et mobile pour un site, téléphone ou tablette pour une application mobile, fenêtre pour
+  une application desktop) : contraste WCAG AA, noms accessibles, clavier, cibles tactiles,
+  débordements ; captures relues avec une grille de qualité (usage, composition, mobile, états,
+  contenu), puis un rapport priorisé avec des constats illustrés, leur gravité, leur effort et une
+  recommandation, publiable comme page. Refait l'audit après corrections et dit ce qui a changé.
+  Utiliser dès que la personne demande un audit, une revue UX ou ergonomique, un avis sur une
+  interface existante, un contrôle d'accessibilité ou de contrastes, ce qui ne va pas sur son site
+  ou son application, ou une recette visuelle avant mise en ligne, même sans prononcer le mot «
+  audit ».
 license: MIT
 metadata:
   author: fpasquet
-  version: "0.1.5"
+  version: "0.2.0"
 ---
 
 # Audit d'interface : UX et accessibilité
 
 Ce skill évalue une interface **qui existe déjà** et livre un rapport qu'une équipe peut reprendre tel quel : ce qui marche, ce qui gêne qui et où, dans quel ordre corriger. Il combine trois regards :
 
-- **les contrôles automatiques** (`audit.mjs`), qui mesurent ce qui se mesure : contrastes, noms accessibles, parcours au clavier, cibles tactiles, débordements, en desktop et en mobile ;
+- **les contrôles automatiques** (`audit.mjs`), qui mesurent ce qui se mesure : contrastes, noms accessibles, parcours au clavier, cibles tactiles, débordements, aux formats de la cible (desktop et mobile pour un site) ;
 - **la relecture des captures** avec une grille (`grille-audit.md`), pour ce qui se juge : point focal, hiérarchie, usage dominant, version mobile, états ;
 - **des tests à la main** courts, quand c'est possible, pour ce qui ne se voit ni dans le code ni sur une capture.
 
@@ -32,12 +34,12 @@ Documents, libellés et échanges sont en français. Le code (scripts, options, 
 
 ## Économiser le contexte (à lire en premier)
 
-Un audit produit beaucoup de matière : deux tailles par page, plusieurs écrans par capture, des centaines de mesures. Ne lire que ce qui sert au jugement.
+Un audit produit beaucoup de matière : deux tailles par page pour un site, plusieurs écrans par capture, des centaines de mesures. Ne lire que ce qui sert au jugement.
 
 1. **`<projet>/audit/AUDIT.md` est la mémoire de l'audit.** En reprise, le lire en premier et s'en contenter autant que possible. Le créer depuis `templates/audit.md` à l'étape 0, le mettre à jour à la fin de chaque étape, et le garder sous 120 lignes.
 2. **Lire `checks.md`, pas `audit.json`.** Le résumé contient tout ce qui est bloquant ou à revoir. `audit.json` se consulte par morceaux, pour une page ou un contrôle (`keyboard.order`, `contrast.failing`).
 3. **Une page par gabarit.** Cinq à dix pages représentatives suffisent : l'accueil, une liste, un détail, un formulaire, le parcours principal. Vingt fiches produit ne disent rien de plus qu'une.
-4. **Lire les captures dans l'ordre utile** : le premier écran de chaque page en desktop puis en mobile, les écrans suivants (`-2`, `-3`) seulement si la grille l'exige. Noter dans `AUDIT.md` les pages déjà relues.
+4. **Lire les captures dans l'ordre utile** : le premier écran de chaque page à chaque format (desktop puis mobile pour un site), les écrans suivants (`-2`, `-3`) seulement si la grille l'exige. Noter dans `AUDIT.md` les pages déjà relues.
 5. **Déléguer sobrement.** Un sous-agent peut lancer `audit.mjs` et rendre compte de `checks.md` ; le jugement sur les captures et l'écriture des constats restent au modèle principal.
 6. **Republier seulement le rapport**, dans la même page ou le même artifact.
 
@@ -56,7 +58,7 @@ Un audit produit beaucoup de matière : deux tailles par page, plusieurs écrans
 ├── rapport.md      le livrable : synthèse, priorités, constats AUD-NN, points forts, non vérifié
 ├── checks.md       résumé des contrôles automatiques (réécrit à chaque passage)
 ├── audit.json      détail des contrôles, comparé au passage suivant
-├── captures/       <page>-desktop.png, <page>-mobile.png, puis -2, -3 en descendant
+├── captures/       <page>-desktop.png, <page>-mobile.png (ou -tablet), puis -2, -3 en descendant
 └── site/           page HTML du rapport (render.mjs), non versionnée
 ```
 
@@ -66,11 +68,11 @@ Versionner `AUDIT.md`, `rapport.md`, `checks.md`, `audit.json` et les captures c
 
 | Fichier | Rôle |
 |---|---|
-| `scripts/audit.mjs` | Contrôles dans Chrome, desktop 1440 × 900 et mobile 390 × 844 : document, noms accessibles, contraste, clavier, cibles tactiles, débordement, texte coupé ; captures ; comparaison avec le passage précédent ; `--strict` pour la CI |
+| `scripts/audit.mjs` | Contrôles dans Chrome aux formats de la cible (`--platform`, `--sizes`) : desktop 1440 × 900, tablette 820 × 1180, mobile 390 × 844 ; document, noms accessibles, contraste, clavier, cibles tactiles, débordement, texte coupé ; captures ; comparaison avec le passage précédent ; `--strict` pour la CI |
 | `scripts/render.mjs` | Page HTML du rapport, `checks.md` en annexe ; `--inline` pour un seul fichier, captures incluses |
 | `scripts/extract-identity.mjs` | Couleurs, polices, rayons et navigation réellement employés par un site ou un dossier de code |
 | `templates/rapport.md`, `templates/audit.md` | Rapport d'audit, mémoire de l'audit |
-| `references/grille-audit.md` | Gravité, constats, grille : usage, composition, accessibilité WCAG 2.2 AA, mobile, états, tests à la main, contenu |
+| `references/grille-audit.md` | Gravité, constats, grille : usage, composition, accessibilité WCAG 2.2 AA, mobile et cible du produit, états, tests à la main, contenu |
 
 Certains fichiers sont partagés avec d'autres skills de screenspec et portent en tête « Copie de shared/… » : ne pas les modifier ici.
 
@@ -81,6 +83,7 @@ Certains fichiers sont partagés avec d'autres skills de screenspec et portent e
    - **l'interface** : URL, ou application à lancer en local (commande, port), ou dossier d'un site construit ;
    - **l'accès** : pages publiques, compte de test, ou cookie de session ;
    - **les utilisateurs et l'usage dominant** : qui vient faire quoi, sur quel appareil ;
+   - **la cible du produit** : site ou application web (desktop et mobile), application mobile, application desktop. Elle fixe les formats audités (`--platform`) ; pour un prototype ou des specs, c'est celle de `sources/site.json` → `platform` des specs. Une application native (iOS, Android, macOS, Windows) ne s'ouvre pas dans Chrome : l'auditer sur des captures prises par la personne (simulateur, téléphone, fenêtre), ou sur sa version web s'il y en a une (Electron, Tauri, React Native Web : adresse du serveur local) ;
    - **l'objectif** : refonte à préparer, recette avant mise en ligne, accessibilité, comparaison avant / après ;
    - **les pages** : une par gabarit, avec le parcours principal.
 3. S'il manque des informations, les demander **toutes dans un seul message**, avec des options recommandées (outil de questions interactives s'il existe). Si la demande suffit, ne rien demander : choisir les pages, écrire les hypothèses dans `AUDIT.md` et avancer.
@@ -93,7 +96,11 @@ Certains fichiers sont partagés avec d'autres skills de screenspec et portent e
 node <skill>/scripts/audit.mjs https://exemple.fr/ https://exemple.fr/compte https://exemple.fr/panier --out <projet>/audit
 node <skill>/scripts/audit.mjs http://localhost:3000/ http://localhost:3000/commandes --out <projet>/audit   # application en local
 node <skill>/scripts/audit.mjs <projet>/prototype/site --out <projet>/audit                                  # site construit
+node <skill>/scripts/audit.mjs <projet>/prototype/site --out <projet>/audit --platform mobile                # application mobile
+node <skill>/scripts/audit.mjs http://localhost:1420/ --out <projet>/audit --platform desktop                 # application desktop (Tauri)
 ```
+
+`--platform` fixe les formats : `web` (desktop et mobile, par défaut), `mobile` (mobile), `desktop` (desktop). `--sizes tablet,mobile` les choisit un par un, tablette comprise. Le premier format porte les contrôles du document, des noms accessibles et du clavier.
 
 Lire `checks.md`. Pour chaque bloquant, vérifier sur la capture qu'il n'est pas un faux positif (texte masqué, élément hors écran) ; un faux positif se note dans `AUDIT.md` et ne devient pas un constat. Plusieurs alertes d'une même cause (une couleur de texte grise employée partout) font un seul constat.
 
@@ -101,7 +108,7 @@ Sans Chrome, le script s'arrête : le signaler, et auditer à partir de captures
 
 ## Étape 2 · Relire les captures avec la grille
 
-Suivre `references/grille-audit.md` : §3 usage, §4 composition, §6 mobile, §7 états, §9 contenu, et §5 pour ce que les contrôles ne voient pas. Pour chaque page, regarder le premier écran desktop puis mobile, et noter honnêtement. Les mesures de `checks.md` servent de preuves ; les captures, d'illustration.
+Suivre `references/grille-audit.md` : §3 usage, §4 composition, §6 mobile, §7 états, §9 contenu, et §5 pour ce que les contrôles ne voient pas. Pour chaque page, regarder le premier écran à chaque format de la cible (desktop puis mobile pour un site), et noter honnêtement. Une application mobile ou desktop se juge aussi sur les conventions de sa plateforme (§6). Les mesures de `checks.md` servent de preuves ; les captures, d'illustration.
 
 Quand la cohérence visuelle est en cause :
 

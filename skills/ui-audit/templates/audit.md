@@ -6,6 +6,7 @@ Mémoire de l'audit, lue en premier à chaque reprise. Garder ce fichier sous 12
 
 - **Interface** : URL, dossier ou application locale (commande de démarrage)
 - **Accès** : public / compte de test / cookie de session dans `AUDIT_COOKIE` (jamais écrit ici)
+- **Cible** : site ou application web (desktop et mobile) / application mobile / application desktop ; formats audités
 - **Utilisateurs et usage dominant** :
 - **Objectif** : refonte, recette avant mise en ligne, accessibilité, comparaison avant / après
 - **Pages** (une par gabarit) :

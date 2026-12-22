@@ -49,7 +49,7 @@ const href = (url) => (/^(\.\/)?checks\.md$/.test(url) ? '#controles' : url);
 const inlineMd = (text) => {
   const codes = [];
   let s = escape(text).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
-  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => `<img src="${imageSrc(src)}" alt="${alt}" loading="lazy"${/mobile/.test(src) ? ' class="mobile"' : ''}>`);
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => `<img src="${imageSrc(src)}" alt="${alt}" loading="lazy"${/-(mobile|tablet)(-\d+)?\.\w+$/.test(src) ? ` class="${/-tablet/.test(src) ? 'tablet' : 'mobile'}"` : ''}>`);
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, url) => `<a href="${href(url)}">${t}</a>`);
   s = s.replace(/\*\*([^*]+)\*\*/g, (_, t) => (/^(Bloquant|Majeur|Mineur)$/.test(t) ? `<strong class="sev sev-${slugify(t)}">${t}</strong>` : `<strong>${t}</strong>`));
   s = s.replace(/(^|[^\w*])\*([^*\s][^*]*?)\*(?!\w)/g, '$1<em>$2</em>');
@@ -180,6 +180,7 @@ const page = `<!doctype html>
   figure { margin-left: 0; margin-right: 0; }
   img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
   img.mobile { max-width: 320px; }
+  img.tablet { max-width: 480px; }
   figcaption { color: var(--muted); font-size: 0.9em; margin-top: 6px; }
   .sev { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 0.85em; line-height: 1.6; border: 1px solid currentColor; }
   .sev-bloquant { color: var(--red); }

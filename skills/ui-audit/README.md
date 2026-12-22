@@ -5,7 +5,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui **audite l'UX et l'acce
 ## Ce que fait ce skill
 
 1. **Cadre** l'audit : interface et accès, utilisateurs et usage dominant, objectif, une page par gabarit.
-2. **Contrôle automatiquement** chaque page dans Chrome, en desktop (1440 × 900) et en mobile (390 × 844, tactile) : langue, titre, titres, images sans texte alternatif, champs sans étiquette, boutons sans nom, contraste du texte (WCAG AA, couleurs oklch comprises), parcours à la touche Tab (focus visible, masqué, piège), éléments cliquables hors d'atteinte du clavier, cibles tactiles, défilement horizontal, texte coupé, petits textes. Il capture chaque page, écran par écran.
+2. **Contrôle automatiquement** chaque page dans Chrome, aux formats de la cible : desktop (1440 × 900) et mobile (390 × 844, tactile) pour un site, mobile ou tablette pour une application mobile, desktop pour une application desktop : langue, titre, titres, images sans texte alternatif, champs sans étiquette, boutons sans nom, contraste du texte (WCAG AA, couleurs oklch comprises), parcours à la touche Tab (focus visible, masqué, piège), éléments cliquables hors d'atteinte du clavier, cibles tactiles, défilement horizontal, texte coupé, petits textes. Il capture chaque page, écran par écran.
 3. **Relit les captures** avec une grille : usage, composition, accessibilité (WCAG 2.2 AA), mobile, états, contenu. Chaque mesure automatique sert de preuve, pas de verdict.
 4. **Écrit le rapport** : synthèse, cinq priorités au plus, constats `AUD-NN` avec gravité (bloquant, majeur, mineur), effort, preuve et recommandation, points forts et ce qui n'a pas pu être vérifié.
 5. **Publie** le rapport en page HTML (artifact, site ou un seul fichier), et **refait l'audit** après corrections : les contrôles indiquent ce qui est corrigé et ce qui est nouveau.
@@ -34,7 +34,7 @@ ui-audit/
 │   ├── rapport.md               rapport d'audit
 │   └── audit.md                 mémoire de l'audit
 └── scripts/
-    ├── audit.mjs                contrôles et captures dans Chrome, desktop et mobile
+    ├── audit.mjs                contrôles et captures dans Chrome, aux formats de la cible
     ├── render.mjs               page HTML du rapport
     └── extract-identity.mjs     identité d'un site ou d'un code (partagé)
 ```

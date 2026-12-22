@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Contrôles automatiques d'une interface existante, en desktop puis en mobile, et captures à relire.
+ * Contrôles automatiques d'une interface existante, aux formats de sa cible (desktop puis mobile pour un site), et
+ * captures à relire.
  *
  * Usage : node audit.mjs <url | dossier | page.html> [<url> …] [--out <projet>/audit] [options]
  *
@@ -8,6 +9,9 @@
  *   <dossier>          les pages .html d'un site construit (specs, prototype, export statique), index d'abord
  *   --out <dossier>    où écrire audit.json, checks.md et captures/ (défaut : ./audit)
  *   --max-pages 20     au plus ce nombre de pages d'un dossier
+ *   --platform web     cible du produit, qui fixe les formats audités : web (desktop et mobile, par défaut), mobile
+ *                      (application mobile : mobile), desktop (application desktop : desktop)
+ *   --sizes a,b        formats audités, à la place de ceux de la cible : desktop, tablet, mobile
  *   --screens 2        écrans capturés par page et par taille, en descendant (1 : le premier écran seulement)
  *   --no-screenshots   contrôles seulement, sans captures
  *   --no-baseline      ne pas comparer au passage précédent (<out>/audit.json)
@@ -16,18 +20,19 @@
  * Une page derrière une connexion : cookie de session dans la variable AUDIT_COOKIE (« nom=valeur; nom2=valeur2 »),
  * jamais en argument ni dans un fichier du projet.
  *
- * Pour chaque page et chaque taille (desktop 1440 × 900, mobile 390 × 844 avec émulation tactile) :
+ * Pour chaque page et chaque taille (desktop 1440 × 900, tablette 820 × 1180 et mobile 390 × 844 avec émulation
+ * tactile) ; document, noms accessibles et clavier sur le premier format audité :
  *   - document : langue, titre, viewport mobile, un seul h1, niveaux de titre sans saut ;
  *   - noms accessibles : images sans alt, champs sans étiquette, boutons et liens sans nom ;
  *   - contraste du texte sur son fond (WCAG AA : 4,5:1, 3:1 pour le grand texte), fond calculé sur les ancêtres
  *     (un texte sur une image ou un dégradé est compté « à vérifier ») ;
- *   - cibles tactiles en mobile : moins de 24 × 24 px trop proches d'une autre (WCAG 2.5.8) bloquant, moins de
+ *   - cibles tactiles en mobile et en tablette : moins de 24 × 24 px trop proches d'une autre (WCAG 2.5.8) bloquant, moins de
  *     44 × 44 px à revoir ;
  *   - débordement horizontal, texte coupé (overflow masqué ou points de suspension), texte de moins de 12 px en mobile ;
- *   - clavier (desktop) : parcours à la touche Tab, éléments atteints, indicateur de focus visible, focus masqué,
+ *   - clavier : parcours à la touche Tab, éléments atteints, indicateur de focus visible, focus masqué,
  *     piège ; éléments cliquables (curseur main) hors d'atteinte du clavier.
  * Sortie : audit.json (tout le détail), checks.md (résumé à lire en premier, avec ce qui a changé depuis le passage
- * précédent), captures/<page>-<desktop|mobile>[-<n>].png (un fichier par écran). Le résumé s'affiche aussi.
+ * précédent), captures/<page>-<desktop|tablet|mobile>[-<n>].png (un fichier par écran). Le résumé s'affiche aussi.
  *
  * Ces contrôles ne remplacent ni la relecture des captures (references/grille-audit.md), ni un test au lecteur
  * d'écran. Nécessite Chrome ou Chromium (CHROME_PATH si le chemin n'est pas standard, CHROME_ARGS pour des options
@@ -40,13 +45,34 @@ import { join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const args = process.argv.slice(2);
-const WITH_VALUE = new Set(['--out', '--max-pages', '--screens']);
+const WITH_VALUE = new Set(['--out', '--max-pages', '--screens', '--platform', '--sizes']);
 const option = (name, fallback) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : fallback);
 const inputs = args.filter((a, i) => !a.startsWith('--') && !WITH_VALUE.has(args[i - 1]));
 if (!inputs.length) {
-  console.error('Usage: node audit.mjs <url | folder | page.html> [<url> …] [--out <projet>/audit] [--max-pages 20] [--screens 2] [--no-screenshots] [--no-baseline] [--strict]');
+  console.error('Usage: node audit.mjs <url | folder | page.html> [<url> …] [--out <projet>/audit] [--platform web|mobile|desktop] [--sizes desktop,tablet,mobile] [--max-pages 20] [--screens 2] [--no-screenshots] [--no-baseline] [--strict]');
   process.exit(2);
 }
+// Formats audités : ceux de la cible du produit (comme sources/site.json → platform des specs), ou --sizes
+const SIZES = {
+  desktop: { name: 'desktop', label: 'desktop', width: 1440, height: 900, mobile: false, scale: 1 },
+  tablet: { name: 'tablet', label: 'tablette', width: 820, height: 1180, mobile: true, scale: 2, userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' },
+  mobile: { name: 'mobile', label: 'mobile', width: 390, height: 844, mobile: true, scale: 2, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' },
+};
+const PLATFORMS = { web: ['desktop', 'mobile'], mobile: ['mobile'], desktop: ['desktop'] };
+const platform = option('platform', 'web');
+if (!PLATFORMS[platform]) {
+  console.error(`Unknown platform "${platform}" (expected: ${Object.keys(PLATFORMS).join(', ')}).`);
+  process.exit(2);
+}
+const sizeNames = option('sizes', null)?.split(',').map((s) => s.trim()).filter(Boolean) ?? PLATFORMS[platform];
+const unknownSizes = sizeNames.filter((s) => !SIZES[s]);
+if (unknownSizes.length || !sizeNames.length) {
+  console.error(`Unknown size(s) ${unknownSizes.join(', ') || '(none)'} (expected: ${Object.keys(SIZES).join(', ')}).`);
+  process.exit(2);
+}
+// Ordre fixe (desktop, tablette, mobile) ; le premier format porte les contrôles du document et le clavier
+const sizes = Object.keys(SIZES).filter((s) => sizeNames.includes(s)).map((s) => SIZES[s]);
+const primary = sizes[0].name;
 const outDir = resolve(option('out', 'audit'));
 const maxPages = Number(option('max-pages', 20));
 const screens = args.includes('--no-screenshots') ? 0 : Math.max(1, Number(option('screens', 2)));
@@ -400,10 +426,6 @@ const keyboard = async (sessionId) => {
   return { focusable: total, reached: reached.length, unreached, order: order.slice(0, 30), noIndicator: noIndicator.slice(0, 12), noIndicatorCount: noIndicator.length, obscured: obscured.slice(0, 12), trap };
 };
 
-const sizes = [
-  { name: 'desktop', width: 1440, height: 900, mobile: false, scale: 1 },
-  { name: 'mobile', width: 390, height: 844, mobile: true, scale: 2 },
-];
 const previous = !args.includes('--no-baseline') && existsSync(join(outDir, 'audit.json')) ? JSON.parse(readFileSync(join(outDir, 'audit.json'), 'utf8')) : null;
 mkdirSync(screens ? join(outDir, 'captures') : outDir, { recursive: true });
 const cookies = (process.env.AUDIT_COOKIE ?? '').split(';').map((c) => c.trim()).filter((c) => c.includes('=')).map((c) => ({ name: c.slice(0, c.indexOf('=')), value: c.slice(c.indexOf('=') + 1) }));
@@ -421,7 +443,7 @@ for (const page of pages) {
       await send('Emulation.setFocusEmulationEnabled', { enabled: true }, sessionId);
       await send('Emulation.setDeviceMetricsOverride', { width: size.width, height: size.height, deviceScaleFactor: size.scale, mobile: size.mobile }, sessionId);
       await send('Emulation.setTouchEmulationEnabled', { enabled: size.mobile }, sessionId);
-      if (size.mobile) await send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1' }, sessionId);
+      if (size.userAgent) await send('Emulation.setUserAgentOverride', { userAgent: size.userAgent }, sessionId);
       if (cookies.length && /^https?:/.test(page.url)) await send('Network.setCookies', { cookies: cookies.map((c) => ({ ...c, url: page.url })) }, sessionId);
       const loaded = waitFor('Page.loadEventFired', sessionId, 30000);
       const nav = await send('Page.navigate', { url: page.url }, sessionId);
@@ -447,7 +469,7 @@ for (const page of pages) {
         r.screens = { captured: count, total: Math.max(1, Math.ceil(height / viewport)) };
         await evaluate(sessionId, 'window.scrollTo(0, 0)');
       }
-      if (!size.mobile) r.keyboard = await keyboard(sessionId);
+      if (size.name === primary) r.keyboard = await keyboard(sessionId);
     } catch (e) {
       r.error = e.message;
     } finally {
@@ -470,7 +492,7 @@ for (const { name, sizes: bySize } of results) {
       add('blocking', 'error', name, size, `page non auditée : ${r.error}`);
       continue;
     }
-    if (size === 'desktop') {
+    if (size === primary) {
       if (!r.doc.lang) add('blocking', 'lang', name, size, "pas d'attribut lang sur <html> (WCAG 3.1.1)");
       if (!r.doc.title) add('blocking', 'title', name, size, 'pas de <title> (WCAG 2.4.2)');
       if (r.doc.h1 !== 1) add('review', 'h1', name, size, `${r.doc.h1} h1 visible(s), un seul attendu`);
@@ -486,7 +508,7 @@ for (const { name, sizes: bySize } of results) {
       if (k?.noIndicatorCount) add('review', 'focus-visible', name, size, `${k.noIndicatorCount} élément(s) sans changement visible au focus (WCAG 2.4.7) : ${list(k.noIndicator)}`);
       if (k?.obscured.length) add('review', 'focus-obscured', name, size, `${k.obscured.length} élément(s) masqué(s) par un autre élément quand ils ont le focus (WCAG 2.4.11) : ${list(k.obscured)}`);
     }
-    if (size === 'mobile' && !r.doc.viewport) add('blocking', 'viewport', name, size, 'pas de <meta name="viewport"> : la page s\'affiche dézoomée sur téléphone');
+    if (SIZES[size].mobile && !r.doc.viewport) add('blocking', 'viewport', name, size, 'pas de <meta name="viewport"> : la page s\'affiche dézoomée sur téléphone');
     for (const f of r.contrast.failing) add('blocking', 'contrast', name, size, `contraste ${fr(f.ratio)}:1 au lieu de ${fr(f.required)}:1 (WCAG 1.4.3), ${f.pair}, ${f.count} élément(s), par exemple ${f.example}`, f.pair);
     if (r.contrast.unknown.count) add('review', 'contrast-unknown', name, size, `${r.contrast.unknown.count} texte(s) sur image ou dégradé, contraste à vérifier à l'œil : ${list(r.contrast.unknown.examples, 4)}`);
     if (r.overflowX) add('blocking', 'overflow', name, size, `défilement horizontal de ${r.overflowX} px (WCAG 1.4.10)`);
@@ -502,22 +524,26 @@ for (const { name, sizes: bySize } of results) {
 const id = (i) => `${i.page}|${i.size}|${i.check}|${i.key ?? ''}`;
 let since = null;
 if (previous?.issues && previous.pages) {
+  // Pages et formats audités les deux fois (un passage d'avant --sizes a audité desktop et mobile)
   const common = new Set(previous.pages.map((p) => p.name).filter((n) => pages.some((p) => p.name === n)));
-  const before = previous.issues.filter((i) => common.has(i.page));
-  const now = issues.filter((i) => common.has(i.page));
+  const commonSizes = new Set((previous.sizes ?? ['desktop', 'mobile']).filter((s) => sizeNames.includes(s)));
+  const before = previous.issues.filter((i) => common.has(i.page) && commonSizes.has(i.size));
+  const now = issues.filter((i) => common.has(i.page) && commonSizes.has(i.size));
   const [beforeIds, nowIds] = [new Set(before.map(id)), new Set(now.map(id))];
-  if (common.size) since = { date: previous.date, pages: common.size, fixed: before.filter((i) => !nowIds.has(id(i))), added: now.filter((i) => !beforeIds.has(id(i))) };
+  if (common.size && commonSizes.size) since = { date: previous.date, pages: common.size, fixed: before.filter((i) => !nowIds.has(id(i))), added: now.filter((i) => !beforeIds.has(id(i))) };
 }
 
 const blocking = issues.filter((i) => i.level === 'blocking');
 const review = issues.filter((i) => i.level === 'review');
 const date = new Date();
-writeFileSync(join(outDir, 'audit.json'), JSON.stringify({ date: date.toISOString(), pages: results, issues }, null, 2) + '\n');
+writeFileSync(join(outDir, 'audit.json'), JSON.stringify({ date: date.toISOString(), platform, sizes: sizes.map((s) => s.name), pages: results, issues }, null, 2) + '\n');
+const PLATFORM_LABELS = { web: 'site ou application web', mobile: 'application mobile', desktop: 'application desktop' };
+const sizesText = sizes.map((s) => `${s.label} (${s.width} × ${s.height})`).join(', ').replace(/, ([^,]*)$/, ' et $1');
 const line = (i) => `- **${i.page}** (${i.size}) : ${i.text}`;
 const md = [
   '# Contrôles automatiques',
   '',
-  `${pages.length} page(s), desktop (1440 × 900) et mobile (390 × 844), le ${date.toLocaleDateString('fr-FR')}. Détail : \`audit.json\`${screens ? ` ; captures : \`captures/\`, ${screens} écran(s) au plus par page et par taille` : ''}.`,
+  `${pages.length} page(s), ${sizesText}, le ${date.toLocaleDateString('fr-FR')} (cible : ${PLATFORM_LABELS[platform]}). Détail : \`audit.json\`${screens ? ` ; captures : \`captures/\`, ${screens} écran(s) au plus par page et par taille` : ''}.`,
   '',
   `## Bloquants (${blocking.length})`,
   '',
@@ -552,7 +578,7 @@ const md = [
 writeFileSync(join(outDir, 'checks.md'), md);
 
 const shown = relative(process.cwd(), outDir);
-console.log(`Audited ${pages.length} page(s) in desktop and mobile → ${shown && !shown.startsWith('..') ? shown : outDir}/ (audit.json, checks.md${screens ? ', captures/' : ''}).`);
+console.log(`Audited ${pages.length} page(s) in ${sizes.map((s) => s.name).join(', ').replace(/, ([^,]*)$/, ' and $1')} → ${shown && !shown.startsWith('..') ? shown : outDir}/ (audit.json, checks.md${screens ? ', captures/' : ''}).`);
 console.log(`Blocking: ${blocking.length} · To review: ${review.length}`);
 if (since) console.log(`Since ${since.date} (${since.pages} page(s) in both runs): ${since.fixed.length} fixed, ${since.added.length} new.`);
 for (const i of [...blocking, ...review].slice(0, 40)) console.log(`${i.level === 'blocking' ? 'BLOCKING' : 'REVIEW'} ${i.page} (${i.size}): ${i.text}`);

@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 0.2.0 · 22/12/2026
+
+- **Cible du produit** : `audit.mjs --platform web|mobile|desktop` audite les formats de la cible (desktop et mobile pour un site, mobile seul pour une application mobile, desktop seul pour une application desktop), et `--sizes desktop,tablet,mobile` les choisit un par un, tablette (820 × 1180, tactile) comprise.
+- Les contrôles du document, des noms accessibles et du clavier portent sur le premier format audité : une application mobile les a aussi. `audit.json` note la cible et les formats ; la comparaison avec le passage précédent ne porte que sur les formats audités les deux fois.
+- `render.mjs` : captures tablette à leur taille dans la page du rapport.
+- Grille §6 « Mobile et cible du produit » : conventions d'iOS et d'Android, zones sûres, taille du texte du système, hors ligne ; fenêtre, raccourcis et barre de titre d'une application desktop. Une application native s'audite sur des captures, ou sur sa version web.
+- Gabarit `audit.md` : la cible et les formats audités.
+
 ## 0.1.5 · 21/12/2026
 
 - `extract-identity.mjs` lit la correspondance daisyUI ↔ tokens dans `scripts/daisyui-theme.mjs`, copie de `shared/` commune à tous les skills qui en ont besoin. Sortie inchangée.

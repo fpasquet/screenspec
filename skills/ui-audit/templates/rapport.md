@@ -1,6 +1,6 @@
 # Audit · Nom du produit
 
-Périmètre : espace client, 6 pages · desktop 1440 × 900 et mobile 390 × 844 · 12/03/2027
+Périmètre : espace client (site responsive), 6 pages · desktop 1440 × 900 et mobile 390 × 844 · 12/03/2027
 
 ## Synthèse
 

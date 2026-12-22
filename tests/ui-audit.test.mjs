@@ -102,3 +102,29 @@ test('render met le rapport en page : badges, annexe des contrôles, captures co
   assert.match(readFileSync(join(dir, 'inline', 'index.html'), 'utf8'), /<img src="data:image\/png;base64,/);
   assert.ok(!existsSync(join(dir, 'inline', 'captures')));
 });
+
+test("cible du produit : une application mobile s'audite en mobile seul, document et clavier compris ; --sizes ajoute la tablette", { timeout: 120_000 }, (t) => {
+  const out = tempDir(t);
+  const mobile = run(script('audit'), [fixture('defauts.html'), '--out', out, '--no-screenshots', '--platform', 'mobile'], { env });
+  if (noChrome(mobile.output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
+  assert.equal(mobile.code, 0, mobile.output);
+  assert.match(mobile.output, /Audited 1 page\(s\) in mobile →/);
+  const report = readJson(join(out, 'audit.json'));
+  assert.equal(report.platform, 'mobile');
+  assert.deepEqual(report.sizes, ['mobile']);
+  for (const check of ['lang', 'alt', 'label', 'viewport', 'target-small']) {
+    assert.ok(report.issues.some((i) => i.check === check && i.size === 'mobile'), `${check} (mobile) non relevé\n${mobile.output}`);
+  }
+  assert.ok(report.pages[0].sizes.mobile.keyboard, 'parcours au clavier sur le seul format audité');
+  assert.match(readFileSync(join(out, 'checks.md'), 'utf8'), /mobile \(390 × 844\), le .* \(cible : application mobile\)/);
+
+  const shots = tempDir(t);
+  const both = run(script('audit'), [fixture('propre.html'), '--out', shots, '--sizes', 'tablet,mobile', '--screens', '1'], { env });
+  assert.equal(both.code, 0, both.output);
+  assert.match(both.output, /in tablet and mobile/);
+  for (const file of ['propre-tablet.png', 'propre-mobile.png']) assert.ok(existsSync(join(shots, 'captures', file)), file);
+  assert.ok(!existsSync(join(shots, 'captures', 'propre-desktop.png')));
+
+  assert.equal(run(script('audit'), [fixture('propre.html'), '--platform', 'tv'], { env }).code, 2);
+  assert.equal(run(script('audit'), [fixture('propre.html'), '--sizes', 'watch'], { env }).code, 2);
+});
