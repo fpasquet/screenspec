@@ -33,6 +33,8 @@ test('site.json : variantes acceptées et erreurs refusées', () => {
   invalid('site', { title: 'X', features: ['a', 'a'] });
   invalid('site', { title: 'X', features: [], daisyui: '5' });
   invalid('site', { title: 'X', features: [], daisyui: { version: '5.7.50', css: true } });
+  for (const platform of ['web', 'mobile', 'desktop']) valid('site', { title: 'X', features: [], platform });
+  invalid('site', { title: 'X', features: [], platform: 'ios' });
 });
 
 test('feature.json : statuts et identifiants', () => {

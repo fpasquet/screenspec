@@ -64,8 +64,9 @@ export function framesOf(html) {
     if (!name || t.close === undefined || frames.has(name)) continue;
     const frameHtml = html.slice(t.start, tokens[t.close].end);
     const size = (axis, fallback) => Number(t.key.match(new RegExp(`\\b${axis}-\\[(\\d+)px\\]`))?.[1] ?? fallback);
-    const mobile = /mobile$/.test(name);
-    frames.set(name, { html: frameHtml, width: size('w', mobile ? 390 : 1280), height: size('h', mobile ? 844 : 820) });
+    // Taille par défaut du format quand le cadre ne la dit pas (w-[…px], h-[…px])
+    const [w, h] = /mobile$/.test(name) ? [390, 844] : /tablet$/.test(name) ? [820, 1180] : [1280, 820];
+    frames.set(name, { html: frameHtml, width: size('w', w), height: size('h', h) });
   }
   return frames;
 }

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.0.11 · 22/12/2026
+
+- Gabarit `contexte.md` (copie de `shared/`) : la cible du produit (site responsive, application mobile ou desktop) et les coquilles de ses formats.
+
 ## 1.0.10 · 21/12/2026
 
 - `references/publication.md` (copie de `shared/`) : la vue des changements de `ui-specs` montre une maquette modifiée avant et après, côte à côte, les zones changées encadrées.

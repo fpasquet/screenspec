@@ -205,12 +205,62 @@ test('source MDX : variantes (cadres Jira, disposition E2-A) construites, retrou
   assert.deepEqual(states, ['e2', 'e2-jira', 'e2-a']);
 });
 
+test('source MDX : un cadre tablette se place entre desktop et mobile, retrouvé par to-mdx ; un ordre inversé arrête le build', async (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const dir = join(ui, 'sources', 'demandes');
+  const desktop = readFileSync(join(dir, 'e2', 'desktop.html'), 'utf8');
+  writeFileSync(join(dir, 'e2', 'tablet.html'), desktop.replace('data-frame="e2-desktop"', 'data-frame="e2-tablet"').replace('h-[820px] w-[1280px]', 'h-[1180px] w-[820px]'));
+  const e2 = join(dir, '030-e2.mdx');
+  const source = readFileSync(e2, 'utf8');
+  writeFileSync(e2, source.replace('<Frame src="e2/mobile.html" />', '<Frame src="e2/tablet.html" />\n\n<Frame src="e2/mobile.html" />'));
+  const build = run(script('build'), [ui]);
+  assert.equal(build.code, 0, build.output);
+  const page = readFileSync(join(ui, 'site', 'demandes', 'e2.html'), 'utf8');
+  assert.match(page, /Desktop · 1280 × 820<\/p>[\s\S]*Tablette · 820 × 1180<\/p>\n\s*<div class="w-fit[^"]*">\n\s*<div data-frame="e2-tablet"[\s\S]*Mobile · 390 × 844/);
+  // Le prototype ne prend pas le cadre tablette pour un état
+  const proto = join(project, 'proto');
+  const scaffold = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', proto]);
+  assert.equal(scaffold.code, 0, scaffold.output);
+  assert.deepEqual([...readFileSync(join(proto, 'src', 'pages', 'e2.html'), 'utf8').matchAll(/data-state="([^"]+)"/g)].map((m) => m[1]), ['e2']);
+
+  // Remis en HTML, l'état revient au même MDX et aux mêmes maquettes
+  const files = (root) => new Map(readdirSync(root, { recursive: true }).filter((f) => /\.(mdx|html)$/.test(f)).map((f) => [f, readFileSync(join(root, f), 'utf8')]));
+  const before = files(dir);
+  await backToHtml(dir);
+  const result = run(script('to-mdx'), [ui]);
+  assert.equal(result.code, 0, result.output);
+  assert.deepEqual(files(dir), before);
+
+  writeFileSync(e2, source.replace('<Frame src="e2/mobile.html" />', '<Frame src="e2/mobile.html" />\n\n<Frame src="e2/tablet.html" />'));
+  const refused = run(script('build'), [ui]);
+  assert.equal(refused.code, 1, refused.output);
+  assert.match(refused.output, /demandes\/030-e2\.mdx:\d+: tablet mockups go before mobile ones \(order: desktop, tablet, mobile\)/);
+});
+
+test('cible du produit : le build refuse un format de maquette hors de la cible, ou une cible inconnue', (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const sitePath = join(ui, 'sources', 'site.json');
+  const site = readJson(sitePath);
+  writeFileSync(sitePath, JSON.stringify({ ...site, platform: 'mobile' }, null, 2));
+  const mobile = run(script('build'), [ui]);
+  assert.equal(mobile.code, 1, mobile.output);
+  assert.match(mobile.output, /demandes\/020-e1\.mdx: e1\/desktop\.html is a desktop mockup, but the product target \(sources\/site\.json → platform: "mobile"\) only has tablet, mobile mockups/);
+  writeFileSync(sitePath, JSON.stringify({ ...site, platform: 'desktop' }, null, 2));
+  assert.match(run(script('build'), [ui]).output, /e1\/mobile\.html is a mobile mockup, but the product target \(sources\/site\.json → platform: "desktop"\) only has desktop mockups/);
+  writeFileSync(sitePath, JSON.stringify({ ...site, platform: 'tv' }, null, 2));
+  assert.match(run(script('build'), [ui]).output, /sources\/site\.json: unknown platform "tv" \(expected: web, mobile, desktop\)/);
+  writeFileSync(sitePath, JSON.stringify({ ...site, platform: 'web' }, null, 2));
+  assert.equal(run(script('build'), [ui]).code, 0);
+});
+
 test('--changes nomme le cadre changé, variante comprise', async () => {
   const { mdxReasons } = await import('../skills/ui-specs/scripts/mdx.mjs');
   const parts = (frames) => ({ texts: new Map(), frames: new Map(frames) });
   const before = parts([['desktop', 'a'], ['jira-desktop', 'b']]);
-  const after = parts([['desktop', 'a'], ['jira-desktop', 'c'], ['mobile', 'm']]);
-  assert.deepEqual(mdxReasons(before, after), ['maquette desktop (jira)', 'maquette mobile ajoutée']);
+  const after = parts([['desktop', 'a'], ['jira-desktop', 'c'], ['mobile', 'm'], ['tablet', 't']]);
+  assert.deepEqual(mdxReasons(before, after), ['maquette desktop (jira)', 'maquette tablette ajoutée', 'maquette mobile ajoutée']);
 });
 
 test('--changes nomme ce qui change dans une source MDX : annotation, maquette, sans « maquette ou texte »', (t) => {
@@ -566,6 +616,47 @@ test('split --new : la première fonctionnalité découpe le gabarit en sources 
   assert.equal(build.code, 0, build.output);
   assert.doesNotMatch(build.output, /WARNING/, build.output);
   assert.match(readFileSync(join(ui, 'site', 'demandes', 'e1.html'), 'utf8'), /<section [^>]*id="e1" class="mt-10/, 'premier état moins espacé, comme dans le gabarit');
+});
+
+test('split --new --platform : une application mobile ou desktop ne reprend que les cadres et coquilles de sa cible', (t) => {
+  for (const [platform, frames, shells] of [
+    ['mobile', ['e1/mobile.html', 'e2/mobile.html'], ['tpl-shell-mobile']],
+    ['desktop', ['e1/desktop.html', 'e2/desktop.html'], ['tpl-shell-desktop']],
+  ]) {
+    const ui = join(tempDir(t), 'ui');
+    mkdirSync(ui, { recursive: true });
+    cpSync(join(EXAMPLE, 'ui', 'tokens.css'), join(ui, 'tokens.css'));
+    const split = run(script('split'), ['--new', 'demandes', '--root', ui, '--platform', platform]);
+    assert.equal(split.code, 0, split.output);
+    assert.match(split.output, new RegExp(`Platform "${platform}": mockups in`));
+    const site = readJson(join(ui, 'sources', 'site.json'));
+    assert.equal(site.platform, platform);
+    assert.deepEqual(Object.keys(site).slice(-2), ['platform', 'features'], 'cible avant la liste des fonctionnalités');
+    const dir = join(ui, 'sources', 'demandes');
+    assert.deepEqual(readdirSync(dir, { recursive: true }).filter((f) => f.endsWith('.html')).sort(), frames);
+    assert.doesNotMatch(readFileSync(join(dir, '030-e2.mdx'), 'utf8'), new RegExp(platform === 'mobile' ? 'desktop' : 'mobile\\.html'));
+    assert.deepEqual([...readFileSync(join(ui, 'sources', 'shared', 'shells.html'), 'utf8').matchAll(/<template id="([^"]+)"/g)].map((m) => m[1]), shells);
+    const build = run(script('build'), [ui]);
+    assert.equal(build.code, 0, build.output);
+    assert.doesNotMatch(build.output, /WARNING/, build.output);
+    // Prototype d'une application mobile : sans maquette desktop, l'écran mobile reste visible à toutes les tailles
+    if (platform === 'mobile') {
+      const proto = join(ui, '..', 'proto');
+      const scaffold = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', proto]);
+      assert.equal(scaffold.code, 0, scaffold.output);
+      const page = readFileSync(join(proto, 'src', 'pages', 'e1.html'), 'utf8');
+      assert.match(page, /class="block h-dvh w-full[^"]*"/);
+      assert.doesNotMatch(page, /lg:hidden/);
+    }
+  }
+  // Une cible déjà inscrite ne change pas avec --platform
+  const ui = join(tempDir(t), 'ui');
+  mkdirSync(join(ui, 'sources'), { recursive: true });
+  writeFileSync(join(ui, 'sources', 'site.json'), '{ "title": "Essai", "platform": "mobile", "features": [] }\n');
+  const refused = run(script('split'), ['--new', 'demandes', '--root', ui, '--platform', 'desktop']);
+  assert.equal(refused.code, 1, refused.output);
+  assert.match(refused.output, /sources\/site\.json says platform "mobile": change it there/);
+  assert.equal(run(script('split'), ['--new', 'demandes', '--root', ui, '--platform', 'tv']).code, 2);
 });
 
 test('to-mdx : des sources HTML écrites au gabarit passent en MDX, une section libre reste en HTML, un site qui changerait reste intact', async (t) => {

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 2.0.3 · 22/12/2026
+
+- `mdx.mjs` (copie de `shared/`) : format tablette et formats de maquette permis par la cible du produit (`site.json` → `platform`).
+- `scaffold.mjs` : le cadre tablette d'un état des specs ne devient pas un état du prototype ; un état sans maquette desktop (application mobile) reste visible à toutes les tailles.
+
 ## 2.0.2 · 21/12/2026
 
 - `mdx.mjs` (copie de `shared/`) : `status` et `note` sont refusés dans le frontmatter d'un état, avec un renvoi à `feature.json`, où vit le statut d'implémentation.

@@ -14,6 +14,11 @@
     },
     "artifact": { "type": "string", "description": "URL de l'artifact claude.ai, vide tant qu'il n'est pas publié." },
     "url": { "type": "string", "description": "Adresse du site statique déployé (par exemple https://specs.orbe.dev/main/ui/)." },
+    "platform": {
+      "enum": ["web", "mobile", "desktop"],
+      "default": "web",
+      "description": "Cible du produit, qui dit les formats de maquette permis : web (site ou application web responsive : desktop, tablet, mobile), mobile (application iOS, Android : tablet, mobile), desktop (application macOS, Windows, Linux : desktop, la fenêtre). Absente : web."
+    },
     "features": {
       "type": "array",
       "description": "Fonctionnalités : dossiers de sources/, dans l'ordre d'affichage.",

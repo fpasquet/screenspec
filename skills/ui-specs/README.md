@@ -1,13 +1,13 @@
 # ui-specs
 
-Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécifications UI maquettées en HTML + Tailwind CSS** : écrans desktop et mobile annotés, parcours, règles fonctionnelles, points ouverts et journal des itérations, pour valider le fonctionnement et le rendu d'une application avant de la développer.
+Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécifications UI maquettées en HTML + Tailwind CSS** pour un site responsive, une application mobile (iOS, Android) ou une application desktop (macOS, Windows, Linux) : écrans annotés, parcours, règles fonctionnelles, points ouverts et journal des itérations, pour valider le fonctionnement et le rendu d'une application avant de la développer.
 
 ## Ce que fait ce skill
 
-1. **Cadre** le projet : où vivent les specs (dans l'application ou dans un dépôt de specs), comment elles se lisent (artifact claude.ai, site statique), d'où vient l'identité.
+1. **Cadre** le projet : où vivent les specs (dans l'application ou dans un dépôt de specs), comment elles se lisent (artifact claude.ai, site statique), d'où vient l'identité, quelle est la cible (site responsive, application mobile ou desktop).
 2. **Part d'une identité** : celle choisie avec le skill [`ui-directions`](../ui-directions/README.md) (trois propositions, ou reprise d'un site existant), une charte fournie, ou un produit existant reproduit en écran « E0 · Existant ».
 3. **Inventorie** les écrans et les parcours, par fonctionnalités, et les fait valider avant de dessiner.
-4. **Rédige les specs** en sources par écran (`<projet>/ui/sources/`) : le texte en MDX, chaque maquette dans son fichier HTML, pour une relecture et des diffs qui ne mélangent pas les deux. `build.mjs` en construit un site multi-pages (une page par écran). Chaque écran a une maquette desktop (1280 × 820) et mobile (390 × 844), une note, le flux (Depuis / Ensuite) et des annotations numérotées. S'y ajoutent les règles fonctionnelles, les parcours, les points ouverts et le journal des itérations.
+4. **Rédige les specs** en sources par écran (`<projet>/ui/sources/`) : le texte en MDX, chaque maquette dans son fichier HTML, pour une relecture et des diffs qui ne mélangent pas les deux. `build.mjs` en construit un site multi-pages (une page par écran). Chaque écran a ses maquettes dans les formats de la cible : desktop (1280 × 820) et mobile (390 × 844) pour un site responsive, avec une tablette si besoin ; téléphone, avec des variantes iOS et Android là où leurs conventions diffèrent, pour une application mobile ; fenêtre pour une application desktop. Il a aussi une note, le flux (Depuis / Ensuite) et des annotations numérotées. S'y ajoutent les règles fonctionnelles, les parcours, les points ouverts et le journal des itérations.
 5. **Itère** sur les retours, sans toucher aux écrans déjà validés. Les retours arrivent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation ; l'agent ne relit que les sources qu'ils désignent.
 6. **Livre une référence design** avec le site (`site/design-system/`) : l'identité et les composants en fichiers ouverts, tokens au format DTCG compris, qu'une personne, un outil ou un agent lit sans connaître ces specs.
 7. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome.
@@ -37,6 +37,7 @@ ui-specs/
 ├── references/
 │   ├── redaction-specs.md       inventaire, anatomie d'un écran, états, itérations
 │   ├── tailwind.md              cadres, annotations, catalogue de composants, images, daisyUI
+│   ├── plateformes.md           application mobile ou desktop : formats, iOS et Android, coquilles, sujets propres
 │   ├── site-existant.md         écran E0, options d'intégration, badges
 │   ├── developpements.md        statuts, écarts, PR de specs et PR de code, passage aux développements
 │   ├── tickets.md               envoyer un lot de tickets dans tout outil de suivi, pièces jointes, suivi
@@ -86,6 +87,7 @@ Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine 
 - « L'identité est validée : maquette la fonctionnalité Abonnements, la liste et la fiche abonné. »
 - « Voici notre charte (bleu #003b71, police Marianne) : maquette le parcours de dépôt de dossier, desktop et mobile. »
 - « Ajoute une page "Mes alertes" à notre espace client, dans le style du site. »
+- « Maquette l'application mobile de suivi des livraisons, pour iOS et Android. »
 - « Sur E3, remplace la modale par un panneau latéral et ajoute un filtre par auteur. »
 - « Traite les commentaires laissés sur la PR de specs. »
 - « E5 est livré, E6 est en cours ; sur E3 le code n'affiche pas Codex, note l'écart. »

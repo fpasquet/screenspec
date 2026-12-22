@@ -19,7 +19,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, daisyuiVersion } from './daisyui.mjs';
-import { loadFrames, mdxKind, parseMdx, partsOf, renderMdx } from './mdx.mjs';
+import { PLATFORMS, loadFrames, mdxKind, parseMdx, partsOf, renderMdx } from './mdx.mjs';
 import { designReference, parseTokens, recipes } from './design-reference.mjs';
 
 export const STATUSES = {
@@ -129,10 +129,12 @@ export const featureFile = (dir) => (existsSync(join(dir, 'feature.json')) || !e
 /**
  * Lit sources/site.json. La liste des fonctionnalités est site.features ; un projet d'avant ui-specs 3.0.0 la
  * donne dans site.lots, avec parfois "grouping" (découpage par lots ou par fonctionnalités, retiré) : ces anciens
- * noms restent lus, et legacy dit quoi renommer.
+ * noms restent lus, et legacy dit quoi renommer. La cible du produit (platform) vaut web quand elle est absente.
  */
 export function readSite(root) {
   const site = JSON.parse(read(join(root, 'sources', 'site.json')));
+  site.platform = site.platform ?? 'web';
+  if (!PLATFORMS[site.platform]) throw new Error(`sources/site.json: unknown platform "${site.platform}" (expected: ${Object.keys(PLATFORMS).join(', ')}).`);
   const legacy = [];
   if (!site.features && site.lots) legacy.push('sources/site.json: rename "lots" to "features"');
   if ('grouping' in site) legacy.push('sources/site.json: delete "grouping"');
@@ -211,6 +213,10 @@ export function compileSite(root, options = {}) {
         if (doc.kind !== 'state') return { file: f, id: doc.kind, screen: null, html: withSource(renderMdx(doc), `${name}/${f}`), mdx: partsOf(doc) };
         if (f.replace(/^\d+-|\.mdx$/g, '') !== doc.data.id) throw new Error(`${name}/${f}: id "${doc.data.id}" differs from the file name (expected NNN-${doc.data.id}.mdx).`);
         const frames = loadFrames(doc, dir, `${name}/${f}`);
+        // Formats permis par la cible du produit : pas de maquette desktop pour une application mobile
+        const allowed = PLATFORMS[site.platform];
+        const outside = frames.find((frame) => !allowed.includes(frame.size));
+        if (outside) throw new Error(`${name}/${f}: ${outside.src} is a ${outside.size} mockup, but the product target (sources/site.json → platform: "${site.platform}") only has ${allowed.join(', ')} mockups.`);
         let section = renderMdx(doc, frames);
         // Comme dans le gabarit, le premier état de la fonctionnalité, juste après les règles, est moins espacé (mt-10)
         if (!stateSeen) section = section.replace(/^(<section\b[^>]*\bclass=")mt-16\b/, '$1mt-10');
