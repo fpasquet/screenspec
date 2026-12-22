@@ -50,9 +50,9 @@ Le CLI parse le frontmatter en YAML et, en cas d'erreur, **ignore le skill sans 
 
 ## Espaces de travail
 
-Les projets produits par les skills vivent hors de ce dépôt, **jamais dans ce dépôt**, sauf l'exemple de `examples/`. Pour tester un skill, travailler dans un dossier à part. Le `.gitignore` exclut `*-workspace/` par sécurité.
+Les projets produits par les skills vivent hors de ce dépôt, **jamais dans ce dépôt**, sauf les exemples de `examples/`. Pour tester un skill, travailler dans un dossier à part. Le `.gitignore` exclut `*-workspace/` par sécurité.
 
-`examples/orbe/` est un projet produit avec les skills, dont seules les sources sont versionnées (les `site/` construits sont ignorés) : `npm run example` le construit et l'assemble pour la galerie de la documentation, et les tests travaillent sur une copie. Toute évolution d'un gabarit ou d'un script qui change les fichiers écrits dans un projet se reporte dans l'exemple (reconstruire, puis `drift.mjs --mark` côté prototype).
+`examples/orbe/` est un projet produit avec les skills, dont seules les sources sont versionnées (les `site/` construits sont ignorés) : `npm run example` le construit et l'assemble pour la galerie de la documentation, et les tests travaillent sur une copie. `examples/orbe-mobile/` est la même application en version mobile (`"platform": "mobile"`), specs et prototype, assemblée dans `mobile/` de la galerie. Toute évolution d'un gabarit ou d'un script qui change les fichiers écrits dans un projet se reporte dans les deux exemples (reconstruire, puis `drift.mjs --mark` côté prototype).
 
 Ne jamais supprimer ni déplacer un espace de travail existant sans accord : ses fichiers `.published.json` et les URL d'artifacts de sa mémoire de projet permettent de mettre à jour les artifacts déjà publiés.
 
