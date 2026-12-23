@@ -69,7 +69,6 @@ npx skills add fpasquet/specfirst --skill ui-specs requirements-doc
 | `scripts/trace.mjs` | Traçabilité CA / RF / NF ↔ code et tests, depuis le dépôt de specs ou sur l'export dans l'application : couverture par fonctionnalité, identifiants inconnus, écrans livrés non testés, export modifié à la main |
 | `scripts/tickets.mjs` | Lot de tickets : un parent par fonctionnalité (règles, écrans, exigences liées) et un ticket par écran (critères à cocher, accès pour le tester), avec leurs dépendances ; `--changes` pour une évolution, `--by feature`, `--record` du ticket créé dans les specs |
 | `scripts/ticket-lot.mjs` | Lecture et inscription d'un lot de tickets, commun avec `ui-specs` et `tickets` |
-| `scripts/validation.mjs` | Empreinte et validation d'un écran, communes avec `ui-specs` |
 | `scripts/check.mjs` | Parties manquantes, gabarits, liens, identifiants non définis, fonctionnalités et écrans couverts, doublons, diagrammes |
 | `scripts/diagrams.mjs` | Diagrammes mermaid du document : type connu, et erreurs de syntaxe qui empêchent le rendu, relevées sur mermaid 11 |
 

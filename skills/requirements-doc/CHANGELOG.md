@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 5.0.0 · 23/12/2026
+
+- Retrait de la lecture de la validation par écran (4.8.0) : `ui-specs` ne la suit plus, l'approbation de la PR des specs en tient lieu. L'inventaire perd sa colonne « Validation », les écrans leur mention, et `extract.mjs`, `check.mjs` et `tickets.mjs` leur note ; `scripts/validation.mjs` disparaît.
+
 ## 4.8.0 · 23/12/2026
 
 - **Validation des écrans** : quand les specs la suivent (`validate.mjs` du skill `ui-specs`), `extract.mjs` lit la validation de chaque écran dans son `feature.json` et calcule son empreinte comme les specs, avec `scripts/validation.mjs` (copie de `shared/`). L'inventaire gagne une colonne « Validation », et chaque écran de la partie fonctionnelle une mention sous son titre : validé par qui et quand, à revalider (modifié depuis sa validation) ou à valider. Le ticket d'un écran la reprend.
