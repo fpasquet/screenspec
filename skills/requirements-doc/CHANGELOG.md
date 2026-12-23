@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 4.5.1 · 23/12/2026
+
+- Lot de tickets : le lien d'un écran vers les specs n'est plus doublé quand leur site a une adresse, puisque le chapitre du cahier des charges le porte déjà.
+
 ## 4.5.0 · 23/12/2026
 
 - **Lot de tickets** (`scripts/tickets.mjs`) : un ticket par fonctionnalité, pour n'importe quel outil de suivi. Le corps reprend le chapitre du cahier des charges (règles, écrans, statut), coche les critères d'acceptation et liste les exigences, décisions et risques qui citent ses règles ou ses critères. Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket.

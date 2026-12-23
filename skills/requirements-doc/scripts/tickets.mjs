@@ -24,7 +24,7 @@
  *                  entier ; refusé s'il contient autre chose qu'un lot, sauf --force
  *   --url          adresse du cahier des charges publié (défaut : requirements.json → url, puis artifacts.requirements) :
  *                  les renvois du ticket y mènent ; sans adresse, ils restent en texte. Les pages d'écran renvoient au
- *                  site des specs (site.json → url).
+ *                  site des specs quand il a une adresse (site.json → url), comme dans le cahier des charges.
  *   --record       après l'envoi : inscrit le ticket créé pour <id> (identifiant dans le lot) dans
  *                  sources/<feature>/feature.json → tickets des specs, et le note envoyé dans le lot (sent)
  */
@@ -134,13 +134,12 @@ const technicalParts = sourceFiles(sourcesDir)
   .filter(Boolean);
 const version = commit ? `version \`${commit}\`${dirty ? ', avec des modifications non commitées' : ''}` : "hors d'un dépôt git";
 
-// Texte d'une ligne : renvois internes vers le cahier des charges publié (sinon leur texte), pages d'écran vers le site
-// des specs
+// Texte d'une ligne : renvois internes vers le cahier des charges publié, sinon leur texte. Les pages d'écran ont déjà
+// leur lien vers les specs quand le site a une adresse (extract.mjs)
 const inline = (text) =>
   text
     .replace(/<a id="[^"]*"><\/a>/g, '')
-    .replace(/\[([^\]]+)\]\(#([^)\s]+)\)/g, (all, label, anchor) => (linkTo(anchor) ? `[${label}](${linkTo(anchor)})` : label))
-    .replace(/`([\w.-]+\/[\w.-]+\.html)`/g, (all, path) => (specsUrl ? `[${path}](${specsUrl}${path})` : all));
+    .replace(/\[([^\]]+)\]\(#([^)\s]+)\)/g, (all, label, anchor) => (linkTo(anchor) ? `[${label}](${linkTo(anchor)})` : label));
 const RETIRED = /^\s*·?\s*Retirée?(?!\p{L})/u;
 
 /** Chapitre de la fonctionnalité en corps de ticket : titres remontés, titre répété retiré, critères à cocher. */
