@@ -5,8 +5,8 @@
  *
  * Usage : node stage.mjs <projet> <out> [--url <adresse du site déployé>] [--changes [<ref>]]
  *
- *   <projet>   dossier du projet : ui/ (specs), prototype/ et requirements/ (cahier des charges, skill requirements-doc
- *              de fpasquet/skills) s'ils existent, déjà construits (build.mjs de chaque skill ; --changes et --status pour les vues de revue), dossiers/ et
+ *   <projet>   dossier du projet : ui/ (specs), prototype/ et requirements/ (cahier des charges, skill requirements-doc)
+ *              s'ils existent, déjà construits (build.mjs de chaque skill ; --changes et --status pour les vues de revue), dossiers/ et
  *              calculateurs/ s'ils existent (pages HTML autonomes, copiées telles quelles)
  *   <out>      dossier produit, vidé à chaque fois (refusé s'il contient autre chose qu'un précédent assemblage)
  *   --url      adresse où <out> sera servi : rend absolus les liens de changes.md (commentaire de PR)

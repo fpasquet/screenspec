@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.7.0"
+  version: "4.7.1"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -243,7 +243,7 @@ Selon le type de changement :
 
 Suivre `developpements.md` §6 : vérifier qu'aucun point ouvert ne bloque, activer le statut d'implémentation (`developpements.md` §1), proposer l'inventaire des composants récurrents, et rappeler que `tokens.css` se copie tel quel dans l'application, après `@import "tailwindcss";` (`tokens.mjs` du skill `design-system` pose cette copie et la tient à jour, avec sa provenance). Sur demande, préparer les tickets avec `tickets.mjs` et les envoyer dans l'outil de l'équipe, quel qu'il soit (`tickets.md`).
 
-Pour faire tester les parcours ou les montrer avant de développer, le skill `ui-prototype` transforme ces specs en prototype cliquable (mêmes écrans, données simulées, scénarios de test). D'autres outils lisent le même projet, comme `requirements-doc` (`fpasquet/skills`), qui en tire le cahier des charges de l'équipe.
+Pour faire tester les parcours ou les montrer avant de développer, le skill `ui-prototype` transforme ces specs en prototype cliquable (mêmes écrans, données simulées, scénarios de test). Le skill `requirements-doc` en tire le cahier des charges de l'équipe.
 
 ## Étape 7 · Maintenir pendant les développements
 

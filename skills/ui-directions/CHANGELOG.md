@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.2.1 · 23/12/2026
+
+- `requirements-doc` rejoint le dépôt : `claude-ai.md`, `emplacement.md` et `publication.md` ne le présentent plus comme le skill d'un autre dépôt.
+
 ## 1.2.0 · 23/12/2026
 
 - `check-contrast.mjs` (copie de `shared/`) contrôle aussi les blocs de thème de `tokens.css` (`.dark`, `[data-theme="<nom>"]`), chacun sur les tokens du bloc `@theme`, et lit les couleurs `rgb()`, `hsl()` et `oklch()` en plus de l'hexadécimal. Le calcul vit dans le nouveau module partagé `contrast.mjs`.

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/site.schema.json",
   "title": "Site des specs (ui/sources/site.json)",
-  "description": "Format 2 des projets de screenspec (ui-specs 3.0.0) ; le format 1 (lots, grouping) est encore lu. Lu par build.mjs et stage.mjs (ui-specs), ui-prototype et design-system, et par requirements-doc (fpasquet/skills). Les clés inconnues sont tolérées.",
+  "description": "Format 2 des projets de screenspec (ui-specs 3.0.0) ; le format 1 (lots, grouping) est encore lu. Lu par build.mjs et stage.mjs (ui-specs), ui-prototype et design-system, et par requirements-doc. Les clés inconnues sont tolérées.",
   "type": "object",
   "required": ["title", "features"],
   "properties": {

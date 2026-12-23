@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # Audit d'interface : UX et accessibilité

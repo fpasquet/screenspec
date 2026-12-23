@@ -26,7 +26,7 @@ orbe-app/specs/        dans l'application : <projet> vaut specs
 
 orbe-specs/            dépôt de specs dédié : <projet> vaut .
 ├── ui/, prototype/
-└── requirements/      cahier des charges (skill requirements-doc de fpasquet/skills)
+└── requirements/      cahier des charges (skill requirements-doc)
 ```
 
 ## Structure
