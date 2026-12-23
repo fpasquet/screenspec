@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.2.0 · 23/12/2026
+
+- `check-contrast.mjs` (copie de `shared/`) contrôle aussi les blocs de thème de `tokens.css` (`.dark`, `[data-theme="<nom>"]`), chacun sur les tokens du bloc `@theme`, et lit les couleurs `rgb()`, `hsl()` et `oklch()` en plus de l'hexadécimal. Le calcul vit dans le nouveau module partagé `contrast.mjs`.
+- `tokens.md` (copie de `shared/`) : nouvelle section « 3. Thèmes », la convention d'un mode sombre ou d'un autre thème dans `tokens.css`. Le gabarit `tokens.css` la rappelle.
+
 ## 1.1.0 · 22/12/2026
 
 - **Cible du produit** demandée au cadrage (site ou application web responsive, application mobile, application desktop) et notée dans `CONTEXTE.md`. Elle fixe les formats des propositions : desktop et mobile pour un site, le téléphone pour une application mobile (barre d'état, conventions iOS ou Android), la fenêtre pour une application desktop (barre de titre).

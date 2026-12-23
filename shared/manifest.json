@@ -3,6 +3,7 @@
     "scripts/bundle.mjs": ["ui-directions", "ui-prototype", "ui-specs"],
     "scripts/capture.mjs": ["ui-directions", "ui-specs"],
     "scripts/check-contrast.mjs": ["ui-directions", "ui-specs"],
+    "scripts/contrast.mjs": ["design-system", "ui-directions", "ui-specs"],
     "scripts/daisyui-theme.mjs": ["design-system", "ui-audit", "ui-directions", "ui-prototype", "ui-specs"],
     "scripts/daisyui.mjs": ["ui-prototype", "ui-specs"],
     "scripts/design-reference.mjs": ["design-system", "ui-specs"],

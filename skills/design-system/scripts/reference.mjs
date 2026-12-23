@@ -6,13 +6,16 @@
  *
  *   README.md            point d'entrée : règles d'usage, tokens par groupe, composants
  *   tokens.json          tokens au format DTCG 2025.10 (W3C Design Tokens Community Group)
+ *   themes/, tokens.resolver.json   si l'application a un mode sombre ou d'autres thèmes : les valeurs de chacun, et
+ *                        leur assemblage (module resolver de DTCG)
  *   components/<id>.md   un composant React de <ui> (import, variantes CVA et leurs classes, classes sémantiques), ou
  *                        une famille de classes sans composant (<styles>/classes/*.css)
  *   design-system.json   index
  *   index.html           page autonome : tokens, puis aperçus des variantes compilés par Tailwind dans le navigateur
  *                        (CDN), avec la feuille de l'application ; générée, elle ne se commite pas
  *
- * Sources : le fichier de tokens (bloc @theme), le dossier de chaque composant de <ui> (le .tsx : appel cva() et type
+ * Sources : le fichier de tokens (bloc @theme), les thèmes (bloc .dark de theme.css, ou ceux que la copie des tokens
+ * des specs apporte), le dossier de chaque composant de <ui> (le .tsx : appel cva() et type
  * des props ComponentProps<'button'> ; index.ts : exports ; le .css : commentaire d'en-tête et classes), les familles de
  * <styles>/classes/ (commentaire d'en-tête « Nom : rôle », classes). Avec daisyUI, la page charge sa feuille sur le CDN
  * et son thème pointé sur les tokens. Aucune date : les mêmes sources donnent les mêmes fichiers.
@@ -29,7 +32,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { designReference, writeReference } from './design-reference.mjs';
+import { contrastWarnings, designReference, writeReference } from './design-reference.mjs';
 import { daisyuiBlocks, detectProject, isDir, packageDirOf, parseArgs, pascal, read, readJsonc, rel } from './project.mjs';
 
 const { options, positional } = parseArgs(process.argv.slice(2), ['check', 'strict', 'force']);
@@ -283,8 +286,11 @@ function code(s) {
 // sinon le nom du paquet
 const pkg = readJsonc(join(project.root, 'package.json')) ?? {};
 const title = options.title ?? readJsonc(join(out, 'design-system.json'))?.name ?? pkg.name ?? basename(project.root);
+// Thèmes : ceux du fichier de tokens (copie des specs), puis le bloc .dark de theme.css, qui l'emporte
+const themeSheet = project.theme && project.theme !== project.tokens ? read(project.theme) : '';
 const reference = designReference({
   theme,
+  css: `${read(project.tokens)}\n${themeSheet}`,
   title,
   base: false,
   components: [...react.map(({ css: _, ...c }) => c), ...families],
@@ -297,7 +303,8 @@ const reference = designReference({
 const listFiles = (dir) => (isDir(dir) ? readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listFiles(join(dir, e.name)) : [join(dir, e.name)])) : []);
 const existing = listFiles(out).map((f) => relative(out, f).split('\\').join('/'));
 const report = () => {
-  for (const s of reference.skipped) notes.push(`${s.name} left out of tokens.json (${s.reason})`);
+  for (const s of reference.skipped) notes.push(`${s.name} left out of ${s.theme ? `themes/${s.theme}.tokens.json` : 'tokens.json'} (${s.reason})`);
+  for (const line of contrastWarnings(reference.contrast)) console.log(`WARNING: ${line}`);
   for (const note of notes) console.log(`NOTE: ${note}.`);
 };
 
@@ -323,7 +330,8 @@ const changed = [...reference.files].filter(([file, content]) => read(join(out, 
 const removed = existing.filter((file) => !reference.files.has(file));
 writeReference(out, reference.files);
 const familiesCount = families.length ? `, ${families.length} class famil${families.length > 1 ? 'ies' : 'y'}` : '';
-console.log(`Design reference: ${join(shown, 'README.md')} (${reference.tokens} tokens, ${react.length} component(s)${familiesCount}, preview page index.html).`);
+const themesCount = reference.themes.length ? `; themes: ${reference.contexts.map((c) => c.name).join(', ')}` : '';
+console.log(`Design reference: ${join(shown, 'README.md')} (${reference.tokens} tokens, ${react.length} component(s)${familiesCount}, preview page index.html${themesCount}).`);
 console.log(changed.length || removed.length ? `Changed: ${[...changed, ...removed.map((f) => `${f} (removed)`)].join(', ')}` : 'No file changed.');
 // La page se régénère : elle ne se commite pas
 try {

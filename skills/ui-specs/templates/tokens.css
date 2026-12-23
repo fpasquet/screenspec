@@ -7,10 +7,14 @@
  *   - dans l'application, après @import "tailwindcss"; du CSS principal.
  *
  * Les noms sont sémantiques (bg-primary, text-muted, rounded-card, h-control…) :
- * les maquettes et le code partagent le même vocabulaire. Valeurs en hexadécimal
- * pour que scripts/check-contrast.mjs puisse les contrôler.
+ * les maquettes et le code partagent le même vocabulaire. Valeurs en hexadécimal,
+ * contrôlées par scripts/check-contrast.mjs.
  * Ajouter une ligne de commentaire quand une valeur vient d'une source précise
  * (variable CSS du site, charte, choix arbitré en itération).
+ *
+ * Mode sombre ou autre thème : après @theme, un bloc .dark { … } ou
+ * [data-theme="<nom>"] { … }, précédé d'un commentaire « Sombre : rôle », qui
+ * redéfinit des tokens sous les mêmes noms (references/tokens.md §3).
  */
 @theme {
   /* Polices : charger les mêmes familles via Google Fonts dans les specs */

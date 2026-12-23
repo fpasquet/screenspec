@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { EXAMPLE, copyExample, git, readJson, run, schema, tempDir, validate } from './helpers.mjs';
 import { diffFrame } from '../skills/ui-specs/scripts/frame-diff.mjs';
-import { designReference, dtcgColor, dtcgDimension, templateComponents } from '../skills/ui-specs/scripts/design-reference.mjs';
+import { contrastWarnings, designReference, dtcgColor, dtcgDimension, parseThemes, templateComponents, themeCss } from '../skills/ui-specs/scripts/design-reference.mjs';
 
 const script = (name) => `skills/ui-specs/scripts/${name}.mjs`;
 
@@ -346,8 +346,13 @@ test("identite.html : générée depuis tokens.css, groupes, usages et composant
   const page = readFileSync(join(site, 'identite.html'), 'utf8');
   assert.match(page, /<h1 [^>]*>Identité visuelle<\/h1>/);
   assert.match(page, /<h2 class="text-xl font-semibold">Polices<\/h2>\s*<p [^>]*>Charger les mêmes familles/, 'groupe : titre et note du commentaire');
-  assert.match(page, /<div class="h-14 rounded-lg border border-doc-line bg-primary"><\/div><p [^>]*>--color-primary<\/p><p [^>]*>#2554c7<\/p>/, 'couleur : aperçu, nom et valeur');
-  assert.match(page, /--color-surface<\/p><p [^>]*>#ffffff<\/p><p [^>]*>cartes, panneaux, barres<\/p>/, "usage tiré du commentaire de la ligne");
+  assert.match(page, /<p [^>]*>--color-overlay<\/p><p [^>]*>#10182880<\/p><p [^>]*>Sombre\s:\s#000000a6<\/p>/, 'couleur : nom, valeur et valeur sombre');
+  assert.match(page, /<div class="flex-1 bg-primary"><\/div><div class="flex-1 bg-primary" style="--color-primary: #86a8ff"><\/div><\/div><p [^>]*>--color-primary<\/p><p [^>]*>#2554c7<\/p><p [^>]*>Sombre\s:\s#86a8ff<\/p>/, 'couleur à thème : aperçu clair et sombre côte à côte');
+  assert.match(page, /<section id="themes"[\s\S]*Pour les astreintes de nuit[\s\S]*classe <code[^>]*>dark<\/code>[\s\S]*style="--color-canvas: #0f1318;/, 'thème sombre : note, activation et composants rendus dans le thème');
+  assert.match(page, /<section id="contrastes"[\s\S]*<th[^>]*>Clair<\/th><th[^>]*>Sombre<\/th>[\s\S]*text-on-primary[\s\S]*bg-primary/, 'contrastes de chaque thème');
+  assert.doesNotMatch(page.match(/<section id="contrastes"[\s\S]*?<\/section>/)[0], /text-doc-gap/, "aucune paire d'Orbe sous le seuil");
+  assert.match(page, /\.dark \{\s*--color-canvas: #0f1318;/, 'bloc du thème dans la page');
+  assert.match(page, /--color-surface<\/p><p [^>]*>#ffffff<\/p><p [^>]*>Sombre\s:\s#171c23<\/p><p [^>]*>cartes, panneaux, barres<\/p>/, "usage tiré du commentaire de la ligne");
   assert.match(page, /class="font-display text-lg/, 'police : aperçu dans la police');
   assert.match(page, /rounded-control border-2/, 'rayon : aperçu');
   assert.match(page, /<section id="composants"[\s\S]*bg-primary px-4 font-medium text-on-primary">Principal</, 'composants de base');
@@ -355,6 +360,23 @@ test("identite.html : générée depuis tokens.css, groupes, usages et composant
   assert.match(page, /href="propositions\.html"/, 'renvoi aux propositions');
   assert.match(readFileSync(join(site, 'index.html'), 'utf8'), /<a href="identite\.html" [^>]*>Identité visuelle →<\/a>/, "lien depuis l'accueil");
   assert.doesNotMatch(readFileSync(join(site, 'demandes', 'index.html'), 'utf8'), /Annexe · Identité/);
+});
+
+test('check-contrast et build contrôlent chaque thème : une paire sous le seuil en sombre est signalée', (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const file = join(ui, 'tokens.css');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('--color-muted: #a2acb8;', '--color-muted: #4a5260;'));
+  const check = run(script('check-contrast'), [file]);
+  assert.equal(check.code, 1, check.output);
+  assert.match(check.output, /tokens\.css · \.dark \(on @theme\)\n[\s\S]*FAIL {5}2\.17 \(min 4\.5\) {2}muted on surface {2}#4a5260 \/ #171c23/);
+  assert.match(check.output, /4 required pair\(s\) below the WCAG AA threshold\./);
+  const build = run(script('build'), [ui]);
+  assert.equal(build.code, 0, build.output);
+  assert.match(build.output, /WARNING: contrast 2\.17 below 4\.5:1 for muted on surface \(theme dark\): change a value in the tokens\./);
+  const page = readFileSync(join(ui, 'site', 'identite.html'), 'utf8');
+  assert.match(page, /font-semibold text-doc-gap">2,17 · échec</, 'échec visible sur la page');
+  assert.match(readFileSync(join(ui, 'site', 'design-system', 'README.md'), 'utf8'), /\| `text-muted` \| `bg-surface` \| 4,5:1 \| 5,93 \| \*\*2,17\*\* \(échec\) \|/);
 });
 
 test("build : une ancienne annexe d'identité est ignorée et signalée, ses liens mènent à identite.html", (t) => {
@@ -373,7 +395,7 @@ test("build : une ancienne annexe d'identité est ignorée et signalée, ses lie
 test('build : référence design dans site/design-system, liée depuis identite.html et valide', (t) => {
   const { site, output } = builtExample(t);
   const dir = join(site, 'design-system');
-  assert.match(output, /Design reference: .*design-system\/README\.md \(34 tokens, 5 components\)\./);
+  assert.match(output, /Design reference: .*design-system\/README\.md \(34 tokens, 5 components; themes: light, dark\)\./);
   assert.doesNotMatch(output, /NOTE: tokens left out/, 'tous les tokens d\'Orbe ont une valeur DTCG');
   const index = readJson(join(dir, 'design-system.json'));
   assert.deepEqual(validate(schema('design-system'), index), []);
@@ -424,6 +446,72 @@ test('build : la référence design suit les sources, un composant retiré perd 
   assert.ok(!existsSync(join(ui, 'site', 'design-system', 'components', 'panel.md')));
   assert.match(result.output, /Removed pages and files without source: design-system\/components\/panel\.md/);
   assert.match(result.output, /Changed pages \(\d+\): .*design-system\/README\.md/);
+});
+
+test('design-reference : thèmes .dark et [data-theme], resolver DTCG et contrastes de chaque thème', () => {
+  const theme = `@theme {
+  --color-surface: #ffffff;
+  --color-ink: #1d2433;          /* texte principal */
+  --color-primary: #2554c7;
+  --color-on-primary: #ffffff;
+}`;
+  const css = `${theme}
+/* Sombre : pour la nuit. Deuxième phrase. */
+.dark {
+  color-scheme: dark;
+  --color-surface: #171c23;
+  --color-ink: #e7eaee;          /* texte clair */
+  /* --color-primary: ; à choisir */
+  --color-unknown: #000000;
+}
+@layer base {
+  :root[data-theme="contrast"], [data-theme='contrast'] {
+    --color-primary: #777777;
+  }
+}
+.btn { background: red; --color-ink: red; }
+`;
+  const themes = parseThemes(css, new Set(['--color-surface', '--color-ink', '--color-primary', '--color-on-primary']));
+  assert.deepEqual(
+    themes.map((t) => [t.name, t.label, t.note, t.selector, t.activation, t.root]),
+    [
+      ['dark', 'Sombre', 'pour la nuit.', '.dark', { class: 'dark' }, false],
+      ['contrast', 'contrast', '', ':root[data-theme="contrast"], [data-theme=\'contrast\']', { attribute: 'data-theme', value: 'contrast' }, false],
+    ],
+    "un bloc qui déclare autre chose que des variables n'est pas un thème",
+  );
+  assert.deepEqual(themes[0].tokens, [{ name: '--color-surface', value: '#171c23', note: '' }, { name: '--color-ink', value: '#e7eaee', note: 'texte clair' }], 'ni déclaration en commentaire, ni token inconnu');
+  assert.match(themeCss(themes), /^\.dark \{\n {2}--color-surface: #171c23;\n {2}--color-ink: #e7eaee;\n\}/);
+
+  const { files, contrast } = designReference({ title: 'Atlas', theme, css });
+  const resolver = JSON.parse(files.get('tokens.resolver.json'));
+  assert.equal(resolver.version, '2025.10');
+  assert.deepEqual(resolver.sets.base.sources, [{ $ref: 'tokens.json' }]);
+  assert.deepEqual(resolver.modifiers.theme.contexts, { light: [], dark: [{ $ref: 'themes/dark.tokens.json' }], contrast: [{ $ref: 'themes/contrast.tokens.json' }] });
+  assert.equal(resolver.modifiers.theme.default, 'light');
+  assert.deepEqual(resolver.resolutionOrder, [{ $ref: '#/sets/base' }, { $ref: '#/modifiers/theme' }]);
+  const dark = JSON.parse(files.get('themes/dark.tokens.json'));
+  assert.equal(dark.color.surface.$value.hex, '#171c23');
+  assert.equal(dark.color.ink.$description, 'texte clair');
+  assert.equal(dark.color.primary, undefined, 'seulement les valeurs redéfinies');
+  const index = JSON.parse(files.get('design-system.json'));
+  assert.deepEqual(validate(schema('design-system'), index), []);
+  assert.equal(index.resolver, 'tokens.resolver.json');
+  assert.deepEqual(index.themes.map((t) => [t.name, t.file]), [['light', 'tokens.json'], ['dark', 'themes/dark.tokens.json'], ['contrast', 'themes/contrast.tokens.json']]);
+
+  const pair = (name, text, background) => contrast.find((r) => r.theme === name && r.text === text && r.background === background);
+  assert.deepEqual(pair('contrast', 'on-primary', 'primary'), { theme: 'contrast', text: 'on-primary', background: 'primary', min: 4.5, required: true, ratio: 4.48, pass: false });
+  assert.equal(pair('dark', 'on-primary', 'primary').ratio, 6.62, 'valeur de base pour un token que le thème ne redéfinit pas');
+  assert.deepEqual(contrastWarnings(contrast), [
+    'contrast 2.59 below 4.5:1 for primary on surface (theme dark): change a value in the tokens.',
+    'contrast 4.48 below 4.5:1 for on-primary on primary (theme contrast): change a value in the tokens.',
+    'contrast 4.48 below 4.5:1 for primary on surface (theme contrast): change a value in the tokens.',
+  ], 'le primary de base sur la surface sombre échoue aussi');
+  const readme = files.get('README.md');
+  assert.match(readme, /## Thèmes\n[\s\S]*\| Sombre \(`dark`\) \| classe `dark` sur `<html>` ou un ancêtre \| 2 \| `tokens\.json`, puis `themes\/dark\.tokens\.json` \|/);
+  assert.match(readme, /\| `themes\/contrast\.tokens\.json` \| le token que le thème contrast redéfinit, au même format \|/);
+  assert.match(readme, /\| Token \| Clair \| Sombre \| contrast \| Usage \|\n\|[-|]+\n\| `--color-surface` \| `#ffffff` \| `#171c23` \| {2}\|/);
+  assert.match(readme, /## Contrastes\n[\s\S]*Sous le seuil : `text-primary` sur `bg-surface` \(sombre\), `text-on-primary` sur `bg-primary` \(contrast\)[\s\S]*\*\*4,48\*\* \(échec\)/);
 });
 
 test('design-reference : valeurs DTCG, tokens écartés, composants et élision', () => {
@@ -887,7 +975,8 @@ test('tickets --changes : seulement ce qui change, par fonctionnalité, et un ti
   edit('030-e2.mdx', 'Désactivé tant qu\'une réponse est en brouillon.', 'Désactivé tant qu\'une réponse est en brouillon ; une confirmation courte précède la résolution.');
   edit('e2/desktop.html', /Résoudre</, 'Résoudre la demande<');
   edit('010-regles.mdx', /(- \*\*Toute modification est tracée\*\*[^\n]*)/, '$1\n- **Une demande résolue se rouvre** si le client répond dans les 7 jours.');
-  writeFileSync(join(ui, 'tokens.css'), readFileSync(join(ui, 'tokens.css'), 'utf8').replace(/--color-primary: #[0-9a-f]+/i, '--color-primary: #1e40af'));
+  const tokens = readFileSync(join(ui, 'tokens.css'), 'utf8').replace(/--color-primary: #[0-9a-f]+/i, '--color-primary: #1e40af');
+  writeFileSync(join(ui, 'tokens.css'), tokens.replace('--color-muted: #a2acb8;', '--color-muted: #b0b8c2;'));
   const result = run(script('tickets'), [ui, '--changes', 'main', '--no-images']);
   assert.equal(result.code, 0, result.output);
   const index = readJson(join(lot(ui), 'tickets.json'));
@@ -896,7 +985,7 @@ test('tickets --changes : seulement ce qui change, par fonctionnalité, et un ti
   assert.equal(index.base.ref, 'main');
   assert.equal(index.dirty, true);
   assert.deepEqual(index.tickets.map((x) => [x.id, x.kind, x.title]), [
-    ['identite', 'identity', 'Identité · 1 token modifié'],
+    ['identite', 'identity', 'Identité · 2 tokens modifiés'],
     ['demandes', 'change', 'Demandes · évolution : E2 modifié, règles fonctionnelles'],
   ]);
   const body = readFileSync(join(lot(ui), 'demandes.md'), 'utf8');
@@ -906,7 +995,9 @@ test('tickets --changes : seulement ce qui change, par fonctionnalité, et un ti
   assert.match(body, /\*\*Critères d'acceptation à revoir\*\*\n\n- \[ \] 3\. « Résoudre »/);
   assert.match(body, /## Règles fonctionnelles \(changements\)\n\n\*\*Textes\*\*\n\n- Ajouté : \*\*Une demande résolue se rouvre\*\*/);
   assert.doesNotMatch(body, /E1 · Liste/, 'E1 ne change pas');
-  assert.match(readFileSync(join(lot(ui), 'identite.md'), 'utf8'), /\| `--color-primary` \| `#2554c7` \| `#1e40af` \|/);
+  const identity = readFileSync(join(lot(ui), 'identite.md'), 'utf8');
+  assert.match(identity, /\| `--color-primary` \| `#2554c7` \| `#1e40af` \|/);
+  assert.match(identity, /\| `--color-muted \(sombre\)` \| `#a2acb8` \| `#b0b8c2` \|/, 'valeur du thème sombre');
 });
 
 test('tickets --by screen et --record : le ticket créé est rappelé au lot suivant, sans doublon', (t) => {

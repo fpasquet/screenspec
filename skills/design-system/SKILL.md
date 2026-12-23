@@ -14,7 +14,7 @@ description: >
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.6.0"
+  version: "1.7.0"
 ---
 
 # Design system React : tokens, classes sémantiques, shadcn/ui, Storybook
@@ -215,7 +215,7 @@ Chaque ajout se fait dans un seul changement, qui contient le code, sa feuille, 
 node <skill>/scripts/reference.mjs <app> [--title <nom>]   # écrit <app>/design-system/ ; --check --strict en CI
 ```
 
-- `README.md` est le point d'entrée : règles d'usage, tokens par groupe, composants. `tokens.json` suit le format DTCG 2025.10. Chaque composant de `<ui>` a sa fiche (import, variantes CVA et leurs classes, classes sémantiques), comme chaque famille de `classes/` ; `design-system.json` en est l'index.
+- `README.md` est le point d'entrée : règles d'usage, tokens par groupe, thèmes, contrastes, composants. `tokens.json` suit le format DTCG 2025.10. Un mode sombre ou un autre thème (bloc de la copie des tokens des specs, puis bloc `.dark` de `theme.css`, qui l'emporte) a son fichier `themes/<nom>.tokens.json`, assemblé avec `tokens.json` par `tokens.resolver.json`. Une paire texte / fond sous le seuil WCAG, dans un thème, est signalée. Chaque composant de `<ui>` a sa fiche (import, variantes CVA et leurs classes, classes sémantiques), comme chaque famille de `classes/` ; `design-system.json` en est l'index.
 - Les fiches se tirent du code : la première phrase du commentaire d'en-tête de la feuille du composant donne son résumé (« Nom : rôle » pour une famille de classes), sinon la JSDoc du composant. Un composant encore à plat dans `<ui>` est laissé de côté jusqu'à son `rehome.mjs`.
 - `index.html` montre la même référence en page autonome, avec un aperçu de chaque variante : Tailwind, et daisyUI le cas échéant, compilent dans le navigateur les feuilles de l'application (CDN). Générée, elle ne se commite pas : l'ajouter au `.gitignore`.
 - Le reste se commite, régénéré dans chaque changement de token, de classe ou de composant. En CI, `--check --strict` échoue quand la référence est en retard sur le code.
@@ -243,6 +243,7 @@ Indiquer à la personne ce qui a été contrôlé et ce qui ne l'a pas été. Un
 | `scripts/tokens.mjs` | Copie des tokens des specs (`specs/` de l'application ou dépôt de specs) avec leur provenance ; `--check` : copie en retard ou modifiée à la main |
 | `scripts/reference.mjs` | Référence design de l'application (`<app>/design-system/`) : tokens DTCG, fiches des composants et des familles de classes, page des aperçus ; `--check` : référence en retard sur le code |
 | `scripts/design-reference.mjs` | Module de `reference.mjs`, copie de `shared/` : format de la référence, commun avec `ui-specs` |
+| `scripts/contrast.mjs` | Module de `design-reference.mjs`, copie de `shared/` : contrastes WCAG des paires texte / fond |
 | `scripts/project.mjs` | Repérage des emplacements (application, ou paquet de composants d'un monorepo), partagé par les scripts |
 | `references/setup.md` | Mise en place : Next.js ou Vite, Storybook, vitest, ESLint, polices, messages, CI |
 | `references/tokens.md` | Vocabulaire des tokens, tokens tirés du code, mode sombre, thème shadcn, mises en page nommées |

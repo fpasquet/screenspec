@@ -6,11 +6,15 @@
  *   README.md            point d'entrée : règles d'usage, tokens par groupe, composants
  *   design-system.json   index : nom, sources, fichiers, composants, tokens écartés
  *   tokens.json          tokens au format DTCG 2025.10 (W3C Design Tokens Community Group)
+ *   themes/<nom>.tokens.json   (si le produit a des thèmes) valeurs qu'un thème redéfinit, au même format
+ *   tokens.resolver.json (si le produit a des thèmes) tokens.json et un thème assemblés (module resolver de DTCG)
  *   components/<id>.md   un fichier par composant : usage, variantes, emplacements ou classes, balisage
  *   index.html           (facultatif) la même référence en page autonome, avec les aperçus
  *
  * Sources : le bloc @theme de tokens.css (Tailwind CSS v4), rangé par commentaires de groupe (« Surfaces »), chaque
- * token suivi de son commentaire d'usage. Composants, selon qui appelle :
+ * token suivi de son commentaire d'usage. Thèmes : les blocs .<nom> (.dark) ou [data-theme="<nom>"] de la feuille, qui
+ * redéfinissent des tokens du bloc @theme, précédés d'un commentaire « Sombre : rôle ». Contrastes : ceux des paires
+ * texte / fond (contrast.mjs), dans chaque thème. Composants, selon qui appelle :
  *   - specs (ui-specs) : ceux de base que les tokens permettent (bouton, champ, pastilles d'état), puis les composants
  *     partagés (<template id="tpl-…">, précédé d'un commentaire « Nom : rôle ») ;
  *   - application (design-system) : les composants React décrits par l'appelant (variantes CVA, classes sémantiques)
@@ -19,13 +23,15 @@
  * mêmes sources donnent les mêmes fichiers.
  *
  * Usage : node design-reference.mjs <tokens.css> <dossier> [--title <nom>] [--components <a.html>[,<b.html>…]]
- *   Le dossier est réécrit en entier. Module : designReference({ theme, title, templates, components, sources, page })
- *   → { files, skipped, tokens, components }, puis writeReference(dossier, files) ; referencePage() : la page HTML.
+ *   Le dossier est réécrit en entier. Module : designReference({ theme, css, title, templates, components, sources, page })
+ *   → { files, skipped, tokens, components, themes, contrast }, puis writeReference(dossier, files) ; referencePage() :
+ *   la page HTML ; themeCss() : les blocs des thèmes, à joindre au bloc @theme d'une page.
  * Aucune dépendance : Node 18+ suffit.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contrastRows, parseColor } from './contrast.mjs';
 
 export const FORMAT = 1;
 const EXTENSION = 'com.github.fpasquet.screenspec';
@@ -52,6 +58,110 @@ export function parseTokens(theme) {
   return groups.filter((g) => g.tokens.length);
 }
 
+// ---------- Thèmes ----------
+/**
+ * Règles d'une feuille CSS : { selector, body, comment } (comment : le commentaire qui précède le sélecteur). Les blocs
+ * @layer, @media et @supports sont parcourus ; les autres règles @ (dont @theme) sont ignorées.
+ */
+function cssRules(css) {
+  const out = [];
+  let i = 0;
+  let prelude = '';
+  let comment = '';
+  const skipComment = (j) => {
+    const end = css.indexOf('*/', j + 2);
+    return end < 0 ? css.length : end + 2;
+  };
+  while (i < css.length) {
+    if (css.startsWith('/*', i)) {
+      const end = skipComment(i);
+      if (!prelude.trim()) comment = css.slice(i + 2, end - 2);
+      i = end;
+    } else if (css[i] === ';' || css[i] === '}') {
+      prelude = comment = '';
+      i++;
+    } else if (css[i] === '{') {
+      let depth = 1;
+      let j = i + 1;
+      while (j < css.length && depth) {
+        if (css.startsWith('/*', j)) {
+          j = skipComment(j);
+          continue;
+        }
+        if (css[j] === '{') depth++;
+        else if (css[j] === '}') depth--;
+        j++;
+      }
+      const selector = prelude.trim();
+      const body = css.slice(i + 1, j - 1);
+      if (/^@(?:layer|media|supports)\b/.test(selector)) out.push(...cssRules(body));
+      else if (!selector.startsWith('@')) out.push({ selector, body, comment: comment.replace(/[\s*]+/g, ' ').trim() });
+      prelude = comment = '';
+      i = j;
+    } else prelude += css[i++];
+  }
+  return out;
+}
+
+// Partie de sélecteur d'un thème : .dark ou [data-theme="dark"], éventuellement sur :root ou html
+const THEME_PART = /^(:root|html)?(?:\.([a-z][\w-]*)|\[data-theme=(["']?)([\w-]+)\3\])$/i;
+const THEME_LABELS = { dark: 'Sombre', light: 'Clair' };
+
+/**
+ * Thèmes de la feuille : un bloc dont le sélecteur nomme un thème (.dark, [data-theme="dark"], en liste) et qui ne
+ * déclare que des variables (et color-scheme). Seules les variables du bloc @theme (names) comptent : un thème
+ * redéfinit des tokens, il n'en crée pas. Plusieurs blocs du même thème s'ajoutent, le dernier l'emporte.
+ * → [{ name, label, note, selector, activation: { class } | { attribute, value }, root, tokens: [{ name, value, note }] }]
+ */
+export function parseThemes(css, names) {
+  const themes = new Map();
+  for (const rule of cssRules(css)) {
+    const parts = rule.selector.split(',').map((p) => p.trim().match(THEME_PART));
+    if (!parts.length || parts.includes(null)) continue;
+    const ids = new Set(parts.map((m) => m[2] ?? m[4]));
+    if (ids.size !== 1) continue;
+    const body = rule.body.replace(/\/\*[\s\S]*?\*\//g, '');
+    const properties = body.split(';').map((d) => d.split(':')[0].trim()).filter(Boolean);
+    if (properties.some((p) => !p.startsWith('--') && p !== 'color-scheme')) continue;
+    // Un commentaire est lu en entier (une déclaration mise en commentaire n'est pas un token), sauf celui qui suit une
+    // déclaration : son usage
+    const tokens = [...rule.body.matchAll(/\/\*[\s\S]*?\*\/|(--[\w-]+)\s*:\s*([^;]+);[ \t]*(?:\/\*([\s\S]*?)\*\/)?/g)]
+      .filter((m) => m[1] && names.has(m[1]))
+      .map((m) => ({ name: m[1], value: m[2].trim(), note: (m[3] ?? '').replace(/\s+/g, ' ').trim() }));
+    if (!tokens.length) continue;
+    const [name] = ids;
+    // « Sombre : rôle » : le nom avant « : », la première phrase du rôle après
+    const [head, ...rest] = rule.comment.split(/\s:\s/);
+    const named = rest.length > 0 && head.length <= 40;
+    const theme = themes.get(name) ?? {
+      name,
+      label: named ? head : THEME_LABELS[name] ?? name,
+      note: named ? rest.join(' : ').match(/^[\s\S]*?(?:\.(?=\s)|$)/)[0].trim() : '',
+      selectors: new Set(),
+      activation: parts[0][2] ? { class: name } : { attribute: 'data-theme', value: name },
+      root: true,
+      tokens: new Map(),
+    };
+    for (const part of rule.selector.split(',')) theme.selectors.add(part.trim());
+    theme.root &&= parts.every((m) => m[1]);
+    for (const t of tokens) theme.tokens.set(t.name, t);
+    themes.set(name, theme);
+  }
+  return [...themes.values()].map(({ selectors, tokens, ...t }) => ({ ...t, selector: [...selectors].join(', '), tokens: [...tokens.values()] }));
+}
+
+/** Paires obligatoires sous le seuil WCAG, une ligne par paire (messages des scripts). */
+export function contrastWarnings(contrast) {
+  return contrast
+    .filter((r) => r.required && r.pass === false)
+    .map((r) => `contrast ${r.ratio} below ${r.min}:1 for ${r.text} on ${r.background} (theme ${r.theme}): change a value in the tokens.`);
+}
+
+/** Blocs CSS des thèmes, à joindre au bloc @theme d'une page : la classe ou l'attribut du thème change les tokens. */
+export function themeCss(themes) {
+  return themes.map((t) => `${t.selector} {\n${t.tokens.map((x) => `  ${x.name}: ${x.value};`).join('\n')}\n}`).join('\n');
+}
+
 // ---------- Valeurs DTCG ----------
 const round = (n, digits = 4) => Number(n.toFixed(digits));
 const hex2 = (n) => Math.round(n * 255).toString(16).padStart(2, '0');
@@ -61,36 +171,16 @@ const srgb = (r, g, b, alpha = 1) => {
   value.hex = `#${[r, g, b].map(hex2).join('')}`;
   return value;
 };
-// Nombre CSS, en pourcentage ou non, ramené à [0, 1] (scale : la valeur qui vaut 1)
-const unit = (s, scale) => (s.endsWith('%') ? parseFloat(s) / 100 : parseFloat(s) / scale);
-function hslToRgb(h, s, l) {
-  const k = (n) => (n + h / 30) % 12;
-  const a = s * Math.min(l, 1 - l);
-  const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
-  return [f(0), f(8), f(4)];
-}
 /** Couleur CSS → valeur DTCG ; alias pour var(--color-…) ; null si le format ne sait pas la dire. */
 export function dtcgColor(css) {
   const v = css.trim().toLowerCase();
   const alias = v.match(/^var\(--color-([\w-]+)\)$/);
   if (alias) return `{color.${alias[1]}}`;
-  const hex = v.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/);
-  if (hex) {
-    const h = hex[1].length <= 4 ? [...hex[1]].map((c) => c + c).join('') : hex[1];
-    const [r, g, b, a = 255] = h.match(/../g).map((x) => parseInt(x, 16));
-    return srgb(r / 255, g / 255, b / 255, a / 255);
-  }
-  const fn = v.match(/^(rgba?|hsla?|oklch)\(([^()]+)\)$/);
-  if (!fn) return null;
-  const [main, alphaPart] = fn[2].split('/').map((s) => s.trim());
-  const parts = main.split(/[\s,]+/).filter(Boolean);
-  const extra = alphaPart ?? (parts.length === 4 ? parts.pop() : undefined);
-  if (parts.length !== 3) return null;
-  const alpha = extra === undefined ? 1 : unit(extra, 1);
-  if (fn[1].startsWith('rgb')) return srgb(...parts.map((p) => unit(p, 255)), alpha);
-  if (fn[1].startsWith('hsl')) return srgb(...hslToRgb(parseFloat(parts[0]), unit(parts[1], 100), unit(parts[2], 100)), alpha);
-  const value = { colorSpace: 'oklch', components: [round(unit(parts[0], 1)), round(parseFloat(parts[1])), round(parseFloat(parts[2]))] };
-  if (alpha < 1) value.alpha = round(alpha, 3);
+  const color = parseColor(v);
+  if (!color) return null;
+  if (color.colorSpace === 'srgb') return srgb(...color.components, color.alpha);
+  const value = { colorSpace: 'oklch', components: color.components.map((c) => round(c)) };
+  if (color.alpha < 1) value.alpha = round(color.alpha, 3);
   return value;
 }
 /** Longueur CSS → dimension DTCG (px ou rem, les seules unités du format) ; null sinon. */
@@ -282,9 +372,29 @@ function componentDoc(c) {
   return lines.join('\n') + '\n';
 }
 
-function readme({ title, groups, dtcg, components, sources, rules, page }) {
+// Rapport de contraste à la française (4,62) ; seuil (4,5:1)
+const ratioText = (n) => n.toFixed(2).replace('.', ',');
+const minText = (n) => `${String(n).replace('.', ',')}:1`;
+// Classe d'un token dans une paire : une bordure (line, line-strong) ou un texte, sur un fond
+const pairClass = (name, background) => (background ? `bg-${name}` : /^line\b/.test(name) ? `border-${name}` : `text-${name}`);
+const activationText = (t) =>
+  `${t.activation.class ? `classe ${code(t.activation.class)}` : `attribut ${code(`${t.activation.attribute}="${t.activation.value}"`)}`} sur ${code('<html>')}${t.root ? '' : ' ou un ancêtre'}`;
+
+/** Contrastes par paire, une colonne par thème (contexts : le thème de base, puis les autres). */
+function contrastTable(contrast) {
+  const pairs = new Map();
+  for (const row of contrast) {
+    const key = `${row.text}|${row.background}`;
+    if (!pairs.has(key)) pairs.set(key, { ...row, results: {} });
+    pairs.get(key).results[row.theme] = row;
+  }
+  return [...pairs.values()];
+}
+
+function readme({ title, groups, dtcg, components, sources, rules, page, themes, contexts, contrast }) {
   const count = groups.reduce((n, g) => n + g.tokens.length, 0) - dtcg.skipped.length;
   const spaces = NAMESPACES.filter((ns) => ns.classes.length && dtcg.json[ns.space]);
+  const [base] = contexts;
   const lines = [
     `# ${title} · référence design`,
     '',
@@ -294,9 +404,11 @@ function readme({ title, groups, dtcg, components, sources, rules, page }) {
     '',
     '| Fichier | Contenu |',
     '|---|---|',
-    `| ${code('tokens.json')} | ${count} tokens au format DTCG 2025.10 (W3C Design Tokens Community Group) |`,
+    `| ${code('tokens.json')} | ${count} tokens au format DTCG 2025.10 (W3C Design Tokens Community Group)${themes.length ? `, thème ${base.label.toLowerCase()}` : ''} |`,
+    ...themes.map((t) => `| ${code(t.file)} | ${t.tokens.length === 1 ? 'le token' : `les ${t.tokens.length} tokens`} que le thème ${t.label.toLowerCase()} redéfinit, au même format |`),
+    ...(themes.length ? [`| ${code('tokens.resolver.json')} | ${code('tokens.json')} et un thème assemblés (module resolver de DTCG 2025.10) |`] : []),
     ...(components.length ? [`| ${code('components/')} | ${components.length} composants, un fichier chacun |`] : []),
-    `| ${code('design-system.json')} | index de ces fichiers |`,
+    `| ${code('design-system.json')} | index de ces fichiers${contrast.length ? ', contrastes mesurés' : ''} |`,
     ...(page ? [`| ${code('index.html')} | la même référence en page HTML, avec les aperçus |`] : []),
     '',
     '## Règles',
@@ -309,17 +421,62 @@ function readme({ title, groups, dtcg, components, sources, rules, page }) {
     ...spaces.map((ns) => `| ${code(ns.space)} | ${ns.classes.map((c) => code(`${c}-<nom>`)).join(', ')} |`),
     '',
     '- Hors Tailwind, la même valeur se lit par sa variable : `var(--color-primary)`.',
+    ...(themes.length ? ['- Un thème change la valeur des tokens, pas leurs noms : les classes restent les mêmes, et un composant n\'écrit jamais `dark:` pour une couleur.'] : []),
     ...(rules.length ? rules.map((r) => `- ${r}`) : ['- Un composant ci-dessous existe déjà : le reprendre plutôt que d\'en composer un autre.']),
-    '',
-    '## Tokens',
   ];
+  if (themes.length) {
+    lines.push(
+      '',
+      '## Thèmes',
+      '',
+      `Un thème redéfinit des tokens sous les mêmes noms. Dans les tableaux de tokens, une case vide reprend la valeur du thème ${base.label.toLowerCase()}.`,
+      '',
+      '| Thème | Activation | Tokens redéfinis | Fichiers |',
+      '|---|---|---|---|',
+      `| ${base.label} (${code(base.name)}) | par défaut | — | ${code('tokens.json')} |`,
+      ...themes.map((t) => `| ${t.label} (${code(t.name)}) | ${activationText(t)} | ${t.tokens.length} | ${code('tokens.json')}, puis ${code(t.file)} |`),
+    );
+    const notes = themes.filter((t) => t.note);
+    // « Sombre : pour la nuit. » : la note suit les deux-points, sans capitale
+    if (notes.length) lines.push('', ...notes.map((t) => `- ${t.label} : ${cell(sentence(t.note).replace(/^./, (c) => t.note[0]))}`));
+    lines.push('', `Un outil obtient les tokens d'un thème avec ${code('tokens.resolver.json')} et l'entrée ${code(`{ "theme": "${themes[0].name}" }`)} (${code(`"${base.name}"`)} par défaut).`);
+  }
+  lines.push('', '## Tokens');
+  const overrides = themes.map((t) => new Map(t.tokens.map((x) => [x.name, x.value])));
   for (const g of groups) {
     lines.push('', `### ${g.title || 'Sans groupe'}`, '');
     if (g.note) lines.push(sentence(g.note), '');
-    lines.push('| Token | Valeur | Usage |', '|---|---|---|');
-    for (const t of g.tokens) lines.push(`| ${code(t.name)} | ${code(cell(t.value))} | ${cell(t.note)} |`);
+    lines.push(`| Token | ${themes.length ? [base.label, ...themes.map((t) => t.label)].join(' | ') : 'Valeur'} | Usage |`, `|---|---|${themes.map(() => '---|').join('')}---|`);
+    for (const t of g.tokens) lines.push(`| ${code(t.name)} | ${code(cell(t.value))} | ${overrides.map((o) => (o.has(t.name) ? `${code(cell(o.get(t.name)))} | ` : ' | ')).join('')}${cell(t.note)} |`);
   }
   if (dtcg.skipped.length) lines.push('', `Absents de ${code('tokens.json')} : ${dtcg.skipped.map((s) => `${code(s.name)} (${s.reason})`).join(', ')}.`);
+  const table = contrastTable(contrast).filter((p) => Object.values(p.results).some((r) => r.ratio !== null));
+  if (table.length) {
+    const failing = contrast.filter((r) => r.required && r.pass === false);
+    lines.push(
+      '',
+      '## Contrastes',
+      '',
+      `Rapports de contraste WCAG 2.2 des paires texte / fond que les écrans emploient${themes.length ? ', dans chaque thème' : ''} : 4,5:1 au moins pour un texte, 3:1 conseillé pour la bordure d'un champ. ${
+        failing.length
+          ? `Sous le seuil : ${failing.map((r) => `${code(pairClass(r.text))} sur ${code(pairClass(r.background, true))}${themes.length ? ` (${contexts.find((c) => c.name === r.theme).label.toLowerCase()})` : ''}`).join(', ')}.`
+          : 'Toutes les paires obligatoires passent.'
+      }`,
+      '',
+      `| Texte | Fond | Minimum | ${contexts.map((c) => (themes.length ? c.label : 'Rapport')).join(' | ')} |`,
+      `|---|---|---|${contexts.map(() => '---|').join('')}`,
+    );
+    for (const p of table)
+      lines.push(
+        `| ${code(pairClass(p.text))} | ${code(pairClass(p.background, true))} | ${minText(p.min)}${p.required ? '' : ' (conseillé)'} | ${contexts
+          .map((c) => {
+            const r = p.results[c.name];
+            if (!r || r.ratio === null) return '—';
+            return r.pass ? ratioText(r.ratio) : r.required ? `**${ratioText(r.ratio)}** (échec)` : `${ratioText(r.ratio)} (sous le conseil)`;
+          })
+          .join(' | ')} |`,
+      );
+  }
   if (components.length) {
     lines.push('', '## Composants', '', '| Composant | Résumé |', '|---|---|');
     for (const c of components) lines.push(`| [${c.name}](components/${c.id}.md) | ${cell(sentence(c.summary))} |`);
@@ -328,19 +485,73 @@ function readme({ title, groups, dtcg, components, sources, rules, page }) {
 }
 
 /**
- * Fichiers de la référence : chemin → contenu. theme : le bloc @theme ; templates : [{ source, html }] des fichiers de
- * templates partagés (specs) ; components : composants déjà décrits (kind react ou classes, application) ; base : les
- * composants de base tirés des tokens (specs) ; rules : règles d'usage qui remplacent celle des composants ; page :
- * options de referencePage, pour écrire aussi index.html ; sources : noms à citer.
+ * Thèmes de la référence : le thème de base (tokens.json seul), puis ceux de la feuille, chacun avec ses tokens au
+ * format DTCG (themes/<nom>.tokens.json). Le thème de base s'appelle light, ou default si un thème s'appelle déjà light.
  */
-export function designReference({ theme, title, templates = [], components = [], base = true, rules = [], page = null, sources = ['tokens.css'] }) {
+function referenceThemes(groups, css, title) {
+  const names = new Set(groups.flatMap((g) => g.tokens.map((t) => t.name)));
+  const themes = parseThemes(css, names);
+  const baseName = themes.some((t) => t.name === 'light') ? 'default' : 'light';
+  const base = { name: baseName, label: baseName === 'light' ? 'Clair' : 'Par défaut' };
+  const origin = new Map(groups.flatMap((g) => g.tokens.map((t) => [t.name, { group: g.title, note: t.note }])));
+  const skipped = [];
+  for (const t of themes) {
+    t.file = `themes/${t.name}.tokens.json`;
+    // Mêmes groupes et même usage que dans tokens.json, sauf usage propre au thème
+    const dtcg = dtcgTokens(t.tokens.map((x) => ({ title: origin.get(x.name).group, tokens: [{ ...x, note: x.note || origin.get(x.name).note }] })));
+    dtcg.json.$description = `${title ? `${title} · ` : ''}thème ${t.label.toLowerCase()} (${t.name}) : valeurs qui remplacent celles de tokens.json (${t.selector}), format DTCG 2025.10.`;
+    t.json = dtcg.json;
+    skipped.push(...dtcg.skipped.map((x) => ({ ...x, theme: t.name })));
+  }
+  // Contrastes, thème par thème : les couleurs de base, puis celles que le thème redéfinit
+  const colors = (overrides = []) =>
+    Object.fromEntries(
+      [...groups.flatMap((g) => g.tokens), ...overrides].filter((t) => t.name.startsWith('--color-')).map((t) => [t.name.slice('--color-'.length), t.value]),
+    );
+  const contexts = [{ ...base, tokens: colors() }, ...themes.map((t) => ({ name: t.name, label: t.label, tokens: colors(t.tokens) }))];
+  const contrast = contexts.flatMap((c) =>
+    contrastRows(c.tokens).map((r) => ({ theme: c.name, text: r.text, background: r.background, min: r.min, required: r.required, ratio: r.ratio === null ? null : round(r.ratio, 2), pass: r.pass })),
+  );
+  return { themes, base, contexts, contrast, skipped };
+}
+
+/** Document resolver de DTCG 2025.10 : tokens.json, puis le fichier du thème choisi (entrée « theme »). */
+function resolverDocument(title, base, themes) {
+  return {
+    $schema: 'https://www.designtokens.org/schemas/2025.10/resolver.json',
+    name: title,
+    version: '2025.10',
+    description: `Tokens ${of(title)} par thème : tokens.json, puis les valeurs du thème choisi.`,
+    sets: { base: { sources: [{ $ref: 'tokens.json' }] } },
+    modifiers: {
+      theme: {
+        description: `Thème : ${[base, ...themes].map((t) => `${t.name} (${t.label.toLowerCase()})`).join(', ')}.`,
+        contexts: Object.fromEntries([[base.name, []], ...themes.map((t) => [t.name, [{ $ref: t.file }]])]),
+        default: base.name,
+      },
+    },
+    resolutionOrder: [{ $ref: '#/sets/base' }, { $ref: '#/modifiers/theme' }],
+  };
+}
+
+/**
+ * Fichiers de la référence : chemin → contenu. theme : le bloc @theme ; css : la feuille où chercher les thèmes
+ * (tokens.css entier, ou le fichier de tokens et le thème de l'application) ; templates : [{ source, html }] des
+ * fichiers de templates partagés (specs) ; components : composants déjà décrits (kind react ou classes, application) ;
+ * base : les composants de base tirés des tokens (specs) ; rules : règles d'usage qui remplacent celle des composants ;
+ * page : options de referencePage, pour écrire aussi index.html ; sources : noms à citer.
+ */
+export function designReference({ theme, css = '', title, templates = [], components = [], base = true, rules = [], page = null, sources = ['tokens.css'] }) {
   const groups = parseTokens(theme);
   const names = new Set(groups.flatMap((g) => g.tokens.map((t) => t.name)));
   const dtcg = dtcgTokens(groups, { title });
+  const { themes, base: baseTheme, contexts, contrast, skipped: themeSkipped } = referenceThemes(groups, css, title);
   const list = [...(base ? recipes(names) : []), ...components, ...templates.flatMap((f) => templateComponents(f.html, f.source))];
   const files = new Map();
-  files.set('README.md', readme({ title, groups, dtcg, components: list, sources, rules, page }));
+  files.set('README.md', readme({ title, groups, dtcg, components: list, sources, rules, page, themes, contexts, contrast }));
   files.set('tokens.json', JSON.stringify(dtcg.json, null, 2) + '\n');
+  for (const t of themes) files.set(t.file, JSON.stringify(t.json, null, 2) + '\n');
+  if (themes.length) files.set('tokens.resolver.json', JSON.stringify(resolverDocument(title, baseTheme, themes), null, 2) + '\n');
   for (const c of list) files.set(`components/${c.id}.md`, componentDoc(c));
   const index = {
     $schema: 'https://github.com/fpasquet/screenspec/blob/main/schemas/design-system.schema.json',
@@ -359,11 +570,21 @@ export function designReference({ theme, title, templates = [], components = [],
       source: c.source ?? c.sources[0],
       ...(c.import ? { import: c.import } : {}),
     })),
-    skipped: dtcg.skipped,
+    ...(themes.length
+      ? {
+          resolver: 'tokens.resolver.json',
+          themes: [
+            { name: baseTheme.name, label: baseTheme.label, default: true, file: 'tokens.json' },
+            ...themes.map((t) => ({ name: t.name, label: t.label, selector: t.selector, file: t.file, count: t.tokens.length - themeSkipped.filter((x) => x.theme === t.name).length })),
+          ],
+        }
+      : {}),
+    contrast,
+    skipped: [...dtcg.skipped, ...themeSkipped],
   };
   files.set('design-system.json', JSON.stringify(index, null, 2) + '\n');
-  if (page) files.set('index.html', referencePage({ title, theme, groups, components: list, ...page }));
-  return { files, skipped: dtcg.skipped, tokens: index.tokens.count, components: list };
+  if (page) files.set('index.html', referencePage({ title, theme, groups, components: list, themes, contexts, contrast, ...page }));
+  return { files, skipped: index.skipped, tokens: index.tokens.count, components: list, themes, contexts, contrast };
 }
 
 // ---------- Page HTML ----------
@@ -402,14 +623,64 @@ function componentSamples(c) {
 const inline = (text) => esc(text).replace(/`([^`]+)`/g, '<code>$1</code>');
 
 /**
- * Page HTML autonome de la référence : tokens (aperçus par leurs variables, sans compilation), puis composants (aperçus
- * de leurs variantes, compilés dans le navigateur par Tailwind CSS v4 avec la feuille de l'application). css : feuille
- * pour Tailwind (bloc @theme, thème, classes) ; head : balises en plus (daisyUI) ; tailwind : version du CDN.
+ * Page HTML autonome de la référence : tokens (aperçus par leurs variables, sans compilation), contrastes, puis
+ * composants (aperçus de leurs variantes, compilés dans le navigateur par Tailwind CSS v4 avec la feuille de
+ * l'application). Des boutons changent de thème : la classe ou l'attribut du thème sur <html>. css : feuille pour
+ * Tailwind (bloc @theme, thème, classes) ; head : balises en plus (daisyUI) ; tailwind : version du CDN.
  */
-export function referencePage({ title, theme, groups, components, css = '', head = '', tailwind = '4' }) {
+export function referencePage({ title, theme, groups, components, themes = [], contexts = [], contrast = [], css = '', head = '', tailwind = '4' }) {
   const vars = theme.slice(theme.indexOf('{') + 1, theme.lastIndexOf('}'));
+  const themeValues = (name) =>
+    themes
+      .map((t) => [t, t.tokens.find((x) => x.name === name)])
+      .filter(([, x]) => x)
+      .map(([t, x]) => `<p class="dsr-value">${esc(t.label)} : ${esc(x.value)}</p>`)
+      .join('');
   const tokenCards = (g) =>
-    g.tokens.map((t) => `<li class="dsr-card">${tokenSample(t.name)}<p class="dsr-name">${esc(t.name)}</p><p class="dsr-value">${esc(t.value)}</p>${t.note ? `<p class="dsr-note">${inline(t.note)}</p>` : ''}</li>`).join('\n      ');
+    g.tokens
+      .map((t) => `<li class="dsr-card">${tokenSample(t.name)}<p class="dsr-name">${esc(t.name)}</p><p class="dsr-value">${esc(t.value)}</p>${themeValues(t.name)}${t.note ? `<p class="dsr-note">${inline(t.note)}</p>` : ''}</li>`)
+      .join('\n      ');
+  const switcher = themes.length
+    ? `\n    <p class="dsr-themes">Thème : ${contexts
+        .map((c, i) => `<button type="button" data-dsr-theme="${esc(c.name)}" aria-pressed="${i === 0}">${esc(c.label)}</button>`)
+        .join(' ')}</p>`
+    : '';
+  const switchScript = themes.length
+    ? `\n<script>
+// Thème choisi : sa classe ou son attribut sur <html>, ceux des autres retirés
+const themes = ${JSON.stringify(themes.map((t) => ({ name: t.name, ...t.activation })))};
+for (const button of document.querySelectorAll('[data-dsr-theme]'))
+  button.addEventListener('click', () => {
+    const html = document.documentElement;
+    for (const t of themes) t.class ? html.classList.remove(t.class) : html.removeAttribute(t.attribute);
+    const chosen = themes.find((t) => t.name === button.dataset.dsrTheme);
+    if (chosen) chosen.class ? html.classList.add(chosen.class) : html.setAttribute(chosen.attribute, chosen.value);
+    for (const other of document.querySelectorAll('[data-dsr-theme]')) other.setAttribute('aria-pressed', String(other === button));
+  });
+</script>`
+    : '';
+  const rows = contrastTable(contrast).filter((p) => Object.values(p.results).some((r) => r.ratio !== null));
+  const contrastSection = rows.length
+    ? `\n  <h2>Contrastes</h2>
+  <p class="dsr-lead">WCAG 2.2 : 4,5:1 au moins pour un texte, 3:1 conseillé pour la bordure d'un champ.</p>
+  <table class="dsr-table">
+    <thead><tr><th>Texte</th><th>Fond</th><th>Minimum</th>${contexts.map((c) => `<th>${esc(themes.length ? c.label : 'Rapport')}</th>`).join('')}</tr></thead>
+    <tbody>
+      ${rows
+        .map(
+          (p) =>
+            `<tr><td><code>${esc(pairClass(p.text))}</code></td><td><code>${esc(pairClass(p.background, true))}</code></td><td>${minText(p.min)}${p.required ? '' : ' (conseillé)'}</td>${contexts
+              .map((c) => {
+                const r = p.results[c.name];
+                if (!r || r.ratio === null) return '<td>—</td>';
+                return r.pass ? `<td>${ratioText(r.ratio)}</td>` : `<td class="dsr-fail">${ratioText(r.ratio)}${r.required ? ' (échec)' : ''}</td>`;
+              })
+              .join('')}</tr>`,
+        )
+        .join('\n      ')}
+    </tbody>
+  </table>`
+    : '';
   const componentBlock = (c) => {
     const samples = componentSamples(c);
     return `<section class="dsr-section" id="${esc(c.id)}">
@@ -428,10 +699,11 @@ export function referencePage({ title, theme, groups, components, css = '', head
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@${tailwind}"></script>${head ? `\n${head}` : ''}
 <style>
 /* Tokens hors couche : les aperçus les lisent même si une feuille en couche (daisyUI) redéfinit un nom */
-:root {${vars}}
+:root {${vars}}${themes.length ? `\n/* Thèmes : la classe ou l'attribut sur <html> redéfinit les tokens */\n${themeCss(themes)}` : ''}
 </style>
 <style>
 /* Habillage de la page, préfixé dsr- pour ne croiser aucune classe de l'application */
+body { margin: 0; background: #fff; }
 .dsr-page { max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem 4rem; font: 15px/1.5 system-ui, sans-serif; color: #1f2328; }
 .dsr-page h1 { font-size: 1.8rem; margin: 0; }
 .dsr-page h2 { font-size: 1.3rem; margin: 2.5rem 0 0.5rem; }
@@ -450,7 +722,12 @@ export function referencePage({ title, theme, groups, components, css = '', head
 .dsr-section { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #d1d9e0; }
 .dsr-prop { font: 600 0.8rem ui-monospace, monospace; color: #59636e; margin: 0.75rem 0 0; }
 /* Un aperçu est un bloc contenant : un composant en position fixe y reste */
-.dsr-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.75rem; padding: 1rem; border: 1px solid #d1d9e0; border-radius: 0.75rem; transform: translateZ(0); overflow: hidden; }
+.dsr-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.75rem; padding: 1rem; border: 1px solid #d1d9e0; border-radius: 0.75rem; transform: translateZ(0); overflow: hidden; background: var(--color-canvas, #fff); color: var(--color-ink, inherit); }
+.dsr-themes button { font: inherit; padding: 0.25rem 0.75rem; border: 1px solid #d1d9e0; border-radius: 999px; background: #fff; color: #1f2328; cursor: pointer; }
+.dsr-themes button[aria-pressed="true"] { border-color: #1f2328; font-weight: 600; }
+.dsr-table { border-collapse: collapse; margin-top: 0.75rem; font-size: 0.9rem; }
+.dsr-table th, .dsr-table td { border-bottom: 1px solid #d1d9e0; padding: 0.35rem 0.75rem; text-align: left; }
+.dsr-fail { color: #b42318; font-weight: 600; }
 .dsr-page code { font: 0.85em ui-monospace, monospace; }
 </style>
 <style type="text/tailwindcss">
@@ -461,7 +738,7 @@ ${css.trim()}
 <main class="dsr-page">
   <header>
     <h1>${esc(title)} · référence design</h1>
-    <p class="dsr-lead">Générée depuis le code : ne pas la modifier à la main. Les agents lisent <a href="README.md">README.md</a> ; les outils, <a href="tokens.json">tokens.json</a> (DTCG 2025.10) et <a href="design-system.json">design-system.json</a>.</p>
+    <p class="dsr-lead">Générée depuis le code : ne pas la modifier à la main. Les agents lisent <a href="README.md">README.md</a> ; les outils, <a href="tokens.json">tokens.json</a> (DTCG 2025.10)${themes.length ? ', <a href="tokens.resolver.json">tokens.resolver.json</a> (un thème)' : ''} et <a href="design-system.json">design-system.json</a>.</p>${switcher}
   </header>
   <h2>Tokens</h2>
 ${groups.map((g) => `  <section class="dsr-group">
@@ -469,9 +746,9 @@ ${groups.map((g) => `  <section class="dsr-group">
     <ul class="dsr-grid">
       ${tokenCards(g)}
     </ul>
-  </section>`).join('\n')}
+  </section>`).join('\n')}${contrastSection}
 ${components.length ? `  <h2>Composants</h2>\n  ${components.map(componentBlock).join('\n  ')}` : ''}
-</main>
+</main>${switchScript}
 </body>
 </html>
 `;
@@ -498,7 +775,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.error('Usage: node design-reference.mjs <tokens.css> <dir> [--title <name>] [--components <a.html>[,<b.html>…]]');
     process.exit(2);
   }
-  const theme = readFileSync(tokensFile, 'utf8').match(/@theme\s*\{[\s\S]*?\n\}/)?.[0];
+  const css = readFileSync(tokensFile, 'utf8');
+  const theme = css.match(/@theme\s*\{[\s\S]*?\n\}/)?.[0];
   if (!theme) {
     console.error(`@theme block not found in ${tokensFile}`);
     process.exit(1);
@@ -507,11 +785,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   for (const f of files) if (!existsSync(f)) (console.error(`Not found: ${f}`), process.exit(1));
   const reference = designReference({
     theme,
+    css,
     title: option('title') ?? 'Produit',
     templates: files.map((f) => ({ source: basename(f), html: readFileSync(f, 'utf8') })),
     sources: [basename(tokensFile), ...files.map((f) => basename(f))],
   });
   writeReference(out, reference.files);
-  console.log(`Design reference: ${reference.tokens} token(s), ${reference.components.length} component(s) → ${join(out, 'README.md')}`);
+  const themes = reference.themes.length ? `, theme(s) ${reference.themes.map((t) => t.name).join(', ')}` : '';
+  console.log(`Design reference: ${reference.tokens} token(s)${themes}, ${reference.components.length} component(s) → ${join(out, 'README.md')}`);
+  for (const line of contrastWarnings(reference.contrast)) console.log(`WARNING: ${line}`);
   if (reference.skipped.length) console.log(`Not in tokens.json: ${reference.skipped.map((s) => `${s.name} (${s.reason})`).join(', ')}`);
 }

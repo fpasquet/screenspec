@@ -68,7 +68,8 @@ ui-specs/
     ├── tickets.mjs              lot de tickets tiré des specs (nouvelles ou modifiées), pour tout outil de suivi
     ├── pr-scope.mjs             specs dans l'application : la branche touche-t-elle les specs, le code, les deux ?
     ├── capture.mjs              contrôles et captures (partagé)
-    ├── check-contrast.mjs       contrôle WCAG AA des tokens (partagé)
+    ├── check-contrast.mjs       contrôle WCAG AA des tokens, thème par thème (partagé)
+    ├── contrast.mjs             contrastes WCAG des paires texte / fond (partagé)
     ├── prepare-publish.mjs      pages à publier dans l'artifact (partagé)
     ├── bundle.mjs               version autonome en un seul fichier HTML (partagé)
     └── pack.mjs                 archive le projet en .zip et le restaure (partagé)

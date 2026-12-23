@@ -52,3 +52,24 @@ Les échelles Tailwind par défaut (espacements `p-4`, tailles `text-sm`, `size-
 Seule exception aux tokens : l'habillage du document, qui ne fait pas partie du produit (couleurs `doc-*`, pastilles `anno`, contour de téléphone `ring-zinc-900`).
 
 On peut ajouter des tokens propres au produit (`--color-accent`, `--color-highlight`…). Les noter dans `tokens.css` avec leur rôle.
+
+## 3. Thèmes : mode sombre et autres
+
+Un produit qui a un mode sombre, ou d'autres thèmes, les déclare dans `tokens.css`, après le bloc `@theme` : un bloc par thème, précédé d'un commentaire « Nom : rôle ».
+
+```css
+/* Sombre : pour les astreintes de nuit et les postes en mode sombre */
+.dark {
+  --color-canvas: #0f1318;
+  --color-ink: #e7eaee;          /* texte principal */
+  /* … */
+}
+```
+
+- Le sélecteur dit comment le thème s'active : `.dark` (la classe `dark` sur `<html>` ou un ancêtre, la convention de Tailwind) ou `[data-theme="<nom>"]`. Un bloc ne déclare que des variables (et `color-scheme`).
+- Un thème **redéfinit** des tokens du bloc `@theme`, sous les mêmes noms ; il n'en crée pas. Une valeur absente reprend celle du bloc `@theme`.
+- Les classes ne changent pas d'un thème à l'autre : une maquette n'écrit jamais `dark:` pour une couleur, le token change seul.
+- Une maquette montre un thème avec sa classe ou son attribut sur la racine du cadre : `<div data-frame="e1-mobile" class="dark …">`.
+- Chaque paire texte / fond passe les contrastes dans chaque thème : `check-contrast.mjs` contrôle chaque bloc sur les tokens du bloc `@theme`.
+
+`build.mjs` (skill `ui-specs`) joint ces blocs au thème de chaque page. La page d'identité et la référence design donnent les valeurs de chaque thème, un fichier DTCG par thème et les contrastes mesurés.

@@ -101,9 +101,11 @@ En mode daisyUI, `theme.css` ajoute un thème daisyUI dont chaque variable point
 
 La classe `dark` sur un ancêtre (`@custom-variant dark (&:is(.dark *))`) redéfinit les **mêmes** tokens de couleur dans le bloc `.dark` de `theme.css`. `scaffold.mjs` y liste les tokens de couleur en commentaire, avec leur valeur claire.
 
+Des specs qui déclarent leur thème sombre dans `tokens.css` (bloc `.dark` après `@theme`, référence `tokens.md` §3 du skill `ui-specs`) l'apportent avec la copie des tokens : le bloc `.dark` de `theme.css` reste vide, et un changement de valeur sombre se fait dans les specs.
+
 - Un composant n'écrit jamais `dark:` pour une couleur : le token change seul. `dark:` reste réservé aux réglages qui ne sont pas des couleurs.
 - Avec daisyUI, son thème pointe vers les tokens et suit le bloc `.dark`, sans thème sombre propre.
-- Les contrastes sont vérifiés aussi en sombre.
+- Les contrastes sont vérifiés aussi en sombre : la référence design (`reference.mjs`) les mesure dans chaque thème et signale une paire sous le seuil.
 - Storybook montre les deux thèmes (barre d'outils). La page Tokens affiche les deux colonnes.
 
 ## Mises en page nommées

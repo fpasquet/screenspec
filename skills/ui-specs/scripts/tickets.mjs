@@ -380,9 +380,14 @@ if (changesRef === undefined) {
   for (const name of [...new Set(states.filter((c) => c.kind === 'removed' && !ctx.features.some((f) => f.name === nameOf(c))).map(nameOf))]) notes.push(`Fonctionnalité retirée : ${name} (aucun ticket : la retirer de l'application).`);
   // Identité : tokens ajoutés, modifiés ou retirés, à recopier dans l'application
   if (base && !wanted) {
-    const tokensOf = (css) => new Map(parseTokens(css).flatMap((g) => g.tokens.map((t) => [t.name, t.value])));
-    const now = tokensOf(ctx.theme);
-    const then = tokensOf(base.theme);
+    // Tokens du bloc @theme, puis ceux que chaque thème redéfinit (« --color-ink (sombre) »)
+    const tokensOf = (c) =>
+      new Map([
+        ...parseTokens(c.theme).flatMap((g) => g.tokens.map((t) => [t.name, t.value])),
+        ...c.reference.themes.flatMap((th) => th.tokens.map((t) => [`${t.name} (${th.label.toLowerCase()})`, t.value])),
+      ]);
+    const now = tokensOf(ctx);
+    const then = tokensOf(base);
     const rows = [...new Set([...then.keys(), ...now.keys()])].filter((name) => now.get(name) !== then.get(name)).map((name) => `| \`${name}\` | ${then.has(name) ? `\`${cell(then.get(name))}\`` : '—'} | ${now.has(name) ? `\`${cell(now.get(name))}\`` : '—'} |`);
     if (rows.length) {
       const lines = [

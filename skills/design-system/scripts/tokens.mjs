@@ -16,7 +16,8 @@
  * d'entrée qui importait directement les tokens des specs (specs/ui/tokens.css de l'application) importe ensuite la
  * copie. Les tokens ajoutés et retirés sont listés : un token retiré casse les classes qui l'utilisent (audit.mjs les
  * trouve), un token de couleur ajouté demande sa valeur sombre dans le bloc .dark de theme.css si l'application a un
- * mode sombre.
+ * mode sombre. Quand les specs déclarent leurs thèmes dans tokens.css (.dark, [data-theme="<nom>"]), la copie les
+ * apporte : le bloc .dark de theme.css reste vide.
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -112,8 +113,11 @@ if (moved) console.log(`Same tokens, new provenance: ${copy.source} → ${source
 if (added.length && current) console.log(`Tokens added (${added.length}): ${added.join(', ')}`);
 if (removed.length) console.log(`Tokens removed (${removed.length}): ${removed.join(', ')}. Classes that use them break: run audit.mjs.`);
 const darkMode = /\.dark\s*\{/.test(read(project.theme ?? join(project.styles, 'theme.css')));
+// Thèmes des specs (.dark, [data-theme]) : la copie les apporte, le bloc .dark de theme.css reste vide
+const specsThemes = /(?:^|[}\s])(?:\.[a-z][\w-]*|\[data-theme=[^\]]+\])\s*\{[^{}]*--color-/i.test(sourceText.replace(/@theme\s*\{[\s\S]*?\n\}/, ''));
 const newColors = added.filter((name) => name.startsWith('--color-'));
-if (darkMode && newColors.length && current) console.log(`Dark mode: give ${newColors.join(', ')} a value in the .dark block of theme.css.`);
+if (specsThemes) console.log(`Themes come with the specs tokens (${shown}): keep the .dark block of theme.css empty.`);
+else if (darkMode && newColors.length && current) console.log(`Dark mode: give ${newColors.join(', ')} a value in the .dark block of theme.css.`);
 const entry = project.entry;
 // L'entrée importait les tokens des specs : elle importe désormais la copie
 if (legacyImport) {

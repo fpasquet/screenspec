@@ -30,7 +30,7 @@ Projet d'exemple de screenspec (`examples/orbe/`) : sources seules, site constru
 
 ## Identité et disposition
 
-- **Thème** : « Sobre », dans `tokens.css` (clair, bleu `#2554c7`, Public Sans et JetBrains Mono, densité moyenne).
+- **Thème** : « Sobre », dans `tokens.css` (clair, bleu `#2554c7`, Public Sans et JetBrains Mono, densité moyenne). Thème sombre : bloc `.dark` de `tokens.css` (mêmes tokens, autres couleurs ; classe `dark` sur la racine).
 - **Classes des composants** : suites d'utilitaires du catalogue (`tailwind.md` §6 du skill `ui-specs`).
 - **Disposition** : barre latérale à sections, indicateurs en tête de la file, tableau des demandes ; le détail s'ouvre en page.
 - **Coquilles** (`sources/shared/shells.html`) : `tpl-shell-desktop` (barre latérale, zone principale), `tpl-shell-mobile` (en-tête, onglets du bas).

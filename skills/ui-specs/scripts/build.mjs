@@ -230,7 +230,9 @@ if (previousVersion && previousVersion !== version) console.log(`NOTE: template 
 const sizes = [...pages.values()].map((h) => h.length);
 console.log(`Built ${relative(process.cwd(), outDir) || outDir}: ${pages.size + (hasPropositions ? 1 : 0)} pages (largest ${Math.round(Math.max(...sizes) / 1024)} KB), template ${version}.`);
 console.log(changed.length ? `Changed pages (${changed.length}): ${changed.join(', ')}` : 'No page changed.');
-console.log(`Design reference: ${relative(process.cwd(), join(outDir, 'design-system')) || 'design-system'}/README.md (${ctx.reference.tokens} tokens, ${ctx.reference.components.length} components).`);
+const referenceThemes = ctx.reference.themes.length ? `; themes: ${ctx.reference.contexts.map((c) => c.name).join(', ')}` : '';
+console.log(`Design reference: ${relative(process.cwd(), join(outDir, 'design-system')) || 'design-system'}/README.md (${ctx.reference.tokens} tokens, ${ctx.reference.components.length} components${referenceThemes}).`);
+for (const line of ctx.warnings.contrast) console.log(`WARNING: ${line}`);
 if (ctx.reference.skipped.length) console.log(`NOTE: tokens left out of design-system/tokens.json (no DTCG value): ${ctx.reference.skipped.map((t) => `${t.name} (${t.reason})`).join(', ')}.`);
 for (const report of viewReports) console.log(report);
 if (duplicates.size) console.log(`WARNING: screen ids used in several features (links will be wrong): ${[...duplicates].join(', ')}`);
