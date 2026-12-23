@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 5.0.2 · 23/12/2026
+
+- SKILL.md plus court : les scripts renvoient à leur en-tête plutôt qu'à un tableau qui répétait leurs options, et la description du build et de `site/` est resserrée. Corrigé : un projet d'avant la 3.0.0 (lots) n'est plus construit depuis la 5.0.0. `developpements.md` : la section « Ordre et suivi », qui répétait les §2 et §3, est retirée.
+
 ## 5.0.1 · 23/12/2026
 
 - README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.

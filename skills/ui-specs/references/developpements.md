@@ -1,6 +1,6 @@
 # Pendant les développements
 
-Une fois les développements lancés, les specs restent **la référence** : elles décrivent ce que l'application fait, écran par écran, et suivent l'implémentation. Ce document est lu à l'étape 6 (passer aux développements) et à l'étape 7 (maintenir) du `SKILL.md`.
+Une fois les développements lancés, les specs restent **la référence** : elles décrivent ce que l'application fait, écran par écran, et suivent l'implémentation. Lu aux étapes 6 et 7 du `SKILL.md`.
 
 ## Sommaire
 
@@ -8,8 +8,7 @@ Une fois les développements lancés, les specs restent **la référence** : ell
 2. Écarts constatés pendant le développement
 3. Specs dans l'application : une PR de specs, puis une PR de code
 4. Ce que reçoit le code
-5. Ordre et suivi
-6. Préparer les développements
+5. Préparer les développements
 
 ## 1. Statut d'implémentation
 
@@ -39,7 +38,9 @@ Puis, dans l'ordre :
 - réextraire le cahier des charges et ajuster les critères touchés, s'il y en a un (skill `requirements-doc`, « Maintenir ») ;
 - publier les artifacts concernés (`prepare-publish.mjs … --check` indique lesquels sont en retard), s'il y en a ;
 - versionner les sources et les `.published.json` dans le même commit (un livrable pas encore publié n'en a pas) ;
-- dans le code, régénérer l'export du cahier des charges s'il y en a un (`export.mjs`) et, si l'identité a changé, la copie des tokens (`tokens.mjs`), dans la PR de code si elle est encore ouverte.
+- dans le code, régénérer l'export du cahier des charges s'il y en a un (`export.mjs`) et, si l'identité a changé, la copie des tokens (`tokens.mjs`), dans la PR de code si elle est encore ouverte (la demander si elle n'est pas connue), sinon dans une PR suivante.
+
+Le code ne modifie jamais les specs : l'ordre est specs, prototype, cahier des charges, publication, puis code, export et tokens.
 
 **Numérotation stable.** Une règle fonctionnelle garde son numéro : une nouvelle règle va à la fin de la liste, une règle abandonnée reste avec la mention « Retirée ». Un écran ou un état retiré garde son identifiant réservé. Les identifiants des règles (`data-rf`) en découlent, et le cahier des charges les reprend.
 
@@ -83,13 +84,7 @@ L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : 
 - Rien d'autre : ni maquettes ni prototype dans le code. L'export et la copie sont générés et ne se modifient jamais à la main : `trace.mjs --strict` (sur l'export) et l'audit du design system (sur les tokens) le signalent.
 - Les ADR que l'équipe écrit pendant les développements restent dans le code, hors du dossier de l'export. Un ADR qui remplace une décision DT du cahier des charges s'y reporte (`requirements-doc`, « Maintenir pendant les développements »).
 
-## 5. Ordre et suivi
-
-- **Le code ne modifie pas les specs.** Un écart se tranche comme au §2, puis se reporte dans les specs : sur la branche de specs ou dans une PR de specs (§3), ou dans le dépôt de specs, dans un commit qui cite la PR de code.
-- **L'export et les tokens sont mis à jour ensuite**, dans la PR de code si elle est encore ouverte (la demander si elle n'est pas connue), sinon dans une PR suivante.
-- **Ordre** : specs, prototype, cahier des charges, publication (artifact ou site statique), puis code, export et tokens.
-
-## 6. Préparer les développements
+## 5. Préparer les développements
 
 Quand la personne considère les specs prêtes :
 
