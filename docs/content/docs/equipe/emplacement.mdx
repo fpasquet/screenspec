@@ -5,7 +5,7 @@ description: "Dans l'application ou dans un dépôt de specs : comment choisir, 
 
 Les livrables d'un projet vivent dans un dossier du dépôt, appelé `<projet>` dans les consignes des skills. Deux emplacements sont possibles, et les skills fonctionnent de la même façon dans l'un comme dans l'autre :
 
-- **dans l'application** : un dossier `specs/` à la racine de son dépôt. Les specs se relisent dans leur propre PR, et le code suit dans une PR à part ([Specs dans l'application](/docs/equipe/specs-dans-l-application)) ;
+- **dans l'application** : un dossier `specs/` à la racine de son dépôt. Les specs se relisent dans leur propre PR, et le code suit dans une PR à part ([Relire et publier](/docs/equipe/relire-et-publier)) ;
 - **dans un dépôt de specs**, séparé du code : dédié à un projet, ou partagé entre plusieurs. L'application reçoit une copie des tokens et, s'il y a un cahier des charges, son export.
 
 ## Choisir
@@ -17,7 +17,7 @@ Les livrables d'un projet vivent dans un dossier du dépôt, appelé `<projet>` 
 | Droits de lecture | ceux du code | gérés à part : pour un client ou une autre équipe sans accès au code |
 | Projet | une application | pas encore de code, ou plusieurs projets dans un dépôt partagé |
 
-Choisir **l'application** pour un produit dont le code existe déjà et dont l'équipe de développement relit les specs ; **un dépôt de specs** tant qu'il n'y a pas de code, quand le client relit le dépôt, ou pour regrouper plusieurs projets. Un projet peut passer de l'un à l'autre en gardant son historique ([Changer d'emplacement](/docs/equipe/changer-d-emplacement)).
+Choisir **l'application** pour un produit dont le code existe déjà et dont l'équipe de développement relit les specs ; **un dépôt de specs** tant qu'il n'y a pas de code, quand le client relit le dépôt, ou pour regrouper plusieurs projets. Un projet peut passer de l'un à l'autre en gardant son historique ([plus bas](#changer-demplacement)).
 
 ## Structure
 
@@ -63,3 +63,26 @@ specs/requirements/changes.*
 - **Depuis l'application**, un agent trouve les specs grâce à une ligne de son `AGENTS.md` : « Specs, prototype et cahier des charges : dépôt de specs `<dépôt>`, dossier `<projet>` ; exigences exportées dans `docs/requirements/` (voir son README), à ne pas modifier ici. »
 - **Images du produit** : `site.json` → `assets` peut pointer vers le clone de l'application, mais le build en dépend alors. Pour qu'un dépôt de specs se construise seul, copier les images citées dans `<projet>/ui/assets/`.
 - **Version figée** : poser un tag à chaque validation (`v1.0`, `specs/v1.0` dans l'application, `orbe/v1.0` dans un dépôt partagé).
+
+## Changer d'emplacement
+
+`git subtree` fait suivre l'historique dans les deux sens. Avant de commencer, fusionner les branches qui touchent encore le dossier, ou prévoir de les reporter par une fusion à trois.
+
+```sh
+# Dépôt de specs → application : l'historique du projet, puis l'import dans une PR de specs
+git fetch && git subtree split --prefix=<projet> origin/main -b <projet>-history   # dépôt dédié : sans --prefix
+git -C ../<app> switch -c docs/specs-import origin/main
+git -C ../<app> subtree add --prefix=specs ../<dépôt de specs> <projet>-history
+
+# Application → dépôt de specs
+git fetch && git subtree split --prefix=specs origin/main -b specs-history
+git -C ../<dépôt de specs> subtree add --prefix=<projet> ../<app> specs-history   # dépôt dédié et vide : git pull ../<app> specs-history
+```
+
+Puis :
+- **Chemins** : relire ceux qui sortaient du dossier (`site.json` → `assets`, `requirements.json` → `export.to` et `code`), le README du projet et les chemins cités dans les mémoires.
+- **Application** : le `.gitignore` et l'exclusion du formateur (`.prettierignore`), sans quoi un hook de format réécrit les sources ; le `skills-lock.json`.
+- **Vérification** : comparer les fichiers importés à ceux d'origine, puis reconstruire chaque livrable.
+- **Historique** : il ne survit qu'à une fusion par commit de fusion. Si le dépôt n'autorise que le squash, importer une copie en un seul commit qui cite son origine (`git archive`).
+- **Ancien emplacement** : retirer le dossier seulement une fois l'import fusionné et poussé, avec l'accord de la personne.
+- **Découpage** : une réorganisation des fonctionnalités (`regroup.mjs`) se fait dans une PR de specs à part, après l'import.

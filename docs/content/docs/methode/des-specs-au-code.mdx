@@ -1,22 +1,28 @@
 ---
 title: "Des specs au code"
-description: "Ce qui passe des specs à l'application : la copie des tokens et, s'il y a lieu, les classes de daisyUI. Le skill design-system s'en charge."
+description: "Ce que le cahier des charges, les tickets et le design system tirent des specs, et comment ils les suivent quand elles changent."
 ---
 
-Les specs et le prototype restent dans `<projet>/`. Le skill [`design-system`](/docs/skills/design-system) crée, fait évoluer ou migre le design system d'une application React (Next.js ou Vite) avec Tailwind CSS v4 et, au choix, shadcn/ui et Storybook, ou daisyUI. Il s'installe dans le dépôt de l'application :
+Les specs sont la référence : tout ce qui sert au développement en est tiré, sans les réécrire. Un changement se fait d'abord dans les specs, puis se reporte en aval ; les identifiants ne bougeant pas ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants)), les critères, les tickets et les tests qui les citent restent valables.
 
-```bash
-npx skills add fpasquet/specfirst --skill design-system
-```
+## Le cahier des charges
 
-## Ce qui passe des specs au code
+[`requirements-doc`](/docs/skills/requirements-doc) extrait des specs leurs écrans, leurs règles et leurs points ouverts, puis rédige ce qu'elles ne disent pas : critères d'acceptation (`CA-DEMA-03`), exigences non fonctionnelles, architecture, stack, infrastructure, risques. Il ne chiffre pas et ne planifie pas.
+- Les tests du code citent les critères, et la CI mesure leur couverture (`trace.mjs`).
+- Depuis un dépôt de specs, l'application en reçoit un export (`docs/requirements/`).
+- Sur une branche, `build.mjs --changes` montre ce qui change, identifiant par identifiant.
 
-- **Tokens** : `tokens.mjs` copie `<projet>/ui/tokens.css` (le bloc `@theme` choisi avec `ui-directions`) dans les styles de l'application, en indiquant sa provenance. Comme c'est une copie, une identité modifiée dans une PR de specs ne change l'application qu'avec la PR de code qui la recopie. `tokens.mjs --check` signale en CI une copie en retard sur les specs ou modifiée à la main.
-- **daisyUI** : quand les specs le déclarent (`sources/site.json` → `daisyui`), elles emploient ses classes ; `scaffold.mjs --specs` en déduit les classes et la version de daisyUI à utiliser dans l'application.
-- **Contraste** : `check-contrast.mjs` de `ui-specs` vérifie le contraste des paires de couleurs des tokens (WCAG AA), avant comme après la copie.
+## Les tickets
 
-Rien d'autre ne passe des specs au code, ni les maquettes ni le prototype. Les composants se construisent dans l'application, et Storybook en documente chaque état.
+`tickets.mjs` d'`ui-specs` ou de `requirements-doc` tire des specs un lot de tickets :
+- un parent par fonctionnalité ;
+- un ticket court par écran, avec ses captures, ses critères à cocher et ses dépendances.
 
-## Sans specs
+Le skill [`tickets`](/docs/skills/tickets) l'envoie dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello ou fichiers Markdown), puis inscrit la référence de chaque ticket dans les specs. Une spec modifiée complète alors son ticket au lieu d'en créer un autre ([exemples](/docs/reference/tickets)).
 
-`design-system` fonctionne aussi sans projet de specs : il relève alors les couleurs et les classes de l'application existante pour en tirer les tokens et les composants.
+## Le design system
+
+[`design-system`](/docs/skills/design-system) copie `ui/tokens.css` dans l'application, avec sa provenance, et en tire les classes, les composants (shadcn/ui ou daisyUI) et Storybook.
+- `tokens.mjs --check` signale en CI une copie en retard sur les specs : une identité modifiée ne change le code qu'à la copie suivante.
+- Rien d'autre ne passe des specs au code, ni les maquettes ni le prototype.
+- Une application native (SwiftUI, Jetpack Compose, Flutter…) reprend les tokens par le fichier `tokens.json` (format DTCG) de la référence design publiée avec les specs.

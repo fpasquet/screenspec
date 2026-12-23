@@ -1,0 +1,52 @@
+---
+title: "Relire et publier"
+description: "Une PR de specs relue avec sa preview et la vue de ses changements, puis une PR de code ; un site statique déployé par la CI."
+---
+
+## Une PR de specs, puis une PR de code
+
+Une PR qui mêle specs et code se relit mal : le HTML des maquettes noie le code, et le métier ne relit pas de code. Quand les specs vivent dans l'application (`specs/`), elles passent donc par **deux PR**.
+
+1. **PR de specs** (`docs/specs-<sujet>`, titre `docs(specs): …`) : elle ne touche que `specs/`. Un écran ajouté ou retouché prend le statut `todo` ou `change`. Les relecteurs lisent sa **vue des changements** et commentent les lignes des sources.
+2. **PR de code** (`feat/<sujet>`) : branche créée depuis la branche de specs, PR qui la vise ; elle ne touche pas `specs/`. Elle contient le code, ses tests (qui citent les critères du cahier des charges) et, si l'identité change, la copie des tokens.
+3. La PR de specs est fusionnée en premier. Après une fusion squash, rebaser la branche de code : `git rebase --onto origin/main docs/specs-<sujet> feat/<sujet>`.
+
+Un écart ou un statut ne passe jamais par la PR de code :
+- PR de specs encore ouverte : il va sur la branche de specs ;
+- PR de specs déjà fusionnée : il va dans une petite PR de specs qui cite la PR de code.
+
+Un écart se tranche avant d'être reporté :
+- **le code a raison** : les specs s'alignent sur lui, en gardant leurs identifiants ;
+- **les specs ont raison** : l'écran passe en `gap` jusqu'à la correction du code ;
+- **la question reste ouverte** : elle devient un point ouvert.
+
+## Le site statique
+
+Les livrables se déploient sur n'importe quel hébergement de fichiers (Cloudflare Pages, GitHub Pages, S3, serveur interne). Les sites construits ne se versionnent pas : la CI les reconstruit en quelques secondes.
+
+| Usage | Commandes, depuis la racine du dépôt |
+|---|---|
+| Site principal | `build.mjs <projet>/ui --status`, `build.mjs <projet>/prototype` s'il existe, puis `stage.mjs <projet> <sortie>` |
+| Preview d'une PR | `build.mjs <projet>/ui --changes origin/<base> --status`, puis `stage.mjs <projet> <sortie> --url <adresse> --changes origin/<base>` |
+
+- **La vue des changements** ne montre que les états d'écran ajoutés, modifiés, déplacés ou retirés, chacun avec sa version d'avant, et une maquette modifiée côte à côte, zones changées encadrées. Elle compare au point de départ de la branche, comme le diff d'une PR : la CI récupère tout l'historique (`fetch-depth: 0`).
+- **La vue « À développer et écarts »** (`--status`) ne garde que les états non livrés.
+- **`stage.mjs`** assemble l'accueil, les livrables, les vues et `changes.md`, le résumé à publier en commentaire de la PR.
+
+## La CI
+
+À chaque push sur la branche principale, la CI déploie le site principal ; pour chaque PR de specs, une preview (`pr-<n>`) et le résumé des changements en commentaire. Les skills y sont installés aux versions de `skills-lock.json` ([Installation](/docs/demarrage/installation#versions-épinglées-et-ci)). Le workflow complet, avec Cloudflare Pages, est dans [`publication.md`](https://github.com/fpasquet/specfirst/blob/main/shared/references/publication.md#cloudflare-pages).
+
+Dans l'application, `pr-scope.mjs` refuse une PR qui mêle specs et code, et dit si la preview doit être déployée :
+
+```yaml
+- id: scope
+  if: github.event_name == 'pull_request'
+  run: node .claude/skills/ui-specs/scripts/pr-scope.mjs specs --base origin/${{ github.base_ref }} --strict
+- if: steps.scope.outputs.scope == 'specs'
+  run: echo "Construire et déployer la preview"
+```
+
+<Callout title="Site public ou privé">
+  Un site statique est public par défaut. Décider qui pourra lire les specs avant le premier déploiement, et protéger aussi les previews (Cloudflare Access, par exemple).
+</Callout>

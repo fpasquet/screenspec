@@ -9,7 +9,7 @@ Ce parcours suit l'exemple de la [galerie](/docs/galerie) : Orbe, un outil de tr
 
 > « On démarre Orbe, un outil pour que notre équipe de support traite les demandes des clients. Je voudrais des maquettes avant de lancer le développement. »
 
-L'agent pose d'abord quelques questions, en recommandant une réponse pour chacune : où vivront les specs (dans l'application ou dans un dépôt de specs, voir [Où vivent les specs](/docs/equipe/emplacement)), comment elles seront lues (artifact claude.ai ou site statique) et s'il existe déjà une identité visuelle (charte, site, code). Les réponses vont dans `ui/CONTEXTE.md`, la [mémoire du projet](/docs/methode/memoire-projet).
+L'agent pose d'abord quelques questions, en recommandant une réponse pour chacune : où vivront les specs (dans l'application ou dans un dépôt de specs, voir [Où vivent les specs](/docs/equipe/emplacement)), comment elles seront lues (artifact claude.ai ou site statique) et s'il existe déjà une identité visuelle (charte, site, code). Les réponses vont dans `ui/CONTEXTE.md`, la [mémoire du projet](/docs/methode/memoire-et-identifiants).
 
 ## 2. Choisir l'identité
 
@@ -34,7 +34,7 @@ Chaque écran a ses maquettes desktop et mobile, une note, sa place dans le parc
 ## 4. Publier et recueillir les retours
 
 - **Artifact claude.ai** : l'agent publie le site comme un seul artifact multi-pages ; une mise à jour ne renvoie que les pages modifiées.
-- **Site statique** : la CI construit et déploie le site, avec, pour chaque PR, une preview et la vue de ses changements ([Site statique](/docs/publication/site-statique)).
+- **Site statique** : la CI construit et déploie le site, avec, pour chaque PR, une preview et la vue de ses changements ([Relire et publier](/docs/equipe/relire-et-publier#le-site-statique)).
 
 Les relecteurs commentent l'artifact ou la PR de specs, ou envoient leurs retours par écrit, en citant l'écran (E3, E3b) ou la règle. L'agent ne relit que les sources concernées et corrige sans toucher aux écrans déjà validés.
 
@@ -46,4 +46,4 @@ Les relecteurs commentent l'artifact ou la PR de specs, ou envoient leurs retour
 
 ## 6. Pendant les développements
 
-Les specs restent la référence. Chaque écran porte un statut d'implémentation (« En cours », « Livré », « À faire évoluer » ou « Écart ») ; un écart constaté dans le code est tranché, puis reporté dans les specs, jamais dans la PR de code ([Specs dans l'application](/docs/equipe/specs-dans-l-application)). La vue « À développer et écarts » (`build.mjs ui --status`) indique ce qu'il reste à faire.
+Les specs restent la référence. Chaque écran porte un statut d'implémentation (« En cours », « Livré », « À faire évoluer » ou « Écart ») ; un écart constaté dans le code est tranché, puis reporté dans les specs, jamais dans la PR de code ([Relire et publier](/docs/equipe/relire-et-publier)). La vue « À développer et écarts » (`build.mjs ui --status`) indique ce qu'il reste à faire.
