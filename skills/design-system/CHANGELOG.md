@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.8.2 · 23/12/2026
+
+- README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.
+
 ## 1.8.1 · 23/12/2026
 
 - Le dépôt `fpasquet/screenspec` devient `fpasquet/specfirst` : `npx skills add fpasquet/specfirst --skill design-system`. L'ancienne adresse redirige vers la nouvelle.

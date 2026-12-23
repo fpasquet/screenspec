@@ -32,7 +32,7 @@ Les schémas JSON de `schemas/` (format 2) décrivent ce contrat ; `examples/orb
 1. **Emplacement** : `skills/<skill>/SKILL.md`, un seul niveau sous `skills/`. Un `SKILL.md` ailleurs n'est pas découvert par le CLI.
 2. **Trois documents par skill** :
    - `SKILL.md` s'adresse à l'agent ;
-   - `README.md` aux humains (ce que fait le skill, installation, exemples, contenu) ; le site de documentation en tire la page du skill ;
+   - `README.md` aux humains (ce que fait le skill, exemples, installation), sans liste des fichiers ni usage des scripts, que donnent le dépôt et la page Scripts de la documentation ; le site de documentation en tire la page du skill ;
    - `CHANGELOG.md` trace les versions.
 
    Ne pas dupliquer une règle entre `SKILL.md` et `README.md` : deux copies finissent toujours par diverger.

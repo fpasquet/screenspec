@@ -12,10 +12,12 @@ Une PR qui mêle specs et code se relit mal : le HTML des maquettes noie le code
 3. La PR de specs est fusionnée en premier. Après une fusion squash, rebaser la branche de code : `git rebase --onto origin/main docs/specs-<sujet> feat/<sujet>`.
 
 Un écart ou un statut ne passe jamais par la PR de code :
+
 - PR de specs encore ouverte : il va sur la branche de specs ;
 - PR de specs déjà fusionnée : il va dans une petite PR de specs qui cite la PR de code.
 
 Un écart se tranche avant d'être reporté :
+
 - **le code a raison** : les specs s'alignent sur lui, en gardant leurs identifiants ;
 - **les specs ont raison** : l'écran passe en `gap` jusqu'à la correction du code ;
 - **la question reste ouverte** : elle devient un point ouvert.

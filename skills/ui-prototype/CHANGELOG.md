@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.0.1 · 23/12/2026
+
+- README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.
+
 ## 3.0.0 · 23/12/2026
 
 - Les specs d'avant `ui-specs` 3.0.0 (`site.json` → `lots`, `lot.json`) ne sont plus lues, et `scaffold.mjs` renvoie des specs aux états en HTML vers `ui-specs` 4.x, puisque `to-mdx.mjs` a quitté `ui-specs` 5.0.0.

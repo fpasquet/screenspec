@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 5.0.1 · 23/12/2026
+
+- README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.
+
 ## 5.0.0 · 23/12/2026
 
 - Retrait de la lecture de la validation par écran (4.8.0) : `ui-specs` ne la suit plus, l'approbation de la PR des specs en tient lieu. L'inventaire perd sa colonne « Validation », les écrans leur mention, et `extract.mjs`, `check.mjs` et `tickets.mjs` leur note ; `scripts/validation.mjs` disparaît.
