@@ -36,9 +36,9 @@ const read = (path, fallback = '') => (existsSync(path) ? readFileSync(path, 'ut
 const site = JSON.parse(read(join(specsDir, 'sources', 'site.json')));
 // Cible du produit : une application desktop n'a pas de maquette mobile à prévoir
 const platform = site.platform ?? 'web';
-// Fonctionnalités des specs : site.json → features et feature.json (lots et lot.json avant ui-specs 3.0.0)
-const featureList = site.features ?? site.lots ?? [];
-const describedBy = (dir) => ['feature.json', 'lot.json'].map((f) => join(dir, f)).find(existsSync);
+// Fonctionnalités des specs : site.json → features et feature.json
+const featureList = site.features ?? [];
+const describedBy = (dir) => [join(dir, 'feature.json')].find(existsSync);
 const report = [];
 
 // Retire l'habillage des specs : pastilles, action suivante, attributs de contrôle
@@ -82,13 +82,13 @@ function toFullScreen(frame, device) {
 }
 
 // ---------- Écrans ----------
-// États des specs en MDX (ui-specs 4.0.0) : une source HTML d'état est d'un projet à convertir d'abord
+// États des specs en MDX (ui-specs 4.0.0) : une source HTML d'état est d'un projet à convertir d'abord, avec ui-specs 4.x
 const htmlStates = featureList.flatMap((name) => {
   const dir = join(specsDir, 'sources', name);
   return existsSync(dir) ? readdirSync(dir).filter((f) => /^\d+-e\d.*\.html$/i.test(f)).map((f) => `${name}/${f}`) : [];
 });
 if (htmlStates.length) {
-  console.error(`Screen states in HTML, no longer read since ui-specs 4.0.0: ${htmlStates.join(', ')}.\nConvert the specs first with to-mdx.mjs of the ui-specs skill (pages unchanged), then scaffold again.`);
+  console.error(`Screen states in HTML, no longer read since ui-specs 4.0.0: ${htmlStates.join(', ')}.\nConvert the specs first with ui-specs 4.x (to-mdx.mjs, https://github.com/fpasquet/specfirst/tree/9ce88a5/skills/ui-specs), then scaffold again.`);
   process.exit(1);
 }
 // Un état (skill ui-specs) : la section qu'en tire le build des specs, maquettes comprises
