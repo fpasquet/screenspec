@@ -2,8 +2,8 @@
 /**
  * Construit les projets d'exemple avec les skills du dépôt, comme la CI d'un projet :
  *   - examples/orbe : specs (avec la vue des statuts), prototype, puis le site statique assemblé par stage.mjs, la page
- *     du rapport d'audit (commité, sans Chrome) et les lots de tickets, de nouvelles specs et d'une évolution
- *     (example-tickets.mjs) ;
+ *     du rapport d'audit (commité, sans Chrome) et les lots de tickets : nouvelles specs, évolution et cahier des
+ *     charges (example-tickets.mjs) ;
  *   - examples/orbe-mobile : la même application en version mobile (site.json → platform), specs et prototype, assemblés
  *     dans <out>/mobile/.
  * Sert à la galerie de la documentation et aux tests de bout en bout.

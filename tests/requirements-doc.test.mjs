@@ -182,6 +182,15 @@ test('lot de tickets : un par fonctionnalité, critères à cocher, inscription 
   assert.match(body, /## Exigences, décisions et risques liés\n\n- \[NF-20\]\(https:\/\/specs\.example\/requirements\/#nf-20\) · L'historique/);
   assert.doesNotMatch(body, /<a id=|<!--/);
 
+  // Specs publiées : le chapitre lie déjà chaque écran, le ticket ne double pas le lien
+  const site = join(project, 'ui', 'sources', 'site.json');
+  writeFileSync(site, JSON.stringify({ ...JSON.parse(readFileSync(site, 'utf8')), url: 'https://specs.example/ui/' }));
+  assert.equal(run(script('extract'), [out]).code, 0);
+  assert.equal(run(script('tickets'), [out]).code, 0);
+  const linked = readFileSync(join(lot, 'demandes.md'), 'utf8');
+  assert.match(linked, /^\*\*Specs\*\* : \[Demandes\]\(https:\/\/specs\.example\/ui\/demandes\/index\.html\)$/m);
+  assert.match(linked, /^\[specs\]\(https:\/\/specs\.example\/ui\/demandes\/e1\.html\) · `demandes\/e1\.html` · implémentation/m);
+
   // Inscrit dans les specs : le lot des specs le rappelle, comme le prochain lot du cahier des charges
   const recorded = run(script('tickets'), [out, '--record', 'demandes', '--ticket', 'ENG-7']);
   assert.equal(recorded.code, 0, recorded.output);
