@@ -14,7 +14,7 @@ description: >
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.7.0"
+  version: "1.8.0"
 ---
 
 # Design system React : tokens, classes sémantiques, shadcn/ui, Storybook
@@ -219,6 +219,7 @@ node <skill>/scripts/reference.mjs <app> [--title <nom>]   # écrit <app>/design
 - Les fiches se tirent du code : la première phrase du commentaire d'en-tête de la feuille du composant donne son résumé (« Nom : rôle » pour une famille de classes), sinon la JSDoc du composant. Un composant encore à plat dans `<ui>` est laissé de côté jusqu'à son `rehome.mjs`.
 - `index.html` montre la même référence en page autonome, avec un aperçu de chaque variante : Tailwind, et daisyUI le cas échéant, compilent dans le navigateur les feuilles de l'application (CDN). Générée, elle ne se commite pas : l'ajouter au `.gitignore`.
 - Le reste se commite, régénéré dans chaque changement de token, de classe ou de composant. En CI, `--check --strict` échoue quand la référence est en retard sur le code.
+- Sur demande, `--claude-design-system <dossier>` en fait aussi un système du type d'artifact « Design System » de claude.ai (tokens par thème, fiches, aperçus, couverture), à publier comme le dit `references/claude-design-system.md`.
 
 ## Contrôler avant de rendre la main
 
@@ -244,6 +245,7 @@ Indiquer à la personne ce qui a été contrôlé et ce qui ne l'a pas été. Un
 | `scripts/reference.mjs` | Référence design de l'application (`<app>/design-system/`) : tokens DTCG, fiches des composants et des familles de classes, page des aperçus ; `--check` : référence en retard sur le code |
 | `scripts/design-reference.mjs` | Module de `reference.mjs`, copie de `shared/` : format de la référence, commun avec `ui-specs` |
 | `scripts/contrast.mjs` | Module de `design-reference.mjs`, copie de `shared/` : contrastes WCAG des paires texte / fond |
+| `scripts/claude-design-system.mjs` | Module de `reference.mjs`, copie de `shared/` : la référence en système du type « Design System » de claude.ai |
 | `scripts/project.mjs` | Repérage des emplacements (application, ou paquet de composants d'un monorepo), partagé par les scripts |
 | `references/setup.md` | Mise en place : Next.js ou Vite, Storybook, vitest, ESLint, polices, messages, CI |
 | `references/tokens.md` | Vocabulaire des tokens, tokens tirés du code, mode sombre, thème shadcn, mises en page nommées |
@@ -251,6 +253,7 @@ Indiquer à la personne ce qui a été contrôlé et ce qui ne l'a pas été. Un
 | `references/storybook.md` | Titres et sections, histoires par état, pages d'écran, pages de documentation, accessibilité |
 | `references/migration.md` | Migrer depuis shadcn d'origine, Tailwind v3, CSS Modules, styled-components ou une bibliothèque de composants |
 | `references/daisyui.md` | daisyUI : mise en place, thème qui pointe vers les tokens, cascade (où écrire une règle), composants, lint, montée de version |
+| `references/claude-design-system.md` | Publier la référence dans claude.ai : fichiers produits, première publication, mise à jour, limites |
 | `templates/rule.md`, `templates/memory.md` | Document de conventions et mémoire posés dans le projet |
 | `templates/styles/`, `templates/storybook/`, `templates/docs/`, `templates/eslint/` | Gabarits du socle |
 | `templates/ui/button/` | Modèle de composant : `button.tsx` (CVA → classes), `button.css`, histoire, `index.ts` |

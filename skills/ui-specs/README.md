@@ -48,7 +48,8 @@ ui-specs/
 │   ├── qualite-ui.md            principes de qualité UI et grille de revue (partagé)
 │   ├── emplacement.md           où vivent les specs : application ou dépôt de specs (partagé)
 │   ├── publication.md           artifact ou site statique, vues de revue, CI et previews (partagé)
-│   └── claude-ai.md             chat claude.ai : archive du projet, version autonome (partagé)
+│   ├── claude-ai.md             chat claude.ai : archive du projet, version autonome (partagé)
+│   └── claude-design-system.md  référence design publiée dans claude.ai, type « Design System » (partagé)
 ├── templates/
 │   ├── specs.html               document de specs (deux écrans d'exemple)
 │   ├── tokens.css               identité du produit (partagé)
@@ -58,6 +59,7 @@ ui-specs/
     ├── site.mjs, views.mjs      modules du build : compilation du site et de la page d'identité, vues de revue
     ├── frame-diff.mjs           zones changées d'une maquette, encadrées dans la vue des changements
     ├── design-reference.mjs     référence design : tokens DTCG et composants, lisibles par tout agent (partagé)
+    ├── claude-design-system.mjs la même référence en système du type « Design System » de claude.ai (partagé)
     ├── mdx.mjs                  lecture et rendu des sources MDX (partagé)
     ├── typography.mjs           typographie française
     ├── daisyui.mjs              daisyUI dans les pages (partagé)

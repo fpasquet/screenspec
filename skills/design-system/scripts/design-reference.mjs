@@ -25,8 +25,9 @@
  *
  * Usage : node design-reference.mjs <tokens.css> <dossier> [--title <nom>] [--components <a.html>[,<b.html>…]]
  *   Le dossier est réécrit en entier. Module : designReference({ theme, css, title, templates, components, sources, page })
- *   → { files, skipped, tokens, components, themes, contrast }, puis writeReference(dossier, files) ; referencePage() :
- *   la page HTML ; themeCss() : les blocs des thèmes, à joindre au bloc @theme d'une page.
+ *   → { files, skipped, tokens, groups, components, themes, contexts, contrast }, puis writeReference(dossier, files) ;
+ *   referencePage() : la page HTML ; themeCss() : les blocs des thèmes, à joindre au bloc @theme d'une page ;
+ *   ruleLines(), contrastLines(), componentSamples() : règles, contrastes et aperçus, repris par claude-design-system.mjs.
  * Aucune dépendance : Node 18+ suffit.
  */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -392,9 +393,52 @@ function contrastTable(contrast) {
   return [...pairs.values()];
 }
 
+/**
+ * Règles d'usage, en lignes Markdown : tokens par leurs classes, une classe par espace (spaces : color, radius…),
+ * thèmes, puis rules ou celle des composants. tokens : les tokens que la première règle désigne.
+ */
+export function ruleLines({ spaces, themes = [], rules = [], tokens = 'les tokens ci-dessous' }) {
+  const known = NAMESPACES.filter((ns) => ns.classes.length && spaces.includes(ns.space));
+  return [
+    `- Employer seulement ${tokens}, par leurs classes Tailwind CSS v4 : ni couleur de la palette par défaut (\`bg-blue-600\`), ni valeur arbitraire (\`bg-[#2554c7]\`, \`h-[40px]\`).`,
+    '- Un token est une variable CSS `--<espace>-<nom>` du bloc `@theme` ; son espace donne ses classes :',
+    '',
+    '| Espace | Classes |',
+    '|---|---|',
+    ...known.map((ns) => `| ${code(ns.space)} | ${ns.classes.map((c) => code(`${c}-<nom>`)).join(', ')} |`),
+    '',
+    '- Hors Tailwind, la même valeur se lit par sa variable : `var(--color-primary)`.',
+    ...(themes.length ? ["- Un thème change la valeur des tokens, pas leurs noms : les classes restent les mêmes, et un composant n'écrit jamais `dark:` pour une couleur."] : []),
+    ...(rules.length ? rules.map((r) => `- ${r}`) : ["- Un composant ci-dessous existe déjà : le reprendre plutôt que d'en composer un autre."]),
+  ];
+}
+
+/** Contrastes des paires texte / fond, en lignes Markdown (paragraphe, puis tableau : une colonne par thème) ; [] sans paire mesurée. */
+export function contrastLines({ contrast, contexts, themes = [] }) {
+  const table = contrastTable(contrast).filter((p) => Object.values(p.results).some((r) => r.ratio !== null));
+  if (!table.length) return [];
+  const failing = contrast.filter((r) => r.required && r.pass === false);
+  const themeOf = (r) => (themes.length ? ` (${contexts.find((c) => c.name === r.theme).label.toLowerCase()})` : '');
+  const cellOf = (r) => {
+    if (!r || r.ratio === null) return '—';
+    return r.pass ? ratioText(r.ratio) : r.required ? `**${ratioText(r.ratio)}** (échec)` : `${ratioText(r.ratio)} (sous le conseil)`;
+  };
+  return [
+    `Rapports de contraste WCAG 2.2 des paires texte / fond que les écrans emploient${themes.length ? ', dans chaque thème' : ''} : 4,5:1 au moins pour un texte, 3:1 conseillé pour la bordure d'un champ. ${
+      failing.length ? `Sous le seuil : ${failing.map((r) => `${code(pairClass(r.text))} sur ${code(pairClass(r.background, true))}${themeOf(r)}`).join(', ')}.` : 'Toutes les paires obligatoires passent.'
+    }`,
+    '',
+    `| Texte | Fond | Minimum | ${contexts.map((c) => (themes.length ? c.label : 'Rapport')).join(' | ')} |`,
+    `|---|---|---|${contexts.map(() => '---|').join('')}`,
+    ...table.map(
+      (p) => `| ${code(pairClass(p.text))} | ${code(pairClass(p.background, true))} | ${minText(p.min)}${p.required ? '' : ' (conseillé)'} | ${contexts.map((c) => cellOf(p.results[c.name])).join(' | ')} |`,
+    ),
+  ];
+}
+
 function readme({ title, groups, dtcg, components, sources, rules, page, themes, contexts, contrast }) {
   const count = groups.reduce((n, g) => n + g.tokens.length, 0) - dtcg.skipped.length;
-  const spaces = NAMESPACES.filter((ns) => ns.classes.length && dtcg.json[ns.space]);
+  const spaces = NAMESPACES.filter((ns) => ns.classes.length && dtcg.json[ns.space]).map((ns) => ns.space);
   const [base] = contexts;
   const lines = [
     `# ${title} · référence design`,
@@ -414,16 +458,7 @@ function readme({ title, groups, dtcg, components, sources, rules, page, themes,
     '',
     '## Règles',
     '',
-    '- Employer seulement les tokens ci-dessous, par leurs classes Tailwind CSS v4 : ni couleur de la palette par défaut (`bg-blue-600`), ni valeur arbitraire (`bg-[#2554c7]`, `h-[40px]`).',
-    '- Un token est une variable CSS `--<espace>-<nom>` du bloc `@theme` ; son espace donne ses classes :',
-    '',
-    '| Espace | Classes |',
-    '|---|---|',
-    ...spaces.map((ns) => `| ${code(ns.space)} | ${ns.classes.map((c) => code(`${c}-<nom>`)).join(', ')} |`),
-    '',
-    '- Hors Tailwind, la même valeur se lit par sa variable : `var(--color-primary)`.',
-    ...(themes.length ? ['- Un thème change la valeur des tokens, pas leurs noms : les classes restent les mêmes, et un composant n\'écrit jamais `dark:` pour une couleur.'] : []),
-    ...(rules.length ? rules.map((r) => `- ${r}`) : ['- Un composant ci-dessous existe déjà : le reprendre plutôt que d\'en composer un autre.']),
+    ...ruleLines({ spaces, themes, rules }),
   ];
   if (themes.length) {
     lines.push(
@@ -451,33 +486,8 @@ function readme({ title, groups, dtcg, components, sources, rules, page, themes,
     for (const t of g.tokens) lines.push(`| ${code(t.name)} | ${code(cell(t.value))} | ${overrides.map((o) => (o.has(t.name) ? `${code(cell(o.get(t.name)))} | ` : ' | ')).join('')}${cell(t.note)} |`);
   }
   if (dtcg.skipped.length) lines.push('', `Absents de ${code('tokens.json')} : ${dtcg.skipped.map((s) => `${code(s.name)} (${s.reason})`).join(', ')}.`);
-  const table = contrastTable(contrast).filter((p) => Object.values(p.results).some((r) => r.ratio !== null));
-  if (table.length) {
-    const failing = contrast.filter((r) => r.required && r.pass === false);
-    lines.push(
-      '',
-      '## Contrastes',
-      '',
-      `Rapports de contraste WCAG 2.2 des paires texte / fond que les écrans emploient${themes.length ? ', dans chaque thème' : ''} : 4,5:1 au moins pour un texte, 3:1 conseillé pour la bordure d'un champ. ${
-        failing.length
-          ? `Sous le seuil : ${failing.map((r) => `${code(pairClass(r.text))} sur ${code(pairClass(r.background, true))}${themes.length ? ` (${contexts.find((c) => c.name === r.theme).label.toLowerCase()})` : ''}`).join(', ')}.`
-          : 'Toutes les paires obligatoires passent.'
-      }`,
-      '',
-      `| Texte | Fond | Minimum | ${contexts.map((c) => (themes.length ? c.label : 'Rapport')).join(' | ')} |`,
-      `|---|---|---|${contexts.map(() => '---|').join('')}`,
-    );
-    for (const p of table)
-      lines.push(
-        `| ${code(pairClass(p.text))} | ${code(pairClass(p.background, true))} | ${minText(p.min)}${p.required ? '' : ' (conseillé)'} | ${contexts
-          .map((c) => {
-            const r = p.results[c.name];
-            if (!r || r.ratio === null) return '—';
-            return r.pass ? ratioText(r.ratio) : r.required ? `**${ratioText(r.ratio)}** (échec)` : `${ratioText(r.ratio)} (sous le conseil)`;
-          })
-          .join(' | ')} |`,
-      );
-  }
+  const contrastPart = contrastLines({ contrast, contexts, themes });
+  if (contrastPart.length) lines.push('', '## Contrastes', '', ...contrastPart);
   if (components.length) {
     lines.push('', '## Composants', '', '| Composant | Résumé |', '|---|---|');
     for (const c of components) lines.push(`| [${c.name}](components/${c.id}.md) | ${cell(sentence(c.summary))} |`);
@@ -585,7 +595,7 @@ export function designReference({ theme, css = '', title, templates = [], compon
   };
   files.set('design-system.json', JSON.stringify(index, null, 2) + '\n');
   if (page) files.set('index.html', referencePage({ title, theme, groups, components: list, themes, contexts, contrast, ...page }));
-  return { files, skipped: index.skipped, tokens: index.tokens.count, components: list, themes, contexts, contrast };
+  return { files, skipped: index.skipped, tokens: index.tokens.count, groups, components: list, themes, contexts, contrast };
 }
 
 // ---------- Page HTML ----------
@@ -604,9 +614,11 @@ function tokenSample(name) {
   if (space === 'spacing') return `<div class="dsr-bar" style="width:${v}"></div>`;
   return '';
 }
-// Aperçus d'un composant, une rangée par prop de variantes : chaque valeur rendue par ses classes (compilées par
-// Tailwind dans la page), les autres props à leur valeur par défaut
-function componentSamples(c) {
+/**
+ * Aperçus d'un composant, une rangée par prop de variantes : chaque valeur rendue par ses classes (compilées par
+ * Tailwind dans la page), les autres props à leur valeur par défaut. [{ label, items: [html] }] ; [] sans aperçu.
+ */
+export function componentSamples(c) {
   if (c.kind === 'base') return [{ label: '', items: c.variants.map((v) => v.html) }];
   if (c.kind !== 'react' || !c.props.length) return [];
   const element = c.element ?? 'div';
