@@ -17,9 +17,9 @@
  * Aucune dépendance : Node 18+ et git suffisent.
  */
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -66,3 +66,8 @@ try {
 } finally {
   rmSync(work, { recursive: true, force: true });
 }
+// Le lot d'évolution désigne la copie temporaire, supprimée : il désigne l'exemple du dépôt, comme le premier lot
+const changes = join(out, 'tickets-changes', 'tickets.json');
+const index = JSON.parse(readFileSync(changes, 'utf8'));
+index.root = relative(dirname(changes), UI).split('\\').join('/');
+writeFileSync(changes, `${JSON.stringify(index, null, 2)}\n`);

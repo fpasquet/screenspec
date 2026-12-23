@@ -27,6 +27,12 @@ const skills = [
     text: "Critères d'acceptation tirés des règles des specs, exigences non fonctionnelles, architecture et stack validées, export vers l'application et traçabilité par les tests.",
   },
   {
+    name: 'tickets',
+    step: '5.',
+    title: 'Créer et suivre les tickets',
+    text: "Les tickets des specs dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello…), avec captures et critères d'acceptation, puis leur prise, leur livraison et leur tri.",
+  },
+  {
     name: 'design-system',
     step: "Dans l'application",
     title: 'Passer au code',

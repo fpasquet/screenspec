@@ -10,12 +10,11 @@ description: >-
   ou parcours à maquetter, ou nouvelle fonctionnalité à spécifier sur un produit existant, même sans
   prononcer le mot « specs ». Aussi pendant les développements : statut des écrans, écarts avec
   l'implémentation, PR de specs relue par la vue de ses seuls changements, site statique avec preview
-  par PR, tickets tirés d'une spec nouvelle ou modifiée pour tout outil de suivi (GitHub, Jira,
-  Trello…), captures comprises.
+  par PR, lot de tickets tiré d'une spec nouvelle ou modifiée, captures comprises.
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.7.2"
+  version: "4.8.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -58,7 +57,7 @@ Le modèle principal conçoit et décide (cadrage, inventaire, **fiches d'écran
 | Nouveau projet, emplacement des specs | `emplacement.md` |
 | Publication hors artifact, site statique, preview de PR, CI | `publication.md` |
 | Passage aux développements, statuts, écarts, PR de specs et PR de code | `developpements.md` |
-| Tickets d'une spec nouvelle ou modifiée, pour tout outil de suivi | `tickets.md` |
+| Lot de tickets d'une spec nouvelle ou modifiée, que le skill `tickets` envoie | `tickets.md` |
 | Référence design publiée dans claude.ai (type d'artifact « Design System »), sur demande | `claude-design-system.md` |
 
 ## Fichiers produits
@@ -116,7 +115,8 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens, thème par thème |
 | `scripts/prepare-publish.mjs` | Prépare la publication du site (page principale + pages modifiées) ou d'un document isolé ; `--check` indique si l'artifact est en retard sur le site local |
 | `scripts/stage.mjs` | Assemble les livrables construits d'un projet en un site statique à déployer, avec le résumé `changes.md` pour la PR |
-| `scripts/tickets.mjs` | Lot de tickets tiré des specs, pour tout outil de suivi : corps en Markdown, captures, index `tickets.json` ; `--changes [<ref>]` (seulement ce qui change), `--by screen`, `--record` (inscrit le ticket créé) |
+| `scripts/tickets.mjs` | Lot de tickets tiré des specs, pour tout outil de suivi : corps en Markdown, captures, index `tickets.json` ; `--changes [<ref>]` (seulement ce qui change), `--by screen`, `--record` (inscrit le ticket créé, sans le skill `tickets`) |
+| `scripts/ticket-lot.mjs` | Lecture et inscription d'un lot de tickets, partagées avec le skill `tickets` |
 | `scripts/pr-scope.mjs` | Specs dans l'application : indique si une branche touche les specs, le code ou les deux (`--strict` refuse le mélange, pour la CI) |
 | `scripts/to-mdx.mjs` | Convertit en MDX les sources HTML d'un projet d'avant la 4.0.0 (`<projet>/ui [<fonctionnalité>,…] [--dry-run]`), sans rien écrire si le site reconstruit diffère |
 | `scripts/regroup.mjs` | Réorganise les fonctionnalités (écrans déplacés, fonctionnalités créées ou fusionnées) sans changer aucun identifiant ; reprend aussi un projet découpé en lots |
@@ -253,10 +253,10 @@ Une fois les développements lancés, les specs restent **la référence** : ell
 - **un écart** se tranche, puis se reporte dans les specs, jamais dans la PR de code ; le prototype, le cahier des charges s'il y en a un, la publication et, côté code, l'export et les tokens sont ensuite mis à jour (§2) ;
 - **specs dans l'application** : une PR de specs, puis une PR de code empilée dessus, contrôlées par `pr-scope.mjs` (§3) ;
 - **numérotation stable** : une règle garde son numéro (`data-rf`), un écran ou un état retiré garde son identifiant réservé (§2) ;
-- **specs modifiées après la création des tickets** : `tickets.mjs --changes` ne décrit que ce qui change, et rappelle le ticket existant pour le compléter (`tickets.md` §6).
+- **specs modifiées après la création des tickets** : `tickets.mjs --changes` ne décrit que ce qui change, et rappelle le ticket existant pour le compléter (`tickets.md` §5).
 
 ## Ce que ce skill ne fait pas
 
 - Il ne code pas l'application : les maquettes sont statiques, et les specs restent la référence.
-- Il ne gère pas les tickets une fois créés (prise, suivi, livraison) : il en prépare le contenu, l'envoie avec l'accès disponible et garde leur référence.
+- Il n'envoie pas les tickets et ne les suit pas (prise, livraison) : il en prépare le lot, que le skill `tickets` envoie dans l'outil de l'équipe.
 - Il ne copie pas l'identité d'un produit tiers : un site extérieur sert d'inspiration de structure, jamais de modèle visuel.

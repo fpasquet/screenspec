@@ -1073,6 +1073,7 @@ test('tickets : un ticket par fonctionnalité pour de nouvelles specs, en Markdo
   assert.equal(index.kind, 'new');
   assert.equal(index.images, false);
   assert.deepEqual(index.tickets.map((x) => [x.id, x.kind, x.scope, x.screens.join(), x.spec]), [['demandes', 'new', 'feature', 'e1,e2', 'https://specs.orbe.dev/main/ui/demandes/index.html']]);
+  assert.deepEqual([index.root, index.tickets[0].record], ['../..', { file: 'sources/demandes/feature.json' }], 'où inscrire le ticket créé');
   const body = readFileSync(join(lot(ui), 'demandes.md'), 'utf8');
   assert.match(body, /^\*\*Specs\*\* : \[Demandes\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/index\.html\) · source `orbe\/ui\/sources\/demandes`, hors d'un dépôt git\./);
   assert.match(body, /## Parcours\n\n- \*\*Traiter une demande\*\* : \[E1 Liste\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/e1\.html#e1\) → /);
