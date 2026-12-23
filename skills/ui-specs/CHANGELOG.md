@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 4.7.1 · 23/12/2026
+
+- `requirements-doc` rejoint le dépôt : `claude-ai.md`, `emplacement.md`, `publication.md` et `developpements.md`, comme le README, `stage.mjs` et `regroup.mjs`, ne le présentent plus comme le skill d'un autre dépôt.
+
 ## 4.7.0 · 23/12/2026
 
 - **Référence design dans claude.ai** : `build.mjs --claude-design-system <dossier>` écrit aussi la référence en système du type d'artifact « Design System » de claude.ai (nouveau module partagé `claude-design-system.mjs`) : tokens en listes avec leurs thèmes, `tokens.css` compilé, livre de marque, une fiche et un aperçu par composant, couverture, index en lecture seule (le système suit le code). Un token que la page ne lit pas est listé dans « Non synchronisé ». La publication, première et suivantes, est décrite dans `claude-design-system.md`.

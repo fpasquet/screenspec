@@ -1,6 +1,6 @@
 {
   "description": "Demandes de personnes et skill qui doit se déclencher (null : aucun skill de screenspec). Les cas proches vérifient qu'une description ne prend pas la demande d'un voisin.",
-  "skills": ["ui-directions", "ui-specs", "ui-prototype", "design-system", "ui-audit"],
+  "skills": ["ui-directions", "ui-specs", "ui-prototype", "requirements-doc", "design-system", "ui-audit"],
   "cases": [
     { "prompt": "Propose-moi trois directions graphiques pour notre outil de gestion des stocks avant de maquetter.", "expected": "ui-directions" },
     { "prompt": "On n'a pas encore de charte : quelles couleurs et quelle typo pour l'appli de réservation ?", "expected": "ui-directions" },
@@ -28,6 +28,14 @@
     { "prompt": "Câble le formulaire de création de demande dans le prototype, avec les erreurs de saisie.", "expected": "ui-prototype" },
     { "prompt": "Une démo interactive de l'onboarding, avec des données fictives qu'on peut réinitialiser.", "expected": "ui-prototype" },
 
+    { "prompt": "Rédige le cahier des charges pour l'équipe de développement à partir des specs.", "expected": "requirements-doc" },
+    { "prompt": "Les specs sont validées : propose l'architecture et la stack technique, et rédige le document pour les devs.", "expected": "requirements-doc" },
+    { "prompt": "Exporte les critères d'acceptation dans le dépôt de l'application.", "expected": "requirements-doc" },
+    { "prompt": "Quels critères d'acceptation de la fonctionnalité Connexion ne sont couverts par aucun test ?", "expected": "requirements-doc" },
+    { "prompt": "Qu'est-ce qui change dans le CDC sur cette branche ?", "expected": "requirements-doc" },
+    { "prompt": "Avant de choisir l'hébergement, compare les coûts des deux options dans une réflexion.", "expected": "requirements-doc", "note": "réflexion qui prépare une décision technique" },
+    { "prompt": "Les écrans ont changé dans les specs : mets à jour les règles et les maquettes de l'écran E5.", "expected": "ui-specs", "note": "proche de requirements-doc : la source est la spec, pas le cahier des charges" },
+
     { "prompt": "Mets en place le design system de l'application : tokens, composants shadcn et Storybook.", "expected": "design-system" },
     { "prompt": "Ajoute le composant Select de shadcn en suivant nos conventions.", "expected": "design-system" },
     { "prompt": "On migre de Tailwind v3 et de nos CSS Modules vers des classes sémantiques.", "expected": "design-system" },
@@ -44,7 +52,6 @@
     { "prompt": "On a corrigé les points du dernier audit : refais-le et dis-moi ce qui reste.", "expected": "ui-audit" },
     { "prompt": "Relis le prototype avant les tests utilisateurs : boutons trop petits, textes illisibles, ce genre de choses.", "expected": "ui-audit", "note": "proche de ui-prototype : relecture d'un prototype existant, pas câblage" },
 
-    { "prompt": "Rédige le cahier des charges pour l'équipe de développement à partir des specs.", "expected": null, "note": "requirements-doc, hors de screenspec" },
     { "prompt": "Implémente l'écran de connexion en React avec notre API.", "expected": null, "note": "code de production" },
     { "prompt": "Crée un logo pour notre startup.", "expected": null },
     { "prompt": "Corrige le bug d'alignement du bouton dans le header de notre site en production.", "expected": null },

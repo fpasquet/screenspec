@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.2.1 · 23/12/2026
+
+- `requirements-doc` rejoint le dépôt : `emplacement.md` ne le présente plus comme le skill d'un autre dépôt.
+
 ## 0.2.0 · 22/12/2026
 
 - **Cible du produit** : `audit.mjs --platform web|mobile|desktop` audite les formats de la cible (desktop et mobile pour un site, mobile seul pour une application mobile, desktop seul pour une application desktop), et `--sizes desktop,tablet,mobile` les choisit un par un, tablette (820 × 1180, tactile) comprise.

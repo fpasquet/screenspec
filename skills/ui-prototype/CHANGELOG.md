@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.2.1 · 23/12/2026
+
+- `requirements-doc` rejoint le dépôt : `claude-ai.md`, `emplacement.md` et `publication.md` ne le présentent plus comme le skill d'un autre dépôt.
+
 ## 2.2.0 · 23/12/2026
 
 - Les pages reprennent les blocs de thème qui suivent `@theme` dans `tokens.css` des specs (`.dark`, `[data-theme="<nom>"]`) : la classe ou l'attribut du thème sur `<html>` suffit à passer le prototype en sombre.

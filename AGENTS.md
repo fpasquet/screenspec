@@ -11,16 +11,17 @@ Skills d'agents pour concevoir une interface avant de la développer, installés
 | `ui-directions` | Trois propositions (disposition et thème), ou identité reprise d'un site existant ; produit `tokens.css` |
 | `ui-specs` | Specs maquettées : écrans desktop et mobile annotés, parcours, règles, site de specs |
 | `ui-prototype` | Prototype cliquable tiré des specs, avec scénarios de test |
+| `requirements-doc` | Cahier des charges tiré des specs : critères d'acceptation, exigences non fonctionnelles, architecture et stack, export vers l'application, traçabilité |
 | `design-system` | Design system de l'application (tokens copiés des specs, classes sémantiques, shadcn/ui ou daisyUI, Storybook) ; travaille dans le code de l'application, avec ou sans specs |
 | `ui-audit` | Audit UX et accessibilité d'une interface existante |
 
-Les livrables d'un projet vivent dans `<projet>/` : le dossier `specs/` d'une application, ou un dépôt de specs. On y trouve `ui/` (directions et specs), `prototype/` et `audit/`. Ils se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI : aucun des deux ne doit devenir obligatoire. `design-system`, lui, écrit dans le code de l'application (styles, composants, Storybook) et garde sa mémoire dans `DESIGN-SYSTEM.md`.
+Les livrables d'un projet vivent dans `<projet>/` : le dossier `specs/` d'une application, ou un dépôt de specs. On y trouve `ui/` (directions et specs), `prototype/`, `requirements/` et `audit/`. Ils se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI : aucun des deux ne doit devenir obligatoire. `design-system`, lui, écrit dans le code de l'application (styles, composants, Storybook) et garde sa mémoire dans `DESIGN-SYSTEM.md`.
 
-**Le format des projets est un contrat.** `design-system` le lit (`tokens.css`, `sources/site.json` → `daisyui`), et `requirements-doc`, dans `fpasquet/skills`, aussi. Ne jamais renommer ni changer le sens de :
+**Le format des projets est un contrat.** `design-system` et `requirements-doc` le lisent (`tokens.css`, `sources/site.json` → `daisyui`, sources MDX), et les projets déjà produits en dépendent. Ne jamais renommer ni changer le sens de :
 
 - les chemins `<projet>/ui/`, `<projet>/prototype/`, `sources/site.json`, `sources/<feature>/feature.json`, `tokens.css`, `site/.published.json` (les noms du format 1, `site.json` → `lots` et `lot.json`, restent lus) ;
 - l'attribut `data-rf` des règles (en MDX, l'identifiant entre accents graves en tête de la puce) et les statuts d'implémentation (`todo`, `doing`, `done`, `change`, `gap`) ;
-- le format des sources MDX, défini par `shared/scripts/mdx.mjs` : `requirements-doc` en garde une copie, à mettre à jour avant de publier un changement de format ;
+- le format des sources MDX, défini par `shared/scripts/mdx.mjs`, que `ui-specs`, `ui-prototype` et `requirements-doc` reçoivent en copie ;
 - l'identifiant technique `<meta name="specs-ui-template">`, version du gabarit que lit `capture.mjs`.
 
 Les schémas JSON de `schemas/` (format 2) décrivent ce contrat ; `examples/orbe/` le montre sur un projet complet. Une évolution du format passe par `schemas/` et une nouvelle version du format. Un script qui écrit `site.json`, `feature.json`, `prototype.json` ou `.published.json` doit produire un fichier valide : `tests/schemas.test.mjs` le vérifie.
@@ -41,7 +42,7 @@ Les schémas JSON de `schemas/` (format 2) décrivent ce contrat ; `examples/orb
    - documentation, instructions, gabarits et textes produits en français, avec guillemets « » ;
    - code des scripts en anglais (identifiants, options, noms de fichiers générés), commentaires en français.
 7. **Aucune dépendance pour les scripts des skills** : Node 18+ suffit. Les dépendances éventuelles (Tailwind, Alpine…) s'installent dans le projet de la personne, jamais dans ce dépôt. Le site de documentation a les siennes, dans `docs/package.json`.
-8. **Économie de tokens** : chaque skill commence par sa section « Économiser… », garde une mémoire de projet courte (`CONTEXTE.md`, `PROTOTYPE.md`, `AUDIT.md`, `DESIGN-SYSTEM.md`), fournit des résumés avant lecture et publie de façon incrémentale. Tout ajout doit respecter ces règles.
+8. **Économie de tokens** : chaque skill commence par sa section « Économiser… », garde une mémoire de projet courte (`CONTEXTE.md`, `PROTOTYPE.md`, `REQUIREMENTS.md`, `AUDIT.md`, `DESIGN-SYSTEM.md`), fournit des résumés avant lecture et publie de façon incrémentale. Tout ajout doit respecter ces règles.
 9. **Code partagé** : `shared/` est la seule source du code, des références et des gabarits communs à plusieurs skills. `npx skills add` ne copie que le dossier d'un skill : `scripts/sync-shared.mjs` recopie chaque fichier de `shared/` dans les skills que désigne `shared/manifest.json`, au même chemin relatif. Ne jamais modifier une copie : modifier `shared/`, lancer `npm run sync`, puis monter la version de chaque skill qui la reçoit.
 
 ## Piège YAML

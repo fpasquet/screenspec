@@ -1,6 +1,6 @@
 # screenspec
 
-> Skills d'agents pour concevoir une interface **avant de la développer** : directions d'identité, specs UI maquettées et prototype cliquable, puis le design system de l'application et l'audit une fois l'interface en ligne.
+> Skills d'agents pour concevoir une interface **avant de la développer** : directions d'identité, specs UI maquettées, prototype cliquable et cahier des charges, puis le design system de l'application et l'audit une fois l'interface en ligne.
 
 📖 **Documentation** : [screenspec.pages.dev](https://screenspec.pages.dev/), avec la méthode, chaque skill, la galerie (exemple Orbe) et le format des projets. Pour un agent : [`llms.txt`](https://screenspec.pages.dev/llms.txt).
 
@@ -10,11 +10,12 @@
 
 | Skill | Rôle | État |
 |---|---|---|
-| [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; pour un site, une application mobile ou desktop ; ou l'identité d'un site existant | 1.2.0 |
-| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind pour un site responsive, une application mobile ou desktop : écrans annotés, parcours, règles, points ouverts, publiées comme un site | 4.7.0 |
-| [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 2.2.0 |
+| [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; pour un site, une application mobile ou desktop ; ou l'identité d'un site existant | 1.2.1 |
+| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind pour un site responsive, une application mobile ou desktop : écrans annotés, parcours, règles, points ouverts, publiées comme un site | 4.7.1 |
+| [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 2.2.1 |
+| [`requirements-doc`](skills/requirements-doc/README.md) | Cahier des charges de l'équipe de développement, tiré des specs : critères d'acceptation, exigences non fonctionnelles, architecture et stack validées, export vers l'application, traçabilité par les tests | 4.3.0 |
 | [`design-system`](skills/design-system/README.md) | Design system de l'application React avec Tailwind CSS v4 : copie des tokens des specs, classes sémantiques, composants shadcn/ui ou daisyUI, Storybook | 1.8.0 |
-| [`ui-audit`](skills/ui-audit/README.md) | Audit UX et accessibilité d'une interface existante : contrôles automatiques aux formats de la cible (site, application mobile ou desktop), captures, grille de qualité, rapport priorisé | 0.2.0 |
+| [`ui-audit`](skills/ui-audit/README.md) | Audit UX et accessibilité d'une interface existante : contrôles automatiques aux formats de la cible (site, application mobile ou desktop), captures, grille de qualité, rapport priorisé | 0.2.1 |
 
 Un _skill_ est un ensemble d'instructions réutilisables qui étend les capacités d'un agent : un dossier, un fichier `SKILL.md`, et au besoin des références, des gabarits et des scripts. Ces skills suivent la [spécification Agent Skills](https://agentskills.io) et s'installent avec le CLI [`skills`](https://github.com/vercel-labs/skills) vers la plupart des agents de code (Claude Code, Cursor, Codex, opencode…).
 
@@ -30,6 +31,9 @@ npx skills add fpasquet/screenspec --skill ui-directions ui-specs ui-prototype
 # Globalement, pour tous vos projets
 npx skills add fpasquet/screenspec --skill ui-directions ui-specs ui-prototype -g
 
+# Le cahier des charges de l'équipe de développement, tiré des specs
+npx skills add fpasquet/screenspec --skill requirements-doc
+
 # Dans l'application : design system tiré des tokens des specs
 npx skills add fpasquet/screenspec --skill design-system
 
@@ -41,14 +45,6 @@ npx skills update
 ```
 
 Pour les versions épinglées (`skills-lock.json`), la réinstallation en CI et l'import dans le chat claude.ai, voir [Installation](https://screenspec.pages.dev/docs/demarrage/installation/) dans la documentation.
-
-## 🔗 Avec `requirements-doc`
-
-Le format des projets (`<projet>/ui/`, `<projet>/prototype/`) est un contrat stable : `requirements-doc`, du dépôt `fpasquet/skills`, en tire le cahier des charges de l'équipe de développement.
-
-```bash
-npx skills add fpasquet/skills --skill requirements-doc
-```
 
 ## 🛠️ Développement
 

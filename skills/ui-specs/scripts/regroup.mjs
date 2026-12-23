@@ -28,7 +28,7 @@
  * libre de ses points ouverts et ses points ouverts sans écran. Ailleurs :
  *   - écrans : leurs fichiers suivent l'écran, renumérotés dans l'ordre du groupe ;
  *   - règles : chaque <li> garde son identifiant d'origine dans data-rf="CONN-03" (lu par extract.mjs du skill
- *     requirements-doc de fpasquet/skills) ; les règles de plusieurs fonctionnalités se fusionnent dans la liste de
+ *     requirements-doc) ; les règles de plusieurs fonctionnalités se fusionnent dans la liste de
  *     la première ;
  *   - renvois « règle 4 », « règles 7 et 8 », « règles 9–13 » des fichiers d'une fonctionnalité : réécrits au rang de
  *     la règle dans son groupe, suivis de « de la fonctionnalité « Groupe » » si elle est partie ailleurs. Dans un
@@ -149,7 +149,7 @@ function elementsBetween(html, start, end) {
   return items;
 }
 
-// Identifiants des règles, comme extract.mjs du skill requirements-doc (fpasquet/skills) : une règle marquée data-rf garde le sien ;
+// Identifiants des règles, comme extract.mjs du skill requirements-doc : une règle marquée data-rf garde le sien ;
 // les autres sont numérotées dans l'ordre avec le préfixe de la fonctionnalité, en sautant les numéros déjà pris
 const LI = /<li\b([^>]*)>([\s\S]*?)<\/li>/gi;
 function tagRules(html, featureName) {

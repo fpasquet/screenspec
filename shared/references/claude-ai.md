@@ -1,6 +1,6 @@
 # Travailler dans le chat claude.ai
 
-Consignes communes aux skills de screenspec (`ui-directions`, `ui-specs`, `ui-prototype`), et à `requirements-doc` du dépôt `fpasquet/skills`, quand ils tournent dans le chat claude.ai plutôt que dans Claude Code. Le reste de chaque `SKILL.md` s'applique tel quel ; seuls changent la reprise d'un projet, la publication, les contrôles en navigateur et l'accès au réseau.
+Consignes communes aux skills de screenspec (`ui-directions`, `ui-specs`, `ui-prototype`, `requirements-doc`) quand ils tournent dans le chat claude.ai plutôt que dans Claude Code. Le reste de chaque `SKILL.md` s'applique tel quel ; seuls changent la reprise d'un projet, la publication, les contrôles en navigateur et l'accès au réseau.
 
 ## 1. Reconnaître l'environnement
 
