@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.8.3 · 23/12/2026
+
+- SKILL.md : le tableau des ressources ne répète plus les références de la table « À lire » ni les options des scripts, que donne leur en-tête ; les modules internes n'y figurent plus.
+
 ## 1.8.2 · 23/12/2026
 
 - README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.

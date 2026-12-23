@@ -14,7 +14,7 @@ description: >
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.8.2"
+  version: "1.8.3"
 ---
 
 # Design system React : tokens, classes sémantiques, shadcn/ui, Storybook
@@ -235,27 +235,19 @@ Indiquer à la personne ce qui a été contrôlé et ce qui ne l'a pas été. Un
 
 ## Ressources
 
+Les références sont dans la table « À lire » ci-dessus. Chaque script décrit son usage et ses options dans son en-tête : le lire avant une option que ce document ne cite pas.
+
 | Fichier | Rôle |
 |---|---|
-| `scripts/audit.mjs` | État des lieux : emplacements, erreurs (couleurs en dur, palette, valeurs arbitraires, pas hors de l'échelle, `data-*`, feuilles non importées, sélecteurs en double, `bg-muted`, configuration de `cn`, copie des tokens des specs modifiée, thème et cascade de daisyUI), avertissements, suggestions ; `--json`, `--strict` |
-| `scripts/scaffold.mjs` | Socle sans rien écraser : tokens, thème, classes, fonction `cn`, Storybook, vitest, ESLint, conventions, mémoire ; dépendances à installer ; `--classes daisyui` |
-| `scripts/rehome.mjs` | Composant de shadcn rangé (un fichier par sous-composant, `index.ts`), classes sémantiques et premier jet du CSS ; avec `--keep-classes`, découpe aussi un fichier d'application qui contient plusieurs composants |
-| `scripts/retoken.mjs` | Classes de shadcn et couleurs de daisyUI réécrites avec les tokens dans le code d'une application (`bg-card`, `bg-base-100` → `bg-surface`), d'après `theme.css` ; peut être relancé |
-| `scripts/tokens.mjs` | Copie des tokens des specs (`specs/` de l'application ou dépôt de specs) avec leur provenance ; `--check` : copie en retard ou modifiée à la main |
-| `scripts/reference.mjs` | Référence design de l'application (`<app>/design-system/`) : tokens DTCG, fiches des composants et des familles de classes, page des aperçus ; `--check` : référence en retard sur le code |
-| `scripts/design-reference.mjs` | Module de `reference.mjs`, copie de `shared/` : format de la référence, commun avec `ui-specs` |
-| `scripts/contrast.mjs` | Module de `design-reference.mjs`, copie de `shared/` : contrastes WCAG des paires texte / fond |
-| `scripts/claude-design-system.mjs` | Module de `reference.mjs`, copie de `shared/` : la référence en système du type « Design System » de claude.ai |
-| `scripts/project.mjs` | Repérage des emplacements (application, ou paquet de composants d'un monorepo), partagé par les scripts |
-| `references/setup.md` | Mise en place : Next.js ou Vite, Storybook, vitest, ESLint, polices, messages, CI |
-| `references/tokens.md` | Vocabulaire des tokens, tokens tirés du code, mode sombre, thème shadcn, mises en page nommées |
-| `references/components.md` | Relecture d'un composant rangé, composants maison, classes ou composant, animations, textes |
-| `references/storybook.md` | Titres et sections, histoires par état, pages d'écran, pages de documentation, accessibilité |
-| `references/migration.md` | Migrer depuis shadcn d'origine, Tailwind v3, CSS Modules, styled-components ou une bibliothèque de composants |
-| `references/daisyui.md` | daisyUI : mise en place, thème qui pointe vers les tokens, cascade (où écrire une règle), composants, lint, montée de version |
-| `references/claude-design-system.md` | Publier la référence dans claude.ai : fichiers produits, première publication, mise à jour, limites |
+| `scripts/audit.mjs` | État des lieux du design system, en lecture seule |
+| `scripts/scaffold.mjs` | Socle sans rien écraser, dépendances à installer |
+| `scripts/rehome.mjs` | Composant de shadcn rangé, réécrit en classes sémantiques ; découpe aussi un fichier qui contient plusieurs composants |
+| `scripts/retoken.mjs` | Classes de shadcn et couleurs de daisyUI réécrites avec les tokens |
+| `scripts/tokens.mjs` | Copie des tokens des specs avec leur provenance, et son contrôle |
+| `scripts/reference.mjs` | Référence design de l'application, et son contrôle |
 | `templates/rule.md`, `templates/memory.md` | Document de conventions et mémoire posés dans le projet |
 | `templates/styles/`, `templates/storybook/`, `templates/docs/`, `templates/eslint/` | Gabarits du socle |
-| `templates/ui/button/` | Modèle de composant : `button.tsx` (CVA → classes), `button.css`, histoire, `index.ts` |
-| `templates/ui/button-daisyui/` | Le même modèle sur les classes de daisyUI : réglages de base dans sa sous-couche |
+| `templates/ui/button/`, `templates/ui/button-daisyui/` | Modèle de composant, en classes sémantiques ou sur les classes de daisyUI |
 | `templates/versions.json` | Versions testées ensemble (CLI de shadcn, Storybook, Tailwind, vitest, lint, daisyUI) |
+
+Les autres scripts sont des modules de ceux-ci ; ceux qui portent en tête « Copie de shared/… » sont partagés avec d'autres skills : ne pas les modifier ici.
