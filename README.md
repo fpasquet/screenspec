@@ -13,7 +13,7 @@ Anciennement `screenspec` : l'ancienne adresse du dépôt redirige vers celle-ci
 | Skill | Rôle | État |
 |---|---|---|
 | [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; pour un site, une application mobile ou desktop ; ou l'identité d'un site existant | 1.2.2 |
-| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind pour un site responsive, une application mobile ou desktop : écrans annotés, parcours, règles, points ouverts, publiées comme un site | 4.7.2 |
+| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind pour un site responsive, une application mobile ou desktop : écrans annotés, parcours, règles, points ouverts, publiées comme un site | 4.8.0 |
 | [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 2.2.2 |
 | [`requirements-doc`](skills/requirements-doc/README.md) | Cahier des charges de l'équipe de développement, tiré des specs : critères d'acceptation, exigences non fonctionnelles, architecture et stack validées, export vers l'application, traçabilité par les tests | 4.3.1 |
 | [`design-system`](skills/design-system/README.md) | Design system de l'application React avec Tailwind CSS v4 : copie des tokens des specs, classes sémantiques, composants shadcn/ui ou daisyUI, Storybook | 1.8.1 |

@@ -2,12 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/fpasquet/specfirst/blob/main/schemas/tickets.schema.json",
   "title": "Lot de tickets (ui/site/_tickets/tickets.json)",
-  "description": "Index d'un lot de tickets tiré des specs par tickets.mjs (ui-specs), pour n'importe quel outil de suivi : chaque ticket a son corps en Markdown (<id>.md) et ses captures (images/). Généré, ni commité ni publié ; le ticket créé s'inscrit ensuite dans feature.json → tickets (tickets.mjs --record).",
+  "description": "Index d'un lot de tickets tiré des specs par tickets.mjs (ui-specs), pour n'importe quel outil de suivi : chaque ticket a son corps en Markdown (<id>.md) et ses captures (images/). Généré, ni commité ni publié. Le skill tickets l'envoie, puis inscrit chaque ticket créé là où record l'indique (feature.json → tickets) et le note envoyé (sent) : lot.mjs --record, ou tickets.mjs --record.",
   "type": "object",
   "required": ["format", "project", "kind", "commit", "images", "tickets", "notes"],
   "properties": {
     "format": { "enum": [1], "description": "Version du format du lot." },
     "project": { "type": "string", "description": "Titre du projet (site.json → title)." },
+    "root": { "type": "string", "description": "Dossier ui/ du projet, relatif au dossier du lot : base des chemins record.file." },
     "kind": { "enum": ["new", "changes"], "description": "Nouvelles specs, ou évolution depuis une référence (--changes)." },
     "base": {
       "type": "object",
@@ -41,6 +42,28 @@
             "type": "array",
             "description": "Tickets déjà créés pour cette fonctionnalité ou cet écran (feature.json → tickets) : à compléter plutôt qu'à doubler.",
             "items": { "$ref": "#/$defs/ticket" }
+          },
+          "record": {
+            "type": "object",
+            "description": "Où inscrire le ticket créé : le tableau tickets d'un fichier JSON du projet, avec ces valeurs en plus de la référence, de l'adresse et du commit du lot.",
+            "required": ["file"],
+            "properties": {
+              "file": { "type": "string", "pattern": "\\.json$", "description": "Fichier relatif à root (sources/demandes/feature.json, sources/site.json pour l'identité)." },
+              "item": {
+                "type": "object",
+                "properties": { "screens": { "type": "array", "items": { "type": "string", "pattern": "^e[0-9]+$" } } },
+                "description": "Valeurs propres au ticket (écrans d'un ticket par écran)."
+              }
+            }
+          },
+          "sent": {
+            "type": "object",
+            "description": "Ticket créé pour cette entrée, noté à l'inscription : un envoi interrompu reprend sans doublon.",
+            "required": ["ref"],
+            "properties": {
+              "ref": { "type": "string", "description": "Référence donnée par l'outil." },
+              "url": { "type": "string", "description": "Adresse du ticket." }
+            }
           }
         }
       }

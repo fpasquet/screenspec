@@ -96,4 +96,4 @@ Quand la personne considère les specs prêtes :
 - Vérifier qu'il ne reste aucun point ouvert bloquant ; les points non bloquants sont marqués comme tels.
 - Proposer, dans la conversation ou en fin de document, l'**inventaire des composants** : chaque composant récurrent (bouton, badge d'état, carte de demande, panneau…), ses variantes, les écrans où il apparaît. C'est la première liste de tâches front.
 - Rappeler que `tokens.css` se copie tel quel dans le CSS de l'application (Tailwind v4) et que les classes des maquettes sont réutilisables.
-- Si la personne le demande, préparer les tickets : `tickets.mjs` en tire un lot, un ticket par fonctionnalité ou par écran, avec les annotations et les règles comme critères d'acceptation, puis l'agent l'envoie dans l'outil de l'équipe (`tickets.md`).
+- Si la personne le demande, préparer les tickets : `tickets.mjs` en tire un lot, un ticket par fonctionnalité ou par écran, avec les annotations et les règles comme critères d'acceptation, puis le skill `tickets` l'envoie dans l'outil de l'équipe (`tickets.md`).

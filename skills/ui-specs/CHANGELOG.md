@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 4.8.0 · 23/12/2026
+
+- **Le skill `tickets` envoie le lot** : `tickets.md` ne décrit plus que la production du lot, ce qu'il contient et l'inscription du ticket créé ; l'envoi dans l'outil (accès, conventions, doublons, pièces jointes, specs qui évoluent) passe au skill `tickets`, du même dépôt. Sans lui, le lot reste le livrable.
+- **Le lot dit où inscrire chaque ticket** : `tickets.json` donne le dossier du projet (`root`) et, par ticket, le fichier et les valeurs à inscrire (`record`). `--record` passe par `scripts/ticket-lot.mjs`, partagé avec le skill `tickets`, et note le ticket envoyé dans le lot (`sent`), pour reprendre un envoi interrompu sans doublon.
+- La description ne présente plus l'envoi des tickets, qui revient au skill `tickets`.
+
 ## 4.7.2 · 23/12/2026
 
 - Le dépôt `fpasquet/screenspec` devient `fpasquet/specfirst` : `npx skills add fpasquet/specfirst --skill ui-specs`. L'ancienne adresse redirige vers la nouvelle.

@@ -2,8 +2,9 @@
 /**
  * Lot de tickets tiré des specs, pour n'importe quel outil de suivi (GitHub, GitLab, Jira, Linear, Trello…) : le
  * script n'appelle aucun outil. Il écrit, par ticket, son corps en Markdown (prêt à coller ou à envoyer) et ses
- * captures, puis tickets.json, l'index du lot : titre, fonctionnalité, écrans, pièces jointes, ticket déjà créé.
- * L'envoi se fait ensuite avec l'accès disponible (references/tickets.md), et --record inscrit le ticket créé.
+ * captures, puis tickets.json, l'index du lot : titre, fonctionnalité, écrans, pièces jointes, ticket déjà créé, et
+ * où inscrire le ticket créé. Le skill tickets l'envoie ensuite (references/tickets.md) ; --record, ici ou dans son
+ * lot.mjs, inscrit le ticket créé.
  *
  * Usage : node tickets.mjs <projet>/ui [--changes [<ref>]] [--feature <nom>,<nom>] [--by feature|screen]
  *                                      [--out <dossier>] [--url <adresse du site>] [--no-images] [--force]
@@ -24,7 +25,8 @@
  *   --no-images    sans captures (sinon, Chrome ou Chromium, comme capture.mjs)
  *   --record       après l'envoi : inscrit le ticket créé pour <id> (identifiant dans le lot) dans
  *                  sources/<feature>/feature.json → tickets (site.json pour le ticket « identite »). Les lots
- *                  suivants le rappellent (existing) : on complète ce ticket plutôt que d'en créer un doublon.
+ *                  suivants le rappellent (existing) : on complète ce ticket plutôt que d'en créer un doublon. Le lot
+ *                  le note envoyé (sent).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
@@ -32,6 +34,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { diffFrame, framesOf } from './frame-diff.mjs';
+import { recordTicket } from './ticket-lot.mjs';
 import { frameName, mdxTextDiff, parseMdx } from './mdx.mjs';
 import { compileSite, featureFile, parseTokens } from './site.mjs';
 import { applyTypography } from './typography.mjs';
@@ -63,21 +66,19 @@ const valueOf = (flag) => {
 };
 const show = (path) => relative(process.cwd(), path) || '.';
 const out = resolve(valueOf('--out') ?? join(root, 'site', '_tickets'));
-const readJson = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null);
 
 // ---------- Inscrire un ticket envoyé ----------
 const recordId = valueOf('--record');
 if (recordId !== undefined) {
   const ticket = valueOf('--ticket') ?? fail(`--record needs --ticket <reference> (the id or key the tool gave).\n${USAGE}`, 2);
   const ticketUrl = valueOf('--ticket-url');
-  const index = readJson(join(out, 'tickets.json')) ?? fail(`No ticket lot in ${show(out)}: run tickets.mjs first.`);
-  const entry = index.tickets.find((t) => t.id === recordId) ?? fail(`No ticket "${recordId}" in ${show(join(out, 'tickets.json'))} (lot: ${index.tickets.map((t) => t.id).join(', ') || 'empty'}).`);
-  const dir = entry.feature ? join(root, 'sources', entry.feature) : null;
-  const file = dir ? join(dir, featureFile(dir)) : join(root, 'sources', 'site.json');
-  const data = readJson(file) ?? {};
-  const item = { ref: ticket, ...(ticketUrl ? { url: ticketUrl } : {}), ...(entry.scope === 'screen' ? { screens: entry.screens } : {}), ...(index.commit ? { commit: index.commit } : {}) };
-  data.tickets = [...(data.tickets ?? []).filter((t) => t.ref !== ticket), item];
-  writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+  if (!existsSync(join(out, 'tickets.json'))) fail(`No ticket lot in ${show(out)}: run tickets.mjs first.`);
+  let file;
+  try {
+    file = recordTicket(out, recordId, { ref: ticket, url: ticketUrl });
+  } catch (e) {
+    fail(e.message);
+  }
   console.log(`Recorded ${ticket} for "${recordId}" in ${show(file)} → tickets: commit it with the specs.`);
   process.exit(0);
 }
@@ -211,7 +212,9 @@ function addTicket({ id, title, kind, feature, scope, screens = [], lines }) {
   tickets.push({
     id, title, kind, feature: feature?.name ?? null, scope, screens, file: `${id}.md`, attachments,
     spec: feature ? urlOf(scope === 'screen' && screens.length ? feature.pages.find((p) => p.screen === screens[0])?.path : feature.indexPath) : urlOf('identite.html'),
-    existing: existingOf(feature ? feature.tickets : ctx.site.tickets, scope === 'screen' ? screens : null), body,
+    existing: existingOf(feature ? feature.tickets : ctx.site.tickets, scope === 'screen' ? screens : null),
+    record: { file: feature ? `sources/${feature.name}/${featureFile(join(root, 'sources', feature.name))}` : 'sources/site.json', ...(scope === 'screen' ? { item: { screens } } : {}) },
+    body,
   });
 }
 
@@ -465,6 +468,7 @@ function writeLot(work) {
   const index = {
     format: 1,
     project: ctx.site.title,
+    root: relative(out, root).split(sep).join('/') || '.',
     kind: target ? 'changes' : 'new',
     ...(target ? { base: { ref: target.ref, commit: target.short } } : {}),
     commit,
@@ -483,4 +487,4 @@ for (const t of tickets) console.log(`  ${t.id} · ${t.title}${t.attachments.len
 for (const t of tickets.filter((x) => x.existing.length)) console.log(`EXISTING: ${t.id} already has ${t.existing.map((e) => e.ref).join(', ')}: complete it (comment or linked ticket) instead of creating a duplicate.`);
 for (const n of notes) console.log(`NOTE: ${n}`);
 if (images && shots.length && captured.size < shots.reduce((k, s) => k + s.frames.length, 0)) console.log(browserNote ?? 'WARNING: some frames could not be captured; their images are left out of the tickets.');
-if (tickets.length) console.log(`Next: send each ticket with the access at hand (references/tickets.md), then record it: node tickets.mjs ${show(root)} --record <id> --ticket <reference> [--ticket-url <url>]`);
+if (tickets.length) console.log(`Next: send the lot with the tickets skill, or by hand (references/tickets.md), then record each ticket: node tickets.mjs ${show(root)} --record <id> --ticket <reference> [--ticket-url <url>]`);
