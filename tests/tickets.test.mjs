@@ -77,3 +77,21 @@ test('github.mjs : usage et ticket illisible, sans appeler GitHub', () => {
   assert.equal(unreadable.code, 1);
   assert.match(unreadable.output, /Unreadable ticket: pas un ticket/);
 });
+
+test('lot.mjs lit aussi le lot du cahier des charges et inscrit son ticket dans les specs', (t) => {
+  const project = copyExample(t);
+  const out = join(project, 'requirements');
+  assert.equal(run('skills/requirements-doc/scripts/init.mjs', ['--specs', join(project, 'ui'), '--out', out, '--prototype', join(project, 'prototype')]).code, 0);
+  const lot = run('skills/requirements-doc/scripts/tickets.mjs', [out]);
+  assert.equal(lot.code, 0, lot.output);
+  const summary = run(script('lot'), [out]);
+  assert.equal(summary.code, 0, summary.output);
+  assert.match(summary.output, /^Orbe · new requirements · outside git · 1 ticket\(s\), no images$/m);
+  assert.match(summary.output, /^ {2}demandes · new · Demandes · règles et critères d'acceptation · demandes\.md · to send$/m);
+  assert.deepEqual(validate(schema('tickets'), readJson(join(out, 'publish', '_tickets', 'tickets.json'))), []);
+
+  const recorded = run(script('lot'), [out, '--record', 'demandes', '--ticket', 'ENG-9']);
+  assert.equal(recorded.code, 0, recorded.output);
+  assert.deepEqual(readJson(join(project, 'ui', 'sources', 'demandes', 'feature.json')).tickets, [{ ref: 'ENG-9' }]);
+  assert.match(run(specsTickets, [join(project, 'ui'), '--no-images']).output, /EXISTING: demandes already has ENG-9/);
+});

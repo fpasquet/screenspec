@@ -30,7 +30,7 @@ import { join, resolve, relative, dirname, basename, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { loadConfig, configPath, specsDirOf } from './config.mjs';
-import { anchorHeadings, CODE_BLOCKS, include, slug, sourceFiles } from './assemble.mjs';
+import { anchorHeadings, CODE_BLOCKS, featureChapters, include, sourceFiles } from './assemble.mjs';
 import { featureFile } from './specs.mjs';
 
 const args = process.argv.slice(2);
@@ -103,15 +103,9 @@ const missing = [];
 for (const file of selected) {
   const raw = stripSkipped(readFileSync(join(sourcesDir, file), 'utf8'), file);
   const name = file.replace(/^\d+-/, '').replace(/\.md$/, '');
-  if (/<!--\s*include:\s*generated\/(?:lot|feature)-/.test(raw)) {
-    const chapters = raw.split(/^(?=### )/m).slice(1);
-    for (const chapter of chapters) {
-      const feature = chapter.match(/<!--\s*include:\s*generated\/(?:lot|feature)-([^\s>]+)\.md/)?.[1] ?? slug(chapter.match(/^### (.+)$/m)?.[1] ?? 'feature');
-      docs.push({ path: `features/${feature}.md`, source: file, text: include(sourcesDir, chapter, missing) });
-    }
-  } else {
-    docs.push({ path: `${name}.md`, source: file, text: include(sourcesDir, raw, missing) });
-  }
+  const chapters = featureChapters(sourcesDir, raw, missing);
+  if (chapters) for (const { feature, text } of chapters) docs.push({ path: `features/${feature}.md`, source: file, text });
+  else docs.push({ path: `${name}.md`, source: file, text: include(sourcesDir, raw, missing) });
 }
 for (const doc of docs) {
   doc.text = anchorHeadings(promoteHeadings(doc.text.trim()), 1, 3).text;

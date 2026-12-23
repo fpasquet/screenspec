@@ -18,7 +18,7 @@ Skills d'agents qui produisent les documents d'un projet à partir de ses specs 
 
 Les livrables d'un projet vivent dans `<projet>/` : le dossier `specs/` d'une application, ou un dépôt de specs. On y trouve `ui/` (directions et specs), `prototype/`, `requirements/` et `audit/`. Ils se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI : aucun des deux ne doit devenir obligatoire. `design-system`, lui, écrit dans le code de l'application (styles, composants, Storybook) et garde sa mémoire dans `DESIGN-SYSTEM.md`.
 
-**Le format des projets est un contrat.** `design-system`, `requirements-doc` et `tickets` le lisent (`tokens.css`, `sources/site.json` → `daisyui`, sources MDX, lot de tickets et `feature.json` → `tickets`), et les projets déjà produits en dépendent. Ne jamais renommer ni changer le sens de :
+**Le format des projets est un contrat.** `design-system`, `requirements-doc` et `tickets` le lisent (`tokens.css`, `sources/site.json` → `daisyui`, sources MDX, lot de tickets et `feature.json` → `tickets`, que les lots de `ui-specs` et de `requirements-doc` partagent), et les projets déjà produits en dépendent. Ne jamais renommer ni changer le sens de :
 
 - les chemins `<projet>/ui/`, `<projet>/prototype/`, `sources/site.json`, `sources/<feature>/feature.json`, `tokens.css`, `site/.published.json` (les noms du format 1, `site.json` → `lots` et `lot.json`, restent lus) ;
 - l'attribut `data-rf` des règles (en MDX, l'identifiant entre accents graves en tête de la puce) et les statuts d'implémentation (`todo`, `doing`, `done`, `change`, `gap`) ;

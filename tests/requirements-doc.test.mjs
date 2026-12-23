@@ -164,3 +164,45 @@ test('diagrammes : règles vérifiées sur mermaid 11.4.1, sans erreur signalée
   ];
   for (const [code, message] of broken) assert.match(lintMermaid(code).map((e) => e.message).join('\n'), message, code);
 });
+
+test('lot de tickets : un par fonctionnalité, critères à cocher, inscription commune avec le lot des specs, puis évolution', (t) => {
+  const { project, out } = requirements(t);
+  appendFileSync(join(out, 'sources', '50-exigences-non-fonctionnelles.md'), "\n- **NF-20** · L'historique d'une demande (RF-DEMA-03) se charge en moins de 300 ms.\n");
+  const lot = join(out, 'publish', '_tickets');
+  const result = run(script('tickets'), [out, '--url', 'https://specs.example/requirements/']);
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, /1 ticket\(s\) for the new requirements:\n {2}demandes · Demandes · règles et critères d'acceptation\n/);
+  const index = JSON.parse(readFileSync(join(lot, 'tickets.json'), 'utf8'));
+  assert.deepEqual([index.source, index.root, index.images, index.tickets[0].record, index.tickets[0].screens], ['requirements-doc', '../../..', false, { file: 'ui/sources/demandes/feature.json' }, ['e1', 'e2']]);
+  const body = readFileSync(join(lot, 'demandes.md'), 'utf8');
+  assert.match(body, /^\*\*Cahier des charges\*\* : \[3\.1 Demandes\]\(https:\/\/specs\.example\/requirements\/#31-demandes\)/);
+  assert.match(body, /^- \[ \] \*\*CA-DEMA-01\*\* · Étant donné une demande résolue/m, 'critère à cocher');
+  assert.equal(body.match(/^## E1 · Liste des demandes$/gm)?.length, 1, "titre de l'écran sans répétition");
+  assert.match(body, /\[E2 · Détail\]\(https:\/\/specs\.example\/requirements\/#e2\)/, 'renvoi absolu avec --url');
+  assert.match(body, /## Exigences, décisions et risques liés\n\n- \[NF-20\]\(https:\/\/specs\.example\/requirements\/#nf-20\) · L'historique/);
+  assert.doesNotMatch(body, /<a id=|<!--/);
+
+  // Inscrit dans les specs : le lot des specs le rappelle, comme le prochain lot du cahier des charges
+  const recorded = run(script('tickets'), [out, '--record', 'demandes', '--ticket', 'ENG-7']);
+  assert.equal(recorded.code, 0, recorded.output);
+  assert.deepEqual(JSON.parse(readFileSync(join(project, 'ui', 'sources', 'demandes', 'feature.json'), 'utf8')).tickets, [{ ref: 'ENG-7' }]);
+  assert.match(run('skills/ui-specs/scripts/tickets.mjs', [join(project, 'ui'), '--no-images']).output, /EXISTING: demandes already has ENG-7/);
+
+  git(project, 'init', '-q');
+  git(project, 'add', '.');
+  git(project, 'commit', '-qm', 'base');
+  const file = join(out, 'sources', 'features', 'demandes-criteres.md');
+  writeFileSync(file, readFileSync(file, 'utf8').replace('il ne la voit pas', 'elle ne lui est jamais montrée'));
+  appendFileSync(file, "- **CA-DEMA-03** · Étant donné une demande, quand un agent change son statut, alors l'historique le note (RF-DEMA-03).\n");
+  const nf = join(out, 'sources', '50-exigences-non-fonctionnelles.md');
+  writeFileSync(nf, readFileSync(nf, 'utf8').replace('300 ms', '200 ms'));
+  const changes = run(script('tickets'), [out, '--changes', 'HEAD']);
+  assert.equal(changes.code, 0, changes.output);
+  assert.match(changes.output, /demandes · Demandes · évolution : 1 critère modifié, 1 critère ajouté/);
+  assert.match(changes.output, /EXISTING: demandes already has ENG-7/);
+  assert.match(changes.output, /NOTE: Requirements, decisions or risks changed, without ticket: NF-20 \(modified\)/);
+  const change = readFileSync(join(lot, 'demandes.md'), 'utf8');
+  assert.match(change, /- Modifié · \*\*CA-DEMA-02\*\*\n {2}- avant : .*il ne la voit pas.*\n {2}- après : .*jamais montrée/);
+  assert.match(change, /## Critères d'acceptation à vérifier\n\n- \[ \] \*\*CA-DEMA-02\*\* · .*\n- \[ \] \*\*CA-DEMA-03\*\* · /);
+  assert.doesNotMatch(change, /CA-DEMA-01/, 'seul ce qui change');
+});

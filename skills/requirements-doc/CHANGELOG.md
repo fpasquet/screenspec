@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 4.5.0 · 23/12/2026
+
+- **Lot de tickets** (`scripts/tickets.mjs`) : un ticket par fonctionnalité, pour n'importe quel outil de suivi. Le corps reprend le chapitre du cahier des charges (règles, écrans, statut), coche les critères d'acceptation et liste les exigences, décisions et risques qui citent ses règles ou ses critères. Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket.
+- `--changes [<ref>]` : un ticket par fonctionnalité qui change, avec seulement ce qui change et les critères à vérifier ; les exigences, décisions et risques modifiés sont notés. `--url` rend les renvois absolus.
+- Le lot a le format de celui de `ui-specs` (`ticket-lot.mjs`, recopié de `shared/`) : le skill `tickets` l'envoie, et chaque ticket créé s'inscrit dans les specs (`feature.json` → `tickets`), registre commun aux deux lots.
+- `export.mjs` et `tickets.mjs` lisent les chapitres des fonctionnalités de la même façon (`featureChapters` dans `assemble.mjs`).
+
 ## 4.4.0 · 23/12/2026
 
 - **Diagrammes de la partie technique** (`architecture.md` §7) : un tableau dit quel diagramme mermaid dessiner, dans quelle partie et pour montrer quoi. Deux s'ajoutent : le **cycle de vie** de chaque objet à statuts (`stateDiagram-v2`, chaque transition avec sa règle ou son écran) et le **pipeline** de CI/CD ; le diagramme réseau devient celui du déploiement. Gabarits : « 6.4 Modèle de données et cycles de vie », « 8.3 Topologie, réseau et déploiement », diagramme du pipeline en 8.5.

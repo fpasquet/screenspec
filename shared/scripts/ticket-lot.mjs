@@ -27,7 +27,7 @@ export function lotSummary(dir) {
   const version = index.commit ? `commit ${index.commit}${index.dirty ? ', uncommitted changes' : ''}` : 'outside git';
   const sent = index.tickets.filter((t) => t.sent).length;
   const lines = [
-    `${index.project} · ${index.kind === 'changes' ? `changes${base}` : 'new specs'} · ${version} · ${index.tickets.length} ticket(s)${sent ? `, ${sent} sent` : ''}${index.images ? '' : ', no images'}`,
+    `${index.project} · ${index.kind === 'changes' ? `changes${base}` : index.source === 'requirements-doc' ? 'new requirements' : 'new specs'} · ${version} · ${index.tickets.length} ticket(s)${sent ? `, ${sent} sent` : ''}${index.images ? '' : ', no images'}`,
   ];
   for (const t of index.tickets) {
     const parts = [t.id, t.kind, t.title, t.file];
