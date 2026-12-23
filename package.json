@@ -1,5 +1,5 @@
 {
-  "name": "screenspec",
+  "name": "specfirst",
   "private": true,
   "description": "Outillage de validation du dépôt. Aucun code n'est publié : les skills s'installent avec npx skills.",
   "license": "MIT",

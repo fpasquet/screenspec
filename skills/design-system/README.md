@@ -32,7 +32,7 @@ Un projet qui utilise daisyUI 5 garde ses classes : elles deviennent les classes
 ## Installation
 
 ```bash
-npx skills add fpasquet/screenspec --skill design-system
+npx skills add fpasquet/specfirst --skill design-system
 ```
 
 Le README du dépôt décrit les autres modes (global, versions épinglées, CI, chat claude.ai).

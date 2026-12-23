@@ -1,7 +1,7 @@
 {
-  "name": "screenspec-docs",
+  "name": "specfirst-docs",
   "private": true,
-  "description": "Site de documentation de screenspec (Fumadocs, export statique). Les pages des skills et la référence sont générées : scripts/generate-pages.mjs.",
+  "description": "Site de documentation de specfirst (Fumadocs, export statique). Les pages des skills et la référence sont générées : scripts/generate-pages.mjs.",
   "license": "MIT",
   "engines": {
     "node": ">=22.12"

@@ -66,7 +66,7 @@ Le code de sortie vaut 1 s'il reste un défaut bloquant ; `checks.md` indique le
 ## Installation
 
 ```bash
-npx skills add fpasquet/screenspec --skill ui-audit
+npx skills add fpasquet/specfirst --skill ui-audit
 ```
 
 Le README du dépôt décrit les autres modes (global, versions épinglées, CI, chat claude.ai).

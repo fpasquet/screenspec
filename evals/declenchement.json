@@ -1,5 +1,5 @@
 {
-  "description": "Demandes de personnes et skill qui doit se déclencher (null : aucun skill de screenspec). Les cas proches vérifient qu'une description ne prend pas la demande d'un voisin.",
+  "description": "Demandes de personnes et skill qui doit se déclencher (null : aucun skill de specfirst). Les cas proches vérifient qu'une description ne prend pas la demande d'un voisin.",
   "skills": ["ui-directions", "ui-specs", "ui-prototype", "requirements-doc", "design-system", "ui-audit"],
   "cases": [
     { "prompt": "Propose-moi trois directions graphiques pour notre outil de gestion des stocks avant de maquetter.", "expected": "ui-directions" },

@@ -7,16 +7,16 @@ Les skills s'installent avec le CLI [`skills`](https://github.com/vercel-labs/sk
 
 ```bash
 # Lister les skills disponibles sans rien installer
-npx skills add fpasquet/screenspec --list
+npx skills add fpasquet/specfirst --list
 
 # Dans le dépôt qui contient les specs (l'application ou le dépôt de specs)
-npx skills add fpasquet/screenspec --skill ui-directions ui-specs ui-prototype requirements-doc
+npx skills add fpasquet/specfirst --skill ui-directions ui-specs ui-prototype requirements-doc
 
 # Globalement, pour tous vos projets
-npx skills add fpasquet/screenspec --skill ui-directions ui-specs ui-prototype -g
+npx skills add fpasquet/specfirst --skill ui-directions ui-specs ui-prototype -g
 
 # Dans l'application : le design system, tiré des tokens des specs
-npx skills add fpasquet/screenspec --skill design-system
+npx skills add fpasquet/specfirst --skill design-system
 
 # Mettre à jour les skills installés
 npx skills update
@@ -27,7 +27,7 @@ npx skills update
 Installés pour un projet, les skills sont inscrits dans un `skills-lock.json` à sa racine. C'est ce fichier que l'on versionne, et non les copies (`.claude/skills/` et `.agents/` sont à exclure de git) : toute l'équipe et la CI réinstallent ainsi les mêmes versions. Pour figer une version, indiquer un tag ou un commit dans la source ; le fichier de verrouillage garde alors une `ref` par skill :
 
 ```bash
-npx skills add fpasquet/screenspec#v1.0.0 --skill ui-directions ui-specs ui-prototype -a claude-code -y --copy
+npx skills add fpasquet/specfirst#v1.0.0 --skill ui-directions ui-specs ui-prototype -a claude-code -y --copy
 ```
 
 Pour réinstaller à partir du fichier de verrouillage (nouveau clone, CI), `npx skills experimental_install` ne remplit que `.agents/skills/`. Pour un agent qui lit son propre dossier, comme Claude Code (`.claude/skills/`), un petit script du projet relance `add` pour chaque source épinglée :
@@ -57,7 +57,7 @@ Le lancer avant toute commande qui appelle un script de skill, par exemple au d�
 Les skills s'utilisent aussi depuis le chat claude.ai, sans Claude Code. Chaque skill s'importe sous forme d'archive ZIP : Paramètres → Personnaliser → Skills → Ajouter → Importer un Skill. L'exécution de code doit être activée (Paramètres → Capacités).
 
 ```bash
-git clone https://github.com/fpasquet/screenspec && cd screenspec/skills
+git clone https://github.com/fpasquet/specfirst && cd specfirst/skills
 for s in ui-directions ui-specs ui-prototype; do zip -rq "../$s.zip" "$s"; done
 ```
 

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 4.7.2 · 23/12/2026
+
+- Le dépôt `fpasquet/screenspec` devient `fpasquet/specfirst` : `npx skills add fpasquet/specfirst --skill ui-specs`. L'ancienne adresse redirige vers la nouvelle.
+- Référence design : `$schema` pointe vers le schéma du nouveau dépôt, et la clé d'extension DTCG `com.github.fpasquet.screenspec` ne change pas. Un système claude.ai porte la source `specfirst`. daisyUI : le cache passe dans `~/.cache/specfirst/`, et l'ancien `~/.cache/screenspec/` est relu.
+
 ## 4.7.1 · 23/12/2026
 
 - `requirements-doc` rejoint le dépôt : `claude-ai.md`, `emplacement.md`, `publication.md` et `developpements.md`, comme le README, `stage.mjs` et `regroup.mjs`, ne le présentent plus comme le skill d'un autre dépôt.

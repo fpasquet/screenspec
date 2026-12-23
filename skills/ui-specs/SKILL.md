@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.7.1"
+  version: "4.7.2"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -63,7 +63,7 @@ Le modèle principal conçoit et décide (cadrage, inventaire, **fiches d'écran
 
 ## Fichiers produits
 
-Les skills de screenspec rangent les livrables d'un projet dans un seul dossier, `<projet>/` : `specs/` dans l'application, ou le dossier du projet dans un dépôt de specs (`references/emplacement.md`) :
+Les skills de specfirst rangent les livrables d'un projet dans un seul dossier, `<projet>/` : `specs/` dans l'application, ou le dossier du projet dans un dépôt de specs (`references/emplacement.md`) :
 
 ```
 <projet>/
@@ -123,7 +123,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `scripts/bundle.mjs` | Version autonome en un seul fichier HTML, sans réseau |
 | `scripts/pack.mjs` | Archive le dossier du projet en `.zip` et la restaure (`--extract`), pour reprendre un projet d'une conversation à l'autre |
 
-Les templates contiennent un produit fictif (« Orbe », demandes clients) qui ne sert qu'à montrer le format : en remplacer tout le contenu. Certains fichiers sont partagés avec d'autres skills de screenspec et portent en tête « Copie de shared/… » : ne pas les modifier ici.
+Les templates contiennent un produit fictif (« Orbe », demandes clients) qui ne sert qu'à montrer le format : en remplacer tout le contenu. Certains fichiers sont partagés avec d'autres skills de specfirst et portent en tête « Copie de shared/… » : ne pas les modifier ici.
 
 **Où poser les questions.** Une question ne doit jamais exister seulement dans la conversation. Les choix fermés passent par l'outil de questions interactives s'il existe (AskUserQuestion), avec une option recommandée. Tout ce qui attend une réponse est aussi reporté dans le document publié (« À valider » des propositions, « Points ouverts » des specs) et dans `CONTEXTE.md`. Le message indique ce qui est attendu.
 

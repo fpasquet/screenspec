@@ -455,12 +455,12 @@ const identifier = (title) => {
  * provenance notée dans tokens.json (meta).
  */
 export function claudeDesignSystem(reference, options) {
-  const { title, css = '', head = '', fonts = '', rules = [], sources = [], index = null, by = 'screenspec', via = 'screenspec', at = new Date().toISOString(), repo = null, ref = null } = options;
+  const { title, css = '', head = '', fonts = '', rules = [], sources = [], index = null, by = 'specfirst', via = 'specfirst', at = new Date().toISOString(), repo = null, ref = null } = options;
   const tailwind = /^\d+\.\d+\.\d+$/.test(options.tailwind ?? '') ? options.tailwind : TAILWIND;
   const tagline = options.tagline ?? `Identité visuelle et composants ${of(title)}.`;
   const notes = [];
   const { tokens, skipped, textScale } = convertTokens(reference, title);
-  tokens.meta = { source: 'screenspec', ...(repo ? { repo } : {}), ...(ref ? { ref } : {}), sources, synced: at };
+  tokens.meta = { source: 'specfirst', ...(repo ? { repo } : {}), ...(ref ? { ref } : {}), sources, synced: at };
   const files = new Map();
 
   // Composants : un dossier chacun, au nom d'un identifiant JavaScript (Button, ShellDesktop)
@@ -558,8 +558,8 @@ export function writeClaudeDesignSystem(dir, reference, options) {
     ...options,
     index,
     at,
-    by: options.by ?? git.user ?? 'screenspec',
-    via: options.via ?? (git.repo && git.sha ? `${git.github ? 'GitHub · ' : ''}${git.repo}@${git.sha}` : 'screenspec'),
+    by: options.by ?? git.user ?? 'specfirst',
+    via: options.via ?? (git.repo && git.sha ? `${git.github ? 'GitHub · ' : ''}${git.repo}@${git.sha}` : 'specfirst'),
     repo: git.repo,
     ref: git.ref,
   });

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/prototype.schema.json",
+  "$id": "https://github.com/fpasquet/specfirst/blob/main/schemas/prototype.schema.json",
   "title": "Prototype (prototype/src/prototype.json)",
-  "description": "Format 2 des projets de screenspec. Lu par ui-prototype et stage.mjs (ui-specs), et par requirements-doc. Les clés inconnues sont tolérées.",
+  "description": "Format 2 des projets de specfirst. Lu par ui-prototype et stage.mjs (ui-specs), et par requirements-doc. Les clés inconnues sont tolérées.",
   "type": "object",
   "required": ["title", "pages"],
   "properties": {

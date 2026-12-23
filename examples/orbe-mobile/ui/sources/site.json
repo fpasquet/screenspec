@@ -2,7 +2,7 @@
   "title": "Orbe mobile",
   "heading": "Orbe mobile · Specs UI",
   "intro": [
-    "Exemple de screenspec pour une application mobile (iOS, Android) : l'application de l'équipe support d'Orbe, pour suivre et traiter les demandes hors du bureau, avec la même identité que l'outil web.",
+    "Exemple de specfirst pour une application mobile (iOS, Android) : l'application de l'équipe support d'Orbe, pour suivre et traiter les demandes hors du bureau, avec la même identité que l'outil web.",
     "La fonctionnalité « Demandes » couvre la file et le détail d'une demande, sur téléphone et sur tablette, avec les variantes iOS et Android là où les conventions diffèrent."
   ],
   "artifact": "",

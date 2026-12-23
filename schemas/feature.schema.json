@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/feature.schema.json",
+  "$id": "https://github.com/fpasquet/specfirst/blob/main/schemas/feature.schema.json",
   "title": "Fonctionnalité (ui/sources/<feature>/feature.json)",
-  "description": "Format 2 des projets de screenspec (ui-specs 3.0.0), qui remplace lot.json du format 1, encore lu. Lu par build.mjs (ui-specs) et ui-prototype, et par requirements-doc. Les clés inconnues sont tolérées.",
+  "description": "Format 2 des projets de specfirst (ui-specs 3.0.0), qui remplace lot.json du format 1, encore lu. Lu par build.mjs (ui-specs) et ui-prototype, et par requirements-doc. Les clés inconnues sont tolérées.",
   "type": "object",
   "properties": {
     "label": { "type": "string", "description": "Libellé affiché (« Projets et dépôts »)." },

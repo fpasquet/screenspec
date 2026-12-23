@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # Audit d'interface : UX et accessibilité
@@ -74,7 +74,7 @@ Versionner `AUDIT.md`, `rapport.md`, `checks.md`, `audit.json` et les captures c
 | `templates/rapport.md`, `templates/audit.md` | Rapport d'audit, mémoire de l'audit |
 | `references/grille-audit.md` | Gravité, constats, grille : usage, composition, accessibilité WCAG 2.2 AA, mobile et cible du produit, états, tests à la main, contenu |
 
-Certains fichiers sont partagés avec d'autres skills de screenspec et portent en tête « Copie de shared/… » : ne pas les modifier ici.
+Certains fichiers sont partagés avec d'autres skills de specfirst et portent en tête « Copie de shared/… » : ne pas les modifier ici.
 
 ## Étape 0 · Cadrer
 

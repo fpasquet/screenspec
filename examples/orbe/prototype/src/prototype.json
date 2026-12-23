@@ -1,7 +1,7 @@
 {
   "id": "orbe",
   "title": "Orbe · Prototype",
-  "description": "Prototype d'exemple de screenspec : la file des demandes et le détail d'une demande, avec un scénario de démo.",
+  "description": "Prototype d'exemple de specfirst : la file des demandes et le détail d'une demande, avec un scénario de démo.",
   "specs": "../ui",
   "artifact": "",
   "start": "e1.html",

@@ -1,7 +1,7 @@
 {
   "id": "orbe-mobile",
   "title": "Orbe mobile · Prototype",
-  "description": "Prototype d'exemple de screenspec pour une application mobile : la file et le détail d'une demande, dans un téléphone sur un écran large.",
+  "description": "Prototype d'exemple de specfirst pour une application mobile : la file et le détail d'une demande, dans un téléphone sur un écran large.",
   "specs": "../ui",
   "artifact": "",
   "start": "e1.html",

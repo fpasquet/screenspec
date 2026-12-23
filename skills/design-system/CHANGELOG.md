@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 1.8.1 · 23/12/2026
+
+- Le dépôt `fpasquet/screenspec` devient `fpasquet/specfirst` : `npx skills add fpasquet/specfirst --skill design-system`. L'ancienne adresse redirige vers la nouvelle.
+- Référence design : `$schema` pointe vers le schéma du nouveau dépôt (relancer `reference.mjs`, sinon `--check` la dit en retard), et la clé d'extension DTCG `com.github.fpasquet.screenspec` ne change pas. Un système claude.ai porte la source `specfirst`.
+
 ## 1.8.0 · 23/12/2026
 
 - **Référence design dans claude.ai** : `reference.mjs --claude-design-system <dossier>` écrit aussi la référence en système du type d'artifact « Design System » de claude.ai (module partagé `claude-design-system.mjs`) : tokens en listes avec leurs thèmes, `tokens.css` compilé, livre de marque avec les règles de la référence, aperçus des composants React par prop de variantes (feuilles et version de Tailwind de l'application, daisyUI le cas échéant), couverture, index en lecture seule. La publication est décrite dans `references/claude-design-system.md`.

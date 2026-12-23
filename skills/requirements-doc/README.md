@@ -21,7 +21,7 @@ Sur une branche, `build.mjs --changes` indique ce qui a changé, identifiant par
 ## Installation
 
 ```bash
-npx skills add fpasquet/screenspec --skill ui-specs requirements-doc
+npx skills add fpasquet/specfirst --skill ui-specs requirements-doc
 ```
 
 À installer avec `ui-specs`, dont il lit le projet (`<projet>/ui/`), et `ui-prototype` s'il y a un prototype. Dans le dépôt de l'application, avec des specs dans un dépôt à part, il ne sert qu'à la traçabilité en CI (`trace.mjs` sur l'export). Le README du dépôt décrit les autres modes (global, versions épinglées, CI, chat claude.ai).

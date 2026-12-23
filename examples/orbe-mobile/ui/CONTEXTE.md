@@ -5,9 +5,9 @@ Moins de 200 lignes : renvoyer vers les sources plutôt que de recopier. Derniè
 
 ## État
 
-Projet d'exemple de screenspec (`examples/orbe-mobile/`) : sources seules, site construit en CI. Non publié en artifact.
+Projet d'exemple de specfirst (`examples/orbe-mobile/`) : sources seules, site construit en CI. Non publié en artifact.
 
-- **Emplacement** : dossier `examples/orbe-mobile/` du dépôt `fpasquet/screenspec`
+- **Emplacement** : dossier `examples/orbe-mobile/` du dépôt `fpasquet/specfirst`
 - **Publication** : site statique, construit par `scripts/build-example.mjs`
 - **Cible** : application mobile (iOS, Android) (`sources/site.json` → `platform` ; formats et conventions : `plateformes.md` du skill `ui-specs`)
 

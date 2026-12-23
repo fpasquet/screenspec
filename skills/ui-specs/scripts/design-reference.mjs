@@ -36,6 +36,8 @@ import { fileURLToPath } from 'node:url';
 import { contrastRows, parseColor } from './contrast.mjs';
 
 export const FORMAT = 1;
+// Clé d'extension DTCG : un identifiant stable, gardé tel quel depuis le renommage du dépôt en specfirst, car les outils
+// qui lisent les références déjà écrites s'y fient.
 const EXTENSION = 'com.github.fpasquet.screenspec';
 
 /**
@@ -565,7 +567,7 @@ export function designReference({ theme, css = '', title, templates = [], compon
   if (themes.length) files.set('tokens.resolver.json', JSON.stringify(resolverDocument(title, baseTheme, themes), null, 2) + '\n');
   for (const c of list) files.set(`components/${c.id}.md`, componentDoc(c));
   const index = {
-    $schema: 'https://github.com/fpasquet/screenspec/blob/main/schemas/design-system.schema.json',
+    $schema: 'https://github.com/fpasquet/specfirst/blob/main/schemas/design-system.schema.json',
     format: FORMAT,
     name: title,
     readme: 'README.md',

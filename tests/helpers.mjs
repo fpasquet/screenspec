@@ -28,7 +28,7 @@ export function git(cwd, ...args) {
 }
 
 /** Dossier temporaire supprimé à la fin du test. */
-export function tempDir(t, prefix = 'screenspec-test-') {
+export function tempDir(t, prefix = 'specfirst-test-') {
   const dir = mkdtempSync(join(tmpdir(), prefix));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;

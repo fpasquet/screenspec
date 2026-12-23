@@ -50,7 +50,7 @@ Une PR qui mélange specs et code se relit mal : des centaines de lignes de HTML
 **PR de specs** : ne touche que `specs/`.
 
 1. Créer la branche depuis la branche principale à jour, en la nommant selon la convention du dépôt (`docs/specs-<sujet>`, ou `specs/<sujet>`) ; titre de PR en Conventional Commits (`docs(specs): …`). Le nom n'a pas d'effet sur la CI : la portée se lit dans les fichiers (`pr-scope.mjs`), et une preview porte le numéro de la PR (`pr-<n>/`).
-2. Modifier les specs (skills de screenspec), reconstruire, vérifier. Un écran ajouté ou retouché prend le statut `todo` ou `change` (§1) : la PR indique ainsi ce qui reste à développer.
+2. Modifier les specs (skills de specfirst), reconstruire, vérifier. Un écran ajouté ou retouché prend le statut `todo` ou `change` (§1) : la PR indique ainsi ce qui reste à développer.
 3. Avant d'ouvrir la PR : `node <skill>/scripts/pr-scope.mjs specs --strict` (skill `ui-specs`) doit répondre `specs`. La description de la PR donne le lien de la preview et le résumé des changements (`site/_changes/summary.md`, ou `changes.md` de `stage.mjs`), que la CI peut publier elle-même (`publication.md` §3).
 4. Les relecteurs lisent la **vue des changements** (`build.mjs specs/ui --changes`), qui ne montre que les états d'écran ajoutés, modifiés ou retirés, avec leur version d'avant et les textes modifiés, ainsi que les changements du cahier des charges (`build.mjs specs/requirements --changes` du skill `requirements-doc`, s'il y en a un). Leurs retours passent par les commentaires de la PR, sur les lignes des sources.
 

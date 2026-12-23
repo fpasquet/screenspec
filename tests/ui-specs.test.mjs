@@ -481,7 +481,7 @@ test('build --claude-design-system : la référence en système du type « Desig
   assert.equal(tokens.spacing.tokens.find((x) => x.name === 'spacing-control').usage, 'h-control : hauteur des boutons et champs.');
   assert.equal(tokens.type.families.sans, '"Public Sans", ui-sans-serif, system-ui, sans-serif');
   assert.deepEqual(tokens.type.groups, [], 'échelle de texte par défaut de Tailwind');
-  assert.equal(tokens.meta.source, 'screenspec');
+  assert.equal(tokens.meta.source, 'specfirst');
 
   // tokens.css compilé : un bloc par thème, le reste dans :root
   const css = readFileSync(join(p, 'tokens.css'), 'utf8');

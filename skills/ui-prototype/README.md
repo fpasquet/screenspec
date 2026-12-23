@@ -13,7 +13,7 @@ Il est publié comme un artifact claude.ai multi-pages, ou sur le site statique 
 ## Installation
 
 ```bash
-npx skills add fpasquet/screenspec --skill ui-specs ui-prototype
+npx skills add fpasquet/specfirst --skill ui-specs ui-prototype
 ```
 
 À installer avec `ui-specs`, dont il lit le projet (`<projet>/ui/`). Le README du dépôt décrit les autres modes (global, versions épinglées, CI, chat claude.ai).
