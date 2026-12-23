@@ -25,6 +25,7 @@ Remplace le gabarit par :
 - Préfixe : les 4 premières lettres du nom de la fonctionnalité (son dossier), numérotation continue pour ce préfixe. Une fonctionnalité issue d'une réorganisation a déjà des critères à d'autres préfixes (`CA-SESS-…`) : ils ne changent jamais, et un nouveau critère prend le préfixe de la fonctionnalité.
 - **Fichier déjà rempli** (mise à jour après une évolution des specs) : ne renumérote jamais. Un critère existant garde son numéro, un nouveau prend le numéro suivant pour le préfixe de la fonctionnalité même s'il s'insère au milieu, un critère qui n'a plus lieu d'être reste avec ~~son texte barré~~ et « Retiré (date, raison) ». Le code et les tests citent ces identifiants.
 - Format : « Étant donné … quand … alors … », une phrase, avec le renvoi à l'état et, si elle existe, à la règle RF.
+- **Un seul écran par critère** : un critère qui cite un écran (ou se range sous son sous-titre `##### E13 · …`) va dans le ticket de cet écran, où l'on le teste. Un critère qui vaut pour toute la fonctionnalité ne cite aucun écran et va dans son ticket parent ; mieux vaut deux critères qu'un critère sur deux écrans.
 - Mots et valeurs **exactement** ceux du fichier de la fonctionnalité. Aucune technique (ni base, ni API, ni nom de bibliothèque).
 - Rien d'inventé : une règle floue ou contradictoire se signale dans le compte rendu, au lieu d'être tranchée.
 - Garde la première ligne (commentaire) du fichier.

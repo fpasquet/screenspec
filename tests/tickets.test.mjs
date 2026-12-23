@@ -86,7 +86,7 @@ test('lot.mjs lit aussi le lot du cahier des charges et inscrit son ticket dans 
   assert.equal(lot.code, 0, lot.output);
   const summary = run(script('lot'), [out]);
   assert.equal(summary.code, 0, summary.output);
-  assert.match(summary.output, /^Orbe · new requirements · outside git · 1 ticket\(s\), no images$/m);
+  assert.match(summary.output, /^Orbe · new requirements · outside git · 3 ticket\(s\), no images$/m);
   assert.match(summary.output, /^ {2}demandes · new · Demandes · règles et critères d'acceptation · demandes\.md · to send$/m);
   assert.deepEqual(validate(schema('tickets'), readJson(join(out, 'publish', '_tickets', 'tickets.json'))), []);
 

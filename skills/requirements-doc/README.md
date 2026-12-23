@@ -16,7 +16,7 @@ Il produit aussi les réflexions qui préparent une décision, les dossiers qui 
 
 Le cahier des charges vit avec les specs et le prototype : dans l'application (dossier `specs/`, où le code et ses tests le lisent sur place), ou dans un dépôt de specs, dont l'application reçoit un **export** (règles et critères d'acceptation par fonctionnalité, exigences non fonctionnelles, architecture et stack, en Markdown généré, sans les risques ni les annexes). Les tests citent les critères (`CA-CONN-27`), et la CI de l'application mesure leur couverture, sur les sources ou sur l'export.
 
-Il tire aussi du cahier des charges un **lot de tickets** : un ticket par fonctionnalité, avec ses règles et ses critères d'acceptation à cocher, que le skill `tickets` envoie dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello…).
+Il tire aussi du cahier des charges un **lot de tickets** : un ticket parent par fonctionnalité, avec ses règles, et un ticket court par écran, avec ses critères d'acceptation à cocher et comment le tester, que le skill `tickets` envoie dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello…).
 
 Sur une branche, `build.mjs --changes` indique ce qui a changé, identifiant par identifiant (critères ajoutés, modifiés avec avant et après, retirés) : la PR de specs se relit sans parcourir tout le document, et l'équipe voit ce qu'il reste à développer.
 
@@ -37,7 +37,7 @@ npx skills add fpasquet/specfirst --skill ui-specs requirements-doc
 - « Exporte le cahier des charges dans le dépôt de l'application. »
 - « Qu'est-ce qui change dans le cahier des charges sur cette branche ? »
 - « Quels critères d'acceptation de la fonctionnalité Connexion ne sont pas encore testés ? »
-- « Prépare un ticket par fonctionnalité à partir du cahier des charges, avec ses critères d'acceptation. »
+- « Prépare les tickets du cahier des charges, un par écran, avec leurs critères d'acceptation. »
 - « Avant de choisir l'hébergement, compare les coûts des deux options dans une réflexion. »
 
 ## Contenu
@@ -67,7 +67,7 @@ npx skills add fpasquet/specfirst --skill ui-specs requirements-doc
 | `scripts/mdx.mjs` | Lecture des sources MDX des specs, commune avec `ui-specs` |
 | `scripts/prepare-publish.mjs` | Page à publier, `--confirm` après publication, `--check` : artifact en retard sur la page locale (rien à suivre sur un site statique seul) |
 | `scripts/trace.mjs` | Traçabilité CA / RF / NF ↔ code et tests, depuis le dépôt de specs ou sur l'export dans l'application : couverture par fonctionnalité, identifiants inconnus, écrans livrés non testés, export modifié à la main |
-| `scripts/tickets.mjs` | Lot de tickets : un par fonctionnalité (chapitre, critères à cocher, exigences liées), `--changes` pour une évolution, `--record` du ticket créé dans les specs |
+| `scripts/tickets.mjs` | Lot de tickets : un parent par fonctionnalité (règles, écrans, exigences liées) et un ticket par écran (critères à cocher, accès pour le tester), avec leurs dépendances ; `--changes` pour une évolution, `--by feature`, `--record` du ticket créé dans les specs |
 | `scripts/ticket-lot.mjs` | Lecture et inscription d'un lot de tickets, commun avec `ui-specs` et `tickets` |
 | `scripts/check.mjs` | Parties manquantes, gabarits, liens, identifiants non définis, fonctionnalités et écrans couverts, doublons, diagrammes |
 | `scripts/diagrams.mjs` | Diagrammes mermaid du document : type connu, et erreurs de syntaxe qui empêchent le rendu, relevées sur mermaid 11 |
