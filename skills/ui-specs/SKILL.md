@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.5.0"
+  version: "4.6.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -112,7 +112,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `scripts/site.mjs`, `scripts/views.mjs`, `scripts/frame-diff.mjs`, `scripts/design-reference.mjs`, `scripts/typography.mjs`, `scripts/daisyui.mjs` | Modules de `build.mjs` : compilation du site, vues de revue, zones changées d'une maquette, référence design, typographie française, daisyUI |
 | `scripts/split.mjs` | Crée une fonctionnalité (`--new <feature> --root <projet>/ui`) : la première découpe le template, les suivantes partent d'un squelette vide ; `--platform` inscrit la cible |
 | `scripts/capture.mjs` | Contrôles d'un fichier ou de tout le site ; images : `--sheet`, `--frames`, `--thumbnails`, `--sections`, `--themes`, `--ids` |
-| `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens |
+| `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens, thème par thème |
 | `scripts/prepare-publish.mjs` | Prépare la publication du site (page principale + pages modifiées) ou d'un document isolé ; `--check` indique si l'artifact est en retard sur le site local |
 | `scripts/stage.mjs` | Assemble les livrables construits d'un projet en un site statique à déployer, avec le résumé `changes.md` pour la PR |
 | `scripts/tickets.mjs` | Lot de tickets tiré des specs, pour tout outil de suivi : corps en Markdown, captures, index `tickets.json` ; `--changes [<ref>]` (seulement ce qui change), `--by screen`, `--record` (inscrit le ticket créé) |
@@ -140,7 +140,7 @@ S'il manque des informations, les demander **toutes dans un seul message**. Si l
 
 L'identité et la disposition viennent du skill `ui-directions` (étapes 1A et 1B), d'une charte fournie, ou d'un produit existant :
 
-- **Thème** : `<projet>/ui/tokens.css`, injecté dans chaque page par `build.mjs`. Une couleur, une police ou un rayon ne change que là.
+- **Thème** : `<projet>/ui/tokens.css`, injecté dans chaque page par `build.mjs`. Une couleur, une police ou un rayon ne change que là. Un mode sombre ou un autre thème s'y déclare en bloc `.dark` ou `[data-theme="<nom>"]`, qui redéfinit des tokens sous les mêmes noms (`tokens.md` §3).
 - **Disposition** : la décision de `propositions.html` (et `CONTEXTE.md` → « Disposition ») devient les coquilles `tpl-shell-desktop` et `tpl-shell-mobile` de `sources/shared/shells.html`, à la première fonctionnalité (étape 3) : partir des coquilles du template, puis les adapter à la disposition retenue. Une application mobile ou desktop n'a que les coquilles de ses formats, avec la barre d'état ou la barre de titre du système (`plateformes.md` §4).
 - **Site existant** : la reproduction d'une page en **E0 · Existant**, à côté de sa capture, fournit les coquilles du vrai site (`site-existant.md` §1). Si l'emplacement de la fonctionnalité est incertain, proposer deux ou trois options d'intégration (`site-existant.md` §2).
 
@@ -179,7 +179,7 @@ Les coquilles se modifient une seule fois dans `shells.html`, pour toutes les fo
 node <skill>/scripts/build.mjs <projet>/ui
 ```
 
-`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère aussi `identite.html` depuis `tokens.css` : les liens `#identite` des sources y mènent, et une ancienne annexe d'identité est ignorée et signalée. La même identité, avec les composants partagés de `sources/shared/`, donne la **référence design** `site/design-system/` : `README.md` (règles d'usage, tokens, composants), `tokens.json` au format DTCG 2025.10, une fiche Markdown par composant et l'index `design-system.json`. Un agent ou un outil qui code un écran hors de ces specs part de ce `README.md` ; un token que DTCG ne sait pas dire (`calc()`, unité `em`…) en est écarté et listé. Un projet d'avant la 3.0.0 (`site.json` → `lots`, `lot.json`) se construit toujours une fois converti en MDX, avec une note qui dit quoi renommer. Les pages construites n'ont jamais besoin de mise à niveau. Il signale les liens non résolus et liste les pages modifiées.
+`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère aussi `identite.html` depuis `tokens.css` (tokens, thèmes, contrastes des paires texte / fond) : les liens `#identite` des sources y mènent, et une ancienne annexe d'identité est ignorée et signalée. La même identité, avec les composants partagés de `sources/shared/`, donne la **référence design** `site/design-system/` : `README.md` (règles d'usage, tokens, thèmes, contrastes, composants), `tokens.json` au format DTCG 2025.10, un fichier DTCG par thème avec `tokens.resolver.json` pour les assembler, une fiche Markdown par composant et l'index `design-system.json`. Une paire sous le seuil WCAG, dans un thème, est signalée. Un agent ou un outil qui code un écran hors de ces specs part de ce `README.md` ; un token que DTCG ne sait pas dire (`calc()`, unité `em`…) en est écarté et listé. Un projet d'avant la 3.0.0 (`site.json` → `lots`, `lot.json`) se construit toujours une fois converti en MDX, avec une note qui dit quoi renommer. Les pages construites n'ont jamais besoin de mise à niveau. Il signale les liens non résolus et liste les pages modifiées.
 
 **Vues de revue**, ajoutées au site complet dans un sous-dossier (jamais publiées dans l'artifact, supprimées par un build sans option) :
 

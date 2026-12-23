@@ -11,7 +11,10 @@
  * (site.json → lots, <lot>/lot.json) et les liste dans warnings.legacyFormat.
  *
  * La page identite.html est générée depuis tokens.css : chaque token du bloc @theme, rangé sous le commentaire de
- * groupe qui le précède (« Surfaces »), avec son commentaire d'usage. Les liens « #identite » des sources y mènent.
+ * groupe qui le précède (« Surfaces »), avec son commentaire d'usage et sa valeur dans chaque thème (blocs .dark ou
+ * [data-theme="<nom>"] qui suivent), les composants de base dans chaque thème, puis les contrastes des paires texte /
+ * fond. Les blocs des thèmes sont joints au bloc @theme de chaque page : la classe du thème sur la racine d'un cadre
+ * le montre dans ce thème. Les liens « #identite » des sources y mènent.
  * La même identité, avec les composants partagés (sources/shared/*.html), donne la référence design
  * (design-reference.mjs) : des fichiers que tout agent lit, écrits par build.mjs dans site/design-system/.
  */
@@ -20,7 +23,7 @@ import { join, dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, daisyuiVersion } from './daisyui.mjs';
 import { PLATFORMS, loadFrames, mdxKind, parseMdx, partsOf, renderMdx } from './mdx.mjs';
-import { designReference, parseTokens, recipes } from './design-reference.mjs';
+import { contrastWarnings, designReference, parseTokens, recipes, themeCss } from './design-reference.mjs';
 
 export const STATUSES = {
   todo: { label: 'À développer', color: 'doc-muted' },
@@ -73,15 +76,70 @@ function tokenPreview(name) {
   return { wide: false, html: `<div class="flex h-14 items-center overflow-hidden"><div class="h-${key} w-full rounded-md border border-dashed border-doc-accent bg-doc-accent/10"></div></div>` };
 }
 
-// Composants de base de la référence design (recipes), tracés avec les tokens : les mêmes que ses fichiers
+// Composants de base de la référence design (recipes), tracés avec les tokens : les mêmes que ses fichiers. style :
+// valeurs d'un thème, posées en variables sur le cadre
+const componentsPanel = (list, style = '') =>
+  `<div class="mt-3 flex flex-wrap items-center gap-3 rounded-card border border-doc-line bg-canvas p-4 font-sans text-sm text-ink"${style ? ` style="${esc(style).replace(/"/g, '&quot;')}"` : ''}>
+    ${list.map((c) => `<div class="flex flex-wrap items-center gap-${c.id === 'badge' ? 2 : 3}">${c.variants.map((v) => v.html).join('')}</div>`).join('\n    ')}
+  </div>`;
 function baseComponents(names) {
   const list = recipes(names);
   if (!list.length) return '';
   return `<section id="composants" class="mt-10">
   <h2 class="text-xl font-semibold">Composants de base</h2>
   <p class="mt-1 max-w-[80ch] text-[15px] text-doc-muted">Composés avec les tokens ci-dessus, tels que les maquettes les emploient.</p>
-  <div class="mt-3 flex flex-wrap items-center gap-3 rounded-card border border-doc-line bg-canvas p-4 font-sans text-sm text-ink">
-    ${list.map((c) => `<div class="flex flex-wrap items-center gap-${c.id === 'badge' ? 2 : 3}">${c.variants.map((v) => v.html).join('')}</div>`).join('\n    ')}
+  ${componentsPanel(list)}
+</section>`;
+}
+
+// Thèmes : activation, puis les composants de base avec les valeurs du thème
+function themesSection(names, reference) {
+  const list = recipes(names);
+  const activation = (t) => `${t.activation.class ? `classe <code class="font-mono text-[0.9em]">${esc(t.activation.class)}</code>` : `attribut <code class="font-mono text-[0.9em]">${esc(`${t.activation.attribute}="${t.activation.value}"`)}</code>`} sur la racine de l'application${t.root ? '' : " ou d'un cadre"}`;
+  return `<section id="themes" class="mt-10">
+  <h2 class="text-xl font-semibold">Thèmes</h2>
+  <p class="mt-1 max-w-[80ch] text-[15px] text-doc-muted">Un thème redéfinit des tokens sous les mêmes noms : les classes ne changent pas, et une maquette n'écrit jamais <code class="font-mono text-[0.9em]">dark:</code> pour une couleur. Les valeurs de chaque thème sont sous celles des tokens ci-dessus.</p>
+  ${reference.themes
+    .map(
+      (t) => `<h3 class="mt-6 font-semibold">${esc(t.label)}</h3>
+  <p class="mt-1 max-w-[80ch] text-[15px] text-doc-muted">${t.note ? `${esc(t.note[0].toUpperCase() + t.note.slice(1))} ` : ''}Activation : ${activation(t)} (${t.tokens.length} tokens redéfinis).</p>${list.length ? `\n  ${componentsPanel(list, t.tokens.map((x) => `${x.name}: ${x.value}`).join('; '))}` : ''}`,
+    )
+    .join('\n  ')}
+</section>`;
+}
+
+// Contrastes des paires texte / fond, une colonne par thème
+function contrastSection(reference) {
+  const multi = reference.themes.length > 0;
+  const pairs = new Map();
+  for (const r of reference.contrast) {
+    if (!pairs.has(`${r.text}|${r.background}`)) pairs.set(`${r.text}|${r.background}`, { ...r, results: {} });
+    pairs.get(`${r.text}|${r.background}`).results[r.theme] = r;
+  }
+  const rows = [...pairs.values()].filter((p) => Object.values(p.results).some((r) => r.ratio !== null));
+  if (!rows.length) return '';
+  const number = (n) => n.toFixed(2).replace('.', ',');
+  const pairClass = (name, background) => (background ? `bg-${name}` : /^line\b/.test(name) ? `border-${name}` : `text-${name}`);
+  const cell = (r) => {
+    if (!r || r.ratio === null) return '<td class="px-3 py-1.5 text-doc-muted">—</td>';
+    if (r.pass) return `<td class="px-3 py-1.5 font-mono">${number(r.ratio)}</td>`;
+    return `<td class="px-3 py-1.5 font-mono font-semibold text-doc-gap">${number(r.ratio)}${r.required ? ' · échec' : ''}</td>`;
+  };
+  return `<section id="contrastes" class="mt-10">
+  <h2 class="text-xl font-semibold">Contrastes</h2>
+  <p class="mt-1 max-w-[80ch] text-[15px] text-doc-muted">Rapports WCAG 2.2 des paires texte / fond que les maquettes emploient${multi ? ', dans chaque thème' : ''} : 4,5:1 au moins pour un texte, 3:1 conseillé pour la bordure d'un champ.</p>
+  <div class="mt-3 w-fit max-w-full overflow-x-auto rounded-xl border border-doc-line bg-doc-card">
+  <table class="text-sm">
+    <thead class="text-left text-doc-muted"><tr><th class="px-3 py-1.5 font-medium">Texte</th><th class="px-3 py-1.5 font-medium">Fond</th><th class="px-3 py-1.5 font-medium">Minimum</th>${reference.contexts.map((c) => `<th class="px-3 py-1.5 font-medium">${esc(multi ? c.label : 'Rapport')}</th>`).join('')}</tr></thead>
+    <tbody class="divide-y divide-doc-line">
+      ${rows
+        .map(
+          (p) =>
+            `<tr><td class="px-3 py-1.5 font-mono">${pairClass(p.text)}</td><td class="px-3 py-1.5 font-mono">${pairClass(p.background, true)}</td><td class="px-3 py-1.5">${String(p.min).replace('.', ',')}:1${p.required ? '' : ' (conseillé)'}</td>${reference.contexts.map((c) => cell(p.results[c.name])).join('')}</tr>`,
+        )
+        .join('\n      ')}
+    </tbody>
+  </table>
   </div>
 </section>`;
 }
@@ -102,9 +160,25 @@ function referenceSection(reference) {
 export function identityBody(theme, { title, hasPropositions, reference }) {
   const groups = parseTokens(theme);
   const names = new Set(groups.flatMap((g) => g.tokens.map((t) => t.name)));
+  const themes = reference?.themes ?? [];
+  // Valeur d'un token dans les thèmes qui le redéfinissent
+  const themeValues = (name) =>
+    themes
+      .map((th) => [th, th.tokens.find((x) => x.name === name)])
+      .filter(([, x]) => x)
+      .map(([th, x]) => `<p class="font-mono text-xs break-all text-doc-muted">${esc(th.label)} : ${esc(x.value)}</p>`)
+      .join('');
+  // Couleur que des thèmes redéfinissent : l'aperçu montre chaque thème côte à côte
+  const colorPreview = (t) => {
+    const key = t.name.slice('--color-'.length);
+    const values = themes.map((th) => th.tokens.find((x) => x.name === t.name)).filter(Boolean);
+    if (!t.name.startsWith('--color-') || key.includes('--') || !values.length) return null;
+    const half = (style = '') => `<div class="flex-1 bg-${key}"${style ? ` style="${esc(style).replace(/"/g, '&quot;')}"` : ''}></div>`;
+    return { wide: false, html: `<div class="flex h-14 overflow-hidden rounded-lg border border-doc-line">${half()}${values.map((x) => half(`${x.name}: ${x.value}`)).join('')}</div>` };
+  };
   const card = (t) => {
-    const preview = tokenPreview(t.name);
-    return `<li class="${preview?.wide ? 'sm:col-span-2 lg:col-span-3' : ''} rounded-xl border border-doc-line bg-doc-card p-3">${preview ? preview.html : ''}<p class="${preview ? 'mt-2 ' : ''}font-mono text-sm font-medium">${esc(t.name)}</p><p class="font-mono text-xs break-all text-doc-muted">${esc(t.value)}</p>${t.note ? `<p class="mt-1 text-sm text-doc-muted">${esc(t.note)}</p>` : ''}</li>`;
+    const preview = colorPreview(t) ?? tokenPreview(t.name);
+    return `<li class="${preview?.wide ? 'sm:col-span-2 lg:col-span-3' : ''} rounded-xl border border-doc-line bg-doc-card p-3">${preview ? preview.html : ''}<p class="${preview ? 'mt-2 ' : ''}font-mono text-sm font-medium">${esc(t.name)}</p><p class="font-mono text-xs break-all text-doc-muted">${esc(t.value)}</p>${themeValues(t.name)}${t.note ? `<p class="mt-1 text-sm text-doc-muted">${esc(t.note)}</p>` : ''}</li>`;
   };
   return `<header>
   <p class="font-mono text-xs font-medium tracking-wider text-doc-accent uppercase">${title} · Specs UI</p>
@@ -117,7 +191,7 @@ ${groups.map((g, i) => `<section id="tokens-${i + 1}" class="mt-10">
     ${g.tokens.map(card).join('\n    ')}
   </ul>
 </section>`).join('\n')}
-${baseComponents(names)}${reference ? `\n${referenceSection(reference)}` : ''}`;
+${baseComponents(names)}${themes.length ? `\n${themesSection(names, reference)}` : ''}${reference ? `\n${contrastSection(reference)}\n${referenceSection(reference)}` : ''}`;
 }
 
 // Ajoute data-source="<fonctionnalité>/<fichier>" à la première balise <section> ou <header> d'une source
@@ -150,7 +224,8 @@ export function compileSite(root, options = {}) {
   const { site, legacy: legacyFormat } = readSite(root);
   const daisyui = daisyuiVersion(site);
   const daisyuiOverrides = daisyuiThemeOverrides(site);
-  const theme = read(join(root, 'tokens.css')).match(/@theme\s*\{[\s\S]*?\n\}/)?.[0];
+  const tokensCss = read(join(root, 'tokens.css'));
+  const theme = tokensCss.match(/@theme\s*\{[\s\S]*?\n\}/)?.[0];
   if (!theme) throw new Error(`@theme block not found in ${join(root, 'tokens.css')}`);
   // Écarts du thème daisyUI : vérifiés une fois, avant de construire (un écart ne doit pas redéfinir un token)
   if (daisyui) daisyuiTheme(theme, daisyuiOverrides);
@@ -158,7 +233,8 @@ export function compileSite(root, options = {}) {
   const sharedFiles = existsSync(sharedDir) ? readdirSync(sharedDir).filter((f) => f.endsWith('.html')).sort().map((f) => ({ source: `sources/shared/${f}`, html: read(join(sharedDir, f)) })) : [];
   const sharedTemplates = sharedFiles.flatMap((f) => extractTemplates(f.html));
   // Référence design : identité et composants en fichiers ouverts (build.mjs l'écrit dans site/design-system/)
-  const reference = designReference({ theme, title: site.title, templates: sharedFiles, sources: ['tokens.css', ...sharedFiles.map((f) => f.source)] });
+  const reference = designReference({ theme, css: tokensCss, title: site.title, templates: sharedFiles, sources: ['tokens.css', ...sharedFiles.map((f) => f.source)] });
+  // Thèmes (blocs .dark, [data-theme]) : joints au bloc @theme de chaque page
 
   // ---------- Statut d'implémentation ----------
   const tracking = site.implementation === true;
@@ -350,7 +426,7 @@ export function compileSite(root, options = {}) {
   function renderPage({ title, fonts, featureStyle = '', templates = [], body }) {
     // daisyUI : seulement les feuilles des composants que la page emploie (maquettes et calques réutilisés)
     const daisyuiFiles = daisyui ? daisyuiComponents(`${body}\n${templates.map((t) => t.html).join('\n')}`) : [];
-    const pageTheme = daisyui ? daisyuiTheme(theme, daisyuiOverrides) : theme;
+    const pageTheme = `${daisyui ? daisyuiTheme(theme, daisyuiOverrides) : theme}${reference.themes.length ? `\n${themeCss(reference.themes)}` : ''}`;
     return `<!doctype html>
 <html lang="fr">
 <head>
@@ -442,7 +518,7 @@ ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold tex
   return {
     root, site, tracking, theme, features, pages, reference, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
-    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat },
+    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat, contrast: contrastWarnings(reference.contrast) },
   };
 }
 

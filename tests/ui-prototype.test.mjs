@@ -25,6 +25,7 @@ test("build produit l'accueil, une page par écran, les données et le moteur du
   assert.doesNotMatch(output, /WARNING/, output);
   const e1 = readFileSync(join(site, 'e1.html'), 'utf8');
   assert.match(e1, /--color-primary/, "l'identité vient des specs");
+  assert.match(e1, /\.dark \{\s*--color-canvas: #0f1318;/, 'thème sombre des specs : la classe dark suffit');
   assert.match(e1, /\$store\.app\.go\('e2\.html\?id=d-4821'\)/, 'le câblage de la page est conservé');
 });
 

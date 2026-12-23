@@ -61,3 +61,32 @@
   --shadow-overlay: 0 12px 32px rgb(16 24 40 / 0.18);
   --color-overlay: #10182880;     /* voile sous les fenêtres modales (bg-overlay) */
 }
+
+/* Sombre : pour les astreintes de nuit et les postes réglés en mode sombre. Mêmes tokens, autres valeurs : seules les couleurs changent. */
+.dark {
+  --color-canvas: #0f1318;
+  --color-surface: #171c23;
+  --color-surface-alt: #1f262f;
+  --color-line: #2c343f;
+  --color-line-strong: #6d7886;
+  --color-ink: #e7eaee;
+  --color-muted: #a2acb8;
+  --color-nav: #12171d;
+  --color-nav-ink: #e7eaee;
+  --color-nav-muted: #a2acb8;
+  --color-nav-active: #1e2b47;
+  --color-primary: #86a8ff;
+  --color-primary-hover: #a3bdff;
+  --color-primary-soft: #1d2a48;
+  --color-on-primary: #0d1630;    /* primary devient clair : le texte posé dessus devient sombre */
+  --color-success: #5fd197;
+  --color-success-soft: #12301f;
+  --color-warning: #f2b85a;
+  --color-warning-soft: #33260c;
+  --color-danger: #ff8a80;
+  --color-danger-soft: #3a1714;
+  --color-on-danger: #2a0805;     /* texte posé sur danger, sombre lui aussi */
+  --color-info: #7cbcff;
+  --color-info-soft: #112a45;
+  --color-overlay: #000000a6;     /* voile plus dense sur un fond sombre */
+}

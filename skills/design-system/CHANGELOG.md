@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 1.7.0 · 23/12/2026
+
+- **Thèmes dans la référence design** : `reference.mjs` lit les thèmes de la copie des tokens des specs (`.dark`, `[data-theme="<nom>"]`), puis le bloc `.dark` de `theme.css`, qui l'emporte. Il écrit un fichier DTCG par thème (`themes/<nom>.tokens.json`) et `tokens.resolver.json` (module resolver de DTCG 2025.10). `README.md` donne la valeur de chaque token dans chaque thème, et `index.html` a un sélecteur de thème.
+- **Contrastes** : les paires texte / fond sont mesurées dans chaque thème, écrites dans `README.md` et `design-system.json`, et signalées quand une paire obligatoire passe sous le seuil WCAG.
+- `tokens.mjs` : quand les tokens des specs apportent leurs thèmes, la copie les reprend et le bloc `.dark` de `theme.css` reste vide (message à la copie).
+
 ## 1.6.0 · 21/12/2026
 
 - **Référence design** : `reference.mjs` écrit `<app>/design-system/`, le design system en fichiers ouverts que toute personne, tout agent et tout outil lisent sans connaître ces conventions. Même format que la référence des specs (`ui-specs` 4.3.0) :

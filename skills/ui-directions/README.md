@@ -40,6 +40,7 @@ ui-directions/
 └── scripts/
     ├── extract-identity.mjs     identité d'un site ou d'un code, captures (partagé)
     ├── check-contrast.mjs       contrôle WCAG AA des tokens et des thèmes (partagé)
+    ├── contrast.mjs             contrastes WCAG des paires texte / fond (partagé)
     ├── capture.mjs              contrôles et captures : --thumbnails, --themes (partagé)
     ├── prepare-publish.mjs      publication de propositions.html comme document isolé (partagé)
     ├── bundle.mjs               version autonome en un seul fichier HTML (partagé)

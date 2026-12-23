@@ -6,7 +6,8 @@
  *
  * Sources (<projet>/prototype/src/) : prototype.json (titre, specs, scénarios, pages), data.js, actions.js,
  * shells.html (coquilles et templates), pages/eN.html (une page par écran).
- * L'identité vient du projet de specs indiqué par prototype.json → specs : tokens.css et polices de la première fonctionnalité ;
+ * L'identité vient du projet de specs indiqué par prototype.json → specs : tokens.css (bloc @theme et blocs de thème
+ * qui le suivent, .dark ou [data-theme]) et polices de la première fonctionnalité ;
  * daisyUI aussi, quand les specs le déclarent (site.json → daisyui) : feuilles des composants de la page et thème.
  * Cible du produit (site.json → platform) : pour une application mobile, chaque écran s'affiche dans un téléphone
  * (390 × 844) sur un écran large, et en plein écran sur un téléphone.
@@ -51,11 +52,14 @@ const firstFeature = (site.features ?? site.lots ?? []).map((f) => describedBy(j
 const fonts = config.fonts ?? (firstFeature ? JSON.parse(read(firstFeature)).fonts : '');
 // daisyUI déclaré par les specs (site.json → daisyui) : mêmes feuilles, même thème pointé sur les tokens et mêmes
 // écarts propres au produit (daisyui.theme) que les specs
+// Thèmes des specs (.dark, [data-theme="<nom>"]) : ce qui suit @theme dans tokens.css, tel quel
+const themeBlocks = tokens.slice(tokens.indexOf(theme) + theme.length).trim();
 let daisyui;
 let pageTheme = theme;
 try {
   daisyui = daisyuiVersion(site);
   if (daisyui) pageTheme = daisyuiTheme(theme, daisyuiThemeOverrides(site));
+  if (themeBlocks) pageTheme += `\n${themeBlocks}`;
 } catch (e) {
   console.error(e.message);
   process.exit(1);

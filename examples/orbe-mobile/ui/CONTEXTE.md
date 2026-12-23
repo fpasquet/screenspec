@@ -30,7 +30,7 @@ Projet d'exemple de screenspec (`examples/orbe-mobile/`) : sources seules, site 
 
 ## Identité et disposition
 
-- **Thème** : « Sobre », dans `tokens.css` (clair, bleu `#2554c7`, Public Sans et JetBrains Mono, densité moyenne).
+- **Thème** : « Sobre », dans `tokens.css` (clair, bleu `#2554c7`, Public Sans et JetBrains Mono, densité moyenne). Thème sombre : bloc `.dark` de `tokens.css` (mêmes tokens, autres couleurs ; classe `dark` sur la racine).
 - **Classes des composants** : suites d'utilitaires du catalogue (`tailwind.md` §6 du skill `ui-specs`).
 - **Disposition** : barre d'onglets en bas (Demandes, Clients, Alertes, Réglages), grand titre, détail en écran poussé ; sur tablette, liste et détail côte à côte.
 - **Coquilles** (`sources/shared/shells.html`), celles des formats de la cible : `tpl-shell-mobile` (barre d'état, grand titre, onglets, indicateur d'accueil), `tpl-shell-tablet` (barre d'état, contenu en deux colonnes, onglets).

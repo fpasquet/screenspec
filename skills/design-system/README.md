@@ -37,7 +37,7 @@ npx skills add fpasquet/screenspec --skill design-system
 
 Le README du dépôt décrit les autres modes (global, versions épinglées, CI, chat claude.ai).
 
-**Référence design** : `reference.mjs` décrit le design system en fichiers ouverts (`design-system/README.md`, tokens au format DTCG, une fiche par composant), lisibles par toute personne, tout agent et tout outil sans connaître ces conventions, avec une page HTML des aperçus. Même format que la référence des specs.
+**Référence design** : `reference.mjs` décrit le design system en fichiers ouverts (`design-system/README.md`, tokens au format DTCG avec un fichier par thème, contrastes mesurés, une fiche par composant), lisibles par toute personne, tout agent et tout outil sans connaître ces conventions, avec une page HTML des aperçus. Même format que la référence des specs.
 
 Il fonctionne seul. Avec [`ui-specs`](../ui-specs/README.md), que les specs vivent dans l'application ou dans un dépôt à part, l'application garde une copie de leurs tokens, avec leur provenance : les maquettes et le code partagent les mêmes valeurs, et l'audit signale une copie modifiée à la main.
 
@@ -65,7 +65,7 @@ Il fonctionne seul. Avec [`ui-specs`](../ui-specs/README.md), que les specs vive
     ├── styles/components.css            # rassemble les feuilles des composants et de classes/
     ├── styles/utilities.css             # focus-ring
     └── design-system/                   # pages Introduction, Tokens, Classes ; DESIGN-SYSTEM.md (mémoire)
-<app>/design-system/                     # référence design (reference.mjs) : README.md, tokens.json, components/, index.html
+<app>/design-system/                     # référence design (reference.mjs) : README.md, tokens.json, themes/, components/, index.html
 .claude/rules/design-system.md           # conventions (ou docs/design-system.md, relié depuis AGENTS.md)
 ```
 

@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 4.6.0 · 23/12/2026
+
+- **Thèmes** : un mode sombre ou un autre thème se déclare dans `tokens.css`, après `@theme`, en bloc `.dark` ou `[data-theme="<nom>"]` qui redéfinit des tokens sous les mêmes noms, précédé d'un commentaire « Sombre : rôle » (`tokens.md` §3). `build.mjs` joint ces blocs au thème de chaque page : une maquette montre un thème avec sa classe sur la racine du cadre.
+- `identite.html` donne la valeur de chaque token dans chaque thème (aperçu côte à côte), une section « Thèmes » (rôle, activation, composants de base rendus dans le thème) et une section « Contrastes ».
+- **Référence design** : un fichier DTCG par thème (`themes/<nom>.tokens.json`, seulement les valeurs redéfinies) et `tokens.resolver.json`, qui les assemble selon le module resolver de DTCG 2025.10. `README.md` gagne une colonne par thème dans les tables de tokens, une section « Thèmes » et une section « Contrastes » ; `design-system.json` les liste (`themes`, `resolver`, `contrast`).
+- **Contrastes** : les rapports WCAG 2.2 des paires texte / fond sont mesurés dans chaque thème (nouveau module partagé `contrast.mjs`), écrits dans la référence et signalés par `build.mjs` quand une paire obligatoire passe sous le seuil. `check-contrast.mjs` contrôle chaque bloc de thème sur les tokens du bloc `@theme`, et lit les couleurs `rgb()`, `hsl()` et `oklch()` en plus de l'hexadécimal.
+- `tickets.mjs --changes` : un changement de valeur dans un thème donne aussi le ticket `identite` (« `--color-muted (sombre)` »).
+
 ## 4.5.0 · 22/12/2026
 
 - **Cible du produit** : `sources/site.json` → `platform` vaut `web` (site ou application web responsive, par défaut), `mobile` (application iOS, Android) ou `desktop` (application macOS, Windows, Linux). Elle dit les formats de maquette permis : `build.mjs` refuse une maquette d'un autre format, avec le fichier et la cible.

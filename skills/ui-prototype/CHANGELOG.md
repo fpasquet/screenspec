@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.2.0 · 23/12/2026
+
+- Les pages reprennent les blocs de thème qui suivent `@theme` dans `tokens.css` des specs (`.dark`, `[data-theme="<nom>"]`) : la classe ou l'attribut du thème sur `<html>` suffit à passer le prototype en sombre.
+
 ## 2.1.0 · 22/12/2026
 
 - **Cible du produit** des specs (`site.json` → `platform`) :

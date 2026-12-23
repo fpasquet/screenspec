@@ -62,6 +62,7 @@ test('tokens --check suit la copie : à jour, en retard sur les specs, modifiée
   const copied = exec('tokens', ['app', '--from', 'orbe/ui']);
   assert.equal(copied.code, 0, copied.output);
   assert.match(copied.output, /Copied/);
+  assert.match(copied.output, /Themes come with the specs tokens \(src\/styles\/tokens\.css\): keep the \.dark block of theme\.css empty\./);
   assert.match(readFileSync(tokens, 'utf8'), /--color-primary: #1f4fb8;/);
 
   writeFileSync(tokens, readFileSync(tokens, 'utf8').replace('--color-primary: #1f4fb8;', '--color-primary: #000000;'));
@@ -184,7 +185,8 @@ test('reference écrit la référence design de l\'application : tokens DTCG, co
   const { app, ref, exec } = withButton(t);
   const result = exec('reference', ['app', '--title', 'Orbe']);
   assert.equal(result.code, 0, result.output);
-  assert.match(result.output, /Design reference: app\/design-system\/README\.md \(34 tokens, 1 component\(s\), 1 class family, preview page index\.html\)\./);
+  assert.match(result.output, /Design reference: app\/design-system\/README\.md \(34 tokens, 1 component\(s\), 1 class family, preview page index\.html; themes: light, dark\)\./);
+  assert.doesNotMatch(result.output, /WARNING/, result.output);
   const index = readJson(join(ref, 'design-system.json'));
   assert.deepEqual(validate(schema('design-system'), index), []);
   assert.deepEqual(index.sources, ['src/styles/tokens.css', 'src/shared/ui/', 'src/styles/classes/']);
@@ -216,6 +218,17 @@ test('reference écrit la référence design de l\'application : tokens DTCG, co
   assert.match(page, /<p class="dsr-prop">variant<\/p>\s*<div class="dsr-preview">\s*<button type="button" class="btn btn-primary" title="default">default<\/button>/);
   assert.match(page, /class="btn btn-icon btn-sm btn-primary" title="icon-sm">\+</, 'bouton carré : un symbole, la valeur en titre');
   assert.ok(existsSync(join(app, 'design-system', 'components', 'button.md')));
+
+  // Thèmes : ceux de la copie des tokens des specs, puis le bloc .dark de theme.css, qui l'emporte
+  assert.deepEqual(index.themes.map((th) => [th.name, th.file, th.count ?? null]), [['light', 'tokens.json', null], ['dark', 'themes/dark.tokens.json', 25]]);
+  assert.equal(readJson(join(ref, 'themes', 'dark.tokens.json')).color.primary.$value.hex, '#86a8ff');
+  assert.ok(index.contrast.every((r) => r.pass !== false || !r.required), 'Orbe passe dans les deux thèmes');
+  assert.match(readme, /\| `--color-primary` \| `#2554c7` \| `#86a8ff` \|/);
+  assert.match(page, /data-dsr-theme="dark"/, 'la page bascule de thème');
+  const themeCssFile = join(app, 'src', 'styles', 'theme.css');
+  writeFileSync(themeCssFile, `${readFileSync(themeCssFile, 'utf8')}\n.dark {\n  --color-primary: #9db6ff;\n}\n`);
+  assert.equal(exec('reference', ['app']).code, 0);
+  assert.equal(readJson(join(ref, 'themes', 'dark.tokens.json')).color.primary.$value.hex, '#9db6ff', 'theme.css l\'emporte');
 });
 
 test('reference --check suit le code, et le dossier d\'un autre contenu est refusé', (t) => {
