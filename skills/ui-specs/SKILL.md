@@ -14,7 +14,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "5.0.1"
+  version: "5.0.2"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -85,14 +85,9 @@ Les skills de specfirst rangent les livrables d'un projet dans un seul dossier, 
 │   └── <feature>/              feature.json, 000-header.mdx, NNN-<id>.mdx (un état d'écran par fichier) et ses maquettes
 │                               <id>/desktop.html, tablet.html, mobile.html selon la cible, règles, points ouverts et journal
 │                               en .mdx, templates.html
-└── site/                       construit par build.mjs, ne pas modifier à la main :
-                                index.html (accueil), <feature>/index.html (en-tête, règles, écrans, points ouverts,
-                                journal), <feature>/eN.html (une page par écran, tous ses états), identite.html (tokens
-                                et composants de base, générée depuis tokens.css), propositions.html,
-                                design-system/ (référence design : README.md, tokens.json au format DTCG, une fiche
-                                par composant, que tout agent lit sans connaître ces specs),
-                                assets/ (les images citées par les pages) ; vues de revue, avec --changes et --status :
-                                _changes/ (changements depuis la branche de base) et _status/ (à développer, écarts)
+└── site/                       construit par build.mjs, jamais modifié à la main : une page par écran, index des
+                                fonctionnalités, identite.html, design-system/ (référence design), assets/ ;
+                                vues de revue _changes/ et _status/ (--changes, --status)
 ```
 
 **Images du produit** : un logo, une illustration ou un insigne que l'interface affiche figure dans la maquette, référencé par `assets/<chemin>` (`tailwind.md` §7).
@@ -103,27 +98,9 @@ Les captures de vérification vont dans un dossier temporaire (le scratchpad de 
 
 ## Ressources du skill
 
-Les références sont dans la table ci-dessus. Scripts et gabarits :
+Les références sont dans la table ci-dessus. Chaque script décrit son usage et ses options dans son en-tête : le lire avant une option que ce document ne cite pas. Les étapes citent `build.mjs` (et ses modules), `split.mjs`, `capture.mjs`, `prepare-publish.mjs`, `stage.mjs`, `regroup.mjs`, `tickets.mjs` et `pr-scope.mjs` ; `check-contrast.mjs` contrôle les tokens (`tokens.md`), `bundle.mjs` et `pack.mjs` servent dans le chat claude.ai (`claude-ai.md`).
 
-| Fichier | Rôle |
-|---|---|
-| `templates/specs.html` | Squelette d'un document de specs : habillage, script, deux écrans d'exemple |
-| `templates/tokens.css`, `templates/contexte.md` | Fichier d'identité, mémoire du projet |
-| `scripts/build.mjs` | Construit le site depuis les sources : pages, liens entre pages, page d'identité (`identite.html`, depuis `tokens.css`), tokens, coquilles, habillage, typographie, daisyUI s'il est déclaré ; liste les pages modifiées. Vues de revue : `--changes [<ref>]` (changements depuis la branche de base, avec leur version d'avant) et `--status [<statuts>]` (à développer, écarts) |
-| `scripts/site.mjs`, `scripts/views.mjs`, `scripts/budgets.mjs`, `scripts/frame-diff.mjs`, `scripts/design-reference.mjs`, `scripts/claude-design-system.mjs`, `scripts/typography.mjs`, `scripts/daisyui.mjs` | Modules de `build.mjs` : compilation du site, vues de revue, budgets des specs, zones changées d'une maquette, référence design et sa version pour claude.ai, typographie française, daisyUI |
-| `scripts/split.mjs` | Crée une fonctionnalité (`--new <feature> --root <projet>/ui`) : la première découpe le template, les suivantes partent d'un squelette vide ; `--platform` inscrit la cible |
-| `scripts/capture.mjs` | Contrôles d'un fichier ou de tout le site ; images : `--sheet`, `--frames`, `--thumbnails`, `--sections`, `--themes`, `--ids` |
-| `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens, thème par thème |
-| `scripts/prepare-publish.mjs` | Prépare la publication du site (page principale + pages modifiées) ou d'un document isolé ; `--check` indique si l'artifact est en retard sur le site local |
-| `scripts/stage.mjs` | Assemble les livrables construits d'un projet en un site statique à déployer, avec le résumé `changes.md` pour la PR |
-| `scripts/tickets.mjs` | Lot de tickets tiré des specs, pour tout outil de suivi : corps en Markdown, captures, index `tickets.json` ; un parent par fonctionnalité et un ticket par écran, avec leurs dépendances ; `--changes [<ref>]` (seulement ce qui change), `--by feature`, `--record` (inscrit le ticket créé, sans le skill `tickets`) |
-| `scripts/ticket-lot.mjs` | Lecture et inscription d'un lot de tickets, partagées avec le skill `tickets` |
-| `scripts/pr-scope.mjs` | Specs dans l'application : indique si une branche touche les specs, le code ou les deux (`--strict` refuse le mélange, pour la CI) |
-| `scripts/regroup.mjs` | Réorganise les fonctionnalités (écrans déplacés, fonctionnalités créées ou fusionnées) sans changer aucun identifiant |
-| `scripts/bundle.mjs` | Version autonome en un seul fichier HTML, sans réseau |
-| `scripts/pack.mjs` | Archive le dossier du projet en `.zip` et la restaure (`--extract`), pour reprendre un projet d'une conversation à l'autre |
-
-Les templates contiennent un produit fictif (« Orbe », demandes clients) qui ne sert qu'à montrer le format : en remplacer tout le contenu. Certains fichiers sont partagés avec d'autres skills de specfirst et portent en tête « Copie de shared/… » : ne pas les modifier ici.
+`templates/specs.html` est le squelette d'un document de specs ; `templates/tokens.css` et `templates/contexte.md`, l'identité et la mémoire. Les templates contiennent un produit fictif (« Orbe », demandes clients) qui ne sert qu'à montrer le format : en remplacer tout le contenu. Les fichiers qui portent en tête « Copie de shared/… » sont partagés avec d'autres skills de specfirst : ne pas les modifier ici.
 
 **Où poser les questions.** Une question ne doit jamais exister seulement dans la conversation. Les choix fermés passent par l'outil de questions interactives s'il existe (AskUserQuestion), avec une option recommandée. Tout ce qui attend une réponse est aussi reporté dans le document publié (« À valider » des propositions, « Points ouverts » des specs) et dans `CONTEXTE.md`. Le message indique ce qui est attendu.
 
@@ -180,7 +157,7 @@ Les coquilles se modifient une seule fois dans `shells.html`, pour toutes les fo
 node <skill>/scripts/build.mjs <projet>/ui
 ```
 
-`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère aussi `identite.html` depuis `tokens.css` (tokens, thèmes, contrastes des paires texte / fond) : les liens `#identite` des sources y mènent, et une ancienne annexe d'identité est ignorée et signalée. La même identité, avec les composants partagés de `sources/shared/`, donne la **référence design** `site/design-system/` : `README.md` (règles d'usage, tokens, thèmes, contrastes, composants), `tokens.json` au format DTCG 2025.10, un fichier DTCG par thème avec `tokens.resolver.json` pour les assembler, une fiche Markdown par composant et l'index `design-system.json`. Une paire sous le seuil WCAG, dans un thème, est signalée. Un agent ou un outil qui code un écran hors de ces specs part de ce `README.md` ; un token que DTCG ne sait pas dire (`calc()`, unité `em`…) en est écarté et listé. Sur demande, `--claude-design-system <dossier>` en fait aussi un système du type d'artifact « Design System » de claude.ai, à publier comme le dit `claude-design-system.md`. Un projet d'avant la 3.0.0 (`site.json` → `lots`, `lot.json`) se construit toujours une fois converti en MDX, avec une note qui dit quoi renommer. Les pages construites n'ont jamais besoin de mise à niveau. Il signale les liens non résolus et les budgets dépassés (`redaction-specs.md` §6), et liste les pages modifiées.
+`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère `identite.html` depuis `tokens.css` (tokens, thèmes, contrastes : les liens `#identite` y mènent) et la **référence design** `site/design-system/` : `README.md` (règles d'usage, tokens, thèmes, contrastes, composants de `sources/shared/`), `tokens.json` au format DTCG, une fiche par composant. Un agent qui code un écran hors de ces specs part de ce `README.md`. Sur demande, `--claude-design-system <dossier>` en fait un système du type d'artifact « Design System » de claude.ai (`claude-design-system.md`). Les pages construites n'ont jamais besoin de mise à niveau. Le build signale les liens non résolus, les paires sous le seuil WCAG et les budgets dépassés (`redaction-specs.md` §6), et liste les pages modifiées.
 
 **Vues de revue**, ajoutées au site complet dans un sous-dossier (jamais publiées dans l'artifact, supprimées par un build sans option) :
 
@@ -241,19 +218,13 @@ Selon le type de changement :
 
 ## Étape 6 · Passer aux développements
 
-Suivre `developpements.md` §6 : vérifier qu'aucun point ouvert ne bloque, activer le statut d'implémentation (`developpements.md` §1), proposer l'inventaire des composants récurrents, et rappeler que `tokens.css` se copie tel quel dans l'application, après `@import "tailwindcss";` (`tokens.mjs` du skill `design-system` pose cette copie et la tient à jour, avec sa provenance). Sur demande, préparer les tickets avec `tickets.mjs` et les envoyer dans l'outil de l'équipe, quel qu'il soit (`tickets.md`).
+Suivre `developpements.md` §5 : vérifier qu'aucun point ouvert ne bloque, activer le statut d'implémentation (`developpements.md` §1), proposer l'inventaire des composants récurrents, et rappeler que `tokens.css` se copie tel quel dans l'application, après `@import "tailwindcss";` (`tokens.mjs` du skill `design-system` pose cette copie et la tient à jour, avec sa provenance). Sur demande, préparer les tickets avec `tickets.mjs` et les envoyer dans l'outil de l'équipe, quel qu'il soit (`tickets.md`).
 
 Pour faire tester les parcours ou les montrer avant de développer, le skill `ui-prototype` transforme ces specs en prototype cliquable (mêmes écrans, données simulées, scénarios de test). Le skill `requirements-doc` en tire le cahier des charges de l'équipe.
 
 ## Étape 7 · Maintenir pendant les développements
 
-Une fois les développements lancés, les specs restent **la référence** : elles décrivent ce que l'application fait, écran par écran, et suivent l'implémentation. Lire `developpements.md` :
-
-- **statut par écran et par état** (`todo`, `doing`, `done`, `change`, `gap`) dans le `feature.json` de chaque fonctionnalité ; `build.mjs --status` montre ce qui reste à développer et les écarts (§1) ;
-- **un écart** se tranche, puis se reporte dans les specs, jamais dans la PR de code ; le prototype, le cahier des charges s'il y en a un, la publication et, côté code, l'export et les tokens sont ensuite mis à jour (§2) ;
-- **specs dans l'application** : une PR de specs, puis une PR de code empilée dessus, contrôlées par `pr-scope.mjs` (§3) ;
-- **numérotation stable** : une règle garde son numéro (`data-rf`), un écran ou un état retiré garde son identifiant réservé (§2) ;
-- **specs modifiées après la création des tickets** : `tickets.mjs --changes` ne décrit que ce qui change, et rappelle le ticket existant pour le compléter (`tickets.md` §5).
+Une fois les développements lancés, les specs restent **la référence** et suivent l'implémentation (`developpements.md`) : statut par écran et par état (§1) ; écart tranché puis reporté dans les specs, jamais dans la PR de code (§2) ; specs dans l'application, une PR de specs puis une PR de code (§3) ; tickets complétés quand une spec change (`tickets.md` §5).
 
 ## Ce que ce skill ne fait pas
 

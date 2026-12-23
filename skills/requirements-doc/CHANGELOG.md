@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 5.0.2 · 23/12/2026
+
+- SKILL.md : les contrôles de `check.mjs`, le contenu et les chemins de l'export et les options de `tickets.mjs --changes` tiennent en une phrase chacun ; le détail est dans l'en-tête des scripts.
+
 ## 5.0.1 · 23/12/2026
 
 - README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.

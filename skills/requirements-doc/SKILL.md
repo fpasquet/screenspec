@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "5.0.1"
+  version: "5.0.2"
 ---
 
 # Cahier des charges à partir des specs
@@ -103,18 +103,7 @@ node <skill>/scripts/build.mjs <projet>/requirements
 node <skill>/scripts/check.mjs <projet>/requirements
 ```
 
-`check.mjs` signale :
-
-- les parties manquantes ;
-- les gabarits `{{…}}` non remplis ;
-- les liens internes cassés (ancres en ASCII) ;
-- les identifiants cités sans définition ;
-- les fonctionnalités des specs absentes de la partie 3 ;
-- les écrans de l'inventaire absents ;
-- les diagrammes non refermés, de type inconnu ou que mermaid ne sait pas rendre (libellé sans guillemets qui contient des parenthèses, état ou entité mal nommé, point-virgule dans un message), avec le titre de leur section ;
-- les identifiants en double.
-
-Corriger jusqu'à ce qu'il ne reste aucun problème.
+`check.mjs` signale ce qui manque ou casse : parties, gabarits `{{…}}`, liens internes, identifiants non définis ou en double, fonctionnalités et écrans des specs non couverts, diagrammes que mermaid ne sait pas rendre. Corriger jusqu'à ce qu'il ne reste aucun problème.
 
 Le build écrit trois fichiers :
 
@@ -150,9 +139,9 @@ node <skill>/scripts/export.mjs <projet>/requirements --check                   
 
 - **Parties exportées** : `requirements.json` → `export.parts`, par défaut 10 à 80 (présentation, rôles, specs par fonctionnalité, interface, exigences non fonctionnelles, architecture, stack, infrastructure). Le titre, les risques et les annexes restent internes.
 - **Rester interne dans une partie exportée** : encadrer le passage de `<!-- export:skip -->` et `<!-- /export:skip -->` (les coûts de 8.10, déjà encadrés dans le gabarit). Le script signale ce qui ressemble encore à un coût : lire ses notes avant le premier export (`--check` les affiche sans rien écrire), et quand une partie exportée change.
-- **Produit** : `README.md` (version, liens des artifacts, contenu, écrans, règles des identifiants), un fichier par partie, `features/<feature>.md` par fonctionnalité (règles RF, écrans, statut, critères CA), et `export.json` (source, version, statut des écrans, empreinte de chaque fichier). Les liens internes sont réécrits vers le bon fichier ; ceux qui visent une partie non exportée restent en texte. Rien n'est réécrit quand rien n'a changé.
+- **Produit** : un `README.md`, un fichier par partie, `features/<feature>.md` par fonctionnalité (règles, écrans, statut, critères) et `export.json` (empreintes) ; l'en-tête d'`export.mjs` détaille les liens réécrits.
 - **Dans l'application**, ces fichiers se versionnent dans le même changement que le code qu'ils concernent, et ne s'y modifient jamais : `trace.mjs --strict` signale un fichier modifié à la main.
-- **Chemins** : `--to` se lit depuis le dossier courant, et `export.to` depuis le dossier du cahier des charges ; le script fait la conversion. Ce chemin relatif suppose le clone de l'application à côté du dépôt de specs : sinon, passer `--to`. Sont refusés, sauf `--force` : une destination hors d'un dépôt git de l'application (clone absent), ou un dossier existant qui ne vient pas d'un export.
+- **Chemins** : le chemin relatif d'`export.to` suppose le clone de l'application à côté du dépôt de specs ; sinon, passer `--to`. Une destination hors d'un dépôt git, ou un dossier qui ne vient pas d'un export, est refusée sauf `--force`.
 
 ## Lot de tickets
 
@@ -171,7 +160,7 @@ node <skill>/scripts/tickets.mjs <projet>/requirements --changes [<ref>]   # év
 
 - Le lot (`publish/_tickets/`, ni commité ni publié) a le format de celui de `ui-specs`. Le skill `tickets` l'envoie dans l'outil de l'équipe, puis inscrit chaque ticket créé dans les specs (`feature.json` → `tickets`) : `--record <id> --ticket <référence>`, ici ou avec son `lot.mjs`.
 - Les deux lots partagent ce registre : le second rappelle le ticket créé depuis le premier (`EXISTING`), qu'on complète au lieu d'en créer un doublon. Celui de `ui-specs` apporte les captures des écrans ; celui-ci, les critères d'acceptation.
-- `--changes` ne décrit que ce qui change, identifiant par identifiant, un ticket par écran dont les critères ou le texte changent, sous un parent quand la fonctionnalité en a plusieurs ou que ses règles changent, avec les critères à vérifier et les seules exigences, décisions et risques liés aux changements (qui citent une règle ou un critère changés, ou que ceux-ci citent) ; les exigences, décisions et risques modifiés sont notés, sans ticket. `--url` (sinon `requirements.json` → `url`) rend les renvois absolus ; `--feature` limite aux fonctionnalités nommées.
+- `--changes` ne décrit que ce qui change, identifiant par identifiant : un ticket par écran dont les critères ou le texte changent, avec les seules exigences, décisions et risques liés. Les autres options (`--url`, `--feature`) sont dans l'en-tête du script.
 
 ## Specs modifiées
 
