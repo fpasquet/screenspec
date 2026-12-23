@@ -1,0 +1,49 @@
+---
+title: "Mémoire et identifiants"
+description: "Les fichiers courts que l'agent lit en premier, et les identifiants que le code, les tests et le cahier des charges citent."
+---
+
+## Une mémoire courte par livrable
+
+Un projet de specs grossit vite. Plutôt que de tout relire à chaque demande, l'agent lit d'abord une **mémoire courte**, qu'il tient à jour à la fin de chaque étape, puis seulement les sources qu'elle désigne.
+
+| Fichier | Livrable | Créé par |
+|---|---|---|
+| `ui/CONTEXTE.md` | propositions et specs | `ui-directions` (ou `ui-specs` seul) |
+| `prototype/PROTOTYPE.md` | prototype | `ui-prototype` |
+| `requirements/REQUIREMENTS.md` | cahier des charges | `requirements-doc` |
+| `audit/AUDIT.md` | audit | `ui-audit` |
+
+`CONTEXTE.md` tient en 200 lignes et renvoie aux sources au lieu de les recopier :
+- l'état du projet et les décisions datées ;
+- l'identité ;
+- le fil rouge, dont les faits s'écrivent **au caractère près** (la demande `#4821` est la même sur tous les écrans) ;
+- l'inventaire des écrans, qui fait foi pour la numérotation.
+
+Versionnée avec les sources, la mémoire permet de reprendre une conversation, de passer à un autre agent ou de relire en équipe. L'exemple Orbe en donne une version complète : [`examples/orbe/ui/CONTEXTE.md`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe/ui/CONTEXTE.md).
+
+## Des identifiants qui ne changent jamais
+
+On cite les specs partout : dans une demande à l'agent (« sur E4, ajoute un état vide »), une relecture, le code, les tests, le cahier des charges.
+
+- **Écran** : `E` suivi d'un numéro, unique dans tout le projet (`E1`, `E12`), en minuscules dans les fichiers et les ancres (`020-e1.mdx`, `demandes/e1.html#e1`). Un nouvel écran prend le numéro libre suivant ; l'ordre d'affichage vient du nom du fichier. Le numéro d'un écran retiré n'est jamais réattribué.
+- **État** : une lettre après le numéro (`E2b`, `E2c`) ; le premier état porte l'identifiant de l'écran.
+- **Règle** : un identifiant stable (`DEMA-03`) en tête de sa puce dans la source MDX, repris par le cahier des charges et conservé quand les écrans changent de fonctionnalité (`regroup.mjs`). Une nouvelle règle s'ajoute en fin de liste ; une règle abandonnée reste, marquée « Retirée ».
+
+## Statuts d'implémentation
+
+Avec `"implementation": true` dans `sources/site.json`, chaque écran ou état porte un statut dans le `feature.json` de sa fonctionnalité :
+
+| Statut | Sens |
+|---|---|
+| `todo` | À développer (par défaut) |
+| `doing` | En cours |
+| `done` | Livré |
+| `change` | À faire évoluer : livré, mais des états ajoutés ou retouchés restent à développer |
+| `gap` | Écart : l'application diffère des specs ; la note dit en quoi |
+
+```json title="ui/sources/demandes/feature.json"
+"status": { "e1": "done", "e2": { "status": "gap", "note": "L'historique n'affiche pas encore les notes internes." } }
+```
+
+Le détail des fichiers est dans le [format des projets](/docs/reference/format-projet).
