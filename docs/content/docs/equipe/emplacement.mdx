@@ -80,6 +80,7 @@ git -C ../<dépôt de specs> subtree add --prefix=<projet> ../<app> specs-histor
 ```
 
 Puis :
+
 - **Chemins** : relire ceux qui sortaient du dossier (`site.json` → `assets`, `requirements.json` → `export.to` et `code`), le README du projet et les chemins cités dans les mémoires.
 - **Application** : le `.gitignore` et l'exclusion du formateur (`.prettierignore`), sans quoi un hook de format réécrit les sources ; le `skills-lock.json`.
 - **Vérification** : comparer les fichiers importés à ceux d'origine, puis reconstruire chaque livrable.
