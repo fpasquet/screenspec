@@ -202,7 +202,7 @@ function scriptsPage() {
   return frontmatter({ title: 'Scripts', description: 'Usage et options des scripts des skills, tirés de leurs en-têtes.', source: 'shared/scripts' }) + escapeText(body);
 }
 
-// Tickets : les lots de l'exemple (specs, évolution, cahier des charges), que la galerie écrit (npm run gallery, lancé avant au build) et que la page
+// Tickets : les lots de l'exemple (specs et cahier des charges, chacun neuf puis après une évolution), que la galerie écrit (npm run gallery, lancé avant au build) et que la page
 // affiche avec <TicketPreview> ; sans galerie, la page le dit et les aperçus aussi
 function ticketsPage() {
   const indexFile = join(DOCS, 'public', 'galerie', 'tickets', 'tickets.json');
@@ -216,7 +216,7 @@ function ticketsPage() {
 
 Avec un cahier des charges, \`tickets.mjs\` du skill [\`requirements-doc\`](/docs/skills/requirements-doc) tire un lot du même format : un ticket par fonctionnalité, avec son chapitre, ses critères d'acceptation à cocher et les exigences qui le concernent. Les deux lots inscrivent leurs tickets dans \`feature.json\` : chacun rappelle ce que l'autre a déjà créé.
 
-Cette page montre trois lots de [l'exemple Orbe](/docs/galerie), écrits à chaque build de la documentation : celui des specs telles qu'elles sont, celui d'une évolution, puis celui du cahier des charges.
+Cette page montre quatre lots de [l'exemple Orbe](/docs/galerie), écrits à chaque build de la documentation : celui des specs telles qu'elles sont et celui d'une évolution, puis les mêmes tirés du cahier des charges.
 
 ## Le lot
 
@@ -253,8 +253,7 @@ Si le ticket de la fonctionnalité a déjà été créé et inscrit (\`--record\
 Avec un cahier des charges, le ticket de la fonctionnalité vient de son chapitre : règles, écrans et leur statut d'implémentation, critères d'acceptation à cocher, exigences, décisions et risques qui citent ses règles ou ses critères. Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket : chaque ticket renvoie aux parties techniques, à respecter pour qu'il soit terminé.
 
 \`\`\`bash
-node skills/requirements-doc/scripts/tickets.mjs <projet>/requirements                    # un ticket par fonctionnalité
-node skills/requirements-doc/scripts/tickets.mjs <projet>/requirements --changes main     # évolution
+node skills/requirements-doc/scripts/tickets.mjs <projet>/requirements
 \`\`\`
 
 Ici, le cahier des charges est posé par \`init.mjs\` sur une copie des specs d'Orbe, avec les critères d'acceptation de « Demandes » et une exigence de performance qui cite une de ses règles ([\`example-tickets.mjs\`](${REPO}/scripts/example-tickets.mjs)). Publié, avec \`--url\`, ses renvois deviennent des liens.
@@ -262,6 +261,18 @@ Ici, le cahier des charges est posé par \`init.mjs\` sur une copie des specs d'
 <TicketPreview lot="tickets-requirements" height="full" />
 
 Ce lot inscrit son ticket au même endroit que celui des specs (\`feature.json\` → \`tickets\`) : le premier envoyé est rappelé par l'autre, que l'on complète, par exemple en y joignant les captures des écrans.
+
+## Ticket d'évolution du cahier des charges
+
+La même décision du support, reportée dans le cahier des charges : les specs portent l'évolution d'E2 et la nouvelle règle, \`extract.mjs\` en tire de nouveau le chapitre de la fonctionnalité, et ses critères d'acceptation suivent (un modifié, un ajouté). Sur cette branche, \`--changes\` compare le cahier des charges à la branche de base, comme une PR, et ne décrit que ce qui change, avec les critères à vérifier :
+
+\`\`\`bash
+node skills/requirements-doc/scripts/tickets.mjs <projet>/requirements --changes main
+\`\`\`
+
+<TicketPreview lot="tickets-requirements-changes" height="full" />
+
+Une exigence non fonctionnelle, une décision ou un risque modifiés ne font pas de ticket : le lot les signale dans ses notes, pour que l'équipe en tienne compte.
 
 ## L'index
 
