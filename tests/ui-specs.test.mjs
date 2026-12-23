@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { EXAMPLE, copyExample, git, readJson, run, schema, tempDir, validate } from './helpers.mjs';
 import { diffFrame } from '../skills/ui-specs/scripts/frame-diff.mjs';
 import { contrastWarnings, designReference, dtcgColor, dtcgDimension, parseThemes, templateComponents, themeCss } from '../skills/ui-specs/scripts/design-reference.mjs';
+import { claudeDesignSystem } from '../skills/ui-specs/scripts/claude-design-system.mjs';
 
 const script = (name) => `skills/ui-specs/scripts/${name}.mjs`;
 
@@ -446,6 +447,141 @@ test('build : la référence design suit les sources, un composant retiré perd 
   assert.ok(!existsSync(join(ui, 'site', 'design-system', 'components', 'panel.md')));
   assert.match(result.output, /Removed pages and files without source: design-system\/components\/panel\.md/);
   assert.match(result.output, /Changed pages \(\d+\): .*design-system\/README\.md/);
+});
+
+test('build --claude-design-system : la référence en système du type « Design System » de claude.ai', (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const dir = join(project, 'claude');
+  const env = { ...process.env, SOURCE_DATE_EPOCH: '1798000000' };
+  let result = run(script('build'), [ui, '--claude-design-system', dir], { env });
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, /claude\.ai design system: .*claude\/project\/ \(15 files: 25 colors, themes light, dark, 5 components and the cover\)\./);
+  assert.doesNotMatch(result.output, /NOTE: left out/, 'tous les tokens d\'Orbe passent');
+  const p = join(dir, 'project');
+
+  // Index : marqueur, page en lecture seule (le système suit le code), dernier changement daté
+  const at = '2026-12-23T04:26:40Z';
+  const index = readJson(join(p, 'design-system.json'));
+  assert.deepEqual(
+    { v: index.v, layout: index.layout, createdOnFiles: index.createdOnFiles, title: index.title, namespace: index.namespace, editing: index.editing, docs: index.docs },
+    { v: 3, layout: 'files', createdOnFiles: { v: 1, at }, title: 'Orbe', namespace: 'Orbe', editing: 'code', docs: { readme: 'project/README.md', sections: [] } },
+  );
+  assert.equal(index.lastChange.at, at);
+  assert.ok(index.lastChange.by && index.lastChange.via);
+
+  // Tokens en listes : noms valides et uniques, couleurs par thème, une note d'usage chacun
+  const tokens = readJson(join(p, 'tokens.json'));
+  assert.deepEqual(tokens.color.themes, [{ id: 'light', name: 'Clair' }, { id: 'dark', name: 'Sombre' }]);
+  const names = ['color', 'spacing', 'radius', 'shadow'].flatMap((f) => tokens[f].tokens.map((x) => x.name));
+  for (const name of names) assert.match(name, /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$/);
+  assert.equal(new Set(names).size, names.length);
+  assert.ok([...tokens.color.tokens, ...tokens.spacing.tokens].every((x) => x.usage));
+  assert.deepEqual(tokens.color.tokens.find((x) => x.name === 'color-primary').value, { light: '#2554c7', dark: '#86a8ff' });
+  assert.equal(tokens.spacing.tokens.find((x) => x.name === 'spacing-control').usage, 'h-control : hauteur des boutons et champs.');
+  assert.equal(tokens.type.families.sans, '"Public Sans", ui-sans-serif, system-ui, sans-serif');
+  assert.deepEqual(tokens.type.groups, [], 'échelle de texte par défaut de Tailwind');
+  assert.equal(tokens.meta.source, 'screenspec');
+
+  // tokens.css compilé : un bloc par thème, le reste dans :root
+  const css = readFileSync(join(p, 'tokens.css'), 'utf8');
+  assert.match(css, /^\/\* Orbe — generated from tokens\.json \*\/\n:root, \[data-theme="light"\] \{\n {2}--color-canvas: #f5f6f8;/);
+  assert.match(css, /\[data-theme="dark"\] \{[^}]*--color-primary: #86a8ff;/);
+  assert.match(css, /\n:root \{[^}]*--spacing-control: 2\.5rem;[^}]*--font-sans: "Public Sans"/);
+
+  // Livre de marque : sans titre, thèmes du système et du produit, contrastes, composants
+  const readme = readFileSync(join(p, 'README.md'), 'utf8');
+  assert.doesNotMatch(readme, /^# /);
+  assert.match(readme, /- Employer seulement les tokens de ce système, par leurs classes Tailwind CSS v4/);
+  assert.match(readme, /\| Sombre \(`dark`\) \| `data-theme="dark"` sur `<html>` \| classe `dark` sur `<html>` ou un ancêtre \|/);
+  assert.match(readme, /## Contrastes[\s\S]*\| `text-on-primary` \| `bg-primary` \| 4,5:1 \| 6,62 \| 7,71 \|/);
+  assert.match(readme, /## Icônes\n\nLucide 0\.469\.0/);
+  assert.match(readme, /\| Coquille mobile \| `ShellMobile` \| Barre du haut \+ barre d'onglets en bas\. \|/);
+  assert.doesNotMatch(readme, /Non synchronisé/);
+
+  // Fiches et aperçus : marqueur en ligne 1, Tailwind fixé, tokens du produit pour les classes
+  assert.match(readFileSync(join(p, 'components', 'Button', 'README.md'), 'utf8'), /^# Bouton\n\nDéclenche une action/);
+  const button = readFileSync(join(p, 'components', 'Button', 'preview.html'), 'utf8');
+  assert.match(button, /^<!-- @dsCard group="Composants de base" height=88 -->\n<!doctype html>/);
+  assert.match(button, /@tailwindcss\/browser@4\.1\.13/);
+  assert.match(button, /<style type="text\/tailwindcss">\n@theme \{[\s\S]*--color-primary: #2554c7;/);
+  assert.match(button, /<button type="button" class="[^"]*bg-primary[^"]*">Principal<\/button>/);
+  const shell = readFileSync(join(p, 'components', 'ShellMobile', 'preview.html'), 'utf8');
+  assert.match(shell, /^<!-- @dsCard group="Composants partagés" height=760 width=390 -->/);
+  assert.match(shell, /lucide@0\.469\.0\/dist\/umd\/lucide\.min\.js/);
+  assert.match(shell, /data-nav="accueil" aria-current="page"/, 'première entrée active');
+  assert.match(shell, /data-slot="content"[^>]*><div style="[^"]*dashed[^"]*">content<\/div><\/main>/, 'emplacement montré');
+  assert.doesNotMatch(shell, /<iframe|<object|<embed|<noscript/);
+
+  // Couverture : dossier nu, blocs liés aux tokens, tous à droite du nom
+  const cover = readFileSync(join(p, 'components', 'Cover', 'preview.html'), 'utf8');
+  assert.match(cover, /^<!-- @dsCard height=288 -->\n/);
+  assert.deepEqual(readdirSync(join(p, 'components', 'Cover')), ['preview.html']);
+  assert.match(cover, /\.c-primary \{ fill: var\(--color-primary\); \}/);
+  assert.match(cover, /Blocs : color-primary 192×240, /);
+  assert.ok([...cover.matchAll(/<rect [^>]*x="([\d.]+)"/g)].every((m) => Number(m[1]) >= 480), 'rien ne croise le nom');
+  assert.match(cover, />Orbe<\/p>/);
+
+  // Nouvelle synchronisation : l'index publié, copié dans le dossier, garde ses clés
+  const published = { ...index, title: 'Orbe (support)', groups: ['Logos'], assetGroups: { Logos: { name: 'Logos', tile: 'l', order: [], files: {} } } };
+  writeFileSync(join(p, 'design-system.json'), JSON.stringify(published));
+  result = run(script('build'), [ui, '--claude-design-system', dir], { env });
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, /index of the published system kept/);
+  const merged = readJson(join(p, 'design-system.json'));
+  assert.deepEqual([merged.title, merged.groups, merged.assetGroups, merged.createdOnFiles], [published.title, published.groups, published.assetGroups, index.createdOnFiles]);
+
+  // Index sans marqueur, dossier d'un autre contenu : refusés, rien d'écrit
+  writeFileSync(join(p, 'design-system.json'), JSON.stringify({ title: 'Autre' }));
+  result = run(script('build'), [ui, '--claude-design-system', dir]);
+  assert.equal(result.code, 1, result.output);
+  assert.match(result.output, /has no createdOnFiles or convertedFrom marker/);
+  const other = join(project, 'other');
+  mkdirSync(join(other, 'project'), { recursive: true });
+  writeFileSync(join(other, 'project', 'notes.md'), 'Notes\n');
+  result = run(script('build'), [ui, '--claude-design-system', other]);
+  assert.equal(result.code, 1, result.output);
+  assert.match(result.output, /holds files but no design-system\.json/);
+  assert.ok(existsSync(join(other, 'project', 'notes.md')));
+});
+
+test('claude-design-system : alias, valeurs écartées, échelle de texte et couverture en bande', () => {
+  const theme = `@theme {
+  /* Marque */
+  --color-primary: oklch(0.55 0.2 260);
+  --color-on-primary: white;
+  --color-link: var(--color-primary);
+  --color-tint: color-mix(in oklab, var(--color-primary) 20%, white);
+  /* Surfaces */
+  --color-canvas: #ffffff;
+  --color-ink: #111111;
+  --radius-full: calc(infinity * 1px);
+  --radius-control: 4px;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  --animate-spin: spin 1s linear infinite;
+}`;
+  const css = `${theme}\n/* Sombre : pour la nuit */\n.dark {\n  --color-canvas: #000000;\n  --color-ink: #eeeeee;\n  --radius-control: 8px;\n}\n`;
+  const title = 'Gestionnaire de flotte automobile';
+  const reference = designReference({ theme, css, title });
+  const { files, skipped } = claudeDesignSystem(reference, { title, css: theme, at: '2026-12-23T00:00:00Z' });
+  const tokens = JSON.parse(files.get('tokens.json'));
+  const color = (name) => tokens.color.tokens.find((x) => x.name === name);
+  assert.equal(color('color-primary').value, 'oklch(0.55 0.2 260)');
+  assert.equal(color('color-on-primary').value, '#ffffff', 'couleur nommée convertie');
+  assert.equal(color('color-link').value, '{color-primary}', 'var() devient un alias');
+  assert.equal(color('color-tint'), undefined);
+  assert.deepEqual(skipped.map((s) => s.name), ['--color-tint', '--radius-full', '--radius-control (sombre)', '--animate-spin']);
+  assert.deepEqual(tokens.type.groups, [{ name: 'Texte', styles: [{ name: 'text-body', fontSize: '0.9375rem', lineHeight: 1.5 }] }]);
+  const compiled = files.get('tokens.css');
+  assert.match(compiled, /\[data-theme="dark"\] \{[^}]*--color-link: var\(--color-primary\);/, 'alias redéclaré dans le thème');
+  assert.doesNotMatch(compiled, /\.text-body/, 'pas de classe par style de texte');
+  const readme = files.get('README.md');
+  assert.match(readme, /## Non synchronisé\n\n- `--color-tint` : valeur que la page ne lit pas \(`color-mix/);
+  assert.match(readme, /- `--radius-control \(sombre\)` : thème d'un token qui n'est ni une couleur ni une ombre\./);
+  assert.doesNotMatch(readme, /Tailles de texte : l'échelle par défaut/, 'le produit a son échelle');
+  assert.match(files.get('components/Cover/preview.html'), /Disposition : bande de blocs inégaux en haut/, 'nom trop large pour la zone de gauche');
+  assert.equal(JSON.parse(files.get('design-system.json')).namespace, 'GestionnaireDeFlotteAutomobile');
 });
 
 test('design-reference : thèmes .dark et [data-theme], resolver DTCG et contrastes de chaque thème', () => {

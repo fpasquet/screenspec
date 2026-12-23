@@ -21,23 +21,33 @@
  * et son thème pointé sur les tokens. Aucune date : les mêmes sources donnent les mêmes fichiers.
  *
  * Usage : node reference.mjs <app-dir> [--out <dir>] [--title <nom>] [--check] [--strict] [--force]
+ *                            [--claude-design-system <dossier>]
  *   --out      dossier de la référence (défaut : <app>/design-system), réécrit en entier ; refusé s'il contient autre
  *              chose qu'une référence, sauf --force
  *   --title    nom du produit (défaut : celui de la référence en place, sinon le nom du paquet)
  *   --check    n'écrit rien : dit si la référence commitée suit le code (sans index.html, qui ne se commite pas)
  *   --strict   avec --check : code de sortie 1 si elle ne le suit pas (CI)
+ *   --claude-design-system <dossier>   en plus : la référence en système du type « Design System » de claude.ai, dans
+ *              <dossier>/project/ (claude-design-system.mjs), à publier comme le dit
+ *              references/claude-design-system.md ; un index déjà publié, copié dans
+ *              <dossier>/project/design-system.json, garde ses clés
  * Aucune dépendance : Node 18+ suffit.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeClaudeDesignSystem } from './claude-design-system.mjs';
 import { contrastWarnings, designReference, writeReference } from './design-reference.mjs';
 import { daisyuiBlocks, detectProject, isDir, packageDirOf, parseArgs, pascal, read, readJsonc, rel } from './project.mjs';
 
 const { options, positional } = parseArgs(process.argv.slice(2), ['check', 'strict', 'force']);
 if (!positional[0] || !isDir(positional[0])) {
-  console.error('Usage: node reference.mjs <app-dir> [--out <dir>] [--title <name>] [--check [--strict]] [--force]');
+  console.error('Usage: node reference.mjs <app-dir> [--out <dir>] [--title <name>] [--check [--strict]] [--force] [--claude-design-system <dir>]');
+  process.exit(2);
+}
+if ('claude-design-system' in options && !options['claude-design-system']) {
+  console.error('--claude-design-system expects a folder: node reference.mjs <app-dir> --claude-design-system <dir>');
   process.exit(2);
 }
 const project = detectProject(positional[0]);
@@ -288,6 +298,7 @@ const pkg = readJsonc(join(project.root, 'package.json')) ?? {};
 const title = options.title ?? readJsonc(join(out, 'design-system.json'))?.name ?? pkg.name ?? basename(project.root);
 // Thèmes : ceux du fichier de tokens (copie des specs), puis le bloc .dark de theme.css, qui l'emporte
 const themeSheet = project.theme && project.theme !== project.tokens ? read(project.theme) : '';
+const sources = [path(project.tokens)].concat(react.length ? [`${path(project.ui)}/`] : [], families.length ? [`${path(classesDir)}/`] : []);
 const reference = designReference({
   theme,
   css: `${read(project.tokens)}\n${themeSheet}`,
@@ -296,7 +307,7 @@ const reference = designReference({
   components: [...react.map(({ css: _, ...c }) => c), ...families],
   rules,
   page: { css, head, tailwind },
-  sources: [path(project.tokens)].concat(react.length ? [`${path(project.ui)}/`] : [], families.length ? [`${path(classesDir)}/`] : []),
+  sources,
 });
 
 // ---------- Contrôle ou écriture ----------
@@ -338,5 +349,22 @@ try {
   execFileSync('git', ['check-ignore', '-q', join(out, 'index.html')], { cwd: dirname(out), stdio: 'ignore' });
 } catch (error) {
   if (error.status === 1) notes.push(`${join(shown, 'index.html')} is generated: add it to .gitignore, commit the rest`);
+}
+// Système du type « Design System » de claude.ai : la même référence, en fichiers à publier ; les polices web sont
+// celles de la feuille Google Fonts que l'application charge, s'il y en a une
+if (options['claude-design-system']) {
+  const pages = [join(project.root, 'index.html'), project.tokens, project.theme].filter((f) => f && existsSync(f)).map((f) => read(f));
+  const fonts = pages.join('\n').match(/https:\/\/fonts\.googleapis\.com\/css2\?[^"')\s]+/)?.[0]?.replace(/&amp;/g, '&');
+  try {
+    const claude = writeClaudeDesignSystem(resolve(options['claude-design-system']), reference, { title, css, head, tailwind, fonts, rules, sources, root: project.root });
+    console.log(
+      `claude.ai design system: ${relative(process.cwd(), claude.project) || claude.project}/ (${claude.files.size} files: ${claude.colors} colors, themes ${claude.themes.join(', ')}, ${claude.components} components and the cover${claude.merged ? '; index of the published system kept' : ''}). Publish it as references/claude-design-system.md says.`,
+    );
+    if (claude.skipped.length) notes.push(`left out of the claude.ai system (README.md, « Non synchronisé »): ${claude.skipped.map((t) => t.name).join(', ')}`);
+    notes.push(...claude.notes);
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
 }
 report();

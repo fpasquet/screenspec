@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.8.0 · 23/12/2026
+
+- **Référence design dans claude.ai** : `reference.mjs --claude-design-system <dossier>` écrit aussi la référence en système du type d'artifact « Design System » de claude.ai (module partagé `claude-design-system.mjs`) : tokens en listes avec leurs thèmes, `tokens.css` compilé, livre de marque avec les règles de la référence, aperçus des composants React par prop de variantes (feuilles et version de Tailwind de l'application, daisyUI le cas échéant), couverture, index en lecture seule. La publication est décrite dans `references/claude-design-system.md`.
+
 ## 1.7.0 · 23/12/2026
 
 - **Thèmes dans la référence design** : `reference.mjs` lit les thèmes de la copie des tokens des specs (`.dark`, `[data-theme="<nom>"]`), puis le bloc `.dark` de `theme.css`, qui l'emporte. Il écrit un fichier DTCG par thème (`themes/<nom>.tokens.json`) et `tokens.resolver.json` (module resolver de DTCG 2025.10). `README.md` donne la valeur de chaque token dans chaque thème, et `index.html` a un sélecteur de thème.

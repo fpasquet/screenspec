@@ -81,8 +81,8 @@ Aucun fichier existant n'est écrasé. Les dépendances à installer sont affich
 | `scripts/rehome.mjs` | Composant ajouté par la CLI de shadcn : rangé dans son dossier, réécrit en classes sémantiques, premier jet de son CSS ; découpe aussi un fichier qui contient plusieurs composants |
 | `scripts/retoken.mjs` | Classes de shadcn et couleurs de daisyUI d'une application réécrites avec les tokens du design system |
 | `scripts/tokens.mjs` | Copie des tokens des specs avec leur provenance (et remplace l'ancien import de `specs/ui/tokens.css`), contrôle de cette copie (en retard, modifiée à la main) |
-| `scripts/reference.mjs` | Référence design de l'application, lisible par tout agent : tokens DTCG, fiches des composants, page des aperçus ; contrôle en CI |
-| `references/` | Mise en place, tokens, composants, Storybook, migration, daisyUI |
+| `scripts/reference.mjs` | Référence design de l'application, lisible par tout agent : tokens DTCG, fiches des composants, page des aperçus ; contrôle en CI ; sur demande, sa version pour le type d'artifact « Design System » de claude.ai |
+| `references/` | Mise en place, tokens, composants, Storybook, migration, daisyUI, publication de la référence dans claude.ai |
 | `templates/` | Gabarits : tokens, thème, classes, fonction `cn`, Storybook, pages de documentation, ESLint, conventions, mémoire, composant modèle (`button`, et `button-daisyui`) |
 
 Les scripts n'ont aucune dépendance : Node 18 ou plus suffit.

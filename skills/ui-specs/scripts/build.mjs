@@ -5,6 +5,7 @@
  * visuelle, générée depuis tokens.css.
  *
  * Usage : node build.mjs <projet>/ui [--changes [<ref>]] [--status [<statuts>]] [--url <adresse de _changes/>]
+ *                                  [--claude-design-system <dossier>]
  *
  * Modes (le site complet est toujours construit ; une vue partielle s'y ajoute dans un sous-dossier, que les liens
  * relient au site complet : elle se déploie avec lui, et ne se publie jamais dans l'artifact) :
@@ -18,6 +19,10 @@
  *                           --url <adresse de site/_changes/ une fois déployé> y rend les liens absolus.
  *   --status [<statuts>]    site/_status/ : états à développer et écarts (défaut : gap,change,doing,todo ; statut
  *                           d'implémentation activé)
+ *   --claude-design-system <dossier>   en plus : la référence design en système du type « Design System » de claude.ai,
+ *                           dans <dossier>/project/ (claude-design-system.mjs), à publier comme le dit
+ *                           references/claude-design-system.md ; un index déjà publié, copié dans
+ *                           <dossier>/project/design-system.json, garde ses clés
  *
  * Sources (voir SKILL.md, « Sources et site ») :
  *   ui/tokens.css                   bloc @theme du produit, injecté dans chaque page et détaillé dans identite.html
@@ -75,11 +80,13 @@ import { tmpdir } from 'node:os';
 import { applyTypography } from './typography.mjs';
 import { STATUSES, compileSite, version } from './site.mjs';
 import { DEFAULT_STATUS_FILTER, VIEW_DIRS, changesView, diffSites, extractTree, resolveBase, statusView } from './views.mjs';
+import { writeClaudeDesignSystem } from './claude-design-system.mjs';
+import { daisyuiComponents, daisyuiHead, daisyuiTheme } from './daisyui.mjs';
 
 const args = process.argv.slice(2);
 const root = args[0] && !args[0].startsWith('--') && resolve(args[0]);
 if (!root || !existsSync(join(root, 'sources', 'site.json'))) {
-  console.error('Usage: node build.mjs <projet>/ui [--changes [<ref>]] [--status [<statuses>]] [--url <url>]   (the folder must contain sources/site.json)');
+  console.error('Usage: node build.mjs <projet>/ui [--changes [<ref>]] [--status [<statuses>]] [--url <url>] [--claude-design-system <dir>]   (the folder must contain sources/site.json)');
   process.exit(2);
 }
 // Valeur facultative d'une option : l'argument suivant, s'il n'est pas lui-même une option
@@ -92,6 +99,11 @@ const optional = (flag) => {
 const changesRef = optional('--changes');
 const statusArg = optional('--status');
 const url = optional('--url') ?? '';
+const claudeDir = optional('--claude-design-system');
+if (claudeDir === null) {
+  console.error('--claude-design-system expects a folder: node build.mjs <projet>/ui --claude-design-system <dir>');
+  process.exit(2);
+}
 const read = (path, fallback = '') => (existsSync(path) ? readFileSync(path, 'utf8') : fallback);
 const outDir = join(root, 'site');
 
@@ -234,6 +246,30 @@ const referenceThemes = ctx.reference.themes.length ? `; themes: ${ctx.reference
 console.log(`Design reference: ${relative(process.cwd(), join(outDir, 'design-system')) || 'design-system'}/README.md (${ctx.reference.tokens} tokens, ${ctx.reference.components.length} components${referenceThemes}).`);
 for (const line of ctx.warnings.contrast) console.log(`WARNING: ${line}`);
 if (ctx.reference.skipped.length) console.log(`NOTE: tokens left out of design-system/tokens.json (no DTCG value): ${ctx.reference.skipped.map((t) => `${t.name} (${t.reason})`).join(', ')}.`);
+// Système du type « Design System » de claude.ai : la même référence, en fichiers à publier
+if (claudeDir) {
+  const { reference, theme, daisyui, daisyuiOverrides } = ctx;
+  const markup = reference.components.map((c) => c.html ?? (c.variants ?? []).map((v) => v.html).join('\n')).join('\n');
+  const daisyuiFiles = daisyui ? daisyuiComponents(markup) : [];
+  try {
+    const claude = writeClaudeDesignSystem(resolve(claudeDir), reference, {
+      title: ctx.site.title,
+      css: daisyui ? daisyuiTheme(theme, daisyuiOverrides) : theme,
+      head: daisyuiFiles.length ? daisyuiHead(daisyui, daisyuiFiles) : '',
+      fonts: features[0]?.fonts,
+      sources: ctx.referenceSources,
+      root,
+    });
+    console.log(
+      `claude.ai design system: ${relative(process.cwd(), claude.project) || claude.project}/ (${claude.files.size} files: ${claude.colors} colors, themes ${claude.themes.join(', ')}, ${claude.components} components and the cover${claude.merged ? '; index of the published system kept' : ''}). Publish it as references/claude-design-system.md says.`,
+    );
+    if (claude.skipped.length) console.log(`NOTE: left out of the claude.ai system (README.md, « Non synchronisé »): ${claude.skipped.map((t) => t.name).join(', ')}.`);
+    for (const note of claude.notes) console.log(`NOTE: ${note}.`);
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
+}
 for (const report of viewReports) console.log(report);
 if (duplicates.size) console.log(`WARNING: screen ids used in several features (links will be wrong): ${[...duplicates].join(', ')}`);
 if (removed.length) console.log(`Removed pages and files without source: ${removed.join(', ')}`);

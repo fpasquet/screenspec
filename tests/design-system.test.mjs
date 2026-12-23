@@ -231,6 +231,26 @@ test('reference écrit la référence design de l\'application : tokens DTCG, co
   assert.equal(readJson(join(ref, 'themes', 'dark.tokens.json')).color.primary.$value.hex, '#9db6ff', 'theme.css l\'emporte');
 });
 
+test('reference --claude-design-system : aperçus du composant React par prop, famille de classes sans aperçu', (t) => {
+  const { app, exec } = withButton(t);
+  const result = exec('reference', ['app', '--title', 'Orbe', '--claude-design-system', 'claude']);
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, /claude\.ai design system: claude\/project\/ \(\d+ files: 25 colors, themes light, dark, 2 components and the cover\)\./);
+  const p = join(app, '..', 'claude', 'project');
+  const preview = readFileSync(join(p, 'components', 'Button', 'preview.html'), 'utf8');
+  assert.match(preview, /^<!-- @dsCard group="Composants React" height=\d+ -->\n/);
+  assert.match(preview, /@tailwindcss\/browser@4\.1\.0/, "version de Tailwind de l'application");
+  assert.match(preview, /<style type="text\/tailwindcss">[\s\S]*\.btn-outline \{/, 'feuille du composant');
+  assert.match(preview, />variant<\/p>\s*<div [^>]*>\s*<button type="button" class="btn btn-primary" title="default">default<\/button>/);
+  assert.match(readFileSync(join(p, 'components', 'Button', 'README.md'), 'utf8'), /^# Button\n/);
+  assert.ok(existsSync(join(p, 'components', 'Overlay', 'README.md')));
+  assert.ok(!existsSync(join(p, 'components', 'Overlay', 'preview.html')));
+  const readme = readFileSync(join(p, 'README.md'), 'utf8');
+  assert.match(readme, /- Un composant de `src\/shared\/ui\/` existe déjà : l'importer/, 'règles de la référence');
+  assert.match(readme, /- `Overlay` : fiche sans aperçu \(famille de classes sans composant\)\./);
+  assert.deepEqual(readJson(join(p, 'tokens.json')).meta.sources, ['src/styles/tokens.css', 'src/shared/ui/', 'src/styles/classes/']);
+});
+
 test('reference --check suit le code, et le dossier d\'un autre contenu est refusé', (t) => {
   const { ui, ref, exec } = withButton(t);
   assert.equal(exec('reference', ['app', '--title', 'Orbe']).code, 0);

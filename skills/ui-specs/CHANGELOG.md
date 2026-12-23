@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 4.7.0 · 23/12/2026
+
+- **Référence design dans claude.ai** : `build.mjs --claude-design-system <dossier>` écrit aussi la référence en système du type d'artifact « Design System » de claude.ai (nouveau module partagé `claude-design-system.mjs`) : tokens en listes avec leurs thèmes, `tokens.css` compilé, livre de marque, une fiche et un aperçu par composant, couverture, index en lecture seule (le système suit le code). Un token que la page ne lit pas est listé dans « Non synchronisé ». La publication, première et suivantes, est décrite dans `claude-design-system.md`.
+- `design-reference.mjs` expose ses règles d'usage, ses contrastes et ses aperçus de composants (`ruleLines`, `contrastLines`, `componentSamples`) ; la référence écrite ne change pas.
+
 ## 4.6.0 · 23/12/2026
 
 - **Thèmes** : un mode sombre ou un autre thème se déclare dans `tokens.css`, après `@theme`, en bloc `.dark` ou `[data-theme="<nom>"]` qui redéfinit des tokens sous les mêmes noms, précédé d'un commentaire « Sombre : rôle » (`tokens.md` §3). `build.mjs` joint ces blocs au thème de chaque page : une maquette montre un thème avec sa classe sur la racine du cadre.

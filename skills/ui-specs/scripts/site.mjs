@@ -233,7 +233,8 @@ export function compileSite(root, options = {}) {
   const sharedFiles = existsSync(sharedDir) ? readdirSync(sharedDir).filter((f) => f.endsWith('.html')).sort().map((f) => ({ source: `sources/shared/${f}`, html: read(join(sharedDir, f)) })) : [];
   const sharedTemplates = sharedFiles.flatMap((f) => extractTemplates(f.html));
   // Référence design : identité et composants en fichiers ouverts (build.mjs l'écrit dans site/design-system/)
-  const reference = designReference({ theme, css: tokensCss, title: site.title, templates: sharedFiles, sources: ['tokens.css', ...sharedFiles.map((f) => f.source)] });
+  const referenceSources = ['tokens.css', ...sharedFiles.map((f) => f.source)];
+  const reference = designReference({ theme, css: tokensCss, title: site.title, templates: sharedFiles, sources: referenceSources });
   // Thèmes (blocs .dark, [data-theme]) : joints au bloc @theme de chaque page
 
   // ---------- Statut d'implémentation ----------
@@ -516,7 +517,7 @@ ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold tex
   pages.set('identite.html', renderPage({ title: `Identité visuelle · ${site.title}`, fonts: features[0]?.fonts, body: `${identityNav}\n\n${identityBody(theme, { title: site.title, hasPropositions, reference })}` }));
 
   return {
-    root, site, tracking, theme, features, pages, reference, hasPropositions, assetsDir, usedAssets, sharedTemplates,
+    root, site, tracking, theme, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
     warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat, contrast: contrastWarnings(reference.contrast) },
   };
