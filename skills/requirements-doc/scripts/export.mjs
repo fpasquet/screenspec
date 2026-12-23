@@ -19,7 +19,7 @@
  *
  * Dans une source exportée, ce qui doit rester interne s'encadre de <!-- export:skip --> et <!-- /export:skip -->
  * (coûts de 80-infrastructure.md par exemple). Une partie qui inclut des fonctionnalités (30-specs.md) donne un fichier
- * par fonctionnalité : features/<feature>.md (lots/<lot>.md avant la version 4.0.0, supprimé au premier export). Les
+ * par fonctionnalité : features/<feature>.md. Les
  * liens internes sont réécrits vers le bon fichier, ou gardés en texte quand leur cible n'est pas exportée. Écrit aussi
  * README.md (index, version, liens des artifacts, identifiants) et export.json (manifeste : source, version, statut
  * des écrans pour trace.mjs, empreinte de chaque fichier). Rien n'est réécrit quand le contenu n'a pas changé ; un
@@ -116,7 +116,7 @@ for (const doc of docs) {
 const screens = {};
 const specsDir = specsDirOf(root, config);
 const site = existsSync(join(specsDir, 'sources', 'site.json')) ? JSON.parse(readFileSync(join(specsDir, 'sources', 'site.json'), 'utf8')) : {};
-for (const name of site.features ?? site.lots ?? []) {
+for (const name of site.features ?? []) {
   const file = featureFile(join(specsDir, 'sources', name));
   if (!file) continue;
   const feature = JSON.parse(readFileSync(file, 'utf8'));
@@ -244,7 +244,7 @@ if (check) {
     writeFileSync(join(dest, doc.path), doc.text);
   }
   for (const path of removed) rmSync(join(dest, path));
-  // Dossier vidé par ces suppressions (lots/ d'un export d'avant la version 4.0.0)
+  // Dossier vidé par ces suppressions
   for (const dir of new Set(removed.map((path) => dirname(path)).filter((d) => d !== '.'))) {
     if (existsSync(join(dest, dir)) && !readdirSync(join(dest, dir)).length) rmSync(join(dest, dir), { recursive: true });
   }

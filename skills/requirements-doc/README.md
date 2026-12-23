@@ -54,7 +54,7 @@ npx skills add fpasquet/specfirst --skill ui-specs requirements-doc
 | `references/emplacement.md`, `references/publication.md`, `references/claude-ai.md` | Emplacement des livrables, publication (artifact ou site statique), chat claude.ai : communs aux skills du dépôt |
 | `scripts/init.mjs` | Crée `<projet>/requirements/` depuis un projet de specs et lance l'extraction |
 | `scripts/extract.mjs` | Specs (HTML ou MDX) → Markdown : inventaire, fonctionnalités (règles, écrans, parcours, règles d'écran, mobile), points ouverts, tokens |
-| `scripts/regroup.mjs` | Range le cahier des charges sur les fonctionnalités des specs : critères par écran, partie 3, identifiants inchangés ; reprend un cahier des charges d'avant la 4.0.0 (lots, chiffrage, planning) |
+| `scripts/regroup.mjs` | Range le cahier des charges sur les fonctionnalités des specs : critères par écran, partie 3, identifiants inchangés |
 | `scripts/build.mjs` | Assemble le document en Markdown et en page HTML (inclusions, ancres, sommaire, version à publier) ; `--changes [<ref>]` : changements depuis la branche de base |
 | `scripts/changes.mjs` | Changements du cahier des charges entre une référence git et l'arbre de travail, par identifiant : `changes.md` et `changes.html` |
 | `scripts/page.mjs` | Page HTML du document, commune au cahier des charges et à ses changements |

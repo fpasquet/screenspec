@@ -114,7 +114,7 @@ node <skill>/scripts/check.mjs <projet>/requirements
 - les diagrammes non refermés, de type inconnu ou que mermaid ne sait pas rendre (libellé sans guillemets qui contient des parenthèses, état ou entité mal nommé, point-virgule dans un message), avec le titre de leur section ;
 - les identifiants en double.
 
-Corriger jusqu'à ce qu'il ne reste aucun problème. Une note signale une partie d'avant la version 4.0.0 (lots, estimations, planning) : `regroup.mjs` la sort du document (« Réorganiser les fonctionnalités »).
+Corriger jusqu'à ce qu'il ne reste aucun problème.
 
 Le build écrit trois fichiers :
 
@@ -179,17 +179,18 @@ Relancer `extract.mjs <projet>/requirements` (la partie fonctionnelle se met à 
 
 ## Réorganiser les fonctionnalités
 
-Après `regroup.mjs` du skill `ui-specs`, qui a rangé les écrans dans leurs nouvelles fonctionnalités, ou pour reprendre un cahier des charges d'avant la version 4.0.0 (lots, estimations, planning) :
+Après `regroup.mjs` du skill `ui-specs`, qui a rangé les écrans dans leurs nouvelles fonctionnalités :
 
 ```sh
 node <skill>/scripts/regroup.mjs <projet>/requirements --dry-run
 node <skill>/scripts/regroup.mjs <projet>/requirements
 ```
 
-- Les critères suivent leur écran vers le fichier de sa fonctionnalité (`features/<feature>-criteres.md`, depuis `features/` ou l'ancien `lots/`), sans renumérotation, et les règles gardent leur identifiant (`data-rf` des specs). Le script vérifie qu'aucun critère ne se perd : le code et les tests n'ont rien à changer.
-- `30-specs.md` et le titre suivent les fonctionnalités. Une ancienne partie 9 (`90-lots.md`, `90-evolutions.md`) part dans `archive/`, et les risques et les annexes reprennent les numéros 9 et 10.
-- Avant cette reprise, un ancien cahier des charges se construit toujours : l'inclusion `generated/lot-<nom>.md` lit `generated/feature-<nom>.md`, que l'extraction écrit désormais.
-- Lire les avertissements (bloc sans écran connu, texte avant le premier écran), mettre à jour `REQUIREMENTS.md`, puis lancer `build.mjs` et `check.mjs`, et monter la version. `export.mjs` remplace dans l'application les fichiers des anciennes fonctionnalités, et l'ancien dossier `lots/`.
+- Les critères suivent leur écran vers le fichier de sa fonctionnalité (`features/<feature>-criteres.md`), sans renumérotation, et les règles gardent leur identifiant (`data-rf` des specs). Le script vérifie qu'aucun critère ne se perd : le code et les tests n'ont rien à changer.
+- `30-specs.md` et le titre suivent les fonctionnalités.
+- Lire les avertissements (bloc sans écran connu, texte avant le premier écran), mettre à jour `REQUIREMENTS.md`, puis lancer `build.mjs` et `check.mjs`, et monter la version. `export.mjs` remplace dans l'application les fichiers des anciennes fonctionnalités.
+
+Un cahier des charges d'avant la version 4.0.0 (lots, estimations, planning) se reprend avec requirements-doc 4.x (`regroup.mjs` : [9ce88a5](https://github.com/fpasquet/specfirst/tree/9ce88a5/skills/requirements-doc)).
 
 ## Réflexions, dossiers et calculateurs
 

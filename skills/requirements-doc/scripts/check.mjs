@@ -13,7 +13,6 @@
  *   - les blocs de code non refermés, et les diagrammes mermaid de type inconnu ou dont la syntaxe empêche le rendu
  *     (libellé sans guillemets qui contient des parenthèses, état ou entité mal nommé… : diagrams.mjs) ;
  *   - les identifiants d'exigences ou de décisions en double (RF-, NF-, DT-, CA-).
- * Note une partie d'avant la version 4.0.0 (lots, estimations, planning), que regroup.mjs archive.
  * Code de sortie 1 si un problème est trouvé.
  */
 import { readFileSync, existsSync } from 'node:fs';
@@ -90,8 +89,6 @@ const specsSection = prose.split(/^## /m).find((part) => /^[^\n]*fonctionnel/i.t
 // Chapitres de la partie 3 (titres de niveau 3, sans ancre ni numéro)
 const chapters = [...specsSection.matchAll(/^### (.+)$/gm)].map((m) => m[1].replace(/<[^>]+>/g, '').replace(/^[\d.]+\s+/, '').trim().toLowerCase());
 for (const group of specs.groups) if (!chapters.some((c) => c.includes(group.label.toLowerCase()))) problems.push(`feature "${group.label}" of the specs has no chapter in the functional specifications part`);
-const oldPart = h2.map((h) => h.replace(/<[^>]+>/g, '').trim()).find((h) => /lots|estimation|planning|évolutions?\b/.test(h));
-if (oldPart) console.log(`NOTE: part "${oldPart}" (lots, estimates or planning) is no longer part of the requirements: regroup.mjs moves it to archive/.`);
 const inventory = existsSync(join(root, 'sources', 'generated', 'inventaire.md')) ? readFileSync(join(root, 'sources', 'generated', 'inventaire.md'), 'utf8') : '';
 const states = [...new Set([...inventory.matchAll(/\]\(#(e\d+[a-z-]*)\)/g)].map((m) => m[1]))];
 const uncovered = states.filter((id) => !anchors.has(id));

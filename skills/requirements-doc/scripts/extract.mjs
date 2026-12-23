@@ -12,8 +12,7 @@
  *                        maquettes s'il y a une tablette ou des variantes, règles annotées, portée mobile)
  *   points-ouverts.md    points ouverts de toutes les fonctionnalités (question, recommandé, à trancher par, écrans)
  *   identite.md          tokens de l'identité visuelle (couleurs, polices, formes) depuis tokens.css
- * Un fichier qu'elle n'écrit plus est supprimé : fonctionnalité retirée des specs, ou nom d'avant la version 4.0.0
- * (lot-<nom>.md, a-livrer.md). Affiche la taille de chaque fichier : c'est ce que liront le modèle et les rédacteurs,
+ * Un fichier qu'elle n'écrit plus est supprimé : fonctionnalité retirée des specs. Affiche la taille de chaque fichier : c'est ce que liront le modèle et les rédacteurs,
  * à la place du HTML.
  *
  * Une règle marquée data-rf="CONN-03" dans les specs (regroupement d'écrans ; en MDX, « - `CONN-03` … ») garde cet
@@ -229,9 +228,9 @@ const rows = [...theme.matchAll(/--([\w-]+)\s*:\s*([^;]+);[ \t]*(?:\/\*([\s\S]*?
 );
 write('identite.md', header('tokens.css') + (rows.length ? `| Token | Valeur | Usage |\n|---|---|---|\n${rows.join('\n')}\n` : '_Aucun tokens.css trouvé._\n'));
 
-// Fichiers que l'extraction n'écrit plus : fonctionnalité retirée, ou nom d'avant la version 4.0.0
+// Fichiers que l'extraction n'écrit plus : fonctionnalité retirée des specs
 const produced = new Set(written.map((w) => w.split(' ')[0]));
-const stale = readdirSync(outDir).filter((f) => /^(?:feature-.+|lot-.+|a-livrer)\.md$/.test(f) && !produced.has(f));
+const stale = readdirSync(outDir).filter((f) => /^feature-.+\.md$/.test(f) && !produced.has(f));
 for (const f of stale) rmSync(join(outDir, f));
 
 console.log(`Extracted ${features.length} feature(s), ${features.reduce((n, f) => n + f.states.length, 0)} screen state(s), ${openPoints.length} open point(s) into ${outDir}:`);

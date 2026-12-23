@@ -23,17 +23,7 @@ export const sourceFiles = (sourcesDir) =>
     .filter((f) => /^\d+-.*\.md$/.test(f))
     .sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
 
-// Chemins d'avant la version 4.0.0 (generated/lot-<nom>.md, lots/<nom>-criteres.md) : lus sous leur nouveau nom
-const RENAMED = [
-  [/^generated\/lot-/, 'generated/feature-'],
-  [/^lots\//, 'features/'],
-];
-const resolveInclude = (sourcesDir, path) => {
-  const file = join(sourcesDir, path);
-  if (existsSync(file)) return file;
-  const renamed = RENAMED.reduce((p, [from, to]) => p.replace(from, to), path);
-  return join(sourcesDir, renamed);
-};
+const resolveInclude = (sourcesDir, path) => join(sourcesDir, path);
 
 /**
  * Remplace chaque <!-- include: generated/feature-sessions.md [shift=N] --> par le fichier indiqué (chemin relatif à
@@ -58,13 +48,13 @@ export function include(sourcesDir, text, missing = [], depth = 0) {
  * text }, inclusions faites. null pour une autre partie. Partagé par export.mjs et tickets.mjs.
  */
 export function featureChapters(sourcesDir, raw, missing = []) {
-  if (!/<!--\s*include:\s*generated\/(?:lot|feature)-/.test(raw)) return null;
+  if (!/<!--\s*include:\s*generated\/feature-/.test(raw)) return null;
   return raw
     .split(/^(?=### )/m)
     .slice(1)
     .map((chapter) => {
       const heading = chapter.match(/^### (.+)$/m)?.[1].trim() ?? '';
-      const feature = chapter.match(/<!--\s*include:\s*generated\/(?:lot|feature)-([^\s>]+)\.md/)?.[1] ?? slug(heading || 'feature');
+      const feature = chapter.match(/<!--\s*include:\s*generated\/feature-([^\s>]+)\.md/)?.[1] ?? slug(heading || 'feature');
       return { feature, heading, text: include(sourcesDir, chapter, missing) };
     });
 }
