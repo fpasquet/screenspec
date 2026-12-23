@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 2.1.0 · 23/12/2026
+
+- **Lot du cahier des charges** : le skill envoie aussi le lot de `tickets.mjs` du skill `requirements-doc`, un ticket par fonctionnalité avec ses critères d'acceptation à cocher. `lot.mjs` accepte le dossier `requirements/` (lot dans `publish/_tickets/`), et son résumé dit « new requirements ».
+- Les deux lots inscrivent leurs tickets dans `feature.json` → `tickets` : le second rappelle le ticket créé depuis le premier, qu'on complète au lieu d'en créer un doublon.
+
 ## 2.0.0 · 23/12/2026
 
 - **Nouveau nom, tous les outils de suivi** : `github-tickets` devient `tickets` et rejoint le dépôt `fpasquet/specfirst` (`npx skills add fpasquet/specfirst --skill tickets`). Les quatre modes (créer, prendre, finir, trier) ne supposent plus GitHub : ils suivent les conventions de l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), décrites outil par outil dans `references/outils.md`, et passent par son connecteur, sa CLI ou son API.

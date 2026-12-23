@@ -54,6 +54,7 @@
 
     { "prompt": "Ouvre un ticket : l'export CSV plante quand la liste est vide.", "expected": "tickets" },
     { "prompt": "Crée les tickets Jira des écrans modifiés sur cette branche, avec les captures.", "expected": "tickets", "note": "proche de ui-specs : le lot vient des specs, l'envoi revient à tickets" },
+    { "prompt": "Le cahier des charges est validé : crée les tickets Linear, un par fonctionnalité avec ses critères d'acceptation.", "expected": "tickets", "note": "proche de requirements-doc : le lot vient du cahier des charges, l'envoi revient à tickets" },
     { "prompt": "Ajoute au ticket de la fonctionnalité Demandes ce qui a changé dans la spec d'E2.", "expected": "tickets", "note": "proche de ui-specs : compléter un ticket existant, pas modifier la spec" },
     { "prompt": "Je prends ENG-123, prépare la branche.", "expected": "tickets" },
     { "prompt": "J'ai fini le #42 : vérifie les critères et ouvre la PR.", "expected": "tickets" },

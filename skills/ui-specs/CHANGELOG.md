@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 4.8.1 · 23/12/2026
+
+- `ticket-lot.mjs` (copie de `shared/`) : le résumé d'un lot tiré du cahier des charges (skill `requirements-doc`) dit « new requirements ».
+
 ## 4.8.0 · 23/12/2026
 
 - **Le skill `tickets` envoie le lot** : `tickets.md` ne décrit plus que la production du lot, ce qu'il contient et l'inscription du ticket créé ; l'envoi dans l'outil (accès, conventions, doublons, pièces jointes, specs qui évoluent) passe au skill `tickets`, du même dépôt. Sans lui, le lot reste le livrable.

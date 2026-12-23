@@ -4,8 +4,9 @@ description: >-
   Crée, envoie, prend, termine et trie les tickets d'un projet dans n'importe quel outil de suivi
   (GitHub, GitLab, Jira, Linear, Trello, ou fichiers Markdown du dépôt), selon les conventions de
   l'outil et du dépôt : modèles, types, champs obligatoires, étiquettes, statuts, liens entre tickets.
-  Envoie aussi les tickets tirés des specs (corps en Markdown, captures des écrans, critères
-  d'acceptation), sans doublon, et garde leur référence dans les specs pour les évolutions suivantes.
+  Envoie aussi les tickets tirés des specs ou du cahier des charges (corps en Markdown, captures des
+  écrans, critères d'acceptation), sans doublon, et garde leur référence dans les specs pour les
+  évolutions suivantes.
   Prendre : ticket assigné, passé en cours, branche, critères en liste de travail. Finir : critères
   vérifiés, contrôles du dépôt, PR en brouillon qui cite le ticket, ticket passé en revue. Trier :
   type, étiquettes et priorité proposés. Utiliser dès que la personne parle de créer, ouvrir, rédiger,
@@ -18,7 +19,7 @@ compatibility: >-
   Markdown.
 metadata:
   author: fpasquet
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Tickets
@@ -83,6 +84,8 @@ Aucun secret dans un ticket : au plus les 4 derniers caractères d'un jeton ou d
 
 Les specs d'un projet (skill `ui-specs`) donnent un **lot** de tickets : un corps en Markdown par ticket, avec les captures des écrans, les annotations et les règles en critères d'acceptation, et un index `tickets.json`. Le lot ne dépend d'aucun outil ; ce skill l'envoie.
 
+Le cahier des charges (skill `requirements-doc`) donne un lot du même format, sans captures : un ticket par fonctionnalité, avec ses règles, ses critères d'acceptation **CA** à cocher et les exigences qui le concernent. Avec un cahier des charges validé, partir de son lot : ses critères font foi. Les deux lots inscrivent leurs tickets au même endroit (`feature.json` → `tickets`) : le second rappelle ce que le premier a créé (`existing`), et on complète le ticket, par exemple en y joignant les captures.
+
 1. **Produire le lot** avec les scripts du skill `ui-specs`, installé à côté de celui-ci (`<ui-specs>` : son dossier ; s'il manque, proposer de l'installer) :
 
    ```bash
@@ -92,7 +95,9 @@ Les specs d'un projet (skill `ui-specs`) donnent un **lot** de tickets : un corp
    ```
 
    Les options (`--feature`, `--by screen`, `--url`) sont dans `<ui-specs>/references/tickets.md`. Sans navigateur, le lot sort sans captures : le dire à la personne.
-2. **Lire le résumé** : `node <skill>/scripts/lot.mjs <projet>/ui` (ou le dossier du lot). Il dit, ticket par ticket, ce qui reste à envoyer.
+
+   Depuis le cahier des charges : `node <requirements-doc>/scripts/tickets.mjs <projet>/requirements [--changes [<ref>]]`, lot dans `<projet>/requirements/publish/_tickets/`.
+2. **Lire le résumé** : `node <skill>/scripts/lot.mjs <projet>/ui` (ou `<projet>/requirements`, ou le dossier du lot). Il dit, ticket par ticket, ce qui reste à envoyer.
 3. **Annoncer le lot** (titres, outil, projet ou tableau) et attendre l'accord.
 4. **Pour chaque ticket à envoyer**, dans l'ordre du lot :
    1. **déjà créé** (`existing`) : compléter ce ticket plutôt que d'en créer un autre (ci-dessous, « Specs qui évoluent ») ;
@@ -153,13 +158,13 @@ Les specs d'un projet (skill `ui-specs`) donnent un **lot** de tickets : un corp
 |---|---|
 | `references/outils.md` | Outil par outil (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown, autre) : accès, conventions, statuts, liens, corps et pièces jointes, lien avec la PR |
 | `scripts/lot.mjs` | Résumé d'un lot de tickets ; `--record` inscrit le ticket créé dans les specs et le note envoyé dans le lot |
-| `scripts/ticket-lot.mjs` | Lecture, résumé et inscription d'un lot, partagés avec `ui-specs` |
+| `scripts/ticket-lot.mjs` | Lecture, résumé et inscription d'un lot, partagés avec `ui-specs` et `requirements-doc` |
 | `scripts/github.mjs` | GitHub seulement : `show` (type, étiquettes, champs, parent, sous-tickets, blocages, statut dans le projet) et `set` (type, champs du projet et de l'organisation) |
 
 `scripts/ticket-lot.mjs` porte en tête « Copie de shared/… » : ne pas le modifier ici.
 
 ## Ce que ce skill ne fait pas
 
-- Il ne rédige ni les specs ni le cahier des charges : les tickets tirés des specs viennent du lot du skill `ui-specs`.
+- Il ne rédige ni les specs ni le cahier des charges : les tickets tirés des specs viennent du lot du skill `ui-specs`, ceux du cahier des charges du lot du skill `requirements-doc`.
 - Il n'invente aucune convention : une étiquette, un statut ou un champ absents se signalent.
 - Il ne marque jamais une PR comme prête pour la revue et ne la fusionne jamais.

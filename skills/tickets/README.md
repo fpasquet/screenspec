@@ -7,7 +7,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui prend en charge les **t
 | Mode | Ce qu'il fait |
 |---|---|
 | **Créer** | Cherche un doublon, choisit le modèle, rédige le ticket (critères d'acceptation compris), propose type, étiquettes et priorité, puis le crée après accord, avec son statut d'entrée et ses liens. |
-| **Envoyer les specs** | Envoie le lot de tickets tiré des specs par le skill `ui-specs` : un ticket par fonctionnalité ou par écran, avec les captures et les critères d'acceptation, sans doublon. La référence de chaque ticket créé est gardée dans les specs. Quand une spec change, il complète son ticket plutôt que d'en créer un autre. |
+| **Envoyer les specs** | Envoie le lot de tickets tiré des specs par le skill `ui-specs` (un ticket par fonctionnalité ou par écran, avec les captures) ou du cahier des charges par le skill `requirements-doc` (un ticket par fonctionnalité, avec ses critères d'acceptation), sans doublon. La référence de chaque ticket créé est gardée dans les specs. Quand une spec change, il complète son ticket plutôt que d'en créer un autre. |
 | **Prendre** | Vérifie que le ticket peut être pris, l'assigne, le passe en cours, crée la branche (ou un worktree) et fait de ses critères la liste de travail. |
 | **Finir** | Vérifie chaque critère, lance les contrôles du dépôt, rédige la PR depuis le modèle en citant le ticket comme l'outil le relie, l'ouvre en brouillon après accord et passe le ticket en revue. |
 | **Trier** | Propose type, étiquettes et priorité pour les tickets qui en manquent, signale doublons et blocages, et applique après validation. |
@@ -45,16 +45,17 @@ tickets/
 │   └── outils.md              outil par outil : accès, conventions, statuts, liens, pièces jointes, lien avec la PR
 └── scripts/
     ├── lot.mjs                résumé d'un lot de tickets, inscription du ticket créé (--record)
-    ├── ticket-lot.mjs         lecture et inscription d'un lot (partagé avec ui-specs)
+    ├── ticket-lot.mjs         lecture et inscription d'un lot (partagé avec ui-specs et requirements-doc)
     └── github.mjs             GitHub seulement : type, champs du projet et de l'organisation, liens d'une issue
 ```
 
 ## Les scripts
 
-`lot.mjs` lit le lot que `tickets.mjs` (skill `ui-specs`) tire des specs, et inscrit chaque ticket créé :
+`lot.mjs` lit le lot que `tickets.mjs` tire des specs (skill `ui-specs`) ou du cahier des charges (skill `requirements-doc`), et inscrit chaque ticket créé :
 
 ```bash
 node scripts/lot.mjs specs/ui                                     # résumé : un ticket par ligne, envoyé ou à envoyer
+node scripts/lot.mjs specs/requirements                           # même chose pour le lot du cahier des charges
 node scripts/lot.mjs specs/ui --record demandes --ticket ENG-123  # inscrit le ticket dans feature.json → tickets
 ```
 
