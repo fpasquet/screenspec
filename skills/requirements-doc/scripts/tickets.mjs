@@ -17,8 +17,9 @@
  *   (par défaut)   un ticket par fonctionnalité
  *   --changes      évolution depuis <ref> (défaut : la branche par défaut, origin/HEAD), comparée comme une PR : un
  *                  ticket par fonctionnalité dont les règles, les critères ou le texte changent, avec seulement ce qui
- *                  change et les critères à vérifier ; une fonctionnalité absente de <ref> a un ticket complet. Les
- *                  exigences, décisions et risques modifiés sont notés, sans ticket.
+ *                  change, les critères à vérifier et les exigences, décisions et risques liés aux changements ; une
+ *                  fonctionnalité absente de <ref> a un ticket complet. Les exigences, décisions et risques modifiés
+ *                  sont notés, sans ticket.
  *   --feature      limite aux fonctionnalités nommées
  *   --out          dossier du lot (défaut : <projet>/requirements/publish/_tickets, ni commité ni publié), réécrit en
  *                  entier ; refusé s'il contient autre chose qu'un lot, sauf --force
@@ -171,11 +172,11 @@ function chapterBody(text) {
 const definitionText = (d) => inline(`**${d.id}** · ${d.lines.join(' ')}`);
 const idsOf = (text) => new Set([...text.matchAll(/(?<![\w-])(?:RF|CA)-[A-Z0-9]+-\d{2,3}(?![\w-])/g)].map((m) => m[0]));
 // Exigences, décisions et risques qui citent une règle ou un critère de la fonctionnalité
-function relatedBlock(ids) {
+function relatedBlock(ids, heading = 'Exigences, décisions et risques liés') {
   const cites = (d) => [...ids].some((id) => new RegExp(`(?<![\\w-])${id}(?![\\w-])`).test(d.text));
   const related = [...doc.definitions.values()].filter((d) => /^(NF|DT|RQ)-/.test(d.id) && !d.retired && cites(d));
   const lines = [];
-  if (related.length) lines.push('## Exigences, décisions et risques liés', '', ...related.map((d) => `- ${linkTo(d.id.toLowerCase()) ? `[${d.id}](${linkTo(d.id.toLowerCase())})` : `**${d.id}**`} · ${inline(d.lines.join(' ')).slice(0, 240)}`), '');
+  if (related.length) lines.push(`## ${heading}`, '', ...related.map((d) => `- ${linkTo(d.id.toLowerCase()) ? `[${d.id}](${linkTo(d.id.toLowerCase())})` : `**${d.id}**`} · ${inline(d.lines.join(' ')).slice(0, 240)}`), '');
   if (technicalParts.length) lines.push(`**À respecter aussi** : ${technicalParts.map((h) => (linkTo(slug(h)) ? `[${h}](${linkTo(slug(h))})` : h)).join(', ')} (cahier des charges).`, '');
   return lines;
 }
@@ -255,7 +256,13 @@ function changeTicket(chapter, { changes, texts }) {
   }
   const toCheck = changes.filter((c) => c.id.startsWith('CA-') && ['added', 'modified', 'restored'].includes(c.kind));
   if (toCheck.length) lines.push("## Critères d'acceptation à vérifier", '', ...toCheck.map((c) => `- [ ] ${definitionText(c.after)}`), '');
-  lines.push(...relatedBlock(idsOf(chapter.text)));
+  // Exigences liées aux changements seulement : celles qui citent une règle ou un critère changés, ou que ceux-ci citent,
+  // ou qu'une ligne de texte modifiée cite
+  const touched = [
+    ...changes.flatMap((c) => [c.id, ...[c.before, c.after].filter(Boolean).map((d) => d.lines.join(' '))]),
+    ...texts.flatMap((t) => [...t.removed, ...t.added]),
+  ];
+  lines.push(...relatedBlock(idsOf(touched.join('\n')), 'Exigences, décisions et risques liés aux changements'));
   const summary = [...new Set(changes.map((c) => `${c.id.split('-')[0]} ${c.kind}`))].map((key) => {
     const [prefix, kind] = key.split(' ');
     return counted(prefix, kind, changes.filter((c) => c.id.startsWith(`${prefix}-`) && c.kind === kind).length);

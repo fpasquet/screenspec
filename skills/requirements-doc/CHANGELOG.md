@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 4.6.0 · 23/12/2026
+
+- Ticket d'évolution (`tickets.mjs --changes`) : il ne liste plus que les exigences, décisions et risques liés aux changements, sous « Exigences, décisions et risques liés aux changements » : ceux qui citent une règle ou un critère ajoutés, modifiés ou retirés, ceux que ces règles et critères citent, ou ceux que cite une ligne de texte modifiée. Le ticket d'une fonctionnalité neuve garde toutes les exigences de la fonctionnalité.
+
 ## 4.5.1 · 23/12/2026
 
 - Lot de tickets : le lien d'un écran vers les specs n'est plus doublé quand leur site a une adresse, puisque le chapitre du cahier des charges le porte déjà.

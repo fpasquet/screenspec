@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.5.1"
+  version: "4.6.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -165,7 +165,7 @@ node <skill>/scripts/tickets.mjs <projet>/requirements --changes [<ref>]   # év
 
 - Le lot (`publish/_tickets/`, ni commité ni publié) a le format de celui de `ui-specs`. Le skill `tickets` l'envoie dans l'outil de l'équipe, puis inscrit chaque ticket créé dans les specs (`feature.json` → `tickets`) : `--record <id> --ticket <référence>`, ici ou avec son `lot.mjs`.
 - Les deux lots partagent ce registre : le second rappelle le ticket créé depuis le premier (`EXISTING`), qu'on complète au lieu d'en créer un doublon. Celui de `ui-specs` apporte les captures des écrans ; celui-ci, les critères d'acceptation.
-- `--changes` ne décrit que ce qui change, identifiant par identifiant, avec les critères à vérifier ; les exigences, décisions et risques modifiés sont notés, sans ticket. `--url` (sinon `requirements.json` → `url`) rend les renvois absolus ; `--feature` limite aux fonctionnalités nommées.
+- `--changes` ne décrit que ce qui change, identifiant par identifiant, avec les critères à vérifier et les seules exigences, décisions et risques liés aux changements (qui citent une règle ou un critère changés, ou que ceux-ci citent) ; les exigences, décisions et risques modifiés sont notés, sans ticket. `--url` (sinon `requirements.json` → `url`) rend les renvois absolus ; `--feature` limite aux fonctionnalités nommées.
 
 ## Specs modifiées
 
