@@ -9,7 +9,8 @@ Le document de specs sert deux publics. Le métier y valide le fonctionnement, l
 3. Anatomie d'un écran
 4. États à couvrir
 5. Écrire les textes
-6. Itérer
+6. Budgets
+7. Itérer
 
 ## 1. Inventaire avant maquettes
 
@@ -105,7 +106,24 @@ Un état qui change l'écran de façon importante devient un écran à lui seul 
 - Messages d'erreur : ce qui s'est passé, puis quoi faire (« Le numéro de commande doit comporter 8 chiffres, par exemple 30055210. »).
 - Dans les notes et annotations, pas de jargon de conception (« affordance », « above the fold ») : écrire pour le métier.
 
-## 6. Itérer
+## 6. Budgets
+
+Une spec longue se valide en bloc et donne des tickets longs : la personne relit tout, approuve vite, et les écarts passent. `build.mjs` signale ce qui dépasse ces budgets (lignes `BUDGET`), avec la façon de découper :
+
+| Budget | Défaut | Pour rester dessous |
+| --- | --- | --- |
+| Annotations d'un état (`annotations`) | 6 | découper l'état (`E2a`, `E2b`), ou reporter dans les règles ce que plusieurs écrans partagent |
+| Mots d'une annotation (`annotationWords`) | 50 | un comportement par annotation |
+| Mots de la note d'un état (`noteWords`) | 60 | garder l'objectif de l'écran, le détail dans les annotations |
+| États d'un écran (`states`) | 4 | un état qui change l'écran devient un écran à lui seul (§4) |
+| Mots d'une page d'écran, tous ses états (`screenWords`) | 400 | environ 2 minutes de lecture : découper l'écran, ou reporter le détail dans les règles |
+| Écrans d'une fonctionnalité (`screens`) | 6 | découper la fonctionnalité (`regroup.mjs`), chaque partie se valide seule |
+| Règles d'une fonctionnalité (`rules`) | 8 | garder les règles qui valent pour plusieurs écrans, les autres dans les annotations de leur écran |
+| Points ouverts d'une fonctionnalité (`openPoints`) | 6 | en trancher avant la revue |
+
+Un dépassement n'est pas une erreur : le dire à la personne et proposer le découpage, sans l'imposer. Le résumé d'une PR (`--changes`) rappelle les dépassements des écrans qu'elle touche. Un projet change un budget dans `sources/site.json` → `budgets` (`{ "annotations": 8 }`), en retire un avec `null` et les retire tous avec `false`.
+
+## 7. Itérer
 
 Chaque retour de la personne (« E3 : ajoute un filtre par auteur », « on ne veut plus de modale ») suit ce cycle :
 

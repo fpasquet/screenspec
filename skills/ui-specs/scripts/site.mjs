@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, daisyuiVersion } from './daisyui.mjs';
 import { PLATFORMS, loadFrames, mdxKind, parseMdx, partsOf, renderMdx } from './mdx.mjs';
 import { contrastWarnings, designReference, parseTokens, recipes, themeCss } from './design-reference.mjs';
+import { budgetsOf, checkBudgets } from './budgets.mjs';
 
 export const STATUSES = {
   todo: { label: 'À développer', color: 'doc-muted' },
@@ -287,7 +288,7 @@ export function compileSite(root, options = {}) {
       // d'écran, texte dans la source et maquettes dans <id>/desktop.html et <id>/mobile.html
       if (f.endsWith('.mdx')) {
         const doc = parseMdx(read(join(dir, f)), `${name}/${f}`);
-        if (doc.kind !== 'state') return { file: f, id: doc.kind, screen: null, html: withSource(renderMdx(doc), `${name}/${f}`), mdx: partsOf(doc) };
+        if (doc.kind !== 'state') return { file: f, id: doc.kind, screen: null, html: withSource(renderMdx(doc), `${name}/${f}`), mdx: partsOf(doc), doc };
         if (f.replace(/^\d+-|\.mdx$/g, '') !== doc.data.id) throw new Error(`${name}/${f}: id "${doc.data.id}" differs from the file name (expected NNN-${doc.data.id}.mdx).`);
         const frames = loadFrames(doc, dir, `${name}/${f}`);
         // Formats permis par la cible du produit : pas de maquette desktop pour une application mobile
@@ -299,7 +300,7 @@ export function compileSite(root, options = {}) {
         if (!stateSeen) section = section.replace(/^(<section\b[^>]*\bclass=")mt-16\b/, '$1mt-10');
         stateSeen = true;
         const html = withSource(section, `${name}/${f}`);
-        return { file: f, id: doc.data.id, screen: doc.data.id.match(/^e\d+/)[0], html, mdx: partsOf(doc, frames) };
+        return { file: f, id: doc.data.id, screen: doc.data.id.match(/^e\d+/)[0], html, mdx: partsOf(doc, frames), doc };
       }
       // Section libre en HTML (écarts…), ou source d'avant la 4.0.0 avec legacyHtml. La source de chaque section est
       // inscrite dans la page (data-source) : un retour de relecture la cite.
@@ -516,10 +517,13 @@ ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold tex
 </nav>`;
   pages.set('identite.html', renderPage({ title: `Identité visuelle · ${site.title}`, fonts: features[0]?.fonts, body: `${identityNav}\n\n${identityBody(theme, { title: site.title, hasPropositions, reference })}` }));
 
+  // Budgets des specs (budgets.mjs) : taille au-delà de laquelle un écran ou une fonctionnalité se valide mal
+  const { budgets, invalid: invalidBudgets } = budgetsOf(site);
   return {
     root, site, tracking, theme, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
-    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat, contrast: contrastWarnings(reference.contrast) },
+    budgets: checkBudgets(features, budgets),
+    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat, invalidBudgets, contrast: contrastWarnings(reference.contrast) },
   };
 }
 

@@ -24,10 +24,52 @@ test("build construit l'accueil, l'index de la fonctionnalité et une page par �
   for (const page of ['index.html', 'propositions.html', 'demandes/index.html', 'demandes/e1.html', 'demandes/e2.html']) {
     assert.ok(existsSync(join(site, page)), `${page} absent\n${output}`);
   }
-  assert.doesNotMatch(output, /WARNING/, output);
+  assert.doesNotMatch(output, /WARNING|BUDGET/, output);
   const e1 = readFileSync(join(site, 'demandes', 'e1.html'), 'utf8');
   assert.match(e1, /<meta name="specs-ui-template" content="[0-9.]+">/);
   assert.match(e1, /--color-primary/, 'les tokens du produit sont injectés');
+});
+
+test('budgets : le build signale un état, un écran ou une fonctionnalité trop longs, réglables dans site.json', (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const siteFile = join(ui, 'sources', 'site.json');
+  const site = readJson(siteFile);
+  const budgets = { annotations: 3, annotationWords: 30, noteWords: 25, states: null, screenWords: 160, screens: 1, rules: 2, openPoints: 1 };
+  writeFileSync(siteFile, JSON.stringify({ ...site, budgets }));
+  assert.deepEqual(validate(schema('site'), readJson(siteFile)), []);
+  const { code, output } = run(script('build'), [ui]);
+  assert.equal(code, 0, output);
+  for (const line of [
+    /^BUDGET: demandes\/e1: 4 annotations \(budget 3\): split the state \(E1a, E1b\)/m,
+    /^BUDGET: demandes\/e1 annotation 2: 33 words \(budget 30\): one behaviour per annotation/m,
+    /^BUDGET: demandes\/e1: note of 29 words \(budget 25\)/m,
+    /^BUDGET: demandes\/e1: 1\d\d words, about 1 min to read \(budget 160\)/m,
+    /^BUDGET: demandes: 2 screens \(budget 1\): split the feature \(regroup\.mjs\)/m,
+    /^BUDGET: demandes\/regles: 3 rules \(budget 2\)/m,
+    /^BUDGET: demandes\/ouverts: 2 open points \(budget 1\)/m,
+  ])
+    assert.match(output, line);
+  assert.doesNotMatch(output, /states|WARNING/, 'budget retiré (null), réglages valides');
+
+  // Une PR ne rappelle que les dépassements de ce qu'elle touche : E2 et la fonctionnalité, pas E1
+  git(project, 'init', '-q', '-b', 'main');
+  git(project, 'add', '-A');
+  git(project, 'commit', '-qm', 'init');
+  git(project, 'checkout', '-qb', 'feat');
+  const mdx = join(ui, 'sources', 'demandes', '030-e2.mdx');
+  writeFileSync(mdx, readFileSync(mdx, 'utf8').replace('faut-il une confirmation ?', 'une confirmation est demandée.'));
+  assert.equal(run(script('build'), [ui, '--changes', 'main']).code, 0);
+  const summary = readFileSync(join(ui, 'site', '_changes', 'summary.md'), 'utf8');
+  assert.match(summary, /\nBudgets dépassés, plus longs à relire et à valider : E2 · 4 annotations \(budget 3\) ; .*2 écrans \(budget 1\) ; 3 règles \(budget 2\) ; 2 points ouverts \(budget 1\)\.\n/);
+  assert.doesNotMatch(summary, /E1 · /);
+  assert.match(readFileSync(join(ui, 'site', '_changes', 'index.html'), 'utf8'), /Budgets dépassés<\/b>, plus longs à relire et à valider\s: E2 · 4 annotations/);
+
+  // false les retire tous ; une clé inconnue ou une valeur invalide est signalée
+  writeFileSync(siteFile, JSON.stringify({ ...site, budgets: false }));
+  assert.doesNotMatch(run(script('build'), [ui]).output, /BUDGET/);
+  writeFileSync(siteFile, JSON.stringify({ ...site, budgets: { screens: 0, pages: 3 } }));
+  assert.match(run(script('build'), [ui]).output, /WARNING: unknown or invalid budgets in sources\/site\.json → budgets \(.*\): screens: 0, pages: 3/);
 });
 
 test('un second build ne change aucune page', (t) => {
