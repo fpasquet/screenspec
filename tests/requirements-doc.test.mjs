@@ -167,7 +167,10 @@ test('diagrammes : règles vérifiées sur mermaid 11.4.1, sans erreur signalée
 
 test('lot de tickets : un par fonctionnalité, critères à cocher, inscription commune avec le lot des specs, puis évolution', (t) => {
   const { project, out } = requirements(t);
-  appendFileSync(join(out, 'sources', '50-exigences-non-fonctionnelles.md'), "\n- **NF-20** · L'historique d'une demande (RF-DEMA-03) se charge en moins de 300 ms.\n");
+  appendFileSync(
+    join(out, 'sources', '50-exigences-non-fonctionnelles.md'),
+    "\n- **NF-20** · L'historique d'une demande (RF-DEMA-03) se charge en moins de 300 ms.\n- **NF-21** · Le statut d'une demande (RF-DEMA-01) se met à jour sans recharger la page.\n",
+  );
   const lot = join(out, 'publish', '_tickets');
   const result = run(script('tickets'), [out, '--url', 'https://specs.example/requirements/']);
   assert.equal(result.code, 0, result.output);
@@ -214,4 +217,8 @@ test('lot de tickets : un par fonctionnalité, critères à cocher, inscription 
   assert.match(change, /- Modifié · \*\*CA-DEMA-02\*\*\n {2}- avant : .*il ne la voit pas.*\n {2}- après : .*jamais montrée/);
   assert.match(change, /## Critères d'acceptation à vérifier\n\n- \[ \] \*\*CA-DEMA-02\*\* · .*\n- \[ \] \*\*CA-DEMA-03\*\* · /);
   assert.doesNotMatch(change, /CA-DEMA-01/, 'seul ce qui change');
+  // Exigences liées aux changements : NF-20 cite RF-DEMA-03, que cite le critère ajouté ; NF-21 ne touche rien qui change
+  assert.match(change, /## Exigences, décisions et risques liés aux changements\n\n- \*\*NF-20\*\* · /);
+  assert.doesNotMatch(change, /NF-21/);
+  assert.match(body, /NF-21/, 'le ticket complet garde toutes les exigences de la fonctionnalité');
 });
