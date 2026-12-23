@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 5.0.0 · 23/12/2026
+
+- Retrait de la validation par écran (4.11.0) : l'approbation de la PR des specs dit déjà qui a validé quoi, et la vue des changements quels écrans revoir. `validate.mjs` et `validation.mjs` disparaissent, avec le champ `validation` de `feature.json` et de `site.json`, les badges, le bandeau, l'avancement et les notes du build, du résumé de PR et des tickets. Les budgets restent.
+- Retrait des migrations depuis les anciens formats : `to-mdx.mjs` (sources HTML d'avant la 4.0.0) et la reprise des projets découpés en lots (d'avant la 3.0.0) par `build.mjs`, `split.mjs` et `regroup.mjs`. Un tel projet est refusé, avec un renvoi vers ui-specs 4.x pour le convertir.
+
 ## 4.11.1 · 23/12/2026
 
 - `scripts/validation.mjs` devient une copie de `shared/`, pour que le skill `requirements-doc` calcule la même empreinte d'écran ; le badge, le bandeau et l'avancement de la validation passent dans `site.mjs`. Aucun changement pour le site ni pour les empreintes déjà inscrites.

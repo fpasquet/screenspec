@@ -102,8 +102,8 @@ const listFiles = (dir, keep) =>
 const definitions = new Map(); // id → { kind, feature, screen, text }
 const definitionsDir = exported ? root : join(root, 'sources');
 // Fonctionnalité d'un fichier : features/<feature>-criteres.md et generated/feature-<feature>.md (sources),
-// features/<feature>.md (export) ; lots/ et lot- avant la version 4.0.0
-const FEATURE_FILE = exported ? /^(?:features|lots)\/(.+)()\.md$/ : /^(?:(?:features|lots)\/(.+)-criteres|generated\/(?:feature|lot)-(.+))\.md$/;
+// features/<feature>.md (export)
+const FEATURE_FILE = exported ? /^features\/(.+)()\.md$/ : /^(?:features\/(.+)-criteres|generated\/feature-(.+))\.md$/;
 for (const file of listFiles(definitionsDir, (p, dir) => dir || p.endsWith('.md'))) {
   const owner = relative(definitionsDir, file).split(sep).join('/').match(FEATURE_FILE);
   for (const line of readFileSync(file, 'utf8').split('\n')) {
@@ -164,7 +164,7 @@ for (const codeRoot of codeRoots) {
 const screenStatus = new Map(exported ? Object.entries(manifest.screens ?? {}) : []); // e13 → done…
 const site = !exported && existsSync(join(specsDir, 'sources', 'site.json')) ? JSON.parse(readFileSync(join(specsDir, 'sources', 'site.json'), 'utf8')) : {};
 const groupColumn = 'Fonctionnalité';
-for (const name of site.features ?? site.lots ?? []) {
+for (const name of site.features ?? []) {
   const file = featureFile(join(specsDir, 'sources', name));
   if (!file) continue;
   const feature = JSON.parse(readFileSync(file, 'utf8'));

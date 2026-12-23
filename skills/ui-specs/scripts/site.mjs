@@ -4,11 +4,9 @@
  *
  * compileSite(root, { assetsDir }) lit <projet>/ui (tokens.css, sources/, propositions.html) et rend chaque page
  * du site complet, sans rien écrire. Elle lève une erreur (message prêt à afficher) sur une source invalide, et sur
- * une source HTML d'état d'écran, d'en-tête ou de section d'index : ces sources s'écrivent en MDX depuis la 4.0.0
- * (to-mdx.mjs convertit un projet). { legacyHtml: true } les lit encore : pour to-mdx.mjs, qui compare le site
- * avant et après conversion, et pour la référence de --changes, qui peut précéder la conversion.
- * Le format des sources est décrit dans l'en-tête de build.mjs. readSite lit aussi les noms d'avant ui-specs 3.0.0
- * (site.json → lots, <lot>/lot.json) et les liste dans warnings.legacyFormat.
+ * une source HTML d'état d'écran, d'en-tête ou de section d'index : ces sources s'écrivent en MDX depuis la 4.0.0.
+ * { legacyHtml: true } les lit encore, pour la référence de --changes, qui peut précéder le passage au MDX.
+ * Le format des sources est décrit dans l'en-tête de build.mjs.
  *
  * La page identite.html est générée depuis tokens.css : chaque token du bloc @theme, rangé sous le commentaire de
  * groupe qui le précède (« Surfaces »), avec son commentaire d'usage et sa valeur dans chaque thème (blocs .dark ou
@@ -25,7 +23,6 @@ import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, da
 import { PLATFORMS, loadFrames, mdxKind, parseMdx, partsOf, renderMdx } from './mdx.mjs';
 import { contrastWarnings, designReference, parseTokens, recipes, themeCss } from './design-reference.mjs';
 import { budgetsOf, checkBudgets } from './budgets.mjs';
-import { VALIDATION, validatedBy, validating, validationOf } from './validation.mjs';
 
 export const STATUSES = {
   todo: { label: 'À développer', color: 'doc-muted' },
@@ -199,31 +196,22 @@ ${baseComponents(names)}${themes.length ? `\n${themesSection(names, reference)}`
 // Ajoute data-source="<fonctionnalité>/<fichier>" à la première balise <section> ou <header> d'une source
 const withSource = (html, source) => html.replace(/<(section|header)\b(?![^>]*\bdata-source=)/, `<$1 data-source="${source}"`);
 
-// Fichier de description d'une fonctionnalité : feature.json, ou lot.json dans un projet d'avant ui-specs 3.0.0
-export const featureFile = (dir) => (existsSync(join(dir, 'feature.json')) || !existsSync(join(dir, 'lot.json')) ? 'feature.json' : 'lot.json');
-
 /**
- * Lit sources/site.json. La liste des fonctionnalités est site.features ; un projet d'avant ui-specs 3.0.0 la
- * donne dans site.lots, avec parfois "grouping" (découpage par lots ou par fonctionnalités, retiré) : ces anciens
- * noms restent lus, et legacy dit quoi renommer. La cible du produit (platform) vaut web quand elle est absente.
+ * Lit sources/site.json : site.features liste les fonctionnalités. La cible du produit (platform) vaut web quand elle
+ * est absente. Un projet d'avant ui-specs 3.0.0 (site.json → lots) est refusé.
  */
 export function readSite(root) {
   const site = JSON.parse(read(join(root, 'sources', 'site.json')));
+  if (!site.features && site.lots)
+    throw new Error(`sources/site.json: "lots" (before ui-specs 3.0.0) is no longer read. Move the project to features with ui-specs 4.x (regroup.mjs, https://github.com/fpasquet/specfirst/tree/9ce88a5/skills/ui-specs).`);
+  site.features = site.features ?? [];
   site.platform = site.platform ?? 'web';
   if (!PLATFORMS[site.platform]) throw new Error(`sources/site.json: unknown platform "${site.platform}" (expected: ${Object.keys(PLATFORMS).join(', ')}).`);
-  const legacy = [];
-  if (!site.features && site.lots) legacy.push('sources/site.json: rename "lots" to "features"');
-  if ('grouping' in site) legacy.push('sources/site.json: delete "grouping"');
-  site.features = site.features ?? site.lots ?? [];
-  delete site.lots;
-  delete site.grouping;
-  for (const name of site.features)
-    if (featureFile(join(root, 'sources', name)) === 'lot.json') legacy.push(`sources/${name}/lot.json: rename it feature.json`);
-  return { site, legacy };
+  return { site };
 }
 
 export function compileSite(root, options = {}) {
-  const { site, legacy: legacyFormat } = readSite(root);
+  const { site } = readSite(root);
   const daisyui = daisyuiVersion(site);
   const daisyuiOverrides = daisyuiThemeOverrides(site);
   const tokensCss = read(join(root, 'tokens.css'));
@@ -265,7 +253,7 @@ export function compileSite(root, options = {}) {
   const htmlSources = [];
   const features = site.features.map((name) => {
     const dir = join(root, 'sources', name);
-    const feature = { name, ...JSON.parse(read(join(dir, featureFile(dir)), '{}')) };
+    const feature = { name, ...JSON.parse(read(join(dir, 'feature.json'), '{}')) };
     const files = readdirSync(dir)
       .filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f))
       .filter((f) => {
@@ -337,19 +325,11 @@ export function compileSite(root, options = {}) {
     feature.indexPath = `${name}/index.html`;
     return feature;
   });
-  // ---------- Validation par écran (validation.mjs) ----------
-  // Chaque écran comparé à l'empreinte inscrite à sa validation ; une validation d'écran retiré est signalée
-  const validation = options.validation !== false && validating(site, features);
-  const orphanValidations = [];
-  for (const feature of features) {
-    for (const page of feature.pages) page.validation = validation ? validationOf(feature, page) : null;
-    for (const id of Object.keys(feature.validation ?? {})) if (!feature.pages.some((p) => p.screen === id)) orphanValidations.push(`${feature.name}/${id}`);
-  }
   if (htmlSources.length) {
     const list = htmlSources.length > 6 ? [...htmlSources.slice(0, 5), `${htmlSources.length - 5} more`] : htmlSources;
     throw new Error(
       `HTML sources no longer read since ui-specs 4.0.0 (screen states, header, rules, open points and journal are written in MDX): ${list.join(', ')}.\n` +
-        `Convert the project, pages unchanged: node <skill>/scripts/to-mdx.mjs ${root}`,
+        `Convert the project with ui-specs 4.x, pages unchanged (to-mdx.mjs, https://github.com/fpasquet/specfirst/tree/9ce88a5/skills/ui-specs).`,
     );
   }
 
@@ -486,9 +466,8 @@ ${finalScript}
     const screenList = !feature.pages.length ? '' : `<section id="ecrans" class="mt-10 scroll-mt-16">
   <h2 class="text-xl font-semibold">Écrans de la fonctionnalité</h2>
   ${tracking ? `<p class="mt-1 text-sm text-doc-muted">Implémentation : ${progress(feature.pages)}</p>` : ''}
-  ${validation ? `<p class="mt-1 text-sm text-doc-muted">Validation : ${validationProgress(feature.pages)}</p>` : ''}
   <ol class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    ${feature.pages.map((p) => `<li class="rounded-xl border border-doc-line bg-doc-card px-4 py-3"><a href="${relativeTo(feature.indexPath, p.path)}" class="font-semibold hover:text-doc-accent"><span class="font-mono text-sm text-doc-accent">${p.screen.toUpperCase()}</span> ${p.title}</a>${p.validation ? ` ${validationBadge(p.validation)}` : ''}${p.status ? ` ${statusBadge(p.status)}` : ''}${p.status?.note ? `<p class="mt-1 text-sm text-doc-gap">${p.status.note}</p>` : ''}<ul class="mt-1 text-sm text-doc-muted">${p.states.map((s) => `<li><a href="${relativeTo(feature.indexPath, p.path)}#${s.id}" class="hover:text-doc-accent"><span class="font-mono">${s.id.toUpperCase()}</span> ${s.title}</a></li>`).join('')}</ul></li>`).join('\n    ')}
+    ${feature.pages.map((p) => `<li class="rounded-xl border border-doc-line bg-doc-card px-4 py-3"><a href="${relativeTo(feature.indexPath, p.path)}" class="font-semibold hover:text-doc-accent"><span class="font-mono text-sm text-doc-accent">${p.screen.toUpperCase()}</span> ${p.title}</a>${p.status ? ` ${statusBadge(p.status)}` : ''}${p.status?.note ? `<p class="mt-1 text-sm text-doc-gap">${p.status.note}</p>` : ''}<ul class="mt-1 text-sm text-doc-muted">${p.states.map((s) => `<li><a href="${relativeTo(feature.indexPath, p.path)}#${s.id}" class="hover:text-doc-accent"><span class="font-mono">${s.id.toUpperCase()}</span> ${s.title}</a></li>`).join('')}</ul></li>`).join('\n    ')}
   </ol>
 </section>`;
     // Seul le contenu issu des sources est réécrit ; la navigation générée a déjà des liens relatifs
@@ -500,7 +479,7 @@ ${finalScript}
       const prev = feature.pages[i - 1];
       const next = feature.pages[i + 1];
       const pager = `<div class="mt-16 flex justify-between gap-4 border-t border-doc-line pt-4 text-sm">${prev ? `<a href="${relativeTo(p.path, prev.path)}" class="hover:text-doc-accent">← ${prev.screen.toUpperCase()} · ${prev.title}</a>` : '<span></span>'}${next ? `<a href="${relativeTo(p.path, next.path)}" class="hover:text-doc-accent">${next.screen.toUpperCase()} · ${next.title} →</a>` : '<span></span>'}</div>`;
-      const body = [featureNav(feature, p.path), validationNote(p.validation), statusNote(p.status), ...p.sections.map((s) => withStatus(rewriteLinks(s.html, p.path), s.status)), pager].filter(Boolean).join('\n\n');
+      const body = [featureNav(feature, p.path), statusNote(p.status), ...p.sections.map((s) => withStatus(rewriteLinks(s.html, p.path), s.status)), pager].filter(Boolean).join('\n\n');
       checkStructure(p.path, body);
       pages.set(p.path, renderPage({ title: `${p.screen.toUpperCase()} · ${p.title} · ${site.title}`, fonts: feature.fonts, featureStyle: feature.style, templates: usedTemplates(body, feature.allTemplates), body }));
     });
@@ -516,7 +495,7 @@ ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold tex
 <section id="fonctionnalites" class="mt-8">
   <h2 class="text-xl font-semibold">Fonctionnalités</h2>
   <ol class="mt-3 grid gap-4 md:grid-cols-2">
-    ${features.map((feature) => `<li class="rounded-xl border border-doc-line bg-doc-card px-5 py-4"><a href="${feature.indexPath}" class="text-lg font-semibold hover:text-doc-accent">${feature.label ?? feature.name}</a>${feature.pages.length ? `<p class="mt-1 text-sm text-doc-muted">${feature.pages.map((p) => `<a href="${p.path}" class="hover:text-doc-accent">${p.status ? `${statusDot(p.status)} ` : ''}${p.screen.toUpperCase()} ${p.title}</a>`).join(' · ')}</p>${tracking ? `<p class="mt-2 text-sm text-doc-muted">Implémentation : ${progress(feature.pages)}</p>` : ''}${validation ? `<p class="mt-1 text-sm text-doc-muted">Validation : ${validationProgress(feature.pages)}</p>` : ''}` : feature.summary ? `<p class="mt-1 text-sm text-doc-muted">${feature.summary}</p>` : ''}</li>`).join('\n    ')}
+    ${features.map((feature) => `<li class="rounded-xl border border-doc-line bg-doc-card px-5 py-4"><a href="${feature.indexPath}" class="text-lg font-semibold hover:text-doc-accent">${feature.label ?? feature.name}</a>${feature.pages.length ? `<p class="mt-1 text-sm text-doc-muted">${feature.pages.map((p) => `<a href="${p.path}" class="hover:text-doc-accent">${p.status ? `${statusDot(p.status)} ` : ''}${p.screen.toUpperCase()} ${p.title}</a>`).join(' · ')}</p>${tracking ? `<p class="mt-2 text-sm text-doc-muted">Implémentation : ${progress(feature.pages)}</p>` : ''}` : feature.summary ? `<p class="mt-1 text-sm text-doc-muted">${feature.summary}</p>` : ''}</li>`).join('\n    ')}
   </ol>
 </section>`;
   pages.set('index.html', renderPage({ title: `${site.title} · Specs UI`, fonts: features[0]?.fonts, body: homeBody }));
@@ -530,31 +509,11 @@ ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold tex
   // Budgets des specs (budgets.mjs) : taille au-delà de laquelle un écran ou une fonctionnalité se valide mal
   const { budgets, invalid: invalidBudgets } = budgetsOf(site);
   return {
-    root, site, tracking, validation, theme, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
+    root, site, tracking, theme, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
     budgets: checkBudgets(features, budgets),
-    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat, invalidBudgets, orphanValidations, contrast: contrastWarnings(reference.contrast) },
+    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, invalidBudgets, contrast: contrastWarnings(reference.contrast) },
   };
-}
-
-// Validation par écran (validation.mjs) : badge, bandeau d'une page d'écran, avancement d'une fonctionnalité
-export const validationBadge = (v) => `<span data-validation="${v.code}" class="rounded border border-${v.color}/40 px-1.5 py-0.5 font-doc text-xs font-semibold text-${v.color}">${v.label}</span>`;
-export function validationNote(v) {
-  if (!v) return '';
-  const detail =
-    v.code === 'validated'
-      ? `${esc(validatedBy(v))}${v.note ? ` · ${esc(v.note)}` : ''}`
-      : v.code === 'changed'
-        ? `modifié depuis sa validation ${esc(validatedBy(v))} : à relire, puis à valider de nouveau`
-        : 'pas encore validé : à relire, puis à valider';
-  return `<p data-validation="${v.code}" class="mb-6 max-w-[100ch] text-sm text-doc-muted">${validationBadge(v)} ${detail}</p>`;
-}
-export function validationProgress(pages) {
-  return Object.keys(VALIDATION)
-    .map((code) => [code, pages.filter((p) => p.validation?.code === code).length])
-    .filter(([, n]) => n)
-    .map(([code, n]) => `${n} ${VALIDATION[code].label.toLowerCase()}`)
-    .join(' · ');
 }
 
 // Note de statut en tête d'une page d'écran (écart, évolution…)

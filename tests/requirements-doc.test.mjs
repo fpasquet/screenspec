@@ -43,36 +43,6 @@ test('init extrait des specs la cible, les écrans et les règles, sans lire leu
   }
 });
 
-test('validation par écran : le cahier des charges dit qui a validé chaque écran, et ce qui est à revalider', (t) => {
-  const { project, out, output } = requirements(t);
-  assert.doesNotMatch(output, /NOTE: screens not validated/, "l'exemple est validé, avec la même empreinte que dans les specs");
-  const generated = join(out, 'sources', 'generated');
-  assert.match(readFileSync(join(generated, 'inventaire.md'), 'utf8'), /\| Implémentation \| Validation \| Specs \|\n[\s\S]*\| Demandes \| E1 \| [^\n]*\| Livré \| Validé par Nora L\. \(responsable support\) le 18\u00a0déc\.\u00a02026 \|/);
-  assert.match(readFileSync(join(out, 'requirements.md'), 'utf8'), /`demandes\/e2\.html` · implémentation : \*\*[^*]+\*\* · validation : \*\*validé par Nora L\. \(responsable support\) le 18\u00a0déc\.\u00a02026\*\*/);
-
-  // E2 retouché dans les specs : à revalider, dans l'extraction, le cahier des charges, son contrôle et ses tickets
-  const mdx = join(project, 'ui', 'sources', 'demandes', '030-e2.mdx');
-  writeFileSync(mdx, readFileSync(mdx, 'utf8').replace('faut-il une confirmation ?', 'une confirmation est demandée.'));
-  const extract = run(script('extract'), [out]);
-  assert.match(extract.output, /^NOTE: screens not validated in the specs, the requirements describe them as they stand and may still change: demandes\/e2 \(changed since validated\)\./m);
-  assert.equal(run(script('build'), [out]).code, 0);
-  assert.match(readFileSync(join(out, 'requirements.md'), 'utf8'), /validation : \*\*à revalider, modifié depuis sa validation par Nora L\. \(responsable support\) le 18\u00a0déc\.\u00a02026\*\*/);
-  assert.match(run(script('check'), [out]).output, /^NOTE: screens not validated in the specs, to say when delivering the requirements: E2 \(à revalider\)\.$/m);
-  const lot = run(script('tickets'), [out, '--no-images']);
-  assert.equal(lot.code, 0, lot.output);
-  assert.match(lot.output, /^NOTE: screens not validated in the specs, their tickets may still change: demandes\/e2 \(changed since validated\)\./m);
-  assert.match(readFileSync(join(out, 'publish', '_tickets', 'demandes-e2.md'), 'utf8'), /^`demandes\/e2\.html` · implémentation : [^\n]* · validation : \*\*à revalider/m);
-
-  // Sans validation inscrite ni site.json → validation : pas de colonne ni de mention
-  const feature = join(project, 'ui', 'sources', 'demandes', 'feature.json');
-  const { validation, ...rest } = JSON.parse(readFileSync(feature, 'utf8'));
-  assert.ok(validation);
-  writeFileSync(feature, JSON.stringify(rest, null, 2));
-  assert.doesNotMatch(run(script('extract'), [out]).output, /NOTE/);
-  assert.doesNotMatch(readFileSync(join(generated, 'inventaire.md'), 'utf8'), /Validation/);
-  assert.doesNotMatch(readFileSync(join(generated, 'feature-demandes.md'), 'utf8'), /validation :/);
-});
-
 test('check signale les gabarits non remplis, et rien d’autre sur un cahier des charges neuf', (t) => {
   const { out } = requirements(t);
   const check = run(script('check'), [out]);

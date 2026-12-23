@@ -37,7 +37,7 @@ const current = {};
 const sharedDir = join(specsDir, 'sources', 'shared');
 current['tokens'] = sha([read(join(specsDir, 'tokens.css'))]);
 current['shared'] = sha(existsSync(sharedDir) ? readdirSync(sharedDir).sort().map((f) => read(join(sharedDir, f))) : []);
-for (const feature of site.features ?? site.lots ?? []) {
+for (const feature of site.features ?? []) {
   const dir = join(specsDir, 'sources', feature);
   if (!existsSync(dir)) continue;
   const byScreen = new Map();

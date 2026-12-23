@@ -44,14 +44,13 @@ const root = resolve(valueOf('--root'));
 const featureDir = join(root, 'sources', name);
 const sharedDir = join(root, 'sources', 'shared');
 
-// site.json : liste des fonctionnalités dans features (lots dans un projet d'avant ui-specs 3.0.0, renommé ici ;
-// grouping, retiré, est supprimé)
+// site.json : liste des fonctionnalités dans features
 const readConfig = (path) => {
-  const { lots, grouping, ...config } = JSON.parse(readFileSync(path, 'utf8'));
-  return { ...config, features: config.features ?? lots ?? [] };
+  const config = JSON.parse(readFileSync(path, 'utf8'));
+  return { ...config, features: config.features ?? [] };
 };
-// Description d'une fonctionnalité : feature.json, ou lot.json d'avant ui-specs 3.0.0
-const describedBy = (dir) => ['feature.json', 'lot.json'].map((f) => join(dir, f)).filter(existsSync).map((f) => JSON.parse(readFileSync(f, 'utf8')))[0];
+// Description d'une fonctionnalité : feature.json
+const describedBy = (dir) => (existsSync(join(dir, 'feature.json')) ? JSON.parse(readFileSync(join(dir, 'feature.json'), 'utf8')) : undefined);
 // Cible du produit : celle de site.json, sinon --platform, sinon web ; --platform ne contredit pas site.json
 const sitePath = join(root, 'sources', 'site.json');
 const recorded = existsSync(sitePath) ? JSON.parse(readFileSync(sitePath, 'utf8')).platform : undefined;
@@ -72,7 +71,7 @@ if (existsSync(featureDir) && readdirSync(featureDir).length && !args.includes('
 }
 mkdirSync(featureDir, { recursive: true });
 mkdirSync(sharedDir, { recursive: true });
-// Inscrit la fonctionnalité dans site.json (features ; un ancien site.json → features est renommé au passage)
+// Inscrit la fonctionnalité dans site.json (features)
 const registerFeature = (title) => {
   let config = existsSync(sitePath) ? readConfig(sitePath) : { title, heading: '', intro: '', artifact: '', features: [] };
   // Cible inscrite à la création de site.json, ou par --platform dans un site.json qui n'en a pas : avant features

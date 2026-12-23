@@ -46,9 +46,8 @@ if (!theme) {
 const tokenValue = (name, fallback) => theme.match(new RegExp(`${name}\\s*:\\s*([^;]+);`))?.[1].trim() ?? fallback;
 const site = JSON.parse(read(join(specsDir, 'sources', 'site.json'), '{}'));
 const platform = site.platform ?? 'web';
-// Fonctionnalités des specs : site.json → features et feature.json (lots et lot.json avant ui-specs 3.0.0)
-const describedBy = (dir) => ['feature.json', 'lot.json'].map((f) => join(dir, f)).find(existsSync);
-const firstFeature = (site.features ?? site.lots ?? []).map((f) => describedBy(join(specsDir, 'sources', f))).find(Boolean);
+// Fonctionnalités des specs : site.json → features et feature.json
+const firstFeature = (site.features ?? []).map((f) => join(specsDir, 'sources', f, 'feature.json')).find(existsSync);
 const fonts = config.fonts ?? (firstFeature ? JSON.parse(read(firstFeature)).fonts : '');
 // daisyUI déclaré par les specs (site.json → daisyui) : mêmes feuilles, même thème pointé sur les tokens et mêmes
 // écarts propres au produit (daisyui.theme) que les specs

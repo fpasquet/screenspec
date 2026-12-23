@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 5.0.0 · 23/12/2026
+
+- Retrait de la lecture de la validation par écran (4.8.0) : `ui-specs` ne la suit plus, l'approbation de la PR des specs en tient lieu. L'inventaire perd sa colonne « Validation », les écrans leur mention, et `extract.mjs`, `check.mjs` et `tickets.mjs` leur note ; `scripts/validation.mjs` disparaît.
+- Retrait de la reprise des anciens formats : `regroup.mjs` ne met plus au format de la 4.0.0 un cahier des charges en lots (dossier `lots/`, partie 9 archivée), `check.mjs` ne note plus cette partie, l'assemblage ne lit plus `generated/lot-<nom>.md`, et la lecture des specs ne prend plus `site.json` → `lots` ni `lot.json`. Un tel cahier des charges se reprend avec requirements-doc 4.x.
+
 ## 4.8.0 · 23/12/2026
 
 - **Validation des écrans** : quand les specs la suivent (`validate.mjs` du skill `ui-specs`), `extract.mjs` lit la validation de chaque écran dans son `feature.json` et calcule son empreinte comme les specs, avec `scripts/validation.mjs` (copie de `shared/`). L'inventaire gagne une colonne « Validation », et chaque écran de la partie fonctionnelle une mention sous son titre : validé par qui et quand, à revalider (modifié depuis sa validation) ou à valider. Le ticket d'un écran la reprend.

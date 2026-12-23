@@ -31,7 +31,6 @@
  *                                   l'artifact), "url" (adresse du site statique déployé, lue par les outils qui reprennent les specs),
  *                                   "features": ["connexion", …] (fonctionnalités, dans l'ordre d'affichage),
  *                                   "implementation": true (statut d'implémentation affiché),
- *                                   "validation": true (facultatif : validation par écran affichée dès le cadrage),
  *                                   "assets": "../../apps/web/public/assets" (facultatif : dossier des images, voir plus bas),
  *                                   "daisyui": "5.7.50" ou { "version", "theme" } (facultatif : le produit emploie daisyUI),
  *                                   "budgets": { "annotations": 8 } (facultatif : budgets des specs, budgets.mjs ; false les retire) }
@@ -39,8 +38,7 @@
  *                                   components.html (composants communs : en-tête de projet…)
  *   ui/sources/<feature>/feature.json { "label", "title", "fonts", "screens": { "e13": "titre court" },
  *                                   "status": { "e13": "done", "e14": { "status": "gap", "note": "…" },
- *                                               "e15": "change", "e15c": "todo" } } (un état peut avoir le sien),
- *                                   "validation": { "e13": { "by", "date", "fingerprint" } } (inscrit par validate.mjs) }
+ *                                               "e15": "change", "e15c": "todo" } } (un état peut avoir le sien)
  *                                   Une fonctionnalité sans écran (revue, décisions à prendre) n'a que des sections ;
  *                                   "summary" la décrit sur l'accueil du site.
  *   ui/sources/<feature>/style.css  (facultatif) CSS propre à la fonctionnalité
@@ -50,7 +48,7 @@
  *                                   NNN-journal.mdx. Les états eN… vont sur la page de l'écran N, les autres
  *                                   sections sur l'index de la fonctionnalité
  *   ui/sources/<feature>/NNN-*.html une section libre (écarts…), en HTML. Un état, un en-tête ou une section d'index
- *                                   en HTML (projet d'avant la 4.0.0) est refusé : to-mdx.mjs convertit le projet
+ *                                   en HTML (projet d'avant la 4.0.0) est refusé
  *   ui/sources/<feature>/templates.html (facultatif) <template> propres à la fonctionnalité (même id = remplace le partagé)
  *
  * Images (logos, illustrations, photos du produit) : les sources les citent par « assets/<chemin> »
@@ -61,13 +59,6 @@
  * Statut d'implémentation (site.json → implementation) : todo (défaut), doing, done, gap. Le badge remplace
  * le badge « Nouveau » de chaque état, et l'avancement apparaît dans la navigation, l'index de la fonctionnalité et
  * l'accueil.
- *
- * Validation par écran (feature.json → validation, inscrite par validate.mjs ; validation.mjs) : chaque page d'écran
- * dit « Validé », « À valider » ou « À revalider » (modifié depuis sa validation), l'index de la fonctionnalité et
- * l'accueil donnent l'avancement, et le build liste les écrans à valider (NOTE).
- *
- * Projet d'avant ui-specs 3.0.0 (site.json → lots, <lot>/lot.json, site.json → grouping) : toujours lu, avec une note
- * qui dit quoi renommer. Un projet découpé en lots se réorganise en fonctionnalités avec regroup.mjs.
  *
  * daisyUI (site.json → daisyui, version exacte) : chaque page intègre les feuilles des composants de
  * daisyUI qu'elle emploie, et un thème daisyUI pointé sur les tokens (scripts/daisyui.mjs). Un produit dont le
@@ -124,7 +115,7 @@ try {
   process.exit(1);
 }
 const { pages, hasPropositions, assetsDir, usedAssets, tracking, features } = ctx;
-const { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat } = ctx.warnings;
+const { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity } = ctx.warnings;
 
 // ---------- Vues partielles ----------
 const views = new Map(); // chemin → html (sous site/_changes/ ou site/_status/)
@@ -294,19 +285,8 @@ const changeWithoutStates = tracking
 if (changeWithoutStates.length) console.log(`WARNING: screens to evolve (change) without any state marked, all their states show as delivered: ${changeWithoutStates.join(', ')}. Mark the added states "todo" and the retouched ones "change" in feature.json → status (e.g. "e4d": "todo").`);
 if (unbalanced.size) console.log(`WARNING: unclosed or extra tags, the layout breaks after them (${unbalanced.size}): ${[...unbalanced].join(', ')}`);
 if (obsoleteIdentity.size) console.log(`NOTE: the identity page is now generated from tokens.css (identite.html); these old annexes are ignored, delete them: ${[...obsoleteIdentity].join(', ')}`);
-if (legacyFormat.length) console.log(`NOTE: names from before ui-specs 3.0.0, still read: ${legacyFormat.join('; ')}.`);
 if (ctx.warnings.invalidBudgets.length) console.log(`WARNING: unknown or invalid budgets in sources/site.json → budgets (${Object.keys(BUDGETS).join(', ')}: a positive integer, or null): ${ctx.warnings.invalidBudgets.join(', ')}`);
 // Budgets dépassés : écrans et fonctionnalités trop longs pour se relire, se valider et se tester d'un coup
 for (const b of ctx.budgets.slice(0, 15)) console.log(`BUDGET: ${b.message}`);
 if (ctx.budgets.length > 15) console.log(`BUDGET: ${ctx.budgets.length - 15} more (sources/site.json → budgets to change them).`);
-// Validation par écran : ce qui reste à relire avant de lancer les développements
-if (ctx.validation) {
-  const screens = (code) => features.flatMap((f) => f.pages.filter((p) => p.validation.code === code).map((p) => `${f.name}/${p.screen}`));
-  const changed = screens('changed');
-  const pending = screens('pending');
-  if (changed.length) console.log(`NOTE: changed since validated, to validate again (${changed.length}): ${changed.join(', ')}`);
-  if (pending.length) console.log(`NOTE: not validated yet (${pending.length}): ${pending.join(', ')}`);
-  if (changed.length || pending.length) console.log('NOTE: once a screen is validated, record it: node <skill>/scripts/validate.mjs <projet>/ui <feature>/<screen> --by "<name>"');
-}
-if (ctx.warnings.orphanValidations.length) console.log(`WARNING: validation of a screen that does not exist (renamed or removed?): ${ctx.warnings.orphanValidations.join(', ')}. Remove it from feature.json → validation.`);
 if (unresolved.size) console.log(`WARNING: unresolved links (${unresolved.size}): ${[...unresolved].slice(0, 15).join(', ')}${unresolved.size > 15 ? ', …' : ''}`);

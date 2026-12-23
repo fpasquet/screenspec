@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.0.0 · 23/12/2026
+
+- Les specs d'avant `ui-specs` 3.0.0 (`site.json` → `lots`, `lot.json`) ne sont plus lues, et `scaffold.mjs` renvoie des specs aux états en HTML vers `ui-specs` 4.x, puisque `to-mdx.mjs` a quitté `ui-specs` 5.0.0.
+
 ## 2.2.2 · 23/12/2026
 
 - Le dépôt `fpasquet/screenspec` devient `fpasquet/specfirst` : `npx skills add fpasquet/specfirst --skill ui-prototype`. L'ancienne adresse redirige vers la nouvelle.

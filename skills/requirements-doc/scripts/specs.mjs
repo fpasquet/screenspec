@@ -1,32 +1,29 @@
 /**
  * Lecture du projet de specs (skill ui-specs), partagée par les scripts du skill : fonctionnalités et leurs écrans,
- * statuts d'implémentation, validations des écrans, identifiants des règles.
+ * statuts d'implémentation, identifiants des règles.
  *
  * Specs découpées par fonctionnalités (format 2, ui-specs 3.0.0) : site.json → features, sources/<feature>/feature.json.
- * Un projet plus ancien (site.json → lots, sources/<lot>/lot.json) est lu de la même façon.
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { validating } from './validation.mjs';
 
 export const STATUS_LABELS = { todo: 'À développer', doing: 'En cours', done: 'Livré', change: 'À faire évoluer', gap: 'Écart' };
 
-/** Fichier qui décrit une fonctionnalité : feature.json, ou lot.json d'un projet d'avant ui-specs 3.0.0. */
-export const featureFile = (dir) => ['feature.json', 'lot.json'].map((f) => join(dir, f)).find(existsSync) ?? null;
+/** Fichier qui décrit une fonctionnalité : feature.json. */
+export const featureFile = (dir) => [join(dir, 'feature.json')].find(existsSync) ?? null;
 
 /** site.json et fonctionnalités (dans l'ordre du site) d'un projet de specs. */
 export function readSpecs(specsDir) {
   const siteFile = join(specsDir, 'sources', 'site.json');
   const site = existsSync(siteFile) ? JSON.parse(readFileSync(siteFile, 'utf8')) : {};
-  const groups = (site.features ?? site.lots ?? [])
+  const groups = (site.features ?? [])
     .map((name) => ({ name, file: featureFile(join(specsDir, 'sources', name)) }))
     .filter(({ file }) => file)
     .map(({ name, file }) => {
       const feature = JSON.parse(readFileSync(file, 'utf8'));
-      return { name, label: (feature.label ?? name).replace(/^Lot\s+\d+\s*·\s*/i, ''), screens: feature.screens ?? {}, status: feature.status ?? {}, validation: feature.validation ?? {} };
+      return { name, label: feature.label ?? name, screens: feature.screens ?? {}, status: feature.status ?? {} };
     });
-  // Validation par écran (validation.mjs) : suivie dès qu'un écran est validé, ou avec site.json → validation
-  return { site, tracking: site.implementation === true, validating: validating(site, groups), groups };
+  return { site, tracking: site.implementation === true, groups };
 }
 
 /** En-tête du fichier des critères d'acceptation d'une fonctionnalité (sources/features/<feature>-criteres.md). */

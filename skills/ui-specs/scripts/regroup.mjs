@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Réorganise les fonctionnalités d'un projet de specs : déplace des écrans d'une fonctionnalité à l'autre, en crée,
- * en fusionne. Sert aussi à reprendre un projet d'avant ui-specs 3.0.0 découpé en lots. Les identifiants des écrans et
+ * en fusionne. Les identifiants des écrans et
  * de leurs états, les ancres et les identifiants des règles (data-rf, repris par le cahier des charges) ne changent pas.
  *
  * Usage : node regroup.mjs <projet>/ui --plan          écrit <projet>/ui/regroup.json (un groupe par fonctionnalité
@@ -31,9 +31,8 @@
  *     requirements-doc) ; les règles de plusieurs fonctionnalités se fusionnent dans la liste de
  *     la première ;
  *   - renvois « règle 4 », « règles 7 et 8 », « règles 9–13 » des fichiers d'une fonctionnalité : réécrits au rang de
- *     la règle dans son groupe, suivis de « de la fonctionnalité « Groupe » » si elle est partie ailleurs. Dans un
- *     projet d'avant la 3.0.0, un renvoi qui nomme un lot numéroté (« règle 14 du lot 1 ») est réécrit ; un autre
- *     renvoi qui nomme un lot, ou qui vise plusieurs groupes, est signalé. Le journal n'est pas réécrit ;
+ *     la règle dans son groupe, suivis de « de la fonctionnalité « Groupe » » si elle est partie ailleurs. Un renvoi
+ *     qui vise plusieurs groupes est signalé. Le journal n'est pas réécrit ;
  *   - points ouverts : une entrée (ligne de tableau, élément de liste, bloc <div>) va au groupe des écrans qu'elle cite
  *     s'ils sont tous dans le même ; sinon, ou sans écran, à l'héritier de sa fonctionnalité. Les points d'une
  *     fonctionnalité répartis entre plusieurs groupes sont signalés : "open" les garde ensemble ;
@@ -43,13 +42,12 @@
  *   - sources MDX (mdx.mjs) : un état garde sa source et ses maquettes. L'en-tête, les règles, les points ouverts et le
  *     journal sont lus tels que le build les rend, puis réécrits en MDX ; rien n'est écrit si l'un d'eux ne rentre
  *     plus dans le format. Une section libre (écarts…) reste en HTML. Un projet dont ces sources sont encore en HTML
- *     (d'avant ui-specs 4.0.0) se convertit d'abord avec to-mdx.mjs ;
+ *     (d'avant ui-specs 4.0.0) est refusé ;
  *   - feature.json : libellé, titre, polices, écrans et statuts (écran et états) ;
  *   - liens : « ancien.html#e12 » devient « #e12 », « ancien.html#ouverts » vise l'héritier ; dans sources/shared/
  *     et dans site.json (« ancien/index.html », « ancien/e3.html ») aussi.
  * Une fonctionnalité sans écran que le plan ne cite pas reste telle quelle. site.json reçoit le nouvel ordre
- * (features). Un projet d'avant la 3.0.0 est lu tel quel (site.json → lots, lot.json) et écrit au nouveau format ;
- * les libellés « Lot 2 · … » perdent leur numéro, et un texte qui parle encore de lots est signalé.
+ * (features).
  * Faire d'abord un commit du projet : les dossiers des fonctionnalités d'origine sont remplacés.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync, renameSync } from 'node:fs';
@@ -75,11 +73,13 @@ function readSection(dir, file) {
     process.exit(1);
   }
 }
-// site.json : features, ou lots dans un projet d'avant ui-specs 3.0.0 (grouping, retiré, est supprimé)
+// site.json : features (un projet d'avant ui-specs 3.0.0, en lots, est refusé)
 const site = JSON.parse(read(join(sourcesDir, 'site.json')));
-site.features = site.features ?? site.lots ?? [];
-delete site.lots;
-delete site.grouping;
+if (!site.features && site.lots) {
+  console.error(`sources/site.json: "lots" (before ui-specs 3.0.0) is no longer read. Move the project to features with ui-specs 4.x (regroup.mjs, https://github.com/fpasquet/specfirst/tree/9ce88a5/skills/ui-specs).`);
+  process.exit(1);
+}
+site.features = site.features ?? [];
 const product = site.title ?? 'Produit';
 const screenOf = (id) => id.match(/^e\d+/i)?.[0].toLowerCase() ?? null;
 const prefixOf = (file) => parseInt(file, 10);
@@ -172,8 +172,8 @@ const kindOf = (file) => {
 };
 
 // ---------- Fonctionnalités actuelles ----------
-// Description : feature.json, ou lot.json dans un projet d'avant ui-specs 3.0.0
-const describedBy = (dir) => ['feature.json', 'lot.json'].map((f) => join(dir, f)).find(existsSync);
+// Description : feature.json
+const describedBy = (dir) => [join(dir, 'feature.json')].find(existsSync);
 const oldFeatures = site.features
   .filter((name) => describedBy(join(sourcesDir, name)))
   .map((name) => {
@@ -185,10 +185,10 @@ const oldFeatures = site.features
     return { name, dir, json, files, screenFiles, screens, label: json.label ?? name };
   });
 // Depuis ui-specs 4.0.0, états, en-tête, règles, points ouverts et journal s'écrivent en MDX : un projet encore en HTML
-// se convertit d'abord, pages inchangées
+// est refusé
 const htmlSources = oldFeatures.flatMap((l) => l.files.filter((f) => f.endsWith('.html') && mdxKind(f.replace(/\.html$/, '.mdx'))).map((f) => `${l.name}/${f}`));
 if (htmlSources.length) {
-  console.error(`HTML sources no longer read since ui-specs 4.0.0: ${htmlSources.join(', ')}.\nConvert the project first (node <skill>/scripts/to-mdx.mjs ${args[0]}), then regroup.`);
+  console.error(`HTML sources no longer read since ui-specs 4.0.0: ${htmlSources.join(', ')}.\nConvert the project with ui-specs 4.x (to-mdx.mjs, https://github.com/fpasquet/specfirst/tree/9ce88a5/skills/ui-specs), then regroup.`);
   process.exit(1);
 }
 const featureByName = new Map(oldFeatures.map((l) => [l.name, l]));
@@ -214,8 +214,7 @@ if (args.includes('--plan')) {
     process.exit(1);
   }
   const plan = {
-    // Libellé sans numéro de lot (« Lot 2 · Projets » d'un projet d'avant la 3.0.0 → « Projets »)
-    groups: oldFeatures.map((l) => ({ name: l.name, label: l.label.replace(/^Lot\s+\d+\s*·\s*/i, ''), screens: l.screens })),
+    groups: oldFeatures.map((l) => ({ name: l.name, label: l.label, screens: l.screens })),
   };
   writeFileSync(planFile, JSON.stringify(plan, null, 2) + '\n');
   console.log(`Wrote ${planFile}: ${plan.groups.length} groups (one per current feature), ${ownerOf.size} screens.`);
@@ -359,20 +358,10 @@ function rewriteBuiltLinks(text) {
 }
 
 // Renvois aux règles par leur rang : « règle 4 », « règles 7 et 8 », « règles 9–13 », « règles 2, 5 et 6 ». Un renvoi
-// qui nomme un lot (« règle 14 du lot 1 », « règle 14, lot Accès », projet d'avant la 3.0.0) vise un autre lot : il
-// est signalé, pas réécrit.
-// Les nombres se lisent d'un bloc (capture dans une anticipation, puis référence) : « règles 7 et 8 du lot » ne doit
-// pas se réduire à « règles 7 » pour échapper au refus d'un renvoi qualifié.
-const RULE_REF = /\b(r[èe]gles?)(\s+)(?=(\d+(?:\s*(?:,|et|à|–|—|-)\s*\d+)*))\3(?!\s*(?:,\s*lot\b|du lot\b|des lots\b|de la fonctionnalité\b|de\s+(?:«|[A-ZÀ-Ý])))/g;
-const QUALIFIED_REF = /\br[èe]gles?\s+\d+(?:\s*(?:,|et|à|–|-)\s*\d+)*(?:,\s*lot\b|\s+du lot\b|\s+des lots\b)[^.;)<]{0,40}/gi;
-// Renvoi qui nomme son lot (projet d'avant la 3.0.0), réécrit quand le lot se retrouve : « règle 16 du lot 1 » (lot
-// numéroté, retrouvé par son libellé « Lot 1 · … ») ou « règle 4 du lot » (la fonctionnalité du fichier).
-// « du lot Accès » ou « du lot « Accès » » restent signalés.
-const LOT_REF = /\b(r[èe]gles?)(\s+)(\d+(?:\s*(?:,|et|à|–|—|-)\s*\d+)*)\s+du lot(?:\s+(\d+)\b|(?![ \t]+(?:«|[A-ZÀ-Ý])))/g;
-const lotByNumber = new Map(oldFeatures.flatMap((l) => {
-  const number = l.label.match(/^Lot\s+(\d+)\b/i)?.[1];
-  return number ? [[number, l]] : [];
-}));
+// qui nomme déjà une fonctionnalité (« règle 4 de la fonctionnalité … ») n'est pas relu.
+// Les nombres se lisent d'un bloc (capture dans une anticipation, puis référence) : « règles 7 et 8 de la
+// fonctionnalité » ne doit pas se réduire à « règles 7 ».
+const RULE_REF = /\b(r[èe]gles?)(\s+)(?=(\d+(?:\s*(?:,|et|à|–|—|-)\s*\d+)*))\3(?!\s*(?:de la fonctionnalité\b|de\s+(?:«|[A-ZÀ-Ý])))/g;
 const refsRewritten = new Map(); // groupe → nombre
 function ranksOf(expression) {
   const parts = expression.split(/\s*(,|et|à|–|—|-)\s*/);
@@ -408,18 +397,6 @@ function translateRuleRef(word, space, expression, feature, g) {
   return { text, same: !elsewhere && numbers.join() === ranks.join() };
 }
 const manyGroups = (where, ref, groups) => `${where}: « ${textOf(ref)} » cites rules now in ${groups.map((t) => `"${t.name}"`).join(' and ')}, rewrite it by hand`;
-// Renvois qui nomment leur lot (LOT_REF), après ceux qui ne le nomment pas : un renvoi réécrit n'est pas relu
-function rewriteLotRefs(html, feature, g, where) {
-  html = html.replace(LOT_REF, (ref, word, space, expression, number) => {
-    const target = number ? lotByNumber.get(number) : feature;
-    const t = target && rulesOf.has(target) && heirOf.has(target.name) ? translateRuleRef(word, space, expression, target, g) : null;
-    if (!t || t.groups) return ref; // signalé ci-dessous
-    refsRewritten.set(g, (refsRewritten.get(g) ?? 0) + 1);
-    return t.text;
-  });
-  for (const m of html.matchAll(QUALIFIED_REF)) warnings.push(`${where}: « ${textOf(m[0])} » cites a rule of a lot, rewrite it by hand`);
-  return html;
-}
 function rewriteRuleRefs(html, feature, g, where) {
   if (rulesOf.has(feature)) {
     html = html.replace(RULE_REF, (ref, word, space, expression) => {
@@ -434,7 +411,7 @@ function rewriteRuleRefs(html, feature, g, where) {
       return t.text;
     });
   }
-  return rewriteLotRefs(html, feature, g, where);
+  return html;
 }
 // Contenu venu d'une fonctionnalité d'origine, placé dans le groupe g
 const fromFeature = (feature, html, g, where) => rewriteRuleRefs(rewriteLinks(html), feature, g, where);
@@ -452,9 +429,6 @@ const entryDate = (li) => {
 // aligner plusieurs : n'en garder qu'un perdait les autres)
 const extractTemplates = (html) => [...html.matchAll(/(?:<!--(?:(?!-->)[\s\S])*-->\s*)*<template id="([^"]+)">[\s\S]*?<\/template>/g)].map((m) => ({ id: m[1], html: m[0] }));
 const link = (id) => `<a href="#${id}" class="text-doc-accent hover:underline">${id.toUpperCase()}</a>`;
-// Un texte qui parle encore de lots (projet d'avant la 3.0.0) est à reprendre
-// (« ce lot », « au lot 1 », « Le lot a onze règles », « (lot 5) »)
-const LOT_WORDING = /\b(?:ce|du|des|un|au|aux|le|les|plusieurs|chaque|autres?) lots?\b|\blots?\s+\d+\b/i;
 
 // Points ouverts d'une fonctionnalité : le titre, le texte libre (<p>), les entrées (blocs) et les tableaux ou listes d'entrées
 function openPointsOf(feature) {
@@ -539,7 +513,6 @@ for (const g of groups) {
   ${intro ? `<p class="mt-4 max-w-[75ch] text-doc-muted">${intro}</p>\n` : ''}</header>
 `;
   }
-  if (LOT_WORDING.test(textOf(header))) warnings.push(`${g.name}: its header still speaks of a lot (« ce lot »…), reword it`);
   files.set('000-header.html', rewriteLinks(header));
 
   // Règles : la section de la fonctionnalité qui en donne le plus (l'héritier d'abord), sa liste remplie des règles du groupe, chaque
@@ -586,7 +559,6 @@ for (const g of groups) {
   screenFiles.forEach((sf, i) => {
     const name = `${String(20 + i * step).padStart(3, '0')}-${sf.file.replace(/^\d+-/, '')}`;
     const html = fromFeatureMdx(sf.feature, read(join(sf.feature.dir, sf.file)), g, `${g.name}/${name}`);
-    if (LOT_WORDING.test(textOf(html))) warnings.push(`${g.name}/${name}: its text still speaks of a lot (« lot 5 »…), reword it`);
     files.set(name, html);
     // Ses maquettes (<id>/desktop.html, <id>/mobile.html, variantes) suivent l'état, liens réécrits
     const id = sf.file.replace(/^\d+-|\.mdx$/g, '');
@@ -645,7 +617,6 @@ for (const g of groups) {
       ...[...lists.values()].map((l) => rewriteLinks(replaceItems(l.html, l.body, l.items))),
     ];
     files.set('900-ouverts.html', `${frame.opening}\n  ${blocks.join('\n  ')}\n${frame.closing}\n`);
-    if ([...prose.keys()].some((t) => LOT_WORDING.test(t))) warnings.push(`${where}: its text still speaks of a lot (« ce lot »…), reword it`);
   }
 
   // Journal : entrées des fonctionnalités d'origine, plus une entrée « Maintenance » qui dit d'où viennent les écrans. Les renvois
@@ -675,8 +646,6 @@ for (const g of groups) {
   }
   if (templates.size) {
     files.set('templates.html', rewriteLinks([...templates.values()].map((t) => t.html).join('\n\n') + '\n'));
-    const comments = [...templates.values()].map((t) => t.html.match(/^<!--([\s\S]*?)-->/)?.[1] ?? '').join(' ');
-    if (/\blots?\b/.test(comments)) warnings.push(`${g.name}/templates.html: a comment still speaks of a lot, reword it`);
   }
   const styles = [...new Set(origins.filter((l) => existsSync(join(l.dir, 'style.css'))).map((l) => read(join(l.dir, 'style.css')).trim()))];
   if (styles.length) files.set('style.css', styles.join('\n\n') + '\n');
@@ -744,10 +713,10 @@ for (const key of ['intro', 'heading']) {
   if (typeof newSite[key] === 'string') newSite[key] = rewriteBuiltLinks(newSite[key]);
   else if (Array.isArray(newSite[key])) newSite[key] = newSite[key].map(rewriteBuiltLinks);
 }
-// Sources partagées : liens réécrits, renvois qui nomment un lot numéroté réécrits (les autres signalés)
+// Sources partagées : liens réécrits
 const sharedDir = join(sourcesDir, 'shared');
 const sharedFiles = existsSync(sharedDir) ? readdirSync(sharedDir).filter((f) => f.endsWith('.html')) : [];
-const sharedOutput = new Map(sharedFiles.map((f) => [f, rewriteLotRefs(rewriteLinks(read(join(sharedDir, f))), null, null, `shared/${f}`)]));
+const sharedOutput = new Map(sharedFiles.map((f) => [f, rewriteLinks(read(join(sharedDir, f)))]));
 
 console.log(`Regroup ${oldFeatures.length} features into ${groups.length} groups: ${rulesAfter} rules, ${openAfter} open points, none lost.\n  ${report.join('\n  ')}`);
 if (kept.length) console.log(`Kept as is (no screen, not in the plan): ${kept.map((l) => l.name).join(', ')}`);
@@ -768,8 +737,6 @@ for (const [g, files] of output) {
   }
 }
 for (const feature of oldFeatures) if (!kept.includes(feature)) rmSync(feature.dir, { recursive: true, force: true });
-// Fonctionnalité gardée telle quelle avec un lot.json d'avant la 3.0.0 : renommé feature.json
-for (const feature of kept) if (existsSync(join(feature.dir, 'lot.json')) && !existsSync(join(feature.dir, 'feature.json'))) renameSync(join(feature.dir, 'lot.json'), join(feature.dir, 'feature.json'));
 for (const g of groups) renameSync(join(staging, g.name), join(sourcesDir, g.name));
 rmSync(staging, { recursive: true, force: true });
 for (const [f, rewritten] of sharedOutput) if (rewritten !== read(join(sharedDir, f))) writeFileSync(join(sharedDir, f), rewritten);

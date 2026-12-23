@@ -80,9 +80,8 @@ const RETIRED = /^Retirée?(?!\p{L})/u;
 
 const indentOf = (line) => line.match(/^ */)[0].length;
 const clean = (line) => line.replace(/<a id="[^"]*"><\/a>/g, '').replace(/\s+/g, ' ').trim();
-// Clé d'un titre : sans numéro (« 3.1 », « 5. ») ni « Lot 2 · » (libellé d'avant la version 4.0.0), pour qu'une
-// renumérotation ne change rien
-const headingKey = (text) => text.replace(/^\d+(?:\.\d+)*\.?\s+/, '').replace(/^Lot \d+\s*·\s*/i, '').toLowerCase();
+// Clé d'un titre : sans numéro (« 3.1 », « 5. »), pour qu'une renumérotation ne change rien
+const headingKey = (text) => text.replace(/^\d+(?:\.\d+)*\.?\s+/, '').toLowerCase();
 
 function matchDefinition(line) {
   const row = line.match(ROW_DEF);
