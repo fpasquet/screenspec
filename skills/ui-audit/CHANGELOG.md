@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.2.3 · 23/12/2026
+
+- README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.
+
 ## 0.2.2 · 23/12/2026
 
 - Le dépôt `fpasquet/screenspec` devient `fpasquet/specfirst` : `npx skills add fpasquet/specfirst --skill ui-audit`. L'ancienne adresse redirige vers la nouvelle.

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 5.0.1 · 23/12/2026
+
+- README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.
+
 ## 5.0.0 · 23/12/2026
 
 - Retrait de la validation par écran (4.11.0) : l'approbation de la PR des specs dit déjà qui a validé quoi, et la vue des changements quels écrans revoir. `validate.mjs` et `validation.mjs` disparaissent, avec le champ `validation` de `feature.json` et de `site.json`, les badges, le bandeau, l'avancement et les notes du build, du résumé de PR et des tickets. Les budgets restent.

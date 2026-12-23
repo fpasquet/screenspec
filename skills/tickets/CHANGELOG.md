@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.2.1 · 23/12/2026
+
+- README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.
+
 ## 2.2.0 · 23/12/2026
 
 - **Parents, sous-tickets et dépendances** : les lots de `ui-specs` 4.9.0 et `requirements-doc` 4.7.0 donnent un ticket parent par fonctionnalité et un ticket court par écran, avec `parent` et `depends`. L'envoi suit l'ordre du lot : le parent d'abord, puis chaque ticket d'écran créé comme son sous-ticket et bloqué par les écrans qui y mènent, avec les références notées dans le lot. Sans sous-ticket ni blocage dans l'outil, « Parent » et « Dépend de » vont en tête du corps.
