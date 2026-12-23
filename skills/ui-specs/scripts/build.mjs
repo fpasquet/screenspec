@@ -31,7 +31,6 @@
  *                                   l'artifact), "url" (adresse du site statique déployé, lue par les outils qui reprennent les specs),
  *                                   "features": ["connexion", …] (fonctionnalités, dans l'ordre d'affichage),
  *                                   "implementation": true (statut d'implémentation affiché),
- *                                   "validation": true (facultatif : validation par écran affichée dès le cadrage),
  *                                   "assets": "../../apps/web/public/assets" (facultatif : dossier des images, voir plus bas),
  *                                   "daisyui": "5.7.50" ou { "version", "theme" } (facultatif : le produit emploie daisyUI),
  *                                   "budgets": { "annotations": 8 } (facultatif : budgets des specs, budgets.mjs ; false les retire) }
@@ -39,8 +38,7 @@
  *                                   components.html (composants communs : en-tête de projet…)
  *   ui/sources/<feature>/feature.json { "label", "title", "fonts", "screens": { "e13": "titre court" },
  *                                   "status": { "e13": "done", "e14": { "status": "gap", "note": "…" },
- *                                               "e15": "change", "e15c": "todo" } } (un état peut avoir le sien),
- *                                   "validation": { "e13": { "by", "date", "fingerprint" } } (inscrit par validate.mjs) }
+ *                                               "e15": "change", "e15c": "todo" } } (un état peut avoir le sien)
  *                                   Une fonctionnalité sans écran (revue, décisions à prendre) n'a que des sections ;
  *                                   "summary" la décrit sur l'accueil du site.
  *   ui/sources/<feature>/style.css  (facultatif) CSS propre à la fonctionnalité
@@ -61,10 +59,6 @@
  * Statut d'implémentation (site.json → implementation) : todo (défaut), doing, done, gap. Le badge remplace
  * le badge « Nouveau » de chaque état, et l'avancement apparaît dans la navigation, l'index de la fonctionnalité et
  * l'accueil.
- *
- * Validation par écran (feature.json → validation, inscrite par validate.mjs ; validation.mjs) : chaque page d'écran
- * dit « Validé », « À valider » ou « À revalider » (modifié depuis sa validation), l'index de la fonctionnalité et
- * l'accueil donnent l'avancement, et le build liste les écrans à valider (NOTE).
  *
  * Projet d'avant ui-specs 3.0.0 (site.json → lots, <lot>/lot.json, site.json → grouping) : toujours lu, avec une note
  * qui dit quoi renommer. Un projet découpé en lots se réorganise en fonctionnalités avec regroup.mjs.
@@ -299,14 +293,4 @@ if (ctx.warnings.invalidBudgets.length) console.log(`WARNING: unknown or invalid
 // Budgets dépassés : écrans et fonctionnalités trop longs pour se relire, se valider et se tester d'un coup
 for (const b of ctx.budgets.slice(0, 15)) console.log(`BUDGET: ${b.message}`);
 if (ctx.budgets.length > 15) console.log(`BUDGET: ${ctx.budgets.length - 15} more (sources/site.json → budgets to change them).`);
-// Validation par écran : ce qui reste à relire avant de lancer les développements
-if (ctx.validation) {
-  const screens = (code) => features.flatMap((f) => f.pages.filter((p) => p.validation.code === code).map((p) => `${f.name}/${p.screen}`));
-  const changed = screens('changed');
-  const pending = screens('pending');
-  if (changed.length) console.log(`NOTE: changed since validated, to validate again (${changed.length}): ${changed.join(', ')}`);
-  if (pending.length) console.log(`NOTE: not validated yet (${pending.length}): ${pending.join(', ')}`);
-  if (changed.length || pending.length) console.log('NOTE: once a screen is validated, record it: node <skill>/scripts/validate.mjs <projet>/ui <feature>/<screen> --by "<name>"');
-}
-if (ctx.warnings.orphanValidations.length) console.log(`WARNING: validation of a screen that does not exist (renamed or removed?): ${ctx.warnings.orphanValidations.join(', ')}. Remove it from feature.json → validation.`);
 if (unresolved.size) console.log(`WARNING: unresolved links (${unresolved.size}): ${[...unresolved].slice(0, 15).join(', ')}${unresolved.size > 15 ? ', …' : ''}`);

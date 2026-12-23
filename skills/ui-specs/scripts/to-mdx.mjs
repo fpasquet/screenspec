@@ -113,15 +113,14 @@ const apply = (sources) => {
   }
   for (const path of removes) rmSync(join(sources, path));
 };
-// Sources HTML lues des deux côtés : avant la conversion, et après pour celles qui restent en HTML. Sans le suivi de
-// validation : l'empreinte d'un écran se calcule sur ses sources MDX (validation.mjs), et la conversion ne la change pas
-const before = compileSite(root, { legacyHtml: true, validation: false });
+// Sources HTML lues des deux côtés : avant la conversion, et après pour celles qui restent en HTML
+const before = compileSite(root, { legacyHtml: true });
 const copy = mkdtempSync(join(tmpdir(), 'to-mdx-'));
 let after;
 try {
   cpSync(root, copy, { recursive: true, filter: (src) => !['site', 'node_modules', '.git'].includes(basename(src)) || src === root });
   apply(join(copy, 'sources'));
-  after = compileSite(copy, { assetsDir: before.assetsDir, legacyHtml: true, validation: false });
+  after = compileSite(copy, { assetsDir: before.assetsDir, legacyHtml: true });
 } finally {
   rmSync(copy, { recursive: true, force: true });
 }

@@ -25,7 +25,6 @@ import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, da
 import { PLATFORMS, loadFrames, mdxKind, parseMdx, partsOf, renderMdx } from './mdx.mjs';
 import { contrastWarnings, designReference, parseTokens, recipes, themeCss } from './design-reference.mjs';
 import { budgetsOf, checkBudgets } from './budgets.mjs';
-import { VALIDATION, validatedBy, validating, validationOf } from './validation.mjs';
 
 export const STATUSES = {
   todo: { label: 'À développer', color: 'doc-muted' },
@@ -337,14 +336,6 @@ export function compileSite(root, options = {}) {
     feature.indexPath = `${name}/index.html`;
     return feature;
   });
-  // ---------- Validation par écran (validation.mjs) ----------
-  // Chaque écran comparé à l'empreinte inscrite à sa validation ; une validation d'écran retiré est signalée
-  const validation = options.validation !== false && validating(site, features);
-  const orphanValidations = [];
-  for (const feature of features) {
-    for (const page of feature.pages) page.validation = validation ? validationOf(feature, page) : null;
-    for (const id of Object.keys(feature.validation ?? {})) if (!feature.pages.some((p) => p.screen === id)) orphanValidations.push(`${feature.name}/${id}`);
-  }
   if (htmlSources.length) {
     const list = htmlSources.length > 6 ? [...htmlSources.slice(0, 5), `${htmlSources.length - 5} more`] : htmlSources;
     throw new Error(
@@ -486,9 +477,8 @@ ${finalScript}
     const screenList = !feature.pages.length ? '' : `<section id="ecrans" class="mt-10 scroll-mt-16">
   <h2 class="text-xl font-semibold">Écrans de la fonctionnalité</h2>
   ${tracking ? `<p class="mt-1 text-sm text-doc-muted">Implémentation : ${progress(feature.pages)}</p>` : ''}
-  ${validation ? `<p class="mt-1 text-sm text-doc-muted">Validation : ${validationProgress(feature.pages)}</p>` : ''}
   <ol class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    ${feature.pages.map((p) => `<li class="rounded-xl border border-doc-line bg-doc-card px-4 py-3"><a href="${relativeTo(feature.indexPath, p.path)}" class="font-semibold hover:text-doc-accent"><span class="font-mono text-sm text-doc-accent">${p.screen.toUpperCase()}</span> ${p.title}</a>${p.validation ? ` ${validationBadge(p.validation)}` : ''}${p.status ? ` ${statusBadge(p.status)}` : ''}${p.status?.note ? `<p class="mt-1 text-sm text-doc-gap">${p.status.note}</p>` : ''}<ul class="mt-1 text-sm text-doc-muted">${p.states.map((s) => `<li><a href="${relativeTo(feature.indexPath, p.path)}#${s.id}" class="hover:text-doc-accent"><span class="font-mono">${s.id.toUpperCase()}</span> ${s.title}</a></li>`).join('')}</ul></li>`).join('\n    ')}
+    ${feature.pages.map((p) => `<li class="rounded-xl border border-doc-line bg-doc-card px-4 py-3"><a href="${relativeTo(feature.indexPath, p.path)}" class="font-semibold hover:text-doc-accent"><span class="font-mono text-sm text-doc-accent">${p.screen.toUpperCase()}</span> ${p.title}</a>${p.status ? ` ${statusBadge(p.status)}` : ''}${p.status?.note ? `<p class="mt-1 text-sm text-doc-gap">${p.status.note}</p>` : ''}<ul class="mt-1 text-sm text-doc-muted">${p.states.map((s) => `<li><a href="${relativeTo(feature.indexPath, p.path)}#${s.id}" class="hover:text-doc-accent"><span class="font-mono">${s.id.toUpperCase()}</span> ${s.title}</a></li>`).join('')}</ul></li>`).join('\n    ')}
   </ol>
 </section>`;
     // Seul le contenu issu des sources est réécrit ; la navigation générée a déjà des liens relatifs
@@ -500,7 +490,7 @@ ${finalScript}
       const prev = feature.pages[i - 1];
       const next = feature.pages[i + 1];
       const pager = `<div class="mt-16 flex justify-between gap-4 border-t border-doc-line pt-4 text-sm">${prev ? `<a href="${relativeTo(p.path, prev.path)}" class="hover:text-doc-accent">← ${prev.screen.toUpperCase()} · ${prev.title}</a>` : '<span></span>'}${next ? `<a href="${relativeTo(p.path, next.path)}" class="hover:text-doc-accent">${next.screen.toUpperCase()} · ${next.title} →</a>` : '<span></span>'}</div>`;
-      const body = [featureNav(feature, p.path), validationNote(p.validation), statusNote(p.status), ...p.sections.map((s) => withStatus(rewriteLinks(s.html, p.path), s.status)), pager].filter(Boolean).join('\n\n');
+      const body = [featureNav(feature, p.path), statusNote(p.status), ...p.sections.map((s) => withStatus(rewriteLinks(s.html, p.path), s.status)), pager].filter(Boolean).join('\n\n');
       checkStructure(p.path, body);
       pages.set(p.path, renderPage({ title: `${p.screen.toUpperCase()} · ${p.title} · ${site.title}`, fonts: feature.fonts, featureStyle: feature.style, templates: usedTemplates(body, feature.allTemplates), body }));
     });
@@ -516,7 +506,7 @@ ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold tex
 <section id="fonctionnalites" class="mt-8">
   <h2 class="text-xl font-semibold">Fonctionnalités</h2>
   <ol class="mt-3 grid gap-4 md:grid-cols-2">
-    ${features.map((feature) => `<li class="rounded-xl border border-doc-line bg-doc-card px-5 py-4"><a href="${feature.indexPath}" class="text-lg font-semibold hover:text-doc-accent">${feature.label ?? feature.name}</a>${feature.pages.length ? `<p class="mt-1 text-sm text-doc-muted">${feature.pages.map((p) => `<a href="${p.path}" class="hover:text-doc-accent">${p.status ? `${statusDot(p.status)} ` : ''}${p.screen.toUpperCase()} ${p.title}</a>`).join(' · ')}</p>${tracking ? `<p class="mt-2 text-sm text-doc-muted">Implémentation : ${progress(feature.pages)}</p>` : ''}${validation ? `<p class="mt-1 text-sm text-doc-muted">Validation : ${validationProgress(feature.pages)}</p>` : ''}` : feature.summary ? `<p class="mt-1 text-sm text-doc-muted">${feature.summary}</p>` : ''}</li>`).join('\n    ')}
+    ${features.map((feature) => `<li class="rounded-xl border border-doc-line bg-doc-card px-5 py-4"><a href="${feature.indexPath}" class="text-lg font-semibold hover:text-doc-accent">${feature.label ?? feature.name}</a>${feature.pages.length ? `<p class="mt-1 text-sm text-doc-muted">${feature.pages.map((p) => `<a href="${p.path}" class="hover:text-doc-accent">${p.status ? `${statusDot(p.status)} ` : ''}${p.screen.toUpperCase()} ${p.title}</a>`).join(' · ')}</p>${tracking ? `<p class="mt-2 text-sm text-doc-muted">Implémentation : ${progress(feature.pages)}</p>` : ''}` : feature.summary ? `<p class="mt-1 text-sm text-doc-muted">${feature.summary}</p>` : ''}</li>`).join('\n    ')}
   </ol>
 </section>`;
   pages.set('index.html', renderPage({ title: `${site.title} · Specs UI`, fonts: features[0]?.fonts, body: homeBody }));
@@ -530,31 +520,11 @@ ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold tex
   // Budgets des specs (budgets.mjs) : taille au-delà de laquelle un écran ou une fonctionnalité se valide mal
   const { budgets, invalid: invalidBudgets } = budgetsOf(site);
   return {
-    root, site, tracking, validation, theme, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
+    root, site, tracking, theme, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
     budgets: checkBudgets(features, budgets),
-    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat, invalidBudgets, orphanValidations, contrast: contrastWarnings(reference.contrast) },
+    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat, invalidBudgets, contrast: contrastWarnings(reference.contrast) },
   };
-}
-
-// Validation par écran (validation.mjs) : badge, bandeau d'une page d'écran, avancement d'une fonctionnalité
-export const validationBadge = (v) => `<span data-validation="${v.code}" class="rounded border border-${v.color}/40 px-1.5 py-0.5 font-doc text-xs font-semibold text-${v.color}">${v.label}</span>`;
-export function validationNote(v) {
-  if (!v) return '';
-  const detail =
-    v.code === 'validated'
-      ? `${esc(validatedBy(v))}${v.note ? ` · ${esc(v.note)}` : ''}`
-      : v.code === 'changed'
-        ? `modifié depuis sa validation ${esc(validatedBy(v))} : à relire, puis à valider de nouveau`
-        : 'pas encore validé : à relire, puis à valider';
-  return `<p data-validation="${v.code}" class="mb-6 max-w-[100ch] text-sm text-doc-muted">${validationBadge(v)} ${detail}</p>`;
-}
-export function validationProgress(pages) {
-  return Object.keys(VALIDATION)
-    .map((code) => [code, pages.filter((p) => p.validation?.code === code).length])
-    .filter(([, n]) => n)
-    .map(([code, n]) => `${n} ${VALIDATION[code].label.toLowerCase()}`)
-    .join(' · ');
 }
 
 // Note de statut en tête d'une page d'écran (écart, évolution…)

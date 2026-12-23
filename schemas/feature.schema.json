@@ -31,22 +31,6 @@
         ]
       }
     },
-    "validation": {
-      "type": "object",
-      "description": "Validation de chaque écran, inscrite par validate.mjs (ui-specs) : qui l'a validé, quand, et l'empreinte de son texte et de ses maquettes à ce moment. Un écran dont l'empreinte a changé est à revalider.",
-      "propertyNames": { "pattern": "^e[0-9]+$" },
-      "additionalProperties": {
-        "type": "object",
-        "required": ["by", "date", "fingerprint"],
-        "properties": {
-          "by": { "type": "string", "minLength": 1, "description": "Personne qui a validé l'écran." },
-          "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "description": "Date de la validation (AAAA-MM-JJ)." },
-          "fingerprint": { "type": "string", "pattern": "^[0-9a-f]{16}$", "description": "Empreinte de l'écran validé (texte et maquettes), calculée par validate.mjs." },
-          "note": { "type": "string", "description": "Précision : atelier, lien vers le commentaire de PR…" }
-        },
-        "additionalProperties": false
-      }
-    },
     "tickets": {
       "type": "array",
       "description": "Tickets créés dans l'outil de suivi à partir de ces specs (tickets.mjs --record, ui-specs) : un lot suivant les rappelle, pour les compléter plutôt que d'en créer d'autres.",

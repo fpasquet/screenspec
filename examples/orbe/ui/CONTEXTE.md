@@ -16,7 +16,6 @@ Projet d'exemple de specfirst (`examples/orbe/`) : sources seules, site construi
 | Demandes | `sources/demandes/` | E1–E2 | 1 | Validé |
 
 - **Implémentation** : statut suivi dans `feature.json` → status (`site.json` → implementation) ; E1 livré, E2 en écart
-- **Validation** : E1 et E2 validés le 18/12/2026 par Nora L. (responsable support), inscrits par `validate.mjs` dans `feature.json` → validation ; un écran modifié ensuite est à revalider
 
 **Prochaine étape** : fonctionnalité « Réponses » (réponse au client et modèles de réponse), puis câblage du parcours « Traiter une demande » dans le prototype.
 
