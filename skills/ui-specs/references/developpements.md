@@ -94,6 +94,7 @@ L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : 
 Quand la personne considère les specs prêtes :
 
 - Vérifier qu'il ne reste aucun point ouvert bloquant ; les points non bloquants sont marqués comme tels.
+- Vérifier que chaque écran est validé : `validate.mjs <projet>/ui --check` liste ceux qui sont à valider ou à revalider (modifiés depuis leur validation). Les faire relire avant d'en créer les tickets : `tickets.mjs` les signale aussi. Pour qu'une PR de specs ne fusionne pas d'écran non validé, ajouter cette commande à la CI (`publication.md` §3) : elle échoue tant qu'il en reste, et la validation s'inscrit dans la PR, après la revue.
 - Proposer, dans la conversation ou en fin de document, l'**inventaire des composants** : chaque composant récurrent (bouton, badge d'état, carte de demande, panneau…), ses variantes, les écrans où il apparaît. C'est la première liste de tâches front.
 - Rappeler que `tokens.css` se copie tel quel dans le CSS de l'application (Tailwind v4) et que les classes des maquettes sont réutilisables.
 - Si la personne le demande, préparer les tickets : `tickets.mjs` en tire un lot, un ticket parent par fonctionnalité et un ticket court par écran, qui en dépend selon le parcours, avec les annotations et les règles comme critères d'acceptation, puis le skill `tickets` l'envoie dans l'outil de l'équipe (`tickets.md`).

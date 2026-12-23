@@ -14,7 +14,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.10.0"
+  version: "4.11.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -39,6 +39,7 @@ Un projet de specs grossit vite : une fonctionnalité d'une dizaine d'écrans en
 6. **Publier seulement ce qui a changé.** Tout le projet est un seul artifact multi-pages : `prepare-publish.mjs` liste les pages modifiées depuis la dernière publication, et seules celles-là sont envoyées. Regrouper les retouches avant de publier. Sur un site statique, la CI déploie : rien à envoyer.
 7. **Relire une évolution par ses changements** : `build.mjs <projet>/ui --changes` écrit `site/_changes/summary.md`, la liste des états ajoutés, modifiés ou retirés depuis la branche de base. Le lire plutôt que les sources, pour une revue ou un compte rendu.
 8. **Tenir les budgets** : `build.mjs` signale (`BUDGET`) un état, un écran ou une fonctionnalité trop longs pour se relire, se valider et se tester d'un coup, et dit comment les découper (`redaction-specs.md` §6). Proposer le découpage à la personne.
+9. **Faire valider écran par écran** : quand la personne valide un écran, l'inscrire à son nom avec `validate.mjs` (`redaction-specs.md` §7). Un écran modifié ensuite redevient « À revalider » ; `validate.mjs <projet>/ui` dit ce qui reste à valider.
 
 ### Répartir le travail entre modèles
 
@@ -110,12 +111,13 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `templates/specs.html` | Squelette d'un document de specs : habillage, script, deux écrans d'exemple |
 | `templates/tokens.css`, `templates/contexte.md` | Fichier d'identité, mémoire du projet |
 | `scripts/build.mjs` | Construit le site depuis les sources : pages, liens entre pages, page d'identité (`identite.html`, depuis `tokens.css`), tokens, coquilles, habillage, typographie, daisyUI s'il est déclaré ; liste les pages modifiées. Vues de revue : `--changes [<ref>]` (changements depuis la branche de base, avec leur version d'avant) et `--status [<statuts>]` (à développer, écarts) |
-| `scripts/site.mjs`, `scripts/views.mjs`, `scripts/budgets.mjs`, `scripts/frame-diff.mjs`, `scripts/design-reference.mjs`, `scripts/claude-design-system.mjs`, `scripts/typography.mjs`, `scripts/daisyui.mjs` | Modules de `build.mjs` : compilation du site, vues de revue, budgets des specs, zones changées d'une maquette, référence design et sa version pour claude.ai, typographie française, daisyUI |
+| `scripts/site.mjs`, `scripts/views.mjs`, `scripts/budgets.mjs`, `scripts/validation.mjs`, `scripts/frame-diff.mjs`, `scripts/design-reference.mjs`, `scripts/claude-design-system.mjs`, `scripts/typography.mjs`, `scripts/daisyui.mjs` | Modules de `build.mjs` : compilation du site, vues de revue, budgets des specs, validation par écran, zones changées d'une maquette, référence design et sa version pour claude.ai, typographie française, daisyUI |
 | `scripts/split.mjs` | Crée une fonctionnalité (`--new <feature> --root <projet>/ui`) : la première découpe le template, les suivantes partent d'un squelette vide ; `--platform` inscrit la cible |
 | `scripts/capture.mjs` | Contrôles d'un fichier ou de tout le site ; images : `--sheet`, `--frames`, `--thumbnails`, `--sections`, `--themes`, `--ids` |
 | `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens, thème par thème |
 | `scripts/prepare-publish.mjs` | Prépare la publication du site (page principale + pages modifiées) ou d'un document isolé ; `--check` indique si l'artifact est en retard sur le site local |
 | `scripts/stage.mjs` | Assemble les livrables construits d'un projet en un site statique à déployer, avec le résumé `changes.md` pour la PR |
+| `scripts/validate.mjs` | Validation par écran : liste ce qui est validé, à valider ou à revalider ; inscrit la validation d'un écran (`<feature>/<écran> --by "<nom>"`) avec l'empreinte de son texte et de ses maquettes ; `--check` échoue s'il reste un écran à valider, pour la CI |
 | `scripts/tickets.mjs` | Lot de tickets tiré des specs, pour tout outil de suivi : corps en Markdown, captures, index `tickets.json` ; un parent par fonctionnalité et un ticket par écran, avec leurs dépendances ; `--changes [<ref>]` (seulement ce qui change), `--by feature`, `--record` (inscrit le ticket créé, sans le skill `tickets`) |
 | `scripts/ticket-lot.mjs` | Lecture et inscription d'un lot de tickets, partagées avec le skill `tickets` |
 | `scripts/pr-scope.mjs` | Specs dans l'application : indique si une branche touche les specs, le code ou les deux (`--strict` refuse le mélange, pour la CI) |
@@ -242,7 +244,7 @@ Selon le type de changement :
 
 ## Étape 6 · Passer aux développements
 
-Suivre `developpements.md` §6 : vérifier qu'aucun point ouvert ne bloque, activer le statut d'implémentation (`developpements.md` §1), proposer l'inventaire des composants récurrents, et rappeler que `tokens.css` se copie tel quel dans l'application, après `@import "tailwindcss";` (`tokens.mjs` du skill `design-system` pose cette copie et la tient à jour, avec sa provenance). Sur demande, préparer les tickets avec `tickets.mjs` et les envoyer dans l'outil de l'équipe, quel qu'il soit (`tickets.md`).
+Suivre `developpements.md` §6 : vérifier qu'aucun point ouvert ne bloque et que chaque écran est validé (`validate.mjs --check`), activer le statut d'implémentation (`developpements.md` §1), proposer l'inventaire des composants récurrents, et rappeler que `tokens.css` se copie tel quel dans l'application, après `@import "tailwindcss";` (`tokens.mjs` du skill `design-system` pose cette copie et la tient à jour, avec sa provenance). Sur demande, préparer les tickets avec `tickets.mjs` et les envoyer dans l'outil de l'équipe, quel qu'il soit (`tickets.md`).
 
 Pour faire tester les parcours ou les montrer avant de développer, le skill `ui-prototype` transforme ces specs en prototype cliquable (mêmes écrans, données simulées, scénarios de test). Le skill `requirements-doc` en tire le cahier des charges de l'équipe.
 

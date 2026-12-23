@@ -1,5 +1,17 @@
 # Journal des versions
 
+## 4.11.0 · 23/12/2026
+
+- **Validation par écran** : `validate.mjs <projet>/ui <feature>/<écran> --by "<nom>"` inscrit la validation d'un écran dans le `feature.json` de sa fonctionnalité (`validation` : qui, quand, empreinte du texte et des maquettes). Sans écran, il liste ce qui est validé, à valider ou à revalider ; `--check` échoue s'il en reste, pour la CI.
+- Un écran modifié depuis sa validation redevient « À revalider », sans rien d'autre à faire. Une retouche de forme (mise en page de la source, numéro de fichier, statut d'implémentation) ne change pas son empreinte.
+- **Sur le site** : chaque page d'écran dit « Validé » (par qui, quand), « À valider » ou « À revalider » ; l'index de la fonctionnalité et l'accueil donnent l'avancement. Le suivi s'affiche à la première validation inscrite, ou dès le cadrage avec `sources/site.json` → `validation: true`.
+- **Build** : une note liste les écrans à valider et à revalider ; une validation d'écran retiré est signalée.
+- **Revue d'une PR** : le résumé `--changes` donne une case à cocher par écran touché à revalider, et la vue des changements leur badge.
+- **Tickets** : `tickets.mjs` signale les écrans pas encore validés, dont les tickets peuvent encore changer.
+- `to-mdx.mjs` compare les sites sans le suivi de validation : l'empreinte se calcule sur les sources MDX.
+- Références : `redaction-specs.md` §7 (valider écran par écran), `retours.md`, `developpements.md` §6 (avant les développements, étape de CI facultative).
+- Exemple Orbe : E1 et E2 validés.
+
 ## 4.10.0 · 23/12/2026
 
 - **Budgets des specs** : `build.mjs` signale (lignes `BUDGET`) un état, un écran ou une fonctionnalité trop longs pour se relire, se valider et se tester d'un coup, et dit comment les découper : annotations d'un état (6), mots d'une annotation (50) et de la note d'un état (60), états d'un écran (4), mots d'une page d'écran (400, environ 2 minutes de lecture), écrans (6), règles (8) et points ouverts (6) d'une fonctionnalité.

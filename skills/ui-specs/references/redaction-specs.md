@@ -135,6 +135,8 @@ Chaque retour de la personne (« E3 : ajoute un filtre par auteur », « on ne v
 6. Mettre à jour `CONTEXTE.md` (état, décisions, points ouverts, prochaine étape).
 7. Résumer en quelques lignes dans la conversation ce qui a changé, et poser les questions encore ouvertes.
 
+**Valider écran par écran.** Une validation porte sur un écran entier, ses états et ses maquettes, relu par la personne qui en décide : pas sur une fonctionnalité ni sur tout le document. Quand elle valide un écran (« E2 est bon », case cochée dans le résumé de la PR, approbation de la PR sur cet écran), l'inscrire avec son nom : `node <skill>/scripts/validate.mjs <projet>/ui demandes/e2 --by "<nom>"` (`--note` pour préciser : atelier, lien du commentaire). Ne jamais valider à sa place. L'empreinte du texte et des maquettes de l'écran est inscrite dans `feature.json` → validation : l'écran retouché ensuite redevient « À revalider » sur le site, dans le résumé de la PR et dans le lot de tickets, sans rien d'autre à faire. `validate.mjs <projet>/ui` liste ce qui reste à valider ; une retouche de forme (mise en page de la source, statut d'implémentation) ne compte pas.
+
 **Évolution transverse** (un besoin qui touche plusieurs fonctionnalités, ajouté en cours de route : marketplace, rôles, facturation…) : ne pas le loger seulement dans une fonctionnalité. Procéder ainsi :
 
 1. **Analyse d'impact**, présentée avant de produire : écrans existants qui changent (coquille, écrans touchés), par fonctionnalité, nouveaux écrans, règles nouvelles ou modifiées.

@@ -505,6 +505,19 @@ if (shots.length) {
     }
   }
 }
+// Validation par écran (validation.mjs) : un ticket sur un écran pas encore validé, ou modifié depuis, peut encore changer
+if (ctx.validation) {
+  const unvalidated = [];
+  for (const t of tickets.filter((x) => x.feature && x.screens?.length)) {
+    const feature = ctx.features.find((f) => f.name === t.feature);
+    for (const screen of t.screens) {
+      const page = feature?.pages.find((p) => p.screen === screen);
+      const label = `${t.feature}/${screen}`;
+      if (page && page.validation.code !== 'validated' && !unvalidated.some((u) => u.startsWith(`${label} `))) unvalidated.push(`${label} (${page.validation.code === 'changed' ? 'changed since validated' : 'not validated'})`);
+    }
+  }
+  if (unvalidated.length) notes.push(`screens not validated, their tickets may still change: ${unvalidated.join(', ')}. Have them validated first, then record it with validate.mjs.`);
+}
 try {
   writeLot(work);
 } finally {
