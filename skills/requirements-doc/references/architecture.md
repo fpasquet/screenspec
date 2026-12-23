@@ -2,7 +2,7 @@
 
 Méthode pour les parties 6 (architecture), 7 (stack) et 8 (infrastructure). Les specs sont purement fonctionnelles : la technique se **déduit** de ce qu'elles demandent, se **propose** en options, puis se **décide** avec la personne. Rien ne s'écrit comme acquis sans sa validation.
 
-Sommaire : 1. Lire les besoins dans les specs · 2. Les décisions à prendre · 3. Proposer et décider · 4. Rédiger l'architecture · 5. Rédiger la stack · 6. Rédiger l'infrastructure · 7. Diagrammes
+Sommaire : 1. Lire les besoins dans les specs · 2. Les décisions à prendre · 3. Proposer et décider · 4. Rédiger l'architecture · 5. Rédiger la stack · 6. Rédiger l'infrastructure · 7. Diagrammes et syntaxe mermaid
 
 ## 1. Lire les besoins dans les specs
 
@@ -56,6 +56,7 @@ Chaque décision structurante devient une entrée **DT-xx**. Liste de contrôle,
 - **Composants** : diagramme des conteneurs (front, API, workers, base, file, stockage, sandboxes…), puis une ligne par composant : rôle, technologie (renvoi à la stack), fonctionnalités qui l'utilisent.
 - **Flux principaux** : 2 à 4 diagrammes de séquence choisis parmi les flux qui structurent l'architecture (réception d'un événement externe, lancement et suivi d'une tâche longue, connexion OAuth, réponse à une demande).
 - **Modèle de données** : entités tirées des objets des specs (mêmes noms que l'interface), relations, cardinalités, règles d'intégrité qui viennent des RF ; `erDiagram` pour le cœur, une liste pour le reste.
+- **Cycles de vie** : pour chaque objet dont les règles RF décrivent des statuts (demande, commande, tâche), un diagramme d'états : statuts, transitions permises, action ou écran qui déclenche chacune, règle qui l'autorise. Une transition que les specs ne disent pas est une question pour la personne, pas une invention.
 - **Intégrations** : tableau par service (usage, mode, limites d'appels, erreurs, renouvellement des accès).
 - **Sécurité applicative** : authentification, autorisations (matrice de la partie 2), isolement des organisations, secrets, audit.
 - **Décisions** : les entrées **DT-xx**, une par paragraphe court (contexte, décision, options écartées, conséquences).
@@ -70,9 +71,9 @@ Détailler, chaque fois avec le choix et la raison :
 
 - **hébergement** : fournisseur, régions, services managés, contraintes de localisation des données ;
 - **environnements** : dev, recette, préproduction, production ; données de chaque environnement (jeux de test, anonymisation) ; mode de déploiement ;
-- **topologie et réseau** : entrées (CDN, répartiteur, WAF), réseaux privés, flux sortants autorisés (essentiel pour des exécutions isolées) ;
+- **topologie, réseau et déploiement** : diagramme de déploiement, qui montre où tourne chaque composant, les entrées (CDN, répartiteur, WAF), les réseaux privés et les flux sortants autorisés (essentiel pour des exécutions isolées) ;
 - **conteneurs et exécution** : images, orchestration, mise à l'échelle, quotas des tâches isolées ;
-- **CI/CD** : étapes (lint, tests, build, analyse de sécurité, déploiement), stratégie de branches, revues, déploiement progressif, retour arrière ;
+- **CI/CD** : diagramme du pipeline, puis ses étapes (lint, tests, build, analyse de sécurité, déploiement), stratégie de branches, revues, déploiement progressif, retour arrière ;
 - **IaC, configuration et secrets** : outil, organisation, rotation des secrets ;
 - **observabilité** : logs structurés, métriques, traces, tableaux de bord, alertes, SLO chiffrés (repris des NF) ;
 - **sauvegardes et reprise** : fréquence, rétention, RPO et RTO, tests de restauration ;
@@ -80,6 +81,46 @@ Détailler, chaque fois avec le choix et la raison :
 - **mise à l'échelle et capacité** : ce qui grossit avec l'usage, limites connues ;
 - **coûts** : fourchette mensuelle par poste (calcul, base, stockage, réseau, observabilité, services tiers) pour un volume donné, hypothèses écrites.
 
-## 7. Diagrammes
+## 7. Diagrammes et syntaxe mermaid
 
-En blocs ` ```mermaid ` : `flowchart` (contexte, conteneurs, réseau), `sequenceDiagram` (flux), `erDiagram` (données). Libellés en français, noms des objets identiques aux specs, 15 nœuds au plus par diagramme. Chaque diagramme est suivi d'une phrase qui explique ce qu'il montre.
+En blocs ` ```mermaid `, rendus dans la page HTML, dans l'artifact et dans l'export (GitHub et GitLab affichent aussi mermaid). Chaque diagramme répond à une question ; ceux qui ne concernent pas le produit s'omettent :
+
+| Diagramme | Type mermaid | Partie | Ce qu'il montre |
+|---|---|---|---|
+| Contexte | `flowchart` | 6.1 | Acteurs, application, services externes |
+| Conteneurs | `flowchart` | 6.2 | Front, API, workers, base, file, stockage, et leurs échanges |
+| Flux | `sequenceDiagram` | 6.3 | 2 à 4 flux qui structurent l'architecture |
+| Données | `erDiagram` | 6.4 | Entités du cœur, relations, cardinalités |
+| Cycle de vie | `stateDiagram-v2` | 6.4 | Statuts d'un objet et transitions permises, chacune avec sa règle ou son écran |
+| Déploiement et réseau | `flowchart` | 8.3 | Où tourne chaque composant, entrées, réseaux privés, flux sortants autorisés |
+| Pipeline | `flowchart LR` | 8.5 | Étapes de la CI/CD, environnements, validations, retour arrière |
+
+Règles :
+
+- libellés en français, noms des objets et des statuts identiques aux specs ;
+- 15 nœuds au plus : au-delà, découper (un diagramme par flux, par environnement) ;
+- chaque diagramme est suivi d'une phrase qui dit ce qu'il montre ;
+- une transition d'un cycle de vie porte l'action qui la déclenche et cite sa règle ou son écran : `Resolue --> ATraiter : rouvrir (RF-DEMA-01)`.
+
+Ce qui empêche le rendu, relevé sur mermaid 11 (`check.mjs` le signale, avec le titre de la section et la ligne du diagramme) :
+
+- la première ligne nomme le type : `flowchart TD` (ou `LR`), `sequenceDiagram`, `erDiagram`, `stateDiagram-v2` ;
+- `flowchart` : un libellé de nœud (`[…]`, `{…}`) ou de lien (`|…|`) qui contient des parenthèses, des crochets ou des guillemets s'écrit entre guillemets : `api["API (Node)"]`, `-->|"appel (HTTPS)"|`. Les accents, les deux-points et les apostrophes passent sans guillemets ;
+- `stateDiagram-v2` : l'identifiant d'un état n'a ni espace ni tiret (« En cours » donnerait deux états) ; un statut de plusieurs mots se déclare à part, `state "En attente client" as EnAttente`. Une transition n'a qu'un deux-points, avant son libellé ;
+- `erDiagram` : entités et attributs sans accent ni espace (`DEMANDE`, `PIECE_JOINTE`, `date cree_le`), ou entités entre guillemets ; un libellé de relation avec un espace ou un accent s'écrit entre guillemets : `DEMANDE ||--o{ MESSAGE : "a pour réponse"` ;
+- `sequenceDiagram` : pas de point-virgule dans un message ou une note, il termine l'instruction.
+
+Un cycle de vie, par exemple :
+
+```mermaid
+stateDiagram-v2
+  state "À traiter" as ATraiter
+  state "En cours" as EnCours
+  state "Résolue" as Resolue
+  [*] --> ATraiter : demande reçue
+  ATraiter --> EnCours : prise en charge (E2)
+  EnCours --> Resolue : « Résoudre » (E2)
+  Resolue --> ATraiter : rouvrir (RF-DEMA-01)
+```
+
+Il montre les statuts d'une demande et ce qui fait passer de l'un à l'autre : seule une demande résolue se rouvre.

@@ -12,9 +12,11 @@
 
 {{2 à 4 diagrammes de séquence pour les flux qui structurent l'architecture.}}
 
-### 6.4 Modèle de données
+### 6.4 Modèle de données et cycles de vie
 
 {{Entités et relations (mermaid erDiagram), tirées des objets des specs ; règles d'intégrité importantes.}}
+
+{{Pour chaque objet dont les règles RF décrivent des statuts : diagramme d'états (mermaid stateDiagram-v2), chaque transition avec sa règle ou son écran. Sans objet à statuts, retirer ce paragraphe.}}
 
 ### 6.5 Intégrations externes
 

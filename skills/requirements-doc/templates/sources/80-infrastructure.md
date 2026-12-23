@@ -10,9 +10,9 @@
 |---|---|---|---|
 | {{dev / recette / préprod / prod}} | {{…}} | {{…}} | {{…}} |
 
-### 8.3 Topologie et réseau
+### 8.3 Topologie, réseau et déploiement
 
-{{Diagramme (mermaid) : réseau, entrées, services, flux sortants autorisés.}}
+{{Diagramme de déploiement (mermaid flowchart) : où tourne chaque composant, entrées, réseaux privés, flux sortants autorisés.}}
 
 ### 8.4 Conteneurs et exécution
 
@@ -20,7 +20,7 @@
 
 ### 8.5 CI/CD
 
-{{Étapes du pipeline, stratégie de branches, déploiement, retour arrière.}}
+{{Diagramme du pipeline (mermaid flowchart LR) : étapes, environnements, validations ; puis stratégie de branches, déploiement, retour arrière.}}
 
 ### 8.6 Configuration, secrets et infrastructure as code
 

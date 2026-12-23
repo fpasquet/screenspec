@@ -14,7 +14,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.3.1"
+  version: "4.4.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -77,7 +77,8 @@ Suivre `references/architecture.md` :
 
 1. lire les **besoins techniques** dans les règles RF et les écrans (temps réel, événements externes, traitements longs, exécution isolée, secrets, multi-tenant…), chacun rattaché à sa règle ;
 2. proposer **2 ou 3 options** par décision structurante, avec une recommandation, par AskUserQuestion (4 questions par série, 2 séries au plus) ;
-3. noter chaque décision **DT-xx** dans `REQUIREMENTS.md`, puis rédiger `60-architecture.md`, `70-stack.md` et `80-infrastructure.md` (hébergement, environnements, réseau, conteneurs, CI/CD, IaC et secrets, observabilité, sauvegardes, sécurité, coûts).
+3. noter chaque décision **DT-xx** dans `REQUIREMENTS.md`, puis rédiger `60-architecture.md`, `70-stack.md` et `80-infrastructure.md` (hébergement, environnements, réseau, conteneurs, CI/CD, IaC et secrets, observabilité, sauvegardes, sécurité, coûts) ;
+4. y dessiner les diagrammes mermaid qui concernent le produit (`references/architecture.md` §7) : contexte, conteneurs, flux, données, cycle de vie des objets à statuts, déploiement, pipeline.
 
 Rien de technique ne s'écrit comme décidé sans validation : une recommandation non tranchée est notée « à valider ». Une question qui demande une analyse avant de trancher (coûts, faisabilité, plusieurs pistes) passe d'abord par une réflexion, et un sujet à expliquer en détail par un dossier (`references/dossiers.md`).
 
@@ -109,7 +110,7 @@ node <skill>/scripts/check.mjs <projet>/requirements
 - les identifiants cités sans définition ;
 - les fonctionnalités des specs absentes de la partie 3 ;
 - les écrans de l'inventaire absents ;
-- les diagrammes non refermés ;
+- les diagrammes non refermés, de type inconnu ou que mermaid ne sait pas rendre (libellé sans guillemets qui contient des parenthèses, état ou entité mal nommé, point-virgule dans un message), avec le titre de leur section ;
 - les identifiants en double.
 
 Corriger jusqu'à ce qu'il ne reste aucun problème. Une note signale une partie d'avant la version 4.0.0 (lots, estimations, planning) : `regroup.mjs` la sort du document (« Réorganiser les fonctionnalités »).

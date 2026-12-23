@@ -10,7 +10,8 @@
  *   - les liens internes vers une ancre inexistante ;
  *   - les fonctionnalités des specs absentes de la partie 3 ;
  *   - les états d'écran de l'inventaire absents du document ;
- *   - les blocs de code non refermés (diagrammes) ;
+ *   - les blocs de code non refermés, et les diagrammes mermaid de type inconnu ou dont la syntaxe empêche le rendu
+ *     (libellé sans guillemets qui contient des parenthèses, état ou entité mal nommé… : diagrams.mjs) ;
  *   - les identifiants d'exigences ou de décisions en double (RF-, NF-, DT-, CA-).
  * Note une partie d'avant la version 4.0.0 (lots, estimations, planning), que regroup.mjs archive.
  * Code de sortie 1 si un problème est trouvé.
@@ -19,6 +20,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { CODE_BLOCKS } from './assemble.mjs';
 import { loadConfig, specsDirOf } from './config.mjs';
+import { lintMermaid, mermaidBlocks } from './diagrams.mjs';
 import { readSpecs } from './specs.mjs';
 
 const root = process.argv[2] && resolve(process.argv[2]);
@@ -41,6 +43,12 @@ if (fences.length % 2) problems.push('a code block (```) is not closed');
 const inline = doc.split('\n').filter((line) => !/^ {0,3}```/.test(line) && /(^|[^\\])```/.test(line));
 if (inline.length) problems.push(`triple backticks inside a line (${inline.length}), escape them: ${inline[0].trim().slice(0, 80)}`);
 const prose = doc.replace(CODE_BLOCKS, '');
+
+// Diagrammes : type connu, et syntaxe qui se rend
+const diagrams = fences.length % 2 ? [] : mermaidBlocks(doc);
+for (const d of diagrams) for (const e of lintMermaid(d.code)) problems.push(`diagram under "${d.heading || 'the title'}", line ${e.line}: ${e.message}`);
+const typeCounts = diagrams.reduce((counts, d) => counts.set(d.type, (counts.get(d.type) ?? 0) + 1), new Map());
+const diagramTypes = [...typeCounts].map(([type, n]) => `${n} ${type}`);
 
 const specs = readSpecs(specsDirOf(root, config));
 
@@ -97,7 +105,7 @@ for (const prefix of ['RF', 'NF', 'DT', 'CA', 'RQ']) {
   if (ids.length) notes.push(`${ids.length} ${prefix}-…`);
 }
 
-console.log(`Checked ${file}: ${Math.round(doc.length / 1024)} Ko, ${h2.length} parts, ${states.length} screen states${notes.length ? `, identifiers: ${notes.join(', ')}` : ''}.`);
+console.log(`Checked ${file}: ${Math.round(doc.length / 1024)} Ko, ${h2.length} parts, ${states.length} screen states, ${diagrams.length} diagram(s)${diagramTypes.length ? ` (${diagramTypes.join(', ')})` : ''}${notes.length ? `, identifiers: ${notes.join(', ')}` : ''}.`);
 if (problems.length) {
   console.log(`\nProblems (${problems.length}):`);
   problems.forEach((p) => console.log(`  - ${p}`));
