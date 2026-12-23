@@ -16,6 +16,7 @@ import { dirname, join } from 'node:path';
 import { STATUSES, chip, relativeTo, statusBadge, statusDot, statusNote, stripTags, withStatus } from './site.mjs';
 import { frameName, mdxReasons, mdxTextDiff, wordOps } from './mdx.mjs';
 import { diffFrame, framesOf } from './frame-diff.mjs';
+import { touchedBudgets } from './budgets.mjs';
 
 export const VIEW_DIRS = ['_changes', '_status'];
 
@@ -394,6 +395,8 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
   const sectionLine = diff.sections.length ? `Sections des fonctionnalités (en-tête, règles, points ouverts, journal) : ${diff.sections.length} modifiée${diff.sections.length > 1 ? 's' : ''}.` : '';
   const nothing = !diff.states.length && !diff.sections.length && !diff.notes.length;
   const homePath = `${home}/index.html`;
+  // Budgets dépassés (budgets.mjs) par les écrans touchés, et par la fonctionnalité si elle change
+  const overOf = (entry) => touchedBudgets(head.budgets ?? [], entry.feature.name, entry.screens.flatMap((g) => g.items.filter((c) => c.head).map((c) => c.id.match(/^e\d+/)[0])));
   const rowsOf = (entry) => {
     const rows = [];
     for (const g of entry.screens)
@@ -418,7 +421,8 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
     diff.notes.length ? `<section class="mt-8"><h2 class="text-xl font-semibold">Changements d'ensemble</h2><ul class="mt-2 list-disc pl-5 text-sm">${diff.notes.map((n) => `<li>${n}</li>`).join('')}</ul></section>` : '',
     ...[...byFeature.values()].map((entry) => `<section class="mt-8 rounded-xl border border-doc-line bg-doc-card px-5 py-4">
   <h2 class="text-lg font-semibold">${entry.feature.label ?? entry.feature.name}</h2>
-  <ul class="mt-2">${rowsOf(entry).join('')}</ul>
+  <ul class="mt-2">${rowsOf(entry).join('')}</ul>${overOf(entry).length ? `
+  <p class="mt-2 text-sm text-doc-muted"><b class="font-semibold text-doc-gap">Budgets dépassés</b>, plus longs à relire et à valider : ${overOf(entry).map((b) => b.label).join(' ; ')}.</p>` : ''}
 </section>`),
   ].filter(Boolean).join('\n\n');
   pages.set(homePath, head.renderPage({ title: `Changements · ${head.site.title}`, fonts: head.features[0]?.fonts, body: homeBody }));
@@ -434,6 +438,9 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
     for (const g of entry.screens)
       for (const c of g.items) md += `- ${KINDS[c.kind].label} · ${mdLink(`${c.head ? g.after : g.before}#${c.id}`, `${c.id.toUpperCase()} · ${(c.head ?? c.base).title}`)}${c.reasons.length ? ` · ${c.reasons.join(' · ')}` : ''}\n`;
     for (const s of entry.sections) md += `- ${KINDS[s.kind].label} · ${mdLink(`${s.head ? entry.after : entry.before}${(s.head ?? s.base).id ? `#${(s.head ?? s.base).id}` : ''}`, (s.head ?? s.base).title)}\n`;
+    // Budgets dépassés par ce que la PR touche : plus long à relire et à valider
+    const over = overOf(entry);
+    if (over.length) md += `\nBudgets dépassés, plus longs à relire et à valider : ${over.map((b) => b.label).join(' ; ')}.\n`;
   }
   if (!nothing) md += `\n${mdLink(`${home}/index.html`, 'Voir les changements')}\n`;
   return { pages, summary: md, empty: nothing };

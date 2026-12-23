@@ -11,7 +11,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécific
 5. **Itère** sur les retours, sans toucher aux écrans déjà validés. Les retours arrivent par les commentaires de l'artifact ou de la PR, ou par écrit dans la conversation ; l'agent ne relit que les sources qu'ils désignent.
 6. **Livre une référence design** avec le site (`site/design-system/`) : l'identité et les composants en fichiers ouverts, tokens au format DTCG compris, qu'une personne, un outil ou un agent lit sans connaître ces specs.
 7. **Publie** le site comme un seul artifact claude.ai multi-pages (une mise à jour ne republie que les pages modifiées), ou sur un **site statique** que la CI déploie, avec une preview par PR. Dans le chat claude.ai, le site devient un seul fichier HTML autonome.
-8. **Se relit par ses changements** : la vue des changements d'une branche ne montre que les états d'écran ajoutés, modifiés ou retirés, chacun avec sa version d'avant, et un résumé pour la PR.
+8. **Se relit par ses changements** : la vue des changements d'une branche ne montre que les états d'écran ajoutés, modifiés ou retirés, chacun avec sa version d'avant, et un résumé pour la PR. Le build signale aussi un état, un écran ou une fonctionnalité qui dépassent leur budget (annotations, mots, états, écrans, règles), trop longs pour se valider et se tester d'un coup, et dit comment les découper.
 9. **Prépare les tickets** pour n'importe quel outil de suivi (GitHub, GitLab, Jira, Linear, Trello…) : un lot neutre, avec un ticket parent par fonctionnalité et un ticket court par écran, dans l'ordre du parcours : un corps en Markdown, les captures de l'écran et les critères d'acceptation tirés des annotations et des règles. Quand une spec change, le lot ne décrit que ce qui change, avec les maquettes avant et après, et rappelle le ticket déjà créé. Le skill `tickets` l'envoie dans l'outil de l'équipe.
 10. **Suit l'implémentation** : chaque écran porte son statut (À développer, En cours, À faire évoluer, Livré, Écart) ; un écart se tranche, puis se reporte dans les specs. Une vue ne montre que ce qui reste à développer et les écarts.
 
@@ -57,6 +57,7 @@ ui-specs/
 └── scripts/
     ├── build.mjs                construit le site depuis ses sources ; vues --changes et --status
     ├── site.mjs, views.mjs      modules du build : compilation du site et de la page d'identité, vues de revue
+    ├── budgets.mjs              budgets des specs : ce qui est trop long pour se relire et se valider d'un coup
     ├── frame-diff.mjs           zones changées d'une maquette, encadrées dans la vue des changements
     ├── design-reference.mjs     référence design : tokens DTCG et composants, lisibles par tout agent (partagé)
     ├── claude-design-system.mjs la même référence en système du type « Design System » de claude.ai (partagé)

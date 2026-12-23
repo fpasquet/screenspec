@@ -32,7 +32,8 @@
  *                                   "features": ["connexion", …] (fonctionnalités, dans l'ordre d'affichage),
  *                                   "implementation": true (statut d'implémentation affiché),
  *                                   "assets": "../../apps/web/public/assets" (facultatif : dossier des images, voir plus bas),
- *                                   "daisyui": "5.7.50" ou { "version", "theme" } (facultatif : le produit emploie daisyUI) }
+ *                                   "daisyui": "5.7.50" ou { "version", "theme" } (facultatif : le produit emploie daisyUI),
+ *                                   "budgets": { "annotations": 8 } (facultatif : budgets des specs, budgets.mjs ; false les retire) }
  *   ui/sources/shared/*.html        <template> partagés par toutes les fonctionnalités : shells.html (coquilles),
  *                                   components.html (composants communs : en-tête de projet…)
  *   ui/sources/<feature>/feature.json { "label", "title", "fonts", "screens": { "e13": "titre court" },
@@ -72,7 +73,8 @@
  * Le build est déterministe (aucune date) : le site construit ne change que si ses sources changent.
  * Les liens « #e13b », « sessions.html#e13b », « propositions.html#retenu » ou « #identite » sont réécrits vers la bonne page.
  * L'habillage, le script et la version viennent du template du skill ; la typographie française est appliquée.
- * Affiche la liste des pages modifiées depuis la construction précédente.
+ * Affiche la liste des pages modifiées depuis la construction précédente, et les budgets dépassés (BUDGET) : un état,
+ * un écran ou une fonctionnalité trop longs pour se relire, se valider et se tester d'un coup (budgets.mjs).
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, rmSync, mkdtempSync, unlinkSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
@@ -82,6 +84,7 @@ import { STATUSES, compileSite, version } from './site.mjs';
 import { DEFAULT_STATUS_FILTER, VIEW_DIRS, changesView, diffSites, extractTree, resolveBase, statusView } from './views.mjs';
 import { writeClaudeDesignSystem } from './claude-design-system.mjs';
 import { daisyuiComponents, daisyuiHead, daisyuiTheme } from './daisyui.mjs';
+import { BUDGETS } from './budgets.mjs';
 
 const args = process.argv.slice(2);
 const root = args[0] && !args[0].startsWith('--') && resolve(args[0]);
@@ -286,4 +289,8 @@ if (changeWithoutStates.length) console.log(`WARNING: screens to evolve (change)
 if (unbalanced.size) console.log(`WARNING: unclosed or extra tags, the layout breaks after them (${unbalanced.size}): ${[...unbalanced].join(', ')}`);
 if (obsoleteIdentity.size) console.log(`NOTE: the identity page is now generated from tokens.css (identite.html); these old annexes are ignored, delete them: ${[...obsoleteIdentity].join(', ')}`);
 if (legacyFormat.length) console.log(`NOTE: names from before ui-specs 3.0.0, still read: ${legacyFormat.join('; ')}.`);
+if (ctx.warnings.invalidBudgets.length) console.log(`WARNING: unknown or invalid budgets in sources/site.json → budgets (${Object.keys(BUDGETS).join(', ')}: a positive integer, or null): ${ctx.warnings.invalidBudgets.join(', ')}`);
+// Budgets dépassés : écrans et fonctionnalités trop longs pour se relire, se valider et se tester d'un coup
+for (const b of ctx.budgets.slice(0, 15)) console.log(`BUDGET: ${b.message}`);
+if (ctx.budgets.length > 15) console.log(`BUDGET: ${ctx.budgets.length - 15} more (sources/site.json → budgets to change them).`);
 if (unresolved.size) console.log(`WARNING: unresolved links (${unresolved.size}): ${[...unresolved].slice(0, 15).join(', ')}${unresolved.size > 15 ? ', …' : ''}`);

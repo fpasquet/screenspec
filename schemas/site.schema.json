@@ -32,6 +32,26 @@
       "items": { "$ref": "tickets.schema.json#/$defs/ticket" }
     },
     "assets": { "type": "string", "description": "Dossier des images du produit, relatif à ui/ (défaut : ui/assets/)." },
+    "budgets": {
+      "description": "Budgets des specs (budgets.mjs) : au-delà, le build signale un état, un écran ou une fonctionnalité trop longs pour se relire, se valider et se tester d'un coup. Chaque clé remplace la valeur par défaut, null retire ce budget ; false les retire tous.",
+      "oneOf": [
+        { "enum": [false] },
+        {
+          "type": "object",
+          "properties": {
+            "annotations": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }], "description": "Annotations d'un état d'écran (défaut : 6)." },
+            "annotationWords": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }], "description": "Mots d'une annotation (défaut : 50)." },
+            "noteWords": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }], "description": "Mots de la note d'un état, son objectif (défaut : 60)." },
+            "states": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }], "description": "États d'un écran (défaut : 4)." },
+            "screenWords": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }], "description": "Mots d'une page d'écran, tous ses états (défaut : 400)." },
+            "screens": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }], "description": "Écrans d'une fonctionnalité (défaut : 6)." },
+            "rules": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }], "description": "Règles fonctionnelles d'une fonctionnalité (défaut : 8)." },
+            "openPoints": { "oneOf": [{ "type": "integer", "minimum": 1 }, { "type": "null" }], "description": "Points ouverts d'une fonctionnalité (défaut : 6)." }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
     "daisyui": {
       "description": "Le produit emploie daisyUI : version exacte, ou version et écarts du thème.",
       "oneOf": [

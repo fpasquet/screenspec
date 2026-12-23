@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 4.10.0 · 23/12/2026
+
+- **Budgets des specs** : `build.mjs` signale (lignes `BUDGET`) un état, un écran ou une fonctionnalité trop longs pour se relire, se valider et se tester d'un coup, et dit comment les découper : annotations d'un état (6), mots d'une annotation (50) et de la note d'un état (60), états d'un écran (4), mots d'une page d'écran (400, environ 2 minutes de lecture), écrans (6), règles (8) et points ouverts (6) d'une fonctionnalité.
+- `sources/site.json` → `budgets` change un budget (`{ "annotations": 8 }`), en retire un (`null`) ou les retire tous (`false`) ; une clé inconnue est signalée.
+- Le résumé d'une PR (`--changes`, `summary.md` et l'accueil de la vue) rappelle les budgets dépassés par les écrans qu'elle touche.
+- `redaction-specs.md` §6 : les budgets, et comment rester dessous.
+
 ## 4.9.0 · 23/12/2026
 
 - **Un ticket par écran, sous un parent** : par défaut, `tickets.mjs` donne pour chaque fonctionnalité un ticket parent (objectif, écrans dans l'ordre où les prendre, règles fonctionnelles, points ouverts sans écran) et un ticket par écran, sous-ticket du parent. Une fonctionnalité d'un seul écran tient en un ticket. `--by feature` garde un ticket par fonctionnalité ; `--by screen` n'a plus lieu d'être.
