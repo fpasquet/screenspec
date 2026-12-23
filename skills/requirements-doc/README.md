@@ -5,7 +5,7 @@ Skill qui produit le **cahier des charges** d'une équipe de développement. Il 
 - spécifications fonctionnelles et UI par fonctionnalité, avec critères d'acceptation ;
 - identité visuelle ;
 - exigences non fonctionnelles ;
-- architecture ;
+- architecture, avec ses diagrammes : contexte, conteneurs, flux, données, cycles de vie, déploiement, pipeline ;
 - stack technique ;
 - infrastructure et exploitation ;
 - risques et points ouverts.
@@ -43,7 +43,7 @@ npx skills add fpasquet/specfirst --skill ui-specs requirements-doc
 |---|---|
 | `SKILL.md` | Méthode : préparation, cadrage, architecture proposée puis validée, partie fonctionnelle, risques, contrôle, publication, export |
 | `references/plan.md` | Les parties, leur source, les identifiants (RF, CA, NF, DT, RQ), le style |
-| `references/architecture.md` | Lire les besoins techniques dans les specs, décisions à prendre, options, rédaction de l'architecture, de la stack et de l'infrastructure |
+| `references/architecture.md` | Lire les besoins techniques dans les specs, décisions à prendre, options, rédaction de l'architecture, de la stack et de l'infrastructure, diagrammes et syntaxe mermaid |
 | `references/dossiers.md` | Réflexions, dossiers techniques et calculateurs : quand, contenu, en-tête, publication par `stage.mjs` de `ui-specs` |
 | `references/redacteur.md` | Consigne des sous-agents qui rédigent les critères d'acceptation d'une fonctionnalité |
 | `templates/sources/` | Une source Markdown par partie, avec gabarits `{{…}}` |
@@ -64,7 +64,8 @@ npx skills add fpasquet/specfirst --skill ui-specs requirements-doc
 | `scripts/mdx.mjs` | Lecture des sources MDX des specs, commune avec `ui-specs` |
 | `scripts/prepare-publish.mjs` | Page à publier, `--confirm` après publication, `--check` : artifact en retard sur la page locale (rien à suivre sur un site statique seul) |
 | `scripts/trace.mjs` | Traçabilité CA / RF / NF ↔ code et tests, depuis le dépôt de specs ou sur l'export dans l'application : couverture par fonctionnalité, identifiants inconnus, écrans livrés non testés, export modifié à la main |
-| `scripts/check.mjs` | Parties manquantes, gabarits, liens, identifiants non définis, fonctionnalités et écrans couverts, doublons |
+| `scripts/check.mjs` | Parties manquantes, gabarits, liens, identifiants non définis, fonctionnalités et écrans couverts, doublons, diagrammes |
+| `scripts/diagrams.mjs` | Diagrammes mermaid du document : type connu, et erreurs de syntaxe qui empêchent le rendu, relevées sur mermaid 11 |
 
 ## Démarrage rapide
 

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 4.4.0 · 23/12/2026
+
+- **Diagrammes de la partie technique** (`architecture.md` §7) : un tableau dit quel diagramme mermaid dessiner, dans quelle partie et pour montrer quoi. Deux s'ajoutent : le **cycle de vie** de chaque objet à statuts (`stateDiagram-v2`, chaque transition avec sa règle ou son écran) et le **pipeline** de CI/CD ; le diagramme réseau devient celui du déploiement. Gabarits : « 6.4 Modèle de données et cycles de vie », « 8.3 Topologie, réseau et déploiement », diagramme du pipeline en 8.5.
+- **`check.mjs` relève les diagrammes que mermaid ne sait pas rendre** (`scripts/diagrams.mjs`) : type inconnu, libellé sans guillemets qui contient des parenthèses, des crochets ou des guillemets, identifiant d'état avec un espace ou un tiret, entité ou attribut accentué, libellé de relation sans guillemets, point-virgule dans un diagramme de séquence. Chaque erreur donne le titre de la section et la ligne du diagramme. Les règles ont été vérifiées sur mermaid 11.4.1, celui de la page locale. Le résumé compte les diagrammes par type.
+
 ## 4.3.1 · 23/12/2026
 
 - Le dépôt `fpasquet/screenspec` devient `fpasquet/specfirst` : `npx skills add fpasquet/specfirst --skill requirements-doc`. L'ancienne adresse redirige vers la nouvelle.

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { lintMermaid } from '../skills/requirements-doc/scripts/diagrams.mjs';
 import { copyExample, git, run, tempDir } from './helpers.mjs';
 
 const script = (name) => `skills/requirements-doc/scripts/${name}.mjs`;
@@ -88,4 +89,78 @@ test("export vers l'application, puis traçabilité des critères par ses tests"
   assert.match(trace.output, /demandes\s+1\s+0\s+1\s+2\s+50 %/);
   writeFileSync(join(exported, 'features', 'demandes.md'), 'modifié à la main\n');
   assert.notEqual(run(script('trace'), [exported, '--strict']).code, 0, "l'export modifié à la main est signalé");
+});
+
+// Partie technique avec des diagrammes, dont trois que mermaid ne sait pas rendre
+const ARCHITECTURE = `## 6. Architecture
+
+### 6.2 Composants
+
+\`\`\`mermaid
+flowchart LR
+  front[Front (Next.js)] --> api["API (Node)"]
+\`\`\`
+
+### 6.4 Modèle de données et cycles de vie
+
+\`\`\`mermaid
+erDiagram
+  DEMANDE ||--o{ MESSAGE : "a pour réponse"
+\`\`\`
+
+\`\`\`mermaid
+stateDiagram-v2
+  state "Résolue" as Resolue
+  [*] --> En cours
+  Resolue --> [*] : rouvrir (RF-DEMA-01)
+\`\`\`
+
+\`\`\`mermaid
+sequenceDiagram
+  Client->>API: répond ; note
+\`\`\`
+`;
+
+test('check relève les diagrammes que mermaid ne sait pas rendre, avec leur section, et compte les autres', (t) => {
+  const { out } = requirements(t);
+  writeFileSync(join(out, 'sources', '60-architecture.md'), ARCHITECTURE);
+  assert.equal(run(script('build'), [out]).code, 0);
+  const check = run(script('check'), [out]);
+  assert.equal(check.code, 1, check.output);
+  assert.match(check.output, /4 diagram\(s\) \(1 flowchart, 1 erDiagram, 1 stateDiagram-v2, 1 sequenceDiagram\)/);
+  assert.match(check.output, /diagram under "6\.2 Composants", line 2: parentheses, brackets or quotes in an unquoted label "Front \(Next\.js\)"/);
+  assert.match(check.output, /diagram under "6\.4 Modèle de données et cycles de vie", line 3: state id "En cours" with a space or a hyphen: write state "En cours" as EnCours/);
+  assert.match(check.output, /line 2: semicolon in a sequence diagram/);
+  assert.doesNotMatch(check.output, /relation label/, 'libellé de relation entre guillemets');
+});
+
+test('diagrammes : règles vérifiées sur mermaid 11.4.1, sans erreur signalée à tort', () => {
+  const ok = [
+    'flowchart TD\n  front["Front (Next.js)"] --> api',
+    'flowchart TD\n  a[Équipe support : API] --> b[Détail d\'une demande]',
+    'flowchart TD\n  db[(Base)] --> a([Stade]) --> b[[Sous]] --> c{Choix ?} --> d{{Hexagone}}',
+    'flowchart TD\n  a -->|"appel (HTTPS)"| b\n  a -- appel (HTTPS) --> c',
+    'flowchart TD\n  A@{ shape: rect, label: "x (y)" } --> b',
+    '%%{init: {"theme": "neutral"}}%%\nflowchart TD\n  a --> b',
+    '---\ntitle: Contexte\n---\ngraph TD\n  a --> b',
+    'stateDiagram-v2\n  state "En attente client" as EnAttente\n  [*] --> ÀTraiter\n  EnAttente --> a_traiter : « Résoudre » (RF-DEMA-01)',
+    'stateDiagram-v2\n  state Ouverte {\n    [*] --> EnCours\n  }\n  note right of Ouverte : visible',
+    'erDiagram\n  "Pièce jointe" }o--|| DEMANDE : "jointe à"\n  PIECE-JOINTE }o..|| DEMANDE : est-liee\n  DEMANDE {\n    string statut PK\n    string[] tags\n  }',
+    'sequenceDiagram\n  participant E as Équipe support\n  Équipe->>API: répond (e-mail), ticket #12',
+  ];
+  for (const code of ok) assert.deepEqual(lintMermaid(code), [], code);
+  const broken = [
+    ['flowchart TD\n  c{Choix (oui)} --> d', /unquoted label "Choix \(oui\)"/],
+    ['flowchart TD\n  a -->|appel (HTTPS)| b', /unquoted label "appel \(HTTPS\)"/],
+    ['flowchart TD\n  a[Le "client"] --> b[Liste [E1]]', /unquoted label "Le "client""/],
+    ['stateDiagram-v2\n  [*] --> a-traiter', /state id "a-traiter"/],
+    ['stateDiagram-v2\n  A --> B : règle : RF-01', /colon in the transition label/],
+    ['erDiagram\n  demande ||--o{ RÉPONSE : contient', /entity "RÉPONSE" with an accent/],
+    ['erDiagram\n  DEMANDE ||--o{ MESSAGE : réponse', /relation label "réponse"/],
+    ['erDiagram\n  DEMANDE ||--o{ MESSAGE : a pour réponse', /relation label "a pour réponse"/],
+    ['erDiagram\n  DEMANDE {\n    date créée_le\n  }', /attribute "créée_le"/],
+    ['sequenceDiagram\n  Note over A: un ; deux', /semicolon/],
+    ['sequenceDiagramm\n  A->>B: x', /unknown diagram type "sequenceDiagramm"/],
+  ];
+  for (const [code, message] of broken) assert.match(lintMermaid(code).map((e) => e.message).join('\n'), message, code);
 });
