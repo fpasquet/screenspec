@@ -1063,29 +1063,44 @@ test('stage publie les propositions seules tant que les specs ne sont pas constr
 // ---------- Tickets (tickets.mjs) ----------
 const lot = (ui) => join(ui, 'site', '_tickets');
 
-test('tickets : un ticket par fonctionnalité pour de nouvelles specs, en Markdown que tout outil reçoit', (t) => {
+test('tickets : un parent par fonctionnalité et un ticket court par écran, avec leurs dépendances, en Markdown que tout outil reçoit', (t) => {
   const { project, ui } = builtExample(t);
   const result = run(script('tickets'), [ui, '--no-images', '--url', 'https://specs.orbe.dev/main/ui']);
   assert.equal(result.code, 0, result.output);
-  assert.match(result.output, /1 ticket\(s\) for the new specs:\n {2}demandes · Demandes · Traitement des demandes clients\n/);
+  assert.match(result.output, /3 ticket\(s\) for the new specs:\n {2}demandes · Demandes · Traitement des demandes clients\n {2}demandes-e1 · Demandes · E1 Liste des demandes · under demandes\n {2}demandes-e2 · Demandes · E2 Détail d'une demande · under demandes · after demandes-e1\n/);
   const index = readJson(join(lot(ui), 'tickets.json'));
   assert.deepEqual(validate(schema('tickets'), index), []);
   assert.equal(index.kind, 'new');
   assert.equal(index.images, false);
-  assert.deepEqual(index.tickets.map((x) => [x.id, x.kind, x.scope, x.screens.join(), x.spec]), [['demandes', 'new', 'feature', 'e1,e2', 'https://specs.orbe.dev/main/ui/demandes/index.html']]);
-  assert.deepEqual([index.root, index.tickets[0].record], ['../..', { file: 'sources/demandes/feature.json' }], 'où inscrire le ticket créé');
-  const body = readFileSync(join(lot(ui), 'demandes.md'), 'utf8');
-  assert.match(body, /^\*\*Specs\*\* : \[Demandes\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/index\.html\) · source `orbe\/ui\/sources\/demandes`, hors d'un dépôt git\./);
-  assert.match(body, /## Parcours\n\n- \*\*Traiter une demande\*\* : \[E1 Liste\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/e1\.html#e1\) → /);
-  assert.match(body, /## E2 · Détail d'une demande \(nouveau\)\n/);
-  assert.match(body, /\*\*Critères d'acceptation\*\*\n\n- \[ \] 1\. Statut, priorité et personne assignée/);
-  assert.match(body, /## Règles fonctionnelles\n\n- \[ \] \*\*Une demande a un seul statut\*\*/);
-  assert.match(body, /\| Question \| Recommandé \| À trancher par \| Écrans \|\n\|---\|---\|---\|---\|\n\| Faut-il confirmer/);
-  assert.doesNotMatch(body, /<[a-z]|\]\(#|!\[/, 'ni HTML, ni lien interne, ni image sans capture');
+  assert.deepEqual(index.tickets.map((x) => [x.id, x.kind, x.scope, x.screens.join(), x.parent ?? null, x.depends ?? null, x.spec]), [
+    ['demandes', 'new', 'feature', 'e1,e2', null, null, 'https://specs.orbe.dev/main/ui/demandes/index.html'],
+    ['demandes-e1', 'new', 'screen', 'e1', 'demandes', null, 'https://specs.orbe.dev/main/ui/demandes/e1.html'],
+    ['demandes-e2', 'new', 'screen', 'e2', 'demandes', ['demandes-e1'], 'https://specs.orbe.dev/main/ui/demandes/e2.html'],
+  ]);
+  assert.deepEqual([index.root, index.tickets[0].record, index.tickets[2].record], ['../..', { file: 'sources/demandes/feature.json' }, { file: 'sources/demandes/feature.json', item: { screens: ['e2'] } }], 'où inscrire le ticket créé');
+  // Parent : objectif, écrans dans l'ordre, règles de la fonctionnalité ; aucun détail d'écran
+  const parent = readFileSync(join(lot(ui), 'demandes.md'), 'utf8');
+  assert.match(parent, /^\*\*Specs\*\* : \[Demandes\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/index\.html\) · source `orbe\/ui\/sources\/demandes`, hors d'un dépôt git\./);
+  assert.match(parent, /## Écrans\n\nUn ticket par écran, à prendre dans cet ordre :\n\n- E1 · Liste des demandes\n- E2 · Détail d'une demande \(après E1\)\n/);
+  assert.match(parent, /## Règles fonctionnelles\n\n- \[ \] \*\*Une demande a un seul statut\*\*/);
+  assert.doesNotMatch(parent, /Critères d'acceptation|Parcours|Faut-il confirmer/);
+  // Écran : sa source, son objectif, comment l'atteindre pour le tester, ses critères, ses points ouverts
+  const e2 = readFileSync(join(lot(ui), 'demandes-e2.md'), 'utf8');
+  assert.match(e2, /^\*\*Specs\*\* : \[E2 · Détail d'une demande\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/e2\.html#e2\) · source `orbe\/ui\/sources\/demandes\/030-e2\.mdx`/);
+  assert.match(e2, /\*\*Pour tester\*\* : depuis \[E1\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/e1\.html#e1\) au clic sur une ligne\.\n/);
+  assert.match(e2, /## Critères d'acceptation\n\n- \[ \] 1\. Statut, priorité et personne assignée/);
+  assert.match(e2, /\| Faut-il confirmer avant de résoudre une demande.\? \|/);
+  assert.doesNotMatch(e2, /comptes professionnels|Ensuite|Règles fonctionnelles/, 'seulement l\'écran');
+  for (const id of ['demandes', 'demandes-e1', 'demandes-e2']) assert.doesNotMatch(readFileSync(join(lot(ui), `${id}.md`), 'utf8'), /<[a-z]|\]\(#|!\[/, 'ni HTML, ni lien interne, ni image sans capture');
 
   // Sans adresse du site, un lien interne garde son seul texte
   assert.equal(run(script('tickets'), [ui, '--no-images']).code, 0);
-  assert.match(readFileSync(join(lot(ui), 'demandes.md'), 'utf8'), /Depuis : E1 au clic sur une ligne/);
+  assert.match(readFileSync(join(lot(ui), 'demandes-e2.md'), 'utf8'), /\*\*Pour tester\*\* : depuis E1 au clic sur une ligne\./);
+  // --by feature : un seul ticket par fonctionnalité
+  assert.equal(run(script('tickets'), [ui, '--no-images', '--by', 'feature']).code, 0);
+  const single = readJson(join(lot(ui), 'tickets.json'));
+  assert.deepEqual(single.tickets.map((x) => [x.id, x.scope, x.screens.join(), x.parent ?? null]), [['demandes', 'feature', 'e1,e2', null]]);
+  assert.match(readFileSync(join(lot(ui), 'demandes.md'), 'utf8'), /## E2 · Détail d'une demande\n[\s\S]*\*\*Critères d'acceptation\*\*\n\n- \[ \] 1\. Statut/);
   // Le lot sert l'outil de suivi : stage.mjs ne le déploie pas avec le site
   const out = join(tempDir(t), 'stage');
   assert.equal(run(script('stage'), [project, out]).code, 0);
@@ -1121,41 +1136,42 @@ test('tickets --changes : seulement ce qui change, par fonctionnalité, et un ti
   assert.equal(index.kind, 'changes');
   assert.equal(index.base.ref, 'main');
   assert.equal(index.dirty, true);
-  assert.deepEqual(index.tickets.map((x) => [x.id, x.kind, x.title]), [
-    ['identite', 'identity', 'Identité · 2 tokens modifiés'],
-    ['demandes', 'change', 'Demandes · évolution : E2 modifié, règles fonctionnelles'],
+  // Un écran et les règles changent : un parent pour la fonctionnalité, un ticket pour l'écran, après le ticket d'identité
+  assert.deepEqual(index.tickets.map((x) => [x.id, x.kind, x.title, x.parent ?? null, x.depends ?? null]), [
+    ['identite', 'identity', 'Identité · 2 tokens modifiés', null, null],
+    ['demandes', 'change', 'Demandes · évolution : E2 modifié, règles fonctionnelles', null, null],
+    ['demandes-e2', 'change', 'Demandes · E2 · évolution : E2 modifié', 'demandes', ['identite']],
   ]);
-  const body = readFileSync(join(lot(ui), 'demandes.md'), 'utf8');
-  assert.match(body, /## Ce qui change\n\n- Modifié · E2 · Détail d'une demande : annotation 3, maquette desktop\n- Règles fonctionnelles : changements\n/);
+  const parent = readFileSync(join(lot(ui), 'demandes.md'), 'utf8');
+  assert.match(parent, /## Ce qui change\n\n- Modifié · E2 · Détail d'une demande : annotation 3, maquette desktop\n- Règles fonctionnelles : changements\n/);
+  assert.match(parent, /## Écrans\n\nUn ticket par écran modifié, à prendre dans cet ordre :\n\n- E2 · Détail d'une demande\n/);
+  assert.match(parent, /## Règles fonctionnelles \(changements\)\n\n\*\*Textes\*\*\n\n- Ajouté : \*\*Une demande résolue se rouvre\*\*/);
+  assert.doesNotMatch(parent, /Maquette desktop|avant : 3\./, 'le détail de l\'écran est dans son ticket');
+  const body = readFileSync(join(lot(ui), 'demandes-e2.md'), 'utf8');
+  assert.match(body, /^Évolution des specs de « Demandes », écran E2, depuis `main`/);
   assert.match(body, /- Modifié :\n {2}- avant : 3\. « Résoudre »[^\n]*brouillon\. \*\*À valider[^\n]*\n {2}- après : 3\.[^\n]*confirmation courte précède/);
+  assert.match(body, /\*\*Pour tester\*\* : depuis E1 au clic sur une ligne\./);
   assert.match(body, /\*\*Maquette desktop\*\* : modifiée\./);
   assert.match(body, /\*\*Critères d'acceptation à revoir\*\*\n\n- \[ \] 3\. « Résoudre »/);
-  assert.match(body, /## Règles fonctionnelles \(changements\)\n\n\*\*Textes\*\*\n\n- Ajouté : \*\*Une demande résolue se rouvre\*\*/);
-  assert.doesNotMatch(body, /E1 · Liste/, 'E1 ne change pas');
+  assert.doesNotMatch(body, /E1 · Liste|Une demande résolue se rouvre/, 'ni E1, qui ne change pas, ni les règles, dans le parent');
   const identity = readFileSync(join(lot(ui), 'identite.md'), 'utf8');
   assert.match(identity, /\| `--color-primary` \| `#2554c7` \| `#1e40af` \|/);
   assert.match(identity, /\| `--color-muted \(sombre\)` \| `#a2acb8` \| `#b0b8c2` \|/, 'valeur du thème sombre');
 });
 
-test('tickets --by screen et --record : le ticket créé est rappelé au lot suivant, sans doublon', (t) => {
+test('tickets --record : le ticket créé est rappelé au lot suivant, sans doublon', (t) => {
   const { ui } = builtExample(t);
-  assert.equal(run(script('tickets'), [ui, '--by', 'screen', '--no-images']).code, 0);
-  const index = readJson(join(lot(ui), 'tickets.json'));
-  assert.deepEqual(index.tickets.map((x) => [x.id, x.scope, x.screens.join()]), [['demandes-e1', 'screen', 'e1'], ['demandes-e2', 'screen', 'e2']]);
-  const e2 = readFileSync(join(lot(ui), 'demandes-e2.md'), 'utf8');
-  assert.match(e2, /## Règles fonctionnelles \(rappel\)\n\n- \*\*Une demande/, 'les règles de la fonctionnalité rappelées, sans case à cocher');
-  assert.match(e2, /\| Faut-il confirmer avant de résoudre une demande.\? \|/);
-  assert.doesNotMatch(e2, /comptes professionnels/, 'seuls les points ouverts de l\'écran');
+  assert.equal(run(script('tickets'), [ui, '--no-images']).code, 0);
 
   const recorded = run(script('tickets'), [ui, '--record', 'demandes-e2', '--ticket', 'ACME-12', '--ticket-url', 'https://acme.example/browse/ACME-12']);
   assert.equal(recorded.code, 0, recorded.output);
   const feature = readJson(join(ui, 'sources', 'demandes', 'feature.json'));
   assert.deepEqual(feature.tickets, [{ ref: 'ACME-12', url: 'https://acme.example/browse/ACME-12', screens: ['e2'] }]);
   assert.deepEqual(validate(schema('feature'), feature), []);
-  const again = run(script('tickets'), [ui, '--by', 'screen', '--no-images']);
+  const again = run(script('tickets'), [ui, '--no-images']);
   assert.match(again.output, /EXISTING: demandes-e2 already has ACME-12/);
-  assert.doesNotMatch(again.output, /EXISTING: demandes-e1/);
-  assert.deepEqual(readJson(join(lot(ui), 'tickets.json')).tickets.map((x) => x.existing.length), [0, 1]);
+  assert.doesNotMatch(again.output, /EXISTING: demandes(-e1)? /, 'ni le parent ni un autre écran');
+  assert.deepEqual(readJson(join(lot(ui), 'tickets.json')).tickets.map((x) => x.existing), [[], [], [{ ref: 'ACME-12', url: 'https://acme.example/browse/ACME-12', screens: ['e2'] }]], 'le ticket d\'un écran, avec ses écrans');
   assert.match(run(script('build'), [ui]).output, /No page changed\./, 'le suivi des tickets ne change pas les specs');
 
   assert.equal(run(script('tickets'), [ui, '--record', 'demandes-e9', '--ticket', 'X']).code, 1);
@@ -1174,6 +1190,6 @@ test('tickets sans site construit : le lot sort sans captures, et le dit', (t) =
   assert.match(result.output, /NOT CAPTURED: .*site is not built/);
   const index = readJson(join(lot(join(project, 'ui')), 'tickets.json'));
   assert.equal(index.images, false);
-  assert.deepEqual(index.tickets[0].attachments, []);
-  assert.doesNotMatch(readFileSync(join(lot(join(project, 'ui')), 'demandes.md'), 'utf8'), /!\[/);
+  assert.deepEqual(index.tickets.flatMap((x) => x.attachments), []);
+  assert.doesNotMatch(readFileSync(join(lot(join(project, 'ui')), 'demandes-e1.md'), 'utf8'), /!\[/);
 });

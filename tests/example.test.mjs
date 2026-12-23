@@ -12,14 +12,17 @@ test("build-example construit et assemble les exemples Orbe et Orbe mobile", { t
   assert.equal(code, 0, output);
   assert.doesNotMatch(output, /WARNING/, output);
   assert.match(output, /Staged .*orbe in .+: Specs UI, Prototype/);
-  for (const path of ['index.html', 'ui/index.html', 'ui/propositions.html', 'ui/demandes/e1.html', 'ui/_status/index.html', 'prototype/index.html', 'prototype/e1.html', 'audit/index.html', 'audit/captures/e1-desktop.png', 'tickets/tickets.json', 'tickets/demandes.md', 'tickets-changes/tickets.json', 'tickets-changes/demandes.md']) {
+  for (const path of ['index.html', 'ui/index.html', 'ui/propositions.html', 'ui/demandes/e1.html', 'ui/_status/index.html', 'prototype/index.html', 'prototype/e1.html', 'audit/index.html', 'audit/captures/e1-desktop.png', 'tickets/tickets.json', 'tickets/demandes.md', 'tickets/demandes-e2.md', 'tickets-changes/tickets.json', 'tickets-changes/demandes.md', 'tickets-changes/demandes-e2.md']) {
     assert.ok(existsSync(join(out, path)), `${path} absent\n${output}`);
   }
   const home = readFileSync(join(out, 'index.html'), 'utf8');
   assert.match(home, /Orbe/);
   // Le ticket d'évolution : evolution.patch s'applique encore, et seul ce qu'il change est décrit
   const changes = JSON.parse(readFileSync(join(out, 'tickets-changes', 'tickets.json'), 'utf8'));
-  assert.deepEqual(changes.tickets.map((x) => x.title), ['Demandes · évolution : E2 modifié, en-tête, règles fonctionnelles, points ouverts']);
+  assert.deepEqual(changes.tickets.map((x) => [x.title, x.parent ?? null]), [
+    ['Demandes · évolution : E2 modifié, en-tête, règles fonctionnelles, points ouverts', null],
+    ['Demandes · E2 · évolution : E2 modifié', 'demandes'],
+  ]);
   assert.match(readFileSync(join(out, 'tickets-changes', 'demandes.md'), 'utf8'), /- Retiré : Faut-il confirmer avant de résoudre/);
   // Orbe mobile : maquettes de téléphone et de tablette, variante Android, prototype dans un téléphone
   assert.match(output, /Staged .*orbe-mobile in .+mobile: Specs UI, Prototype/);

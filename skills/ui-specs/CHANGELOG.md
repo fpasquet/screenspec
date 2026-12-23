@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 4.9.0 · 23/12/2026
+
+- **Un ticket par écran, sous un parent** : par défaut, `tickets.mjs` donne pour chaque fonctionnalité un ticket parent (objectif, écrans dans l'ordre où les prendre, règles fonctionnelles, points ouverts sans écran) et un ticket par écran, sous-ticket du parent. Une fonctionnalité d'un seul écran tient en un ticket. `--by feature` garde un ticket par fonctionnalité ; `--by screen` n'a plus lieu d'être.
+- **Des tickets allégés**, qui se lisent, se valident et se testent seuls : un ticket d'écran donne sa page et sa source MDX, l'objectif de l'écran (premier paragraphe de sa note), comment l'atteindre pour le tester (« Pour tester : depuis E1… »), ses captures, ses critères d'acceptation et ses points ouverts. Le parcours, les paragraphes suivants et la suite (« Ensuite ») restent dans les specs.
+- **Dépendances** : `tickets.json` donne le parent de chaque ticket d'écran (`parent`) et les tickets qui le bloquent (`depends`) : les écrans de la fonctionnalité qui y mènent et le précèdent, et le ticket `identite` dans une évolution. Le lot est dans l'ordre d'envoi.
+- **Évolution** : un ticket par écran modifié, sous un parent quand la fonctionnalité en a plusieurs ou que ses règles, ses points ouverts ou son en-tête changent ; le parent résume ce qui change.
+- Le lot rappelle à chaque ticket ceux de sa portée (`existing`) : au parent, ceux de la fonctionnalité ; à un ticket d'écran, ceux de cet écran. Un ticket rappelé donne ses écrans (`screens`) s'il ne couvre pas toute la fonctionnalité.
+
 ## 4.8.1 · 23/12/2026
 
 - `ticket-lot.mjs` (copie de `shared/`) : le résumé d'un lot tiré du cahier des charges (skill `requirements-doc`) dit « new requirements ».

@@ -25,7 +25,7 @@
     "images": { "type": "boolean", "description": "Le lot a des captures (faux sans navigateur, avec --no-images, ou pour un lot de requirements-doc)." },
     "tickets": {
       "type": "array",
-      "description": "Tickets du lot, dans l'ordre d'envoi : le ticket d'identité d'abord, puis les fonctionnalités dans l'ordre de site.json (de la partie 3 pour un lot de requirements-doc).",
+      "description": "Tickets du lot, dans l'ordre d'envoi : le ticket d'identité d'abord, puis les fonctionnalités dans l'ordre de site.json (de la partie 3 pour un lot de requirements-doc), chacune avec son parent puis ses tickets d'écran. Un ticket vient après son parent et ceux dont il dépend.",
       "items": {
         "type": "object",
         "required": ["id", "title", "kind", "feature", "scope", "screens", "file", "attachments", "spec", "existing"],
@@ -34,14 +34,16 @@
           "title": { "type": "string", "description": "Titre proposé du ticket." },
           "kind": { "enum": ["new", "change", "identity"], "description": "Nouvelle spec, évolution d'une spec, ou tokens modifiés." },
           "feature": { "oneOf": [{ "type": "string" }, { "type": "null" }], "description": "Fonctionnalité (dossier de sources/), null pour l'identité." },
-          "scope": { "enum": ["feature", "screen", "project"], "description": "Portée : une fonctionnalité, un écran (--by screen), ou tout le projet (identité)." },
+          "scope": { "enum": ["feature", "screen", "project"], "description": "Portée : une fonctionnalité (ticket parent de ses tickets d'écran, ou ticket seul), un écran, ou tout le projet (identité)." },
+          "parent": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Identifiant dans le lot du ticket parent : le ticket d'écran est créé comme son sous-ticket. Absent : pas de parent dans le lot." },
+          "depends": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }, "uniqueItems": true, "description": "Identifiants dans le lot des tickets qui bloquent celui-ci (« est bloqué par ») : les écrans qui y mènent, le ticket d'identité. Ils le précèdent dans le lot. Absent : aucune dépendance." },
           "screens": { "type": "array", "items": { "type": "string", "pattern": "^e[0-9]+$" }, "description": "Écrans concernés." },
           "file": { "type": "string", "description": "Corps du ticket en Markdown (CommonMark, cases à cocher), relatif au lot." },
           "attachments": { "type": "array", "items": { "type": "string" }, "description": "Captures citées par le corps, relatives au lot (images/e2-desktop.png), à joindre au ticket." },
           "spec": { "oneOf": [{ "type": "string" }, { "type": "null" }], "description": "Page du site publié, null sans adresse (--url ou site.json → url)." },
           "existing": {
             "type": "array",
-            "description": "Tickets déjà créés pour cette fonctionnalité ou cet écran (feature.json → tickets) : à compléter plutôt qu'à doubler.",
+            "description": "Tickets déjà créés pour cette fonctionnalité ou cet écran (feature.json → tickets) : à compléter plutôt qu'à doubler. Avec screens, le ticket d'un écran ; sans, celui de la fonctionnalité.",
             "items": { "$ref": "#/$defs/ticket" }
           },
           "record": {
