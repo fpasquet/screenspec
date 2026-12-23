@@ -22,8 +22,9 @@ test('lot.mjs résume le lot, inscrit le ticket créé dans les specs et le note
   const { ui, dir } = lotOf(t);
   const summary = run(script('lot'), [ui]);
   assert.equal(summary.code, 0, summary.output);
-  assert.match(summary.output, /^Orbe · new specs · outside git · 1 ticket\(s\), no images$/m);
+  assert.match(summary.output, /^Orbe · new specs · outside git · 3 ticket\(s\), no images$/m);
   assert.match(summary.output, /^ {2}demandes · new · Demandes · Traitement des demandes clients · demandes\.md · to send$/m);
+  assert.match(summary.output, /^ {2}demandes-e2 · new · Demandes · E2 Détail d'une demande · demandes-e2\.md · parent: demandes · after: demandes-e1 · to send$/m, 'parent et dépendances');
 
   const recorded = run(script('lot'), [dir, '--record', 'demandes', '--ticket', 'ENG-123', '--ticket-url', 'https://linear.app/acme/issue/ENG-123']);
   assert.equal(recorded.code, 0, recorded.output);
@@ -36,7 +37,7 @@ test('lot.mjs résume le lot, inscrit le ticket créé dans les specs et le note
   assert.deepEqual(index.tickets[0].sent, { ref: 'ENG-123', url: 'https://linear.app/acme/issue/ENG-123' });
 
   // Envoi interrompu : le résumé dit ce qui est déjà envoyé ; inscrire deux fois ne double rien
-  assert.match(run(script('lot'), [ui]).output, /1 ticket\(s\), 1 sent, no images[\s\S]*· sent: ENG-123$/m);
+  assert.match(run(script('lot'), [ui]).output, /3 ticket\(s\), 1 sent, no images[\s\S]*· sent: ENG-123$/m);
   assert.equal(run(script('lot'), [ui, '--record', 'demandes', '--ticket', 'ENG-123']).code, 0);
   assert.equal(readJson(join(ui, 'sources', 'demandes', 'feature.json')).tickets.length, 1);
   // Le lot suivant rappelle le ticket : on le complète plutôt que d'en créer un autre
@@ -46,18 +47,18 @@ test('lot.mjs résume le lot, inscrit le ticket créé dans les specs et le note
 
 test('lot.mjs inscrit depuis un lot écrit hors du projet, et refuse ce qui ne vient pas du projet', (t) => {
   const out = join(tempDir(t), 'lot');
-  const { ui } = lotOf(t, ['--by', 'screen', '--out', out]);
+  const { ui } = lotOf(t, ['--out', out]);
   const recorded = run(script('lot'), [out, '--record', 'demandes-e2', '--ticket', 'acme/app#42']);
   assert.equal(recorded.code, 0, recorded.output);
   assert.deepEqual(readJson(join(ui, 'sources', 'demandes', 'feature.json')).tickets, [{ ref: 'acme/app#42', screens: ['e2'] }]);
 
   const unknown = run(script('lot'), [out, '--record', 'demandes-e9', '--ticket', 'X']);
   assert.equal(unknown.code, 1);
-  assert.match(unknown.output, /No ticket "demandes-e9" in the lot \(lot: demandes-e1, demandes-e2\)/);
+  assert.match(unknown.output, /No ticket "demandes-e9" in the lot \(lot: demandes, demandes-e1, demandes-e2\)/);
   assert.equal(run(script('lot'), [out, '--record', 'demandes-e1']).code, 2, 'référence manquante');
 
   const index = readJson(join(out, 'tickets.json'));
-  index.tickets[0].record.file = '../../outside.json';
+  index.tickets[1].record.file = '../../outside.json';
   writeFileSync(join(out, 'tickets.json'), JSON.stringify(index));
   assert.match(run(script('lot'), [out, '--record', 'demandes-e1', '--ticket', 'X']).output, /outside its project/);
   delete index.root;
@@ -86,8 +87,9 @@ test('lot.mjs lit aussi le lot du cahier des charges et inscrit son ticket dans 
   assert.equal(lot.code, 0, lot.output);
   const summary = run(script('lot'), [out]);
   assert.equal(summary.code, 0, summary.output);
-  assert.match(summary.output, /^Orbe · new requirements · outside git · 1 ticket\(s\), no images$/m);
+  assert.match(summary.output, /^Orbe · new requirements · outside git · 3 ticket\(s\), no images$/m);
   assert.match(summary.output, /^ {2}demandes · new · Demandes · règles et critères d'acceptation · demandes\.md · to send$/m);
+  assert.match(summary.output, /^ {2}demandes-e1 · new · Demandes · E1 Liste des demandes · demandes-e1\.md · parent: demandes · to send$/m);
   assert.deepEqual(validate(schema('tickets'), readJson(join(out, 'publish', '_tickets', 'tickets.json'))), []);
 
   const recorded = run(script('lot'), [out, '--record', 'demandes', '--ticket', 'ENG-9']);

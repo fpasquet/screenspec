@@ -14,9 +14,9 @@ Les tickets d'une fonctionnalité se tirent des specs, pour n'importe quel outil
 
 ```bash
 node <skill>/scripts/build.mjs <projet>/ui                                  # les captures partent du site construit
-node <skill>/scripts/tickets.mjs <projet>/ui                                # nouvelles specs : un ticket par fonctionnalité
-node <skill>/scripts/tickets.mjs <projet>/ui --changes [<ref>]              # évolution depuis la branche de base
-node <skill>/scripts/tickets.mjs <projet>/ui --feature demandes --by screen # une fonctionnalité, un ticket par écran
+node <skill>/scripts/tickets.mjs <projet>/ui                                 # nouvelles specs : un parent par fonctionnalité, un ticket par écran
+node <skill>/scripts/tickets.mjs <projet>/ui --changes [<ref>]               # évolution depuis la branche de base
+node <skill>/scripts/tickets.mjs <projet>/ui --feature demandes --by feature # une fonctionnalité, un seul ticket
 ```
 
 Le lot va dans `site/_tickets/` : ni commité ni publié (`stage.mjs` et `prepare-publish.mjs` le laissent de côté). `--out` le met ailleurs.
@@ -25,7 +25,16 @@ Les liens vers les écrans deviennent absolus avec l'adresse du site publié (`s
 
 ## 2. Ce que contient le lot
 
-- **`tickets.json`** : l'index du lot (schéma `tickets.schema.json`). Pour chaque ticket, il donne le titre proposé, le genre (`new`, `change`, `identity`), la fonctionnalité et les écrans, le fichier du corps, les pièces jointes, la page du site publié, les tickets déjà créés (`existing`) et l'endroit où inscrire le ticket créé (`record`). Lire cet index plutôt que les corps.
+**Des tickets courts.** Un ticket doit se lire, se valider et se tester seul, en quelques minutes. Par défaut, le lot découpe donc chaque fonctionnalité :
+
+- un **ticket parent** : l'objectif de la fonctionnalité, ses écrans dans l'ordre où les prendre, ses règles fonctionnelles (à vérifier sur l'ensemble) et les points ouverts qui ne visent aucun écran ;
+- un **ticket par écran**, sous-ticket du parent : l'objectif de l'écran (le premier paragraphe de sa note), comment l'atteindre pour le tester (« Pour tester : depuis E1, au clic sur une ligne »), ses captures, ses annotations en critères d'acceptation et ses points ouverts. Le reste de la note et la suite du parcours restent dans les specs, que le ticket cite par sa page et sa source.
+
+Un ticket d'écran **dépend** (`depends`) des écrans de la même fonctionnalité qui y mènent (`from`, ou `next` d'un autre écran) et le précèdent dans la liste : E2, qu'on atteint depuis E1, se prend après E1. Une fonctionnalité d'un seul écran tient en un ticket, sans parent. `--by feature` garde un ticket par fonctionnalité.
+
+Une évolution suit le même découpage : un ticket par écran modifié, sous un parent quand la fonctionnalité en a plusieurs ou que ses règles, ses points ouverts ou son en-tête changent. Le parent résume ce qui change et porte les changements de la fonctionnalité. Le ticket `identite` (tokens modifiés) vient en premier, et les tickets d'écran en dépendent.
+
+- **`tickets.json`** : l'index du lot (schéma `tickets.schema.json`). Pour chaque ticket, il donne le titre proposé, le genre (`new`, `change`, `identity`), la fonctionnalité et les écrans, le parent (`parent`) et les tickets dont il dépend (`depends`), le fichier du corps, les pièces jointes, la page du site publié, les tickets déjà créés (`existing`) et l'endroit où inscrire le ticket créé (`record`). Les tickets y sont dans l'ordre d'envoi : un parent avant ses tickets d'écran, un ticket après ceux dont il dépend. Lire cet index plutôt que les corps.
 - **`<id>.md`** : le corps du ticket en Markdown standard (CommonMark et cases à cocher), sans HTML. Les annotations et les règles y deviennent des critères d'acceptation. Une évolution ne décrit que ce qui change : textes avant et après, maquettes avant et après (zones changées encadrées), critères à revoir.
 - **`images/`** : une capture par cadre, citée dans le corps en lien relatif (`![E2 · desktop](images/e2-desktop.png)`).
 
@@ -35,7 +44,7 @@ Un changement de `tokens.css` donne un ticket `identite`, avec la table des toke
 
 Le skill `tickets` envoie le lot : outil et accès (connecteur, CLI ou API), conventions de la cible, doublons, pièces jointes, inscription. S'il n'est pas installé, le proposer (`npx skills add fpasquet/specfirst --skill tickets`).
 
-Sans lui, le lot est le livrable : donner le chemin de son dossier, puis, pour chaque ticket, son titre et son fichier. La personne colle le corps dans l'outil et joint les images.
+Sans lui, le lot est le livrable : donner le chemin de son dossier, puis, pour chaque ticket dans l'ordre du lot, son titre, son fichier, son parent et ses dépendances. La personne colle le corps dans l'outil, joint les images et relie les tickets.
 
 ## 4. Inscrire le ticket créé
 
@@ -43,7 +52,7 @@ Sans lui, le lot est le livrable : donner le chemin de son dossier, puis, pour c
 node <skill>/scripts/tickets.mjs <projet>/ui --record <id> --ticket <référence> [--ticket-url <url>]
 ```
 
-Le skill `tickets` fait de même avec son `lot.mjs`. La référence est celle que l'outil donne : `ACME-12`, `owner/app#42`, l'identifiant d'une carte. Elle va dans `sources/<feature>/feature.json` → `tickets`, ou dans `sources/site.json` pour le ticket `identite`. Le commit courant et les écrans d'un ticket par écran l'accompagnent, et le lot la note envoyée (`sent`).
+Le skill `tickets` fait de même avec son `lot.mjs`. La référence est celle que l'outil donne : `ACME-12`, `owner/app#42`, l'identifiant d'une carte. Elle va dans `sources/<feature>/feature.json` → `tickets`, ou dans `sources/site.json` pour le ticket `identite`. Le commit courant et les écrans d'un ticket d'écran l'accompagnent, et le lot la note envoyée (`sent`). Le lot suivant rappelle à chaque ticket ceux de sa portée : au parent, ceux de la fonctionnalité ; à un ticket d'écran, ceux de cet écran.
 
 Commiter ce fichier avec les specs : dans l'application, dans la PR de specs (`developpements.md` §3). Le suivi des tickets ne change aucune page du site.
 

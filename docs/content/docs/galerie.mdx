@@ -29,15 +29,15 @@ La page d'identité est générée depuis `tokens.css` : les tokens par groupe, 
 
 ## Tickets
 
-Les tickets se tirent des specs pour n'importe quel outil de suivi (GitHub, GitLab, Jira, Linear, Trello…), et le skill [`tickets`](/docs/skills/tickets) les y envoie : un corps en Markdown par ticket, avec les captures des écrans, les annotations et les règles en critères d'acceptation, et les points ouverts. Pour une évolution, le ticket ne décrit que ce qui change : textes avant et après, maquettes avant et après avec les zones changées encadrées.
+Les tickets se tirent des specs pour n'importe quel outil de suivi (GitHub, GitLab, Jira, Linear, Trello…), et le skill [`tickets`](/docs/skills/tickets) les y envoie : un ticket parent par fonctionnalité, et un ticket court par écran, qui se lit, se valide et se teste seul, avec ses captures, ses annotations en critères d'acceptation et ses points ouverts. Pour une évolution, le ticket ne décrit que ce qui change : textes avant et après, maquettes avant et après avec les zones changées encadrées.
 
-Les deux tickets de la fonctionnalité « Demandes », tels que `tickets.mjs` les écrit à chaque build de la documentation, et qu'un outil de suivi les affiche. D'abord celui des specs :
+Le ticket de l'écran E2 de « Demandes », tel que `tickets.mjs` l'écrit à chaque build de la documentation, et qu'un outil de suivi l'affiche. D'abord pour les specs :
 
-<TicketPreview lot="tickets" />
+<TicketPreview lot="tickets" id="demandes-e2" />
 
-Puis celui d'une évolution : le support a décidé d'une confirmation courte avant de résoudre une demande.
+Puis pour une évolution : le support a décidé d'une confirmation courte avant de résoudre une demande.
 
-<TicketPreview lot="tickets-changes" />
+<TicketPreview lot="tickets-changes" id="demandes-e2" />
 
 Les fichiers des lots et leur index sont décrits sur la page [Tickets](/docs/reference/tickets).
 

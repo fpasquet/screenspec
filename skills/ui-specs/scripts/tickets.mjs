@@ -10,15 +10,18 @@
  *                                      [--out <dossier>] [--url <adresse du site>] [--no-images] [--force]
  *         node tickets.mjs <projet>/ui --record <id> --ticket <référence> [--ticket-url <url>] [--out <dossier>]
  *
- *   (par défaut)   nouvelles specs : un ticket par fonctionnalité, avec ses états d'écran (note, parcours, captures,
- *                  annotations en critères d'acceptation), ses règles et ses points ouverts
- *   --changes      évolution depuis <ref> (défaut : la branche par défaut, origin/HEAD), comparée comme une PR : un
- *                  ticket par fonctionnalité touchée, avec seulement ce qui change (textes et maquettes avant et
- *                  après, zones changées encadrées) ; un ticket « identite » si tokens.css change. Une
- *                  fonctionnalité absente de <ref> a un ticket complet, comme une nouvelle spec.
+ *   (par défaut)   nouvelles specs : un ticket parent par fonctionnalité (objectif, écrans, règles, points ouverts
+ *                  sans écran) et un ticket par écran, court, qui se lit, se valide et se teste seul : objectif, accès
+ *                  pour le tester, captures, annotations en critères d'acceptation, points ouverts de l'écran. Une
+ *                  fonctionnalité d'un seul écran tient en un ticket. Un ticket d'écran dépend (depends) des écrans de
+ *                  la fonctionnalité qui y mènent et le précèdent.
+ *   --changes      évolution depuis <ref> (défaut : la branche par défaut, origin/HEAD), comparée comme une PR :
+ *                  seulement ce qui change (textes et maquettes avant et après, zones changées encadrées), un ticket
+ *                  par écran modifié, sous un parent quand la fonctionnalité en a plusieurs ou que ses règles
+ *                  changent ; un ticket « identite » si tokens.css change, dont les autres dépendent. Une
+ *                  fonctionnalité absente de <ref> a des tickets complets, comme une nouvelle spec.
  *   --feature      limite aux fonctionnalités nommées
- *   --by screen    un ticket par écran (eN et ses états) plutôt que par fonctionnalité ; les règles et les points
- *                  ouverts y sont rappelés, et leurs changements vont dans un ticket de la fonctionnalité
+ *   --by feature   un seul ticket par fonctionnalité, sans parent ni ticket d'écran
  *   --out          dossier du lot (défaut : <projet>/ui/site/_tickets, ni commité ni publié), réécrit en entier ;
  *                  refusé s'il contient autre chose qu'un lot, sauf --force
  *   --url          adresse du site publié (défaut : sources/site.json → url) : chaque écran cité y renvoie
@@ -94,7 +97,7 @@ try {
 } catch (e) {
   fail(e.message);
 }
-const by = valueOf('--by') ?? 'feature';
+const by = valueOf('--by') ?? 'screen';
 if (!['feature', 'screen'].includes(by)) fail(`--by: feature or screen, not "${by}".`, 2);
 const wanted = valueOf('--feature')?.split(',').map((s) => s.trim()).filter(Boolean) ?? null;
 const unknownFeatures = (wanted ?? []).filter((name) => !ctx.features.some((f) => f.name === name));
@@ -146,7 +149,7 @@ function docsOf(dir, name) {
   const docs = { states: new Map(), header: null, regles: null, ouverts: null };
   if (!existsSync(dir)) return docs;
   for (const f of readdirSync(dir).filter((x) => /^\d+-.*\.mdx$/.test(x)).sort()) {
-    const doc = parseMdx(readFileSync(join(dir, f), 'utf8'), `${name}/${f}`);
+    const doc = Object.assign(parseMdx(readFileSync(join(dir, f), 'utf8'), `${name}/${f}`), { file: f });
     if (doc.kind === 'state') docs.states.set(doc.data.id, doc);
     else docs[doc.kind] = doc;
   }
@@ -168,52 +171,87 @@ function frameImages({ side, site, feature, pagePath, id, frames, suffix = '' })
 }
 const imageLines = (list) => list.flatMap((img) => [`![${img.alt}](${img.file})`, '']);
 
+const version = () => (commit ? `version \`${commit}\`${dirty ? ', avec des modifications non commitées' : ''}` : 'hors d\'un dépôt git');
 const specLine = (feature) => {
-  const version = commit ? `version \`${commit}\`${dirty ? ', avec des modifications non commitées' : ''}` : 'hors d\'un dépôt git';
   const page = urlOf(feature.indexPath);
-  return `**Specs** : ${page ? `[${feature.label ?? feature.name}](${page}) · ` : ''}source \`${sourcesOf(feature.name)}\`, ${version}.`;
+  return `**Specs** : ${page ? `[${feature.label ?? feature.name}](${page}) · ` : ''}source \`${sourcesOf(feature.name)}\`, ${version()}.`;
 };
+// Ticket d'un écran : la page de l'écran, et la source MDX de chacun de ses états
+const screenSpecLine = (feature, page, states) => {
+  const label = `${page.screen.toUpperCase()} · ${page.title}`;
+  const url = urlOf(`${page.path}#${states[0]?.data.id ?? page.screen}`);
+  const files = states.length ? states.map((d) => `\`${sourcesOf(feature.name)}/${d.file}\``).join(', ') : `\`${sourcesOf(feature.name)}\``;
+  return `**Specs** : ${url ? `[${label}](${url})` : label} · source ${files}, ${version()}.`;
+};
+// Accès à l'écran pour le tester : d'où l'on vient (from)
+const testLines = (feature, doc) => (doc?.data.from ? [`**Pour tester** : depuis ${md(lowerFirst(doc.data.from.trim().replace(/\.$/, '')), feature)}.`, ''] : []);
 
-// État d'écran complet : note, parcours, captures, annotations en critères d'acceptation, remarques
-function stateBlock(feature, page, doc) {
-  const { id, title, badge, from, next } = doc.data;
-  const lines = [`## ${id.toUpperCase()} · ${title}${badge ? ` (${badge.toLowerCase()})` : ''}`, ''];
-  for (const p of doc.intro) lines.push(md(p, feature), '');
-  const flow = [from && `Depuis : ${md(from, feature)}`, next && `Ensuite : ${md(next, feature)}`].filter(Boolean);
-  if (flow.length) lines.push(flow.join(' · '), '');
-  const spec = urlOf(`${page.path}#${id}`);
+// État d'écran, allégé : objectif (premier paragraphe), accès pour le tester, captures, annotations en critères
+// d'acceptation, remarques. Le reste (paragraphes suivants, suite du parcours) reste dans les specs, que le ticket cite.
+// heading : titre de l'état (null dans le ticket d'un écran à un seul état) ; link : lien vers l'écran dans les specs
+function stateBlock(feature, page, doc, { heading = '##', link = true } = {}) {
+  const { id, title } = doc.data;
+  const lines = heading ? [`${heading} ${id.toUpperCase()} · ${title}`, ''] : [];
+  if (doc.intro[0]) lines.push(md(doc.intro[0], feature), '');
+  lines.push(...testLines(feature, doc));
+  const spec = link && urlOf(`${page.path}#${id}`);
   if (spec) lines.push(`[Voir l'écran dans les specs](${spec})`, '');
   const section = page.sections.find((s) => s.id === id);
   lines.push(...imageLines(frameImages({ side: 'after', site: ctx, feature, pagePath: page.path, id, frames: [...framesOf(section?.html ?? '')].map(([name, f]) => ({ name, html: f.html })) })));
-  if (doc.annotations.length) lines.push('**Critères d\'acceptation**', '', ...doc.annotations.map((a) => `- [ ] ${a.n}. ${md(a.text, feature)}`), '');
+  if (doc.annotations.length) lines.push(heading ? '**Critères d\'acceptation**' : '## Critères d\'acceptation', '', ...doc.annotations.map((a) => `- [ ] ${a.n}. ${md(a.text, feature)}`), '');
   for (const p of doc.notes) lines.push(md(p, feature), '');
   return lines;
 }
-const rulesBlock = (feature, doc, { reminder = false } = {}) =>
-  doc?.rules.length ? [`## ${doc.data.title}${reminder ? ' (rappel)' : ''}`, '', ...doc.rules.map((r) => `- ${reminder ? '' : '[ ] '}${r.id ? `\`${r.id}\` ` : ''}${md(r.text, feature)}`), ''] : [];
+const rulesBlock = (feature, doc) =>
+  doc?.rules.length ? [`## ${doc.data.title}`, '', ...doc.rules.map((r) => `- [ ] ${r.id ? `\`${r.id}\` ` : ''}${md(r.text, feature)}`), ''] : [];
 const openBlock = (feature, doc, rows = doc?.rows ?? []) =>
   rows.length ? [`## ${doc.data.title}`, '', `| ${OPEN_COLUMNS.join(' | ')} |`, `|${OPEN_COLUMNS.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map((c) => cell(md(c, feature))).join(' | ')} |`), ''] : [];
-const headerBlock = (feature, doc) => {
-  if (!doc) return [];
-  const lines = [];
-  for (const p of doc.intro) lines.push(md(p, feature), '');
-  if (doc.journeys.length) lines.push('## Parcours', '', ...doc.journeys.map((j) => `- **${j.label}** : ${j.steps.map((s) => (s.href ? md(`[${s.text}](${s.href})`, feature) : s.text)).join(' → ')}`), '');
-  return lines;
-};
-// Points ouverts d'un écran : ceux dont la colonne Écrans cite l'un de ses états
-const openRowsOf = (doc, ids) => (doc?.rows ?? []).filter((r) => ids.some((id) => new RegExp(`#${id}\\b`, 'i').test(r.at(-1) ?? '')));
+// Objectif de la fonctionnalité : le premier paragraphe de son en-tête
+const objectiveOf = (feature, doc) => (doc?.intro[0] ? [md(doc.intro[0], feature), ''] : []);
+const headerBlock = (feature, doc) => objectiveOf(feature, doc);
+// Points ouverts d'un écran : ceux dont la colonne Écrans cite l'un de ses états ; ids null : ceux qui n'en citent aucun
+const openRowsOf = (doc, ids) =>
+  (doc?.rows ?? []).filter((r) => (ids ? ids.some((id) => new RegExp(`#${id}\\b`, 'i').test(r.at(-1) ?? '')) : !/#e\d+/i.test(r.at(-1) ?? '')));
+
+// Dépendances entre écrans d'une fonctionnalité : un écran dépend de ceux d'où l'on y vient (from) et de ceux qui y
+// mènent (next), s'ils le précèdent dans la liste. L'ordre des écrans garantit qu'aucune dépendance ne boucle
+const LINKED = /\]\((?:[\w.-]+\.html)?#(e\d+)[\w-]*\)/g;
+function screenDeps(feature, screens) {
+  const d = docs.get(feature.name);
+  const order = new Map(screens.map((s, i) => [s, i]));
+  const deps = new Map(screens.map((s) => [s, new Set()]));
+  for (const page of feature.pages) {
+    for (const { id } of page.states) {
+      const doc = d.states.get(id);
+      for (const [, from] of (doc?.data.from ?? '').matchAll(LINKED)) deps.get(page.screen)?.add(from);
+      for (const [, next] of (doc?.data.next ?? '').matchAll(LINKED)) deps.get(next)?.add(page.screen);
+    }
+  }
+  return new Map([...deps].map(([s, set]) => [s, [...set].filter((x) => order.get(x) < order.get(s)).sort((a, b) => order.get(a) - order.get(b))]));
+}
+// Liste des tickets d'écran dans le parent, dans l'ordre où les prendre
+const screensBlock = (intro, items) => ['## Écrans', '', intro, '', ...items.map(({ screen, title, after }) => `- ${screen.toUpperCase()} · ${title}${after.length ? ` (après ${after.map((x) => x.toUpperCase()).join(', ')})` : ''}`), ''];
 
 // ---------- Tickets ----------
 const tickets = [];
-const existingOf = (list, screens) => (list ?? []).filter((t) => !t.screens || !screens || t.screens.some((s) => screens.includes(s))).map((t) => ({ ref: t.ref, ...(t.url ? { url: t.url } : {}) }));
-function addTicket({ id, title, kind, feature, scope, screens = [], lines }) {
+// Tickets déjà créés : pour un parent, ceux de la fonctionnalité ; pour un ticket d'écran sous un parent, ceux de ses
+// écrans ; pour un ticket seul, ceux de ses écrans et ceux de la fonctionnalité
+const existingOf = (list, screens, role) =>
+  (list ?? [])
+    .filter((t) => (role === 'parent' ? !t.screens : role === 'child' ? t.screens?.some((s) => screens.includes(s)) : !t.screens || !screens || t.screens.some((s) => screens.includes(s))))
+    .map((t) => ({ ref: t.ref, ...(t.url ? { url: t.url } : {}), ...(t.screens ? { screens: t.screens } : {}) }));
+// role : parent (ticket d'une fonctionnalité qui a des tickets d'écran), child (ticket d'écran sous ce parent), ou rien
+function addTicket({ id, title, kind, feature, scope, screens = [], lines, role = null, parent = null, depends = [] }) {
   const body = `${lines.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
   const attachments = [...body.matchAll(/!\[[^\]]*\]\((images\/[^)]+)\)/g)].map((m) => m[1]);
   tickets.push({
     id, title, kind, feature: feature?.name ?? null, scope, screens, file: `${id}.md`, attachments,
     spec: feature ? urlOf(scope === 'screen' && screens.length ? feature.pages.find((p) => p.screen === screens[0])?.path : feature.indexPath) : urlOf('identite.html'),
-    existing: existingOf(feature ? feature.tickets : ctx.site.tickets, scope === 'screen' ? screens : null),
+    existing: existingOf(feature ? feature.tickets : ctx.site.tickets, scope === 'screen' ? screens : null, role),
     record: { file: feature ? `sources/${feature.name}/${featureFile(join(root, 'sources', feature.name))}` : 'sources/site.json', ...(scope === 'screen' ? { item: { screens } } : {}) },
+    ...(parent ? { parent } : {}),
+    ...(depends.length ? { depends } : {}),
+    role,
     body,
   });
 }
@@ -221,20 +259,29 @@ function addTicket({ id, title, kind, feature, scope, screens = [], lines }) {
 function newTickets(feature) {
   const d = docs.get(feature.name);
   const label = feature.label ?? feature.name;
+  const title = `${label} · ${d.header?.data.title ?? feature.title ?? label}`;
   const statesOf = (page) => page.states.map((s) => d.states.get(s.id)).filter(Boolean);
-  if (by === 'feature') {
-    const lines = [specLine(feature), '', ...headerBlock(feature, d.header)];
+  const screens = feature.pages.map((p) => p.screen);
+  // Un seul ticket : --by feature, ou une fonctionnalité d'un seul écran
+  if (by === 'feature' || feature.pages.length === 1) {
+    const lines = [specLine(feature), '', ...objectiveOf(feature, d.header)];
     for (const page of feature.pages) for (const doc of statesOf(page)) lines.push(...stateBlock(feature, page, doc));
     lines.push(...rulesBlock(feature, d.regles), ...openBlock(feature, d.ouverts));
-    addTicket({ id: feature.name, title: `${label} · ${d.header?.data.title ?? feature.title ?? label}`, kind: 'new', feature, scope: 'feature', screens: feature.pages.map((p) => p.screen), lines });
+    addTicket({ id: feature.name, title, kind: 'new', feature, scope: 'feature', screens, lines });
     return;
   }
+  // Parent : objectif, écrans dans l'ordre où les prendre, règles de la fonctionnalité, points ouverts sans écran
+  const deps = screenDeps(feature, screens);
+  const items = feature.pages.map((p) => ({ screen: p.screen, title: p.title, after: deps.get(p.screen) }));
+  const lines = [specLine(feature), '', ...objectiveOf(feature, d.header), ...screensBlock('Un ticket par écran, à prendre dans cet ordre :', items), ...rulesBlock(feature, d.regles), ...openBlock(feature, d.ouverts, openRowsOf(d.ouverts, null))];
+  addTicket({ id: feature.name, title, kind: 'new', feature, scope: 'feature', screens, lines, role: 'parent' });
   for (const page of feature.pages) {
     const states = statesOf(page);
-    const lines = [specLine(feature), ''];
-    for (const doc of states) lines.push(...stateBlock(feature, page, doc));
-    lines.push(...rulesBlock(feature, d.regles, { reminder: true }), ...openBlock(feature, d.ouverts, openRowsOf(d.ouverts, states.map((s) => s.data.id))));
-    addTicket({ id: `${feature.name}-${page.screen}`, title: `${label} · ${page.screen.toUpperCase()} ${page.title}`, kind: 'new', feature, scope: 'screen', screens: [page.screen], lines });
+    const lines = [screenSpecLine(feature, page, states), ''];
+    for (const doc of states) lines.push(...stateBlock(feature, page, doc, { heading: states.length > 1 ? '##' : null, link: false }));
+    lines.push(...openBlock(feature, d.ouverts, openRowsOf(d.ouverts, states.map((s) => s.data.id))));
+    const depends = deps.get(page.screen).map((s) => `${feature.name}-${s}`);
+    addTicket({ id: `${feature.name}-${page.screen}`, title: `${label} · ${page.screen.toUpperCase()} ${page.title}`, kind: 'new', feature, scope: 'screen', screens: [page.screen], lines, role: 'child', parent: feature.name, depends });
   }
 }
 
@@ -268,7 +315,7 @@ function changedStateBlock(feature, c) {
   }
   const lines = [`## ${c.id.toUpperCase()} · ${titleOf(c)} (${KIND_LABELS[c.kind]})`, ''];
   if (c.kind === 'removed') return [...lines, 'Cet état n\'existe plus dans les specs : le retirer de l\'application.', ''];
-  lines.push(`Ce qui change : ${c.reasons.join(', ')}.`, '');
+  lines.push(`Ce qui change : ${c.reasons.join(', ')}.`, '', ...testLines(feature, docs.get(feature.name).states.get(c.id)));
   const spec = urlOf(`${c.head.page.path}#${c.id}`);
   if (spec) lines.push(`[Voir l'écran dans les specs](${spec})`, '');
   const text = textChanges(feature, c.base.parts, c.head.parts);
@@ -311,11 +358,14 @@ function changedSectionBlock(feature, s) {
 }
 
 const summaryLine = (c) => `- ${KIND_LABELS[c.kind][0].toUpperCase()}${KIND_LABELS[c.kind].slice(1)} · ${c.id.toUpperCase()} · ${titleOf(c)}${c.reasons.length && c.kind !== 'removed' ? ` : ${c.reasons.join(', ')}` : ''}`;
-function changeTicket({ feature, id, title, scope, screens, states, sections, target }) {
+// Ticket d'évolution. Un parent résume les écrans modifiés (chacun a son ticket) et porte les changements de la
+// fonctionnalité (règles, points ouverts, en-tête) ; items : ses tickets d'écran
+function changeTicket({ feature, id, title, scope, screens, states, sections, target, role = null, parent = null, depends = [], items = [] }) {
+  const page = scope === 'screen' ? feature.pages.find((p) => p.screen === screens[0]) : null;
   const lines = [
-    `Évolution des specs de « ${feature.label ?? feature.name} » depuis \`${target.ref}\` (\`${target.short}\`), comparée comme une PR : seul ce qui change est décrit.`,
+    `Évolution des specs de « ${feature.label ?? feature.name} »${page ? `, écran ${page.screen.toUpperCase()},` : ''} depuis \`${target.ref}\` (\`${target.short}\`), comparée comme une PR : seul ce qui change est décrit.`,
     '',
-    specLine(feature),
+    page ? screenSpecLine(feature, page, page.states.map((x) => docs.get(feature.name).states.get(x.id)).filter(Boolean)) : specLine(feature),
     '',
     '## Ce qui change',
     '',
@@ -323,9 +373,10 @@ function changeTicket({ feature, id, title, scope, screens, states, sections, ta
     ...sections.map((s) => `- ${(s.head ?? s.base).title} : ${SECTION_KINDS[s.kind]}`),
     '',
   ];
-  for (const c of states) lines.push(...changedStateBlock(feature, c));
+  if (role === 'parent') lines.push(...screensBlock('Un ticket par écran modifié, à prendre dans cet ordre :', items));
+  else for (const c of states) lines.push(...changedStateBlock(feature, c));
   for (const s of sections) lines.push(...changedSectionBlock(feature, s));
-  addTicket({ id, title, kind: 'change', feature, scope, screens, lines });
+  addTicket({ id, title, kind: 'change', feature, scope, screens, lines, role, parent, depends });
 }
 const changeTitle = (label, states, sections) => {
   const parts = [
@@ -368,16 +419,25 @@ if (changesRef === undefined) {
     }
     const own = states.filter((c) => nameOf(c) === feature.name);
     const ownSections = sections.filter((s) => s.key.startsWith(`${feature.name}/`));
-    if (by === 'feature') {
-      if (own.length || ownSections.length) changeTicket({ feature, id: feature.name, title: changeTitle(label, own, ownSections), scope: 'feature', screens: [...new Set(own.map((c) => c.id.match(/^e\d+/)[0]))], states: own, sections: ownSections, target });
+    const screenOf = (c) => c.id.match(/^e\d+/)[0];
+    const screens = [...new Set(own.map(screenOf))].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+    if (!screens.length && !ownSections.length) continue;
+    // Un seul ticket : --by feature, une fonctionnalité d'un seul écran, ou rien d'autre que ses changements à elle
+    if (by === 'feature' || feature.pages.length === 1 || !screens.length) {
+      changeTicket({ feature, id: feature.name, title: changeTitle(label, own, ownSections), scope: 'feature', screens, states: own, sections: ownSections, target });
       continue;
     }
-    const screens = [...new Set(own.map((c) => c.id.match(/^e\d+/)[0]))].sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
-    for (const screen of screens) {
-      const list = own.filter((c) => c.id.match(/^e\d+/)[0] === screen);
-      changeTicket({ feature, id: `${feature.name}-${screen}`, title: changeTitle(`${label} · ${screen.toUpperCase()}`, list, []), scope: 'screen', screens: [screen], states: list, sections: [], target });
+    const screenTicket = (screen, extra) =>
+      changeTicket({ feature, id: `${feature.name}-${screen}`, title: changeTitle(`${label} · ${screen.toUpperCase()}`, own.filter((c) => screenOf(c) === screen), []), scope: 'screen', screens: [screen], states: own.filter((c) => screenOf(c) === screen), sections: [], target, ...extra });
+    // Un seul écran modifié et rien d'autre : son ticket, sans parent
+    if (screens.length === 1 && !ownSections.length) {
+      screenTicket(screens[0]);
+      continue;
     }
-    if (ownSections.length) changeTicket({ feature, id: feature.name, title: changeTitle(label, [], ownSections), scope: 'feature', screens: [], states: [], sections: ownSections, target });
+    const deps = screenDeps(feature, screens);
+    const items = screens.map((screen) => ({ screen, title: feature.pages.find((p) => p.screen === screen)?.title ?? titleOf(own.find((c) => screenOf(c) === screen)), after: deps.get(screen) }));
+    changeTicket({ feature, id: feature.name, title: changeTitle(label, own, ownSections), scope: 'feature', screens, states: own, sections: ownSections, target, role: 'parent', items });
+    for (const screen of screens) screenTicket(screen, { role: 'child', parent: feature.name, depends: deps.get(screen).map((s) => `${feature.name}-${s}`) });
   }
   // Features retirées : leurs états sont retirés, sans fonctionnalité courante où les ranger
   for (const name of [...new Set(states.filter((c) => c.kind === 'removed' && !ctx.features.some((f) => f.name === nameOf(c))).map(nameOf))]) notes.push(`Fonctionnalité retirée : ${name} (aucun ticket : la retirer de l'application).`);
@@ -408,7 +468,8 @@ if (changesRef === undefined) {
         '- [ ] Les écrans qui emploient ces tokens sont vérifiés.',
       ];
       addTicket({ id: 'identite', title: `Identité · ${rows.length} token${rows.length > 1 ? 's' : ''} modifié${rows.length > 1 ? 's' : ''}`, kind: 'identity', feature: null, scope: 'project', lines });
-      tickets.unshift(tickets.pop()); // le ticket d'identité vient en premier
+      tickets.unshift(tickets.pop()); // le ticket d'identité vient en premier, et les écrans en dépendent
+      for (const t of tickets.slice(1)) if (t.role !== 'parent') t.depends = ['identite', ...(t.depends ?? [])];
     }
     notes.push(...diff.notes.filter((n) => !n.startsWith('Identité modifiée')));
   }
@@ -474,7 +535,7 @@ function writeLot(work) {
     commit,
     ...(dirty ? { dirty: true } : {}),
     images: captured.size > 0,
-    tickets: tickets.map(({ body, ...t }) => t),
+    tickets: tickets.map(({ body, role, ...t }) => t),
     notes,
   };
   writeFileSync(join(out, 'tickets.json'), `${JSON.stringify(index, null, 2)}\n`);
@@ -483,8 +544,8 @@ function writeLot(work) {
 // ---------- Compte rendu ----------
 const what = target ? `changes since ${target.ref} (${target.short}${base ? '' : ', project not there yet'})` : 'new specs';
 console.log(`Tickets: ${show(join(out, 'tickets.json'))}, ${tickets.length} ticket(s) for the ${what}${tickets.length ? ':' : '.'}`);
-for (const t of tickets) console.log(`  ${t.id} · ${t.title}${t.attachments.length ? ` · ${t.attachments.length} image(s)` : ''}`);
+for (const t of tickets) console.log(`  ${t.id} · ${t.title}${t.attachments.length ? ` · ${t.attachments.length} image(s)` : ''}${t.parent ? ` · under ${t.parent}` : ''}${t.depends ? ` · after ${t.depends.join(', ')}` : ''}`);
 for (const t of tickets.filter((x) => x.existing.length)) console.log(`EXISTING: ${t.id} already has ${t.existing.map((e) => e.ref).join(', ')}: complete it (comment or linked ticket) instead of creating a duplicate.`);
 for (const n of notes) console.log(`NOTE: ${n}`);
 if (images && shots.length && captured.size < shots.reduce((k, s) => k + s.frames.length, 0)) console.log(browserNote ?? 'WARNING: some frames could not be captured; their images are left out of the tickets.');
-if (tickets.length) console.log(`Next: send the lot with the tickets skill, or by hand (references/tickets.md), then record each ticket: node tickets.mjs ${show(root)} --record <id> --ticket <reference> [--ticket-url <url>]`);
+if (tickets.length) console.log(`Next: send the lot with the tickets skill, or by hand (references/tickets.md): parents first, then each ticket after the ones it depends on. Record each ticket: node tickets.mjs ${show(root)} --record <id> --ticket <reference> [--ticket-url <url>]`);

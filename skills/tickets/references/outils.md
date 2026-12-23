@@ -56,7 +56,7 @@ Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champ
 - **Conventions** : les modèles de tickets dans `.gitlab/issue_templates/*.md`, les labels avec leur description, les jalons, et les tableaux du projet ou du groupe.
 - **Statuts** : les colonnes d'un tableau, souvent des labels à portée (`workflow::en cours`), exclusifs entre eux. Certaines instances ont aussi un champ de statut. L'état ouvert ou fermé reste celui du ticket.
 - **Créer** : `glab issue create --title "<titre>" --description "$(cat <fichier>)" --label "<a>,<b>"`.
-- **Liens** : tickets liés (« relates to ») ; « blocks » et « is blocked by » selon l'offre de l'instance.
+- **Liens** : tickets liés (« relates to ») ; « blocks » et « is blocked by » selon l'offre de l'instance. Un parent : tâche (« task ») ou élément enfant du ticket selon l'offre, sinon ticket lié et « Parent : #<n> » en tête du corps.
 - **Pièces jointes** : oui, par le téléversement de fichiers dans le projet (API `uploads`). Il rend un lien Markdown, qui remplace le lien `images/…` du corps.
 - **PR** (merge request) : `glab mr create --draft`. Avec `Closes #<n>` dans la description, le ticket se ferme à la fusion.
 
@@ -96,7 +96,7 @@ Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champ
 - **Conventions** : le tableau, ses listes (les statuts), ses étiquettes (couleur et nom), ses champs personnalisés et ses cartes modèles.
 - **Statuts** : déplacer la carte dans la liste voulue.
 - **Corps** : la description de la carte, en Markdown. Les critères d'acceptation vont mieux dans une checklist « Critères d'acceptation », un critère par élément, que dans des cases de la description.
-- **Liens** : pas de blocage natif. Joindre le lien de l'autre carte, ou le citer dans la description.
+- **Liens** : pas de blocage natif. Joindre le lien de l'autre carte, ou le citer dans la description (« Dépend de : … »). Un parent : une checklist « Écrans » sur sa carte, un élément par carte enfant, avec son lien.
 - **Pièces jointes** : oui (pièces jointes de la carte). La première capture peut servir de couverture.
 - **PR** : par le power-up GitHub ou GitLab du tableau s'il est actif, sinon le lien de la PR en pièce jointe de la carte.
 
@@ -106,7 +106,7 @@ Des tickets tenus comme fichiers dans le dépôt (`backlog/`, `docs/tickets/`…
 
 - **Conventions** : un fichier existant sert de modèle : nom, en-tête (statut, étiquettes, assigné), sections.
 - **Sans convention** : `<dossier>/<id>.md`, le titre en `#`, puis le corps du lot. Les images vont dans `<dossier>/images/<id>/`, avec les liens du corps réécrits en conséquence, pour que deux tickets n'écrasent pas leurs captures.
-- **Référence** : le chemin du fichier. **Statut** : le champ de l'en-tête, ou le dossier si l'équipe range les tickets par statut.
+- **Référence** : le chemin du fichier. **Statut** : le champ de l'en-tête, ou le dossier si l'équipe range les tickets par statut. **Parent et dépendances** : les champs `parent` et `dépend de` de l'en-tête, avec les chemins des tickets.
 - **PR** : citer le chemin du ticket dans la description, et mettre à jour son statut dans la même PR.
 
 ## 7. Autre outil

@@ -5,7 +5,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { lintMermaid } from '../skills/requirements-doc/scripts/diagrams.mjs';
-import { copyExample, git, run, tempDir } from './helpers.mjs';
+import { copyExample, git, run, schema, tempDir, validate } from './helpers.mjs';
 
 const script = (name) => `skills/requirements-doc/scripts/${name}.mjs`;
 
@@ -165,34 +165,58 @@ test('diagrammes : règles vérifiées sur mermaid 11.4.1, sans erreur signalée
   for (const [code, message] of broken) assert.match(lintMermaid(code).map((e) => e.message).join('\n'), message, code);
 });
 
-test('lot de tickets : un par fonctionnalité, critères à cocher, inscription commune avec le lot des specs, puis évolution', (t) => {
+test('lot de tickets : un parent et un ticket par écran, critères répartis, inscription commune avec le lot des specs, puis évolution', (t) => {
   const { project, out } = requirements(t);
   appendFileSync(
     join(out, 'sources', '50-exigences-non-fonctionnelles.md'),
     "\n- **NF-20** · L'historique d'une demande (RF-DEMA-03) se charge en moins de 300 ms.\n- **NF-21** · Le statut d'une demande (RF-DEMA-01) se met à jour sans recharger la page.\n",
   );
+  const file = join(out, 'sources', 'features', 'demandes-criteres.md');
+  appendFileSync(file, "- **CA-DEMA-03** · Étant donné une réponse en brouillon, quand l'agent veut résoudre la demande, alors « Résoudre » reste désactivé (E2, règle 3).\n");
   const lot = join(out, 'publish', '_tickets');
   const result = run(script('tickets'), [out, '--url', 'https://specs.example/requirements/']);
   assert.equal(result.code, 0, result.output);
-  assert.match(result.output, /1 ticket\(s\) for the new requirements:\n {2}demandes · Demandes · règles et critères d'acceptation\n/);
+  assert.match(result.output, /3 ticket\(s\) for the new requirements:\n {2}demandes · Demandes · règles et critères d'acceptation\n {2}demandes-e1 · Demandes · E1 Liste des demandes · under demandes\n {2}demandes-e2 · Demandes · E2 Détail d'une demande · under demandes · after demandes-e1\n/);
+  assert.match(result.output, /NOTE: « Demandes » E1: no acceptance criterion cites it \(E1\), its screen rules serve as criteria\./);
+  assert.doesNotMatch(result.output, /NOTE: « Demandes » E2/);
   const index = JSON.parse(readFileSync(join(lot, 'tickets.json'), 'utf8'));
+  assert.deepEqual(validate(schema('tickets'), index), []);
   assert.deepEqual([index.source, index.root, index.images, index.tickets[0].record, index.tickets[0].screens], ['requirements-doc', '../../..', false, { file: 'ui/sources/demandes/feature.json' }, ['e1', 'e2']]);
+  assert.deepEqual(index.tickets.slice(1).map((x) => [x.id, x.scope, x.parent, x.depends ?? null, x.record]), [
+    ['demandes-e1', 'screen', 'demandes', null, { file: 'ui/sources/demandes/feature.json', item: { screens: ['e1'] } }],
+    ['demandes-e2', 'screen', 'demandes', ['demandes-e1'], { file: 'ui/sources/demandes/feature.json', item: { screens: ['e2'] } }],
+  ]);
+  // Parent : règles, écrans dans l'ordre, critères qui ne visent pas un seul écran, exigences liées
   const body = readFileSync(join(lot, 'demandes.md'), 'utf8');
   assert.match(body, /^\*\*Cahier des charges\*\* : \[3\.1 Demandes\]\(https:\/\/specs\.example\/requirements\/#31-demandes\)/);
+  assert.match(body, /## Écrans\n\nUn ticket par écran, à prendre dans cet ordre :\n\n- E1 · Liste des demandes\n- E2 · Détail d'une demande \(après E1\)\n/);
   assert.match(body, /^- \[ \] \*\*CA-DEMA-01\*\* · Étant donné une demande résolue/m, 'critère à cocher');
-  assert.equal(body.match(/^## E1 · Liste des demandes$/gm)?.length, 1, "titre de l'écran sans répétition");
-  assert.match(body, /\[E2 · Détail\]\(https:\/\/specs\.example\/requirements\/#e2\)/, 'renvoi absolu avec --url');
   assert.match(body, /## Exigences, décisions et risques liés\n\n- \[NF-20\]\(https:\/\/specs\.example\/requirements\/#nf-20\) · L'historique/);
-  assert.doesNotMatch(body, /<a id=|<!--/);
+  assert.doesNotMatch(body, /CA-DEMA-03|## E1 · |<a id=|<!--/, 'le détail des écrans est dans leurs tickets');
+  // Écran : sa section, son statut, comment l'atteindre, ses critères à cocher, ses règles
+  const e2 = readFileSync(join(lot, 'demandes-e2.md'), 'utf8');
+  assert.match(e2, /^\*\*Cahier des charges\*\* : \[E2 · Détail d'une demande\]\(https:\/\/specs\.example\/requirements\/#e2\)/);
+  assert.match(e2, /^`demandes\/e2\.html` · implémentation : \*\*Écart/m);
+  assert.match(e2, /\*\*Pour tester\*\* : depuis \[E1\]\(https:\/\/specs\.example\/requirements\/#e1\) au clic sur une ligne\.\n/, 'renvoi absolu avec --url');
+  assert.match(e2, /## Critères d'acceptation\n\n- \[ \] \*\*CA-DEMA-03\*\* · /);
+  assert.match(e2, /## Règles de l'écran\n\n1\. Statut, priorité/);
+  assert.doesNotMatch(e2, /Ensuite|CA-DEMA-01|À respecter aussi/);
+  // Sans critère qui le cite, les règles de l'écran servent de critères
+  assert.match(readFileSync(join(lot, 'demandes-e1.md'), 'utf8'), /## Critères d'acceptation\n\nAucun critère du cahier des charges ne cite E1 : ses règles servent de critères\.\n\n- \[ \] 1\. Un onglet par statut/);
+  // --by feature : le chapitre entier en un ticket
+  assert.equal(run(script('tickets'), [out, '--by', 'feature', '--url', 'https://specs.example/requirements/']).code, 0);
+  const single = readFileSync(join(lot, 'demandes.md'), 'utf8');
+  assert.equal(single.match(/^## E1 · Liste des demandes$/gm)?.length, 1, "titre de l'écran sans répétition");
+  assert.match(single, /\[E2 · Détail\]\(https:\/\/specs\.example\/requirements\/#e2\)/);
 
   // Specs publiées : le chapitre lie déjà chaque écran, le ticket ne double pas le lien
   const site = join(project, 'ui', 'sources', 'site.json');
   writeFileSync(site, JSON.stringify({ ...JSON.parse(readFileSync(site, 'utf8')), url: 'https://specs.example/ui/' }));
   assert.equal(run(script('extract'), [out]).code, 0);
   assert.equal(run(script('tickets'), [out]).code, 0);
-  const linked = readFileSync(join(lot, 'demandes.md'), 'utf8');
-  assert.match(linked, /^\*\*Specs\*\* : \[Demandes\]\(https:\/\/specs\.example\/ui\/demandes\/index\.html\)$/m);
-  assert.match(linked, /^\[specs\]\(https:\/\/specs\.example\/ui\/demandes\/e1\.html\) · `demandes\/e1\.html` · implémentation/m);
+  assert.match(readFileSync(join(lot, 'demandes.md'), 'utf8'), /^\*\*Specs\*\* : \[Demandes\]\(https:\/\/specs\.example\/ui\/demandes\/index\.html\)$/m);
+  assert.match(readFileSync(join(lot, 'demandes-e1.md'), 'utf8'), /^\[specs\]\(https:\/\/specs\.example\/ui\/demandes\/e1\.html\) · `demandes\/e1\.html` · implémentation/m);
+  assert.equal(JSON.parse(readFileSync(join(lot, 'tickets.json'), 'utf8')).tickets[2].spec, 'https://specs.example/ui/demandes/e2.html');
 
   // Inscrit dans les specs : le lot des specs le rappelle, comme le prochain lot du cahier des charges
   const recorded = run(script('tickets'), [out, '--record', 'demandes', '--ticket', 'ENG-7']);
@@ -203,22 +227,28 @@ test('lot de tickets : un par fonctionnalité, critères à cocher, inscription 
   git(project, 'init', '-q');
   git(project, 'add', '.');
   git(project, 'commit', '-qm', 'base');
-  const file = join(out, 'sources', 'features', 'demandes-criteres.md');
-  writeFileSync(file, readFileSync(file, 'utf8').replace('il ne la voit pas', 'elle ne lui est jamais montrée'));
-  appendFileSync(file, "- **CA-DEMA-03** · Étant donné une demande, quand un agent change son statut, alors l'historique le note (RF-DEMA-03).\n");
+  writeFileSync(file, readFileSync(file, 'utf8').replace('il ne la voit pas', 'elle ne lui est jamais montrée').replace('« Résoudre » reste désactivé', '« Résoudre » reste grisé'));
+  appendFileSync(file, "- **CA-DEMA-04** · Étant donné une demande, quand un agent change son statut, alors l'historique le note (RF-DEMA-03).\n");
   const nf = join(out, 'sources', '50-exigences-non-fonctionnelles.md');
   writeFileSync(nf, readFileSync(nf, 'utf8').replace('300 ms', '200 ms'));
   const changes = run(script('tickets'), [out, '--changes', 'HEAD']);
   assert.equal(changes.code, 0, changes.output);
-  assert.match(changes.output, /demandes · Demandes · évolution : 1 critère modifié, 1 critère ajouté/);
+  assert.match(changes.output, /demandes · Demandes · évolution : 2 critères modifiés, 1 critère ajouté\n {2}demandes-e2 · Demandes · E2 · évolution : 1 critère modifié · under demandes\n/);
   assert.match(changes.output, /EXISTING: demandes already has ENG-7/);
   assert.match(changes.output, /NOTE: Requirements, decisions or risks changed, without ticket: NF-20 \(modified\)/);
   const change = readFileSync(join(lot, 'demandes.md'), 'utf8');
   assert.match(change, /- Modifié · \*\*CA-DEMA-02\*\*\n {2}- avant : .*il ne la voit pas.*\n {2}- après : .*jamais montrée/);
-  assert.match(change, /## Critères d'acceptation à vérifier\n\n- \[ \] \*\*CA-DEMA-02\*\* · .*\n- \[ \] \*\*CA-DEMA-03\*\* · /);
-  assert.doesNotMatch(change, /CA-DEMA-01/, 'seul ce qui change');
+  assert.match(change, /- Ajouté · \*\*CA-DEMA-04\*\* : à vérifier ci-dessous\./);
+  assert.match(change, /## Écrans\n\nUn ticket par écran modifié, à prendre dans cet ordre :\n\n- E2 · Détail d'une demande\n/);
+  assert.match(change, /## Critères d'acceptation à vérifier\n\n- \[ \] \*\*CA-DEMA-02\*\* · .*\n- \[ \] \*\*CA-DEMA-04\*\* · /);
+  assert.doesNotMatch(change, /CA-DEMA-01|CA-DEMA-03/, 'seul ce qui change, hors écrans');
   // Exigences liées aux changements : NF-20 cite RF-DEMA-03, que cite le critère ajouté ; NF-21 ne touche rien qui change
   assert.match(change, /## Exigences, décisions et risques liés aux changements\n\n- \*\*NF-20\*\* · /);
   assert.doesNotMatch(change, /NF-21/);
   assert.match(body, /NF-21/, 'le ticket complet garde toutes les exigences de la fonctionnalité');
+  const changeE2 = readFileSync(join(lot, 'demandes-e2.md'), 'utf8');
+  assert.match(changeE2, /^Évolution du cahier des charges pour « Demandes », écran E2, depuis `HEAD`/);
+  assert.match(changeE2, /\*\*Pour tester\*\* : depuis E1 au clic sur une ligne\./);
+  assert.match(changeE2, /- Modifié · \*\*CA-DEMA-03\*\*\n {2}- avant : .*reste désactivé.*\n {2}- après : .*reste grisé/);
+  assert.doesNotMatch(changeE2, /CA-DEMA-02|À respecter aussi/);
 });

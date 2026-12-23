@@ -99,8 +99,8 @@ const CRITERIA = `#### Critères d'acceptation
 const PERFORMANCE = "| **NF-01** | Performance | L'historique d'une demande (RF-DEMA-03) s'affiche en moins de 300 ms jusqu'à 500 événements | Test de charge en recette |";
 // Évolution du cahier des charges : la confirmation avant de résoudre (evolution.patch) change un critère et en ajoute un
 const EVOLUTION = [
-  [/^- \*\*CA-DEMA-03\*\* .*$/m, "- **CA-DEMA-03** · Étant donné une réponse en brouillon, quand l'agent veut résoudre la demande, alors « Résoudre… » reste désactivé (RF-DEMA-04)."],
-  [/\n$/, "\n- **CA-DEMA-05** · Étant donné une demande sans brouillon, quand l'agent choisit « Résoudre… », alors une confirmation « Résoudre la demande #4821 ? » s'affiche, et la demande ne passe en Résolue qu'une fois confirmée (RF-DEMA-04).\n"],
+  [/^- \*\*CA-DEMA-03\*\* .*$/m, "- **CA-DEMA-03** · Étant donné une réponse en brouillon, quand l'agent veut résoudre la demande, alors « Résoudre… » reste désactivé (E2, RF-DEMA-04)."],
+  [/\n$/, "\n- **CA-DEMA-05** · Étant donné une demande sans brouillon, quand l'agent choisit « Résoudre… », alors une confirmation « Résoudre la demande #4821 ? » s'affiche, et la demande ne passe en Résolue qu'une fois confirmée (E2, RF-DEMA-04).\n"],
 ];
 
 /** Cahier des charges posé par init.mjs sur une copie des specs, commité sur main ; url : adresse des specs publiées. */

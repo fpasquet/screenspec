@@ -19,7 +19,7 @@ compatibility: >-
   Markdown.
 metadata:
   author: fpasquet
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Tickets
@@ -84,34 +84,37 @@ Aucun secret dans un ticket : au plus les 4 derniers caractères d'un jeton ou d
 
 Les specs d'un projet (skill `ui-specs`) donnent un **lot** de tickets : un corps en Markdown par ticket, avec les captures des écrans, les annotations et les règles en critères d'acceptation, et un index `tickets.json`. Le lot ne dépend d'aucun outil ; ce skill l'envoie.
 
-Le cahier des charges (skill `requirements-doc`) donne un lot du même format, sans captures : un ticket par fonctionnalité, avec ses règles, ses critères d'acceptation **CA** à cocher et les exigences qui le concernent. Avec un cahier des charges validé, partir de son lot : ses critères font foi. Les deux lots inscrivent leurs tickets au même endroit (`feature.json` → `tickets`) : le second rappelle ce que le premier a créé (`existing`), et on complète le ticket, par exemple en y joignant les captures.
+Le lot découpe le travail en tickets courts, qui se lisent, se valident et se testent seuls : un **ticket parent** par fonctionnalité (objectif, écrans dans l'ordre, règles) et un **ticket par écran**, son sous-ticket (`parent`), qui dit comment atteindre l'écran pour le tester. Un ticket d'écran **dépend** (`depends`) des écrans qui y mènent : il est bloqué par eux. Une fonctionnalité d'un seul écran tient en un ticket.
+
+Le cahier des charges (skill `requirements-doc`) donne un lot du même format, sans captures : un parent par fonctionnalité, avec ses règles et les exigences qui la concernent, et un ticket par écran, avec ses critères d'acceptation **CA** à cocher. Avec un cahier des charges validé, partir de son lot : ses critères font foi. Les deux lots inscrivent leurs tickets au même endroit (`feature.json` → `tickets`) : le second rappelle ce que le premier a créé (`existing`), et on complète le ticket, par exemple en y joignant les captures.
 
 1. **Produire le lot** avec les scripts du skill `ui-specs`, installé à côté de celui-ci (`<ui-specs>` : son dossier ; s'il manque, proposer de l'installer) :
 
    ```bash
    node <ui-specs>/scripts/build.mjs <projet>/ui                       # les captures partent du site construit
-   node <ui-specs>/scripts/tickets.mjs <projet>/ui                     # nouvelles specs : un ticket par fonctionnalité
+   node <ui-specs>/scripts/tickets.mjs <projet>/ui                     # nouvelles specs : un parent et un ticket par écran
    node <ui-specs>/scripts/tickets.mjs <projet>/ui --changes [<ref>]   # évolution depuis la branche de base
    ```
 
-   Les options (`--feature`, `--by screen`, `--url`) sont dans `<ui-specs>/references/tickets.md`. Sans navigateur, le lot sort sans captures : le dire à la personne.
+   Les options (`--feature`, `--by feature`, `--url`) sont dans `<ui-specs>/references/tickets.md`. Sans navigateur, le lot sort sans captures : le dire à la personne.
 
    Depuis le cahier des charges : `node <requirements-doc>/scripts/tickets.mjs <projet>/requirements [--changes [<ref>]]`, lot dans `<projet>/requirements/publish/_tickets/`.
-2. **Lire le résumé** : `node <skill>/scripts/lot.mjs <projet>/ui` (ou `<projet>/requirements`, ou le dossier du lot). Il dit, ticket par ticket, ce qui reste à envoyer.
-3. **Annoncer le lot** (titres, outil, projet ou tableau) et attendre l'accord.
-4. **Pour chaque ticket à envoyer**, dans l'ordre du lot :
-   1. **déjà créé** (`existing`) : compléter ce ticket plutôt que d'en créer un autre (ci-dessous, « Specs qui évoluent ») ;
+2. **Lire le résumé** : `node <skill>/scripts/lot.mjs <projet>/ui` (ou `<projet>/requirements`, ou le dossier du lot). Il dit, ticket par ticket, son parent (`parent:`), les tickets qui le bloquent (`after:`) et ce qui reste à envoyer.
+3. **Annoncer le lot** (titres, outil, projet ou tableau, parents et dépendances) et attendre l'accord.
+4. **Pour chaque ticket à envoyer**, dans l'ordre du lot, qui met un parent avant ses sous-tickets et un ticket après ceux qui le bloquent :
+   1. **déjà créé** (`existing`) : un ticket de même portée (avec `screens`, celui d'un écran ; sans, celui de la fonctionnalité) se complète plutôt que d'en créer un autre (ci-dessous, « Specs qui évoluent ») ;
    2. **doublon** : sinon, chercher dans l'outil par le titre et le nom de la fonctionnalité ; un ticket proche se propose à la place ;
    3. **créer** le ticket avec le titre proposé, adapté aux conventions (préfixe, clé de projet), le corps de son fichier, et les étiquettes et champs de la cible ; convertir le Markdown seulement si l'outil ne l'accepte pas (`outils.md`) ;
-   4. **joindre les captures** (`attachments`) si l'outil le permet, en remplaçant le lien relatif `images/…` du corps par la référence que l'outil donne au fichier ; sinon, faire comme `outils.md` l'indique pour cet outil. Dire à la personne quelles images n'ont pas été jointes ;
-   5. **inscrire** le ticket créé :
+   4. **relier** : sous-ticket de son `parent`, bloqué par chacun de ses `depends`, avec les références que le lot a notées pour eux (`sent`). Un ticket d'écran sans parent dans le lot, dont `existing` cite le ticket encore ouvert de la fonctionnalité, en devient le sous-ticket. Sans sous-ticket ni blocage dans l'outil, écrire en tête du corps « Parent : <référence> » et « Dépend de : <références> » (`outils.md`) ;
+   5. **joindre les captures** (`attachments`) si l'outil le permet, en remplaçant le lien relatif `images/…` du corps par la référence que l'outil donne au fichier ; sinon, faire comme `outils.md` l'indique pour cet outil. Dire à la personne quelles images n'ont pas été jointes ;
+   6. **inscrire** le ticket créé ou complété, pour que ses sous-tickets et ceux qu'il bloque le retrouvent :
 
       ```bash
       node <skill>/scripts/lot.mjs <projet>/ui --record <id> --ticket <référence> [--ticket-url <url>]
       ```
 
       La référence est celle que donne l'outil (`ACME-12`, `owner/app#42`, l'identifiant d'une carte). Elle va dans les specs (`feature.json` → `tickets`, ou `site.json` pour le ticket d'identité) : la commiter avec elles. Le lot la note aussi, si bien qu'un envoi interrompu reprend sans doublon.
-5. **Sans accès à l'outil**, le lot est le livrable : donner le chemin de son dossier, puis le titre et le fichier de chaque ticket. La personne colle le corps et joint les images, puis donne la référence à inscrire.
+5. **Sans accès à l'outil**, le lot est le livrable : donner le chemin de son dossier, puis, dans l'ordre du lot, le titre, le fichier, le parent et les dépendances de chaque ticket. La personne colle le corps, joint les images et relie les tickets, puis donne la référence à inscrire.
 
 **Specs qui évoluent** : une spec modifiée après la création de son ticket donne un lot `--changes`, qui ne décrit que ce qui change et rappelle le ticket existant (`existing`). Suivre la convention de l'équipe ; à défaut :
 

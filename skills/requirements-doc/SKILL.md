@@ -10,12 +10,12 @@ description: >-
   document pour les devs, architecture ou stack à partir des specs, fonctionnalités réorganisées
   dans les specs, export des exigences vers l'application, changements du cahier des charges sur
   une branche, couverture des critères par tests, réflexion avant de trancher, dossier technique lu
-  dans le code ou calculateur, lot de tickets par fonctionnalité avec ses critères d'acceptation, même
+  dans le code ou calculateur, lot de tickets par fonctionnalité et par écran avec leurs critères d'acceptation, même
   sans prononcer le mot « cahier des charges ».
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.6.0"
+  version: "4.7.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -156,16 +156,22 @@ node <skill>/scripts/export.mjs <projet>/requirements --check                   
 
 ## Lot de tickets
 
-Un ticket par fonctionnalité, pour n'importe quel outil de suivi : son chapitre du cahier des charges (règles RF, écrans et leurs règles, statut d'implémentation), ses critères d'acceptation **CA** à cocher, et les exigences, décisions et risques qui citent ses règles ou ses critères. Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket : ce sont des conditions de « terminé », que chaque ticket rappelle.
+Des tickets courts, pour n'importe quel outil de suivi : chacun se lit, se valide et se teste seul.
+
+- Un **ticket parent par fonctionnalité** : ses règles RF, ses écrans dans l'ordre où les prendre, les critères d'acceptation **CA** qui ne visent pas un seul écran, et les exigences, décisions et risques qui citent ses règles ou ses critères.
+- Un **ticket par écran**, sous-ticket du parent : son statut d'implémentation, son objectif, comment l'atteindre pour le tester (« Pour tester : depuis E1… »), les critères qui le citent (`E2`, ou le sous-titre `##### E2 · …` qui les regroupe) en cases à cocher, et ses règles. Sans critère qui le cite, ses règles servent de critères, et le compte rendu le signale.
+- Un ticket d'écran **dépend** (`depends`) des écrans qui y mènent et le précèdent. Une fonctionnalité d'un seul écran tient en un ticket ; `--by feature` garde un ticket par fonctionnalité.
+
+Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket : ce sont des conditions de « terminé », que chaque parent rappelle.
 
 ```sh
-node <skill>/scripts/tickets.mjs <projet>/requirements                     # un ticket par fonctionnalité
+node <skill>/scripts/tickets.mjs <projet>/requirements                     # un parent par fonctionnalité, un ticket par écran
 node <skill>/scripts/tickets.mjs <projet>/requirements --changes [<ref>]   # évolution depuis la branche de base
 ```
 
 - Le lot (`publish/_tickets/`, ni commité ni publié) a le format de celui de `ui-specs`. Le skill `tickets` l'envoie dans l'outil de l'équipe, puis inscrit chaque ticket créé dans les specs (`feature.json` → `tickets`) : `--record <id> --ticket <référence>`, ici ou avec son `lot.mjs`.
 - Les deux lots partagent ce registre : le second rappelle le ticket créé depuis le premier (`EXISTING`), qu'on complète au lieu d'en créer un doublon. Celui de `ui-specs` apporte les captures des écrans ; celui-ci, les critères d'acceptation.
-- `--changes` ne décrit que ce qui change, identifiant par identifiant, avec les critères à vérifier et les seules exigences, décisions et risques liés aux changements (qui citent une règle ou un critère changés, ou que ceux-ci citent) ; les exigences, décisions et risques modifiés sont notés, sans ticket. `--url` (sinon `requirements.json` → `url`) rend les renvois absolus ; `--feature` limite aux fonctionnalités nommées.
+- `--changes` ne décrit que ce qui change, identifiant par identifiant, un ticket par écran dont les critères ou le texte changent, sous un parent quand la fonctionnalité en a plusieurs ou que ses règles changent, avec les critères à vérifier et les seules exigences, décisions et risques liés aux changements (qui citent une règle ou un critère changés, ou que ceux-ci citent) ; les exigences, décisions et risques modifiés sont notés, sans ticket. `--url` (sinon `requirements.json` → `url`) rend les renvois absolus ; `--feature` limite aux fonctionnalités nommées.
 
 ## Specs modifiées
 

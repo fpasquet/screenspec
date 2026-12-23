@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 2.2.0 · 23/12/2026
+
+- **Parents, sous-tickets et dépendances** : les lots de `ui-specs` 4.9.0 et `requirements-doc` 4.7.0 donnent un ticket parent par fonctionnalité et un ticket court par écran, avec `parent` et `depends`. L'envoi suit l'ordre du lot : le parent d'abord, puis chaque ticket d'écran créé comme son sous-ticket et bloqué par les écrans qui y mènent, avec les références notées dans le lot. Sans sous-ticket ni blocage dans l'outil, « Parent » et « Dépend de » vont en tête du corps.
+- Un ticket rappelé (`existing`) se complète s'il a la même portée : celui d'un écran (`screens`) pour un ticket d'écran, celui de la fonctionnalité pour un parent. Un ticket d'écran seul devient le sous-ticket du ticket ouvert de sa fonctionnalité.
+- `lot.mjs` montre le parent (`parent:`) et les tickets qui bloquent chacun (`after:`). `outils.md` dit comment relier un parent dans GitLab, Trello et les fichiers Markdown.
+
 ## 2.1.0 · 23/12/2026
 
 - **Lot du cahier des charges** : le skill envoie aussi le lot de `tickets.mjs` du skill `requirements-doc`, un ticket par fonctionnalité avec ses critères d'acceptation à cocher. `lot.mjs` accepte le dossier `requirements/` (lot dans `publish/_tickets/`), et son résumé dit « new requirements ».

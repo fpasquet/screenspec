@@ -1,13 +1,14 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 import { GalerieLink, GaleriePreview } from './galerie';
-import { TicketPreview } from './tickets';
+import { TicketLot, TicketPreview } from './tickets';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     GalerieLink,
     GaleriePreview,
+    TicketLot,
     TicketPreview,
     ...components,
   } satisfies MDXComponents;

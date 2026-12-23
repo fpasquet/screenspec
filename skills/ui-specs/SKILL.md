@@ -14,7 +14,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.8.1"
+  version: "4.9.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -115,7 +115,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens, thème par thème |
 | `scripts/prepare-publish.mjs` | Prépare la publication du site (page principale + pages modifiées) ou d'un document isolé ; `--check` indique si l'artifact est en retard sur le site local |
 | `scripts/stage.mjs` | Assemble les livrables construits d'un projet en un site statique à déployer, avec le résumé `changes.md` pour la PR |
-| `scripts/tickets.mjs` | Lot de tickets tiré des specs, pour tout outil de suivi : corps en Markdown, captures, index `tickets.json` ; `--changes [<ref>]` (seulement ce qui change), `--by screen`, `--record` (inscrit le ticket créé, sans le skill `tickets`) |
+| `scripts/tickets.mjs` | Lot de tickets tiré des specs, pour tout outil de suivi : corps en Markdown, captures, index `tickets.json` ; un parent par fonctionnalité et un ticket par écran, avec leurs dépendances ; `--changes [<ref>]` (seulement ce qui change), `--by feature`, `--record` (inscrit le ticket créé, sans le skill `tickets`) |
 | `scripts/ticket-lot.mjs` | Lecture et inscription d'un lot de tickets, partagées avec le skill `tickets` |
 | `scripts/pr-scope.mjs` | Specs dans l'application : indique si une branche touche les specs, le code ou les deux (`--strict` refuse le mélange, pour la CI) |
 | `scripts/to-mdx.mjs` | Convertit en MDX les sources HTML d'un projet d'avant la 4.0.0 (`<projet>/ui [<fonctionnalité>,…] [--dry-run]`), sans rien écrire si le site reconstruit diffère |

@@ -31,6 +31,8 @@ export function lotSummary(dir) {
   ];
   for (const t of index.tickets) {
     const parts = [t.id, t.kind, t.title, t.file];
+    if (t.parent) parts.push(`parent: ${t.parent}`);
+    if (t.depends?.length) parts.push(`after: ${t.depends.join(', ')}`);
     if (t.attachments.length) parts.push(`${t.attachments.length} image(s)`);
     if (t.existing.length) parts.push(`existing: ${t.existing.map((e) => e.ref).join(', ')}`);
     parts.push(t.sent ? `sent: ${t.sent.ref}` : 'to send');

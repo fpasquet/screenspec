@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 4.7.0 · 23/12/2026
+
+- **Un ticket par écran, sous un parent** : par défaut, `tickets.mjs` donne pour chaque fonctionnalité un ticket parent (règles RF, écrans dans l'ordre où les prendre, critères qui ne visent pas un seul écran, exigences, décisions et risques liés) et un ticket court par écran : statut d'implémentation, objectif, accès pour le tester (« Pour tester : depuis E1… »), critères qui le citent ou se rangent sous son sous-titre, à cocher, et règles de l'écran. Sans critère qui le cite, ses règles servent de critères, avec une note. Une fonctionnalité d'un seul écran tient en un ticket ; `--by feature` garde un ticket par fonctionnalité.
+- **Dépendances** : un ticket d'écran a son parent (`parent`) et dépend (`depends`) des écrans qui y mènent (Depuis, Ensuite) et le précèdent. Les tickets rappelés (`existing`) suivent la portée du ticket et donnent leurs écrans (`screens`).
+- **Évolution** : un ticket par écran dont les critères ou le texte changent, sous un parent quand la fonctionnalité en a plusieurs ou que ses règles changent. Un critère ajouté n'est plus répété dans « Ce qui change » : il est à vérifier plus bas.
+- `references/redacteur.md` : un seul écran par critère, ou aucun pour un critère de toute la fonctionnalité.
+- `scripts/ticket-lot.mjs` (copie de `shared/`) : le résumé du lot montre le parent et les dépendances de chaque ticket.
+
 ## 4.6.0 · 23/12/2026
 
 - Ticket d'évolution (`tickets.mjs --changes`) : il ne liste plus que les exigences, décisions et risques liés aux changements, sous « Exigences, décisions et risques liés aux changements » : ceux qui citent une règle ou un critère ajoutés, modifiés ou retirés, ceux que ces règles et critères citent, ou ceux que cite une ligne de texte modifiée. Le ticket d'une fonctionnalité neuve garde toutes les exigences de la fonctionnalité.
