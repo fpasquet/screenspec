@@ -10,11 +10,12 @@ description: >-
   document pour les devs, architecture ou stack à partir des specs, fonctionnalités réorganisées
   dans les specs, export des exigences vers l'application, changements du cahier des charges sur
   une branche, couverture des critères par tests, réflexion avant de trancher, dossier technique lu
-  dans le code ou calculateur, même sans prononcer le mot « cahier des charges ».
+  dans le code ou calculateur, lot de tickets par fonctionnalité avec ses critères d'acceptation, même
+  sans prononcer le mot « cahier des charges ».
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.4.0"
+  version: "4.5.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -152,6 +153,19 @@ node <skill>/scripts/export.mjs <projet>/requirements --check                   
 - **Produit** : `README.md` (version, liens des artifacts, contenu, écrans, règles des identifiants), un fichier par partie, `features/<feature>.md` par fonctionnalité (règles RF, écrans, statut, critères CA), et `export.json` (source, version, statut des écrans, empreinte de chaque fichier). Les liens internes sont réécrits vers le bon fichier ; ceux qui visent une partie non exportée restent en texte. Rien n'est réécrit quand rien n'a changé.
 - **Dans l'application**, ces fichiers se versionnent dans le même changement que le code qu'ils concernent, et ne s'y modifient jamais : `trace.mjs --strict` signale un fichier modifié à la main.
 - **Chemins** : `--to` se lit depuis le dossier courant, et `export.to` depuis le dossier du cahier des charges ; le script fait la conversion. Ce chemin relatif suppose le clone de l'application à côté du dépôt de specs : sinon, passer `--to`. Sont refusés, sauf `--force` : une destination hors d'un dépôt git de l'application (clone absent), ou un dossier existant qui ne vient pas d'un export.
+
+## Lot de tickets
+
+Un ticket par fonctionnalité, pour n'importe quel outil de suivi : son chapitre du cahier des charges (règles RF, écrans et leurs règles, statut d'implémentation), ses critères d'acceptation **CA** à cocher, et les exigences, décisions et risques qui citent ses règles ou ses critères. Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket : ce sont des conditions de « terminé », que chaque ticket rappelle.
+
+```sh
+node <skill>/scripts/tickets.mjs <projet>/requirements                     # un ticket par fonctionnalité
+node <skill>/scripts/tickets.mjs <projet>/requirements --changes [<ref>]   # évolution depuis la branche de base
+```
+
+- Le lot (`publish/_tickets/`, ni commité ni publié) a le format de celui de `ui-specs`. Le skill `tickets` l'envoie dans l'outil de l'équipe, puis inscrit chaque ticket créé dans les specs (`feature.json` → `tickets`) : `--record <id> --ticket <référence>`, ici ou avec son `lot.mjs`.
+- Les deux lots partagent ce registre : le second rappelle le ticket créé depuis le premier (`EXISTING`), qu'on complète au lieu d'en créer un doublon. Celui de `ui-specs` apporte les captures des écrans ; celui-ci, les critères d'acceptation.
+- `--changes` ne décrit que ce qui change, identifiant par identifiant, avec les critères à vérifier ; les exigences, décisions et risques modifiés sont notés, sans ticket. `--url` (sinon `requirements.json` → `url`) rend les renvois absolus ; `--feature` limite aux fonctionnalités nommées.
 
 ## Specs modifiées
 

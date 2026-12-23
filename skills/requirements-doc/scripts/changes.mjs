@@ -31,7 +31,7 @@ const tryGit = (args, cwd) => {
 const isCommit = (ref, cwd) => tryGit(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], cwd);
 
 // Base de la comparaison : base commune de la référence (sinon branche par défaut) et de HEAD
-function resolveBase(cwd, ref) {
+export function resolveBase(cwd, ref) {
   let name = ref;
   if (!name) {
     const remoteHead = tryGit(['rev-parse', '--abbrev-ref', 'origin/HEAD'], cwd);
@@ -43,8 +43,11 @@ function resolveBase(cwd, ref) {
   return { name, sha, short: git(['rev-parse', '--short', sha], cwd) };
 }
 
-/** Sources telles qu'à la base, assemblées comme au build ; exists : false si le dossier n'existait pas. */
-function assembleAt(sourcesDir, sha) {
+/**
+ * Sources telles qu'au commit sha, copiées dans un dossier temporaire le temps d'appeler fn(dossier, exists) ;
+ * exists : false si le dossier n'existait pas. Rend ce que rend fn.
+ */
+export function withSourcesAt(sourcesDir, sha, fn) {
   const top = git(['rev-parse', '--show-toplevel'], dirname(sourcesDir));
   const prefix = `${git(['rev-parse', '--show-prefix'], dirname(sourcesDir))}sources/`;
   const paths = git(['ls-tree', '-r', '-z', '--name-only', sha, '--', prefix], top).split('\0').filter(Boolean);
@@ -57,11 +60,14 @@ function assembleAt(sourcesDir, sha) {
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, git(['cat-file', 'blob', `${sha}:${path}`], top, null));
     }
-    return { exists: paths.length > 0, markdown: assembleSources(dir) };
+    return fn(dir, paths.length > 0);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
 }
+
+/** Sources telles qu'à la base, assemblées comme au build ; exists : false si le dossier n'existait pas. */
+const assembleAt = (sourcesDir, sha) => withSourcesAt(sourcesDir, sha, (dir, exists) => ({ exists, markdown: assembleSources(dir) }));
 
 // ---------- Analyse du document assemblé ----------
 const ID = '(?:RF|CA|NF|DT|RQ)-(?:[A-Z]{2,5}-)?\\d{2,3}';
@@ -106,7 +112,7 @@ function matchDefinition(line) {
  * (clé → { part, group, lines }). Une section : la partie (titre de niveau 2) et le groupe (titre de niveau 3,
  * puis le titre le plus proche en dessous : écran, liste de critères).
  */
-function parse(markdown) {
+export function parse(markdown) {
   const lines = markdown.replace(/<!--[\s\S]*?-->/g, '').split('\n');
   const definitions = new Map();
   const sections = new Map();
@@ -185,7 +191,7 @@ function minus(a, b) {
 }
 
 // ---------- Comparaison ----------
-const KINDS = {
+export const KINDS = {
   added: { label: 'Ajouté', plural: 'ajoutés', singular: 'ajouté' },
   modified: { label: 'Modifié', plural: 'modifiés', singular: 'modifié' },
   retired: { label: 'Retiré', plural: 'retirés', singular: 'retiré' },

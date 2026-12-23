@@ -214,6 +214,8 @@ function ticketsPage() {
   const indexBlock = index ? `\`\`\`json\n${JSON.stringify(index, null, 2)}\n\`\`\`` : '';
   const body = `\`tickets.mjs\` (skill \`ui-specs\`) tire des specs un lot de tickets pour n'importe quel outil de suivi : GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown… Le skill [\`tickets\`](/docs/skills/tickets) l'envoie ensuite avec l'accès disponible (connecteur, CLI ou API de l'outil), en suivant les conventions de la cible ([\`outils.md\`](${REPO}/skills/tickets/references/outils.md)), puis inscrit la référence de chaque ticket créé dans \`feature.json\`. Aucun des deux skills ne contient de code propre à un outil, sauf un script pour les champs que la CLI de GitHub ne règle pas. Les options du lot (\`--by screen\`, \`--record\`…) sont sur la page [Scripts](/docs/reference/scripts).
 
+Avec un cahier des charges, \`tickets.mjs\` du skill [\`requirements-doc\`](/docs/skills/requirements-doc) tire un lot du même format : un ticket par fonctionnalité, avec son chapitre, ses critères d'acceptation à cocher et les exigences qui le concernent. Les deux lots inscrivent leurs tickets dans \`feature.json\` : chacun rappelle ce que l'autre a déjà créé.
+
 Cette page montre deux lots de [l'exemple Orbe](/docs/galerie), écrits à chaque build de la documentation : celui des specs telles qu'elles sont, puis celui d'une évolution.
 
 ## Le lot

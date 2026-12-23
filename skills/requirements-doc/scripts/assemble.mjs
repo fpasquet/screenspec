@@ -54,6 +54,22 @@ export function include(sourcesDir, text, missing = [], depth = 0) {
 }
 
 /**
+ * Chapitres d'une partie qui inclut des fonctionnalités (30-specs.md), un par titre de niveau 3 : { feature, heading,
+ * text }, inclusions faites. null pour une autre partie. Partagé par export.mjs et tickets.mjs.
+ */
+export function featureChapters(sourcesDir, raw, missing = []) {
+  if (!/<!--\s*include:\s*generated\/(?:lot|feature)-/.test(raw)) return null;
+  return raw
+    .split(/^(?=### )/m)
+    .slice(1)
+    .map((chapter) => {
+      const heading = chapter.match(/^### (.+)$/m)?.[1].trim() ?? '';
+      const feature = chapter.match(/<!--\s*include:\s*generated\/(?:lot|feature)-([^\s>]+)\.md/)?.[1] ?? slug(heading || 'feature');
+      return { feature, heading, text: include(sourcesDir, chapter, missing) };
+    });
+}
+
+/**
  * Document assemblé, avant ancres et sommaire : les sources dans l'ordre, inclusions faites, séparées par une
  * ligne vide. Partagé par build.mjs (arbre de travail) et changes.mjs (sources lues à une référence git).
  */
