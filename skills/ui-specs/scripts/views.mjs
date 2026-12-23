@@ -13,11 +13,11 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { STATUSES, chip, relativeTo, statusBadge, statusDot, statusNote, stripTags, withStatus } from './site.mjs';
+import { STATUSES, chip, relativeTo, statusBadge, statusDot, statusNote, stripTags, validationBadge, validationNote, withStatus } from './site.mjs';
 import { frameName, mdxReasons, mdxTextDiff, wordOps } from './mdx.mjs';
 import { diffFrame, framesOf } from './frame-diff.mjs';
 import { touchedBudgets } from './budgets.mjs';
-import { validationBadge, validationNote, validationText } from './validation.mjs';
+import { validationText } from './validation.mjs';
 
 export const VIEW_DIRS = ['_changes', '_status'];
 
