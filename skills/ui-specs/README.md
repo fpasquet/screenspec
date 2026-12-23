@@ -58,7 +58,8 @@ ui-specs/
     ├── build.mjs                construit le site depuis ses sources ; vues --changes et --status
     ├── site.mjs, views.mjs      modules du build : compilation du site et de la page d'identité, vues de revue
     ├── budgets.mjs              budgets des specs : ce qui est trop long pour se relire et se valider d'un coup
-    ├── validate.mjs             validation par écran : liste, inscription, contrôle en CI (module validation.mjs)
+    ├── validate.mjs             validation par écran : liste, inscription, contrôle en CI
+    ├── validation.mjs           empreinte et état de validation d'un écran (partagé)
     ├── frame-diff.mjs           zones changées d'une maquette, encadrées dans la vue des changements
     ├── design-reference.mjs     référence design : tokens DTCG et composants, lisibles par tout agent (partagé)
     ├── claude-design-system.mjs la même référence en système du type « Design System » de claude.ai (partagé)

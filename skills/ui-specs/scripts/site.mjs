@@ -25,7 +25,7 @@ import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, da
 import { PLATFORMS, loadFrames, mdxKind, parseMdx, partsOf, renderMdx } from './mdx.mjs';
 import { contrastWarnings, designReference, parseTokens, recipes, themeCss } from './design-reference.mjs';
 import { budgetsOf, checkBudgets } from './budgets.mjs';
-import { validating, validationBadge, validationNote, validationOf, validationProgress } from './validation.mjs';
+import { VALIDATION, validatedBy, validating, validationOf } from './validation.mjs';
 
 export const STATUSES = {
   todo: { label: 'À développer', color: 'doc-muted' },
@@ -535,6 +535,26 @@ ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold tex
     budgets: checkBudgets(features, budgets),
     warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat, invalidBudgets, orphanValidations, contrast: contrastWarnings(reference.contrast) },
   };
+}
+
+// Validation par écran (validation.mjs) : badge, bandeau d'une page d'écran, avancement d'une fonctionnalité
+export const validationBadge = (v) => `<span data-validation="${v.code}" class="rounded border border-${v.color}/40 px-1.5 py-0.5 font-doc text-xs font-semibold text-${v.color}">${v.label}</span>`;
+export function validationNote(v) {
+  if (!v) return '';
+  const detail =
+    v.code === 'validated'
+      ? `${esc(validatedBy(v))}${v.note ? ` · ${esc(v.note)}` : ''}`
+      : v.code === 'changed'
+        ? `modifié depuis sa validation ${esc(validatedBy(v))} : à relire, puis à valider de nouveau`
+        : 'pas encore validé : à relire, puis à valider';
+  return `<p data-validation="${v.code}" class="mb-6 max-w-[100ch] text-sm text-doc-muted">${validationBadge(v)} ${detail}</p>`;
+}
+export function validationProgress(pages) {
+  return Object.keys(VALIDATION)
+    .map((code) => [code, pages.filter((p) => p.validation?.code === code).length])
+    .filter(([, n]) => n)
+    .map(([code, n]) => `${n} ${VALIDATION[code].label.toLowerCase()}`)
+    .join(' · ');
 }
 
 // Note de statut en tête d'une page d'écran (écart, évolution…)

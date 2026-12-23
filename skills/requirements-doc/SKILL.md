@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "4.7.0"
+  version: "4.8.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -114,6 +114,8 @@ node <skill>/scripts/check.mjs <projet>/requirements
 - les diagrammes non refermés, de type inconnu ou que mermaid ne sait pas rendre (libellé sans guillemets qui contient des parenthèses, état ou entité mal nommé, point-virgule dans un message), avec le titre de leur section ;
 - les identifiants en double.
 
+Il note aussi les écrans pas encore validés dans les specs, à dire en livrant le cahier des charges (voir « Validation des écrans »).
+
 Corriger jusqu'à ce qu'il ne reste aucun problème. Une note signale une partie d'avant la version 4.0.0 (lots, estimations, planning) : `regroup.mjs` la sort du document (« Réorganiser les fonctionnalités »).
 
 Le build écrit trois fichiers :
@@ -159,7 +161,7 @@ node <skill>/scripts/export.mjs <projet>/requirements --check                   
 Des tickets courts, pour n'importe quel outil de suivi : chacun se lit, se valide et se teste seul.
 
 - Un **ticket parent par fonctionnalité** : ses règles RF, ses écrans dans l'ordre où les prendre, les critères d'acceptation **CA** qui ne visent pas un seul écran, et les exigences, décisions et risques qui citent ses règles ou ses critères.
-- Un **ticket par écran**, sous-ticket du parent : son statut d'implémentation, son objectif, comment l'atteindre pour le tester (« Pour tester : depuis E1… »), les critères qui le citent (`E2`, ou le sous-titre `##### E2 · …` qui les regroupe) en cases à cocher, et ses règles. Sans critère qui le cite, ses règles servent de critères, et le compte rendu le signale.
+- Un **ticket par écran**, sous-ticket du parent : son statut d'implémentation et sa validation dans les specs, son objectif, comment l'atteindre pour le tester (« Pour tester : depuis E1… »), les critères qui le citent (`E2`, ou le sous-titre `##### E2 · …` qui les regroupe) en cases à cocher, et ses règles. Sans critère qui le cite, ses règles servent de critères, et le compte rendu le signale.
 - Un ticket d'écran **dépend** (`depends`) des écrans qui y mènent et le précèdent. Une fonctionnalité d'un seul écran tient en un ticket ; `--by feature` garde un ticket par fonctionnalité.
 
 Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket : ce sont des conditions de « terminé », que chaque parent rappelle.
@@ -173,9 +175,18 @@ node <skill>/scripts/tickets.mjs <projet>/requirements --changes [<ref>]   # év
 - Les deux lots partagent ce registre : le second rappelle le ticket créé depuis le premier (`EXISTING`), qu'on complète au lieu d'en créer un doublon. Celui de `ui-specs` apporte les captures des écrans ; celui-ci, les critères d'acceptation.
 - `--changes` ne décrit que ce qui change, identifiant par identifiant, un ticket par écran dont les critères ou le texte changent, sous un parent quand la fonctionnalité en a plusieurs ou que ses règles changent, avec les critères à vérifier et les seules exigences, décisions et risques liés aux changements (qui citent une règle ou un critère changés, ou que ceux-ci citent) ; les exigences, décisions et risques modifiés sont notés, sans ticket. `--url` (sinon `requirements.json` → `url`) rend les renvois absolus ; `--feature` limite aux fonctionnalités nommées.
 
+## Validation des écrans
+
+Quand les specs suivent la validation par écran (skill `ui-specs`, `validate.mjs` : quelqu'un a validé un écran, ou `site.json` → `"validation": true`), `extract.mjs` la lit dans chaque `feature.json` et calcule l'empreinte de chaque écran comme les specs (`validation.mjs`, commun aux deux skills) :
+
+- l'inventaire gagne une colonne « Validation », et chaque écran de la partie fonctionnelle une mention sous son titre : **validé par … le …**, **à revalider, modifié depuis sa validation…** ou **à valider** ;
+- `extract.mjs`, `check.mjs` et `tickets.mjs` notent les écrans pas encore validés : leurs critères et leurs tickets peuvent encore changer.
+
+Un écran à valider ou à revalider se fait valider dans les specs avant que ses tickets partent ; relancer ensuite `extract.mjs`. Le cahier des charges ne valide rien lui-même.
+
 ## Specs modifiées
 
-Relancer `extract.mjs <projet>/requirements` (la partie fonctionnelle se met à jour seule), puis `check.mjs` : il signale les nouveaux écrans absents et les liens cassés. Mettre à jour les critères des fonctionnalités touchées (rédacteur) et les risques ; noter la nouvelle version. Puis `export.mjs`, si l'application a un export.
+Relancer `extract.mjs <projet>/requirements` (la partie fonctionnelle se met à jour seule), puis `check.mjs` : il signale les nouveaux écrans absents et les liens cassés, et note les écrans à revalider. Mettre à jour les critères des fonctionnalités touchées (rédacteur) et les risques ; noter la nouvelle version. Puis `export.mjs`, si l'application a un export.
 
 ## Réorganiser les fonctionnalités
 

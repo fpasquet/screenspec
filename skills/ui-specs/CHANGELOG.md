@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 4.11.1 · 23/12/2026
+
+- `scripts/validation.mjs` devient une copie de `shared/`, pour que le skill `requirements-doc` calcule la même empreinte d'écran ; le badge, le bandeau et l'avancement de la validation passent dans `site.mjs`. Aucun changement pour le site ni pour les empreintes déjà inscrites.
+
 ## 4.11.0 · 23/12/2026
 
 - **Validation par écran** : `validate.mjs <projet>/ui <feature>/<écran> --by "<nom>"` inscrit la validation d'un écran dans le `feature.json` de sa fonctionnalité (`validation` : qui, quand, empreinte du texte et des maquettes). Sans écran, il liste ce qui est validé, à valider ou à revalider ; `--check` échoue s'il en reste, pour la CI.

@@ -20,12 +20,18 @@
  * identifiant (RF-CONN-03).
  * Une source MDX (état d'écran NNN-<id>.mdx et ses maquettes dans <id>/, en-tête, règles, points ouverts, journal) est
  * rendue comme par le build des specs (mdx.mjs), puis lue comme une source HTML : l'extraction ne dépend pas du format.
+ *
+ * Validation par écran (feature.json → validation, inscrite par validate.mjs du skill ui-specs) : l'empreinte de chaque
+ * écran se calcule comme dans les specs (validation.mjs), et l'inventaire et l'en-tête de chaque écran disent s'il est
+ * validé, à valider ou à revalider (modifié depuis sa validation). Le chapitre du cahier des charges et ses tickets le
+ * reprennent.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { configPath, loadConfig, specsDirOf } from './config.mjs';
-import { PLATFORMS, frameName, loadFrames, MdxError, parseMdx, renderMdx } from './mdx.mjs';
+import { PLATFORMS, frameName, loadFrames, MdxError, parseMdx, partsOf, renderMdx } from './mdx.mjs';
 import { featureFile, readSpecs, ruleIds, STATUS_LABELS } from './specs.mjs';
+import { validationOf, validationText } from './validation.mjs';
 
 const root = process.argv[2] && resolve(process.argv[2]);
 if (!root || !configPath(root)) {
@@ -87,7 +93,7 @@ function fromMdx(featureDir, featureName, file) {
   try {
     const doc = parseMdx(readFileSync(join(featureDir, file), 'utf8'), where);
     const frames = loadFrames(doc, featureDir, where);
-    return { html: renderMdx(doc, frames), frames };
+    return { html: renderMdx(doc, frames), frames, parts: doc.kind === 'state' ? partsOf(doc, frames) : null };
   } catch (e) {
     if (!(e instanceof MdxError)) throw e;
     console.error(`${e.message} (fix the specs source, then extract again)`);
@@ -101,11 +107,24 @@ const openPoints = [];
 for (const { name, label: featureLabel } of specs.groups) {
   const featureDir = join(sourcesDir, name);
   const feature = JSON.parse(readFileSync(featureFile(featureDir), 'utf8'));
-  const files = readdirSync(featureDir).filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f)).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+  // Dans l'ordre du build des specs : celui de l'empreinte d'un écran
+  const files = readdirSync(featureDir)
+    .filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f))
+    .sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
   const rules = [];
   const states = [];
+  // Sections de chaque écran, pour son empreinte (validation.mjs) : source MDX lue, ou section libre en HTML
+  const sections = new Map();
   for (const f of files) {
-    const { html, frames } = f.endsWith('.mdx') ? fromMdx(featureDir, name, f) : { html: readFileSync(join(featureDir, f), 'utf8'), frames: [] };
+    const { html, frames, parts } = f.endsWith('.mdx') ? fromMdx(featureDir, name, f) : { html: readFileSync(join(featureDir, f), 'utf8'), frames: [], parts: null };
+    if (!/^0+-/.test(f)) {
+      const sectionId = parts ? null : html.trim().match(/^<section\b[^>]*\bid="([^"]+)"/)?.[1];
+      const screenId = (parts ? f.replace(/^\d+-|\.mdx$/g, '') : sectionId)?.match(/^e\d+/i)?.[0].toLowerCase();
+      if (screenId) {
+        if (!sections.has(screenId)) sections.set(screenId, []);
+        sections.get(screenId).push(parts ? { id: f.replace(/^\d+-|\.mdx$/g, ''), mdx: parts } : { id: sectionId, html });
+      }
+    }
     if (/^\d+-regles/.test(f)) {
       rules.push(...ruleItems(html));
       continue;
@@ -149,7 +168,8 @@ for (const { name, label: featureLabel } of specs.groups) {
     const mockups = frames.some((fr) => fr.variant || fr.size === 'tablet') ? frames.map((fr) => frameName(fr.key) + (fr.label && fr.label.toLowerCase() !== fr.variant ? ` « ${fr.label} »` : '')) : [];
     states.push({ id: id.toLowerCase(), mockups, screen: id.match(/^e\d+/i)[0].toLowerCase(), title, intro: intro && md(intro), from: from && md(from), next: next && md(next), notes, mobile: mobile && md(mobile).replace(/^[\s:]+/, '').replace(/^\(([^)]*)\)\s*:\s*/, '$1. ') });
   }
-  features.push({ name, label: featureLabel, screens: feature.screens ?? {}, status: feature.status ?? {}, rules, states });
+  const validation = specs.validating ? new Map([...sections].map(([screen, list]) => [screen, validationOf(feature, { screen, sections: list })])) : null;
+  features.push({ name, label: featureLabel, screens: feature.screens ?? {}, status: feature.status ?? {}, validation, rules, states });
 }
 
 // ---------- Écriture ----------
@@ -170,9 +190,14 @@ const statusOf = (feature, screen) => {
   const note = typeof raw === 'object' && raw.note ? ` (${raw.note})` : '';
   return `${STATUS_LABELS[code] ?? code}${note}`;
 };
+// Validation de l'écran dans les specs : « validé par … le … », « à revalider, modifié depuis… », « à valider »
+const { validating } = specs;
+const validationOfScreen = (feature, screen) => feature.validation?.get(screen) ?? null;
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 let inv = header('inventaire');
 inv += `**Cible du produit** : ${PLATFORM_LABELS[platform]} (formats de maquette : ${PLATFORMS[platform].map(frameName).join(', ')}).\n\n`;
-inv += tracking ? `| Fonctionnalité | Écran | Titre | États | Implémentation | Specs |\n|---|---|---|---|---|---|\n` : `| Fonctionnalité | Écran | Titre | États | Specs |\n|---|---|---|---|---|\n`;
+const columns = ['Fonctionnalité', 'Écran', 'Titre', 'États', ...(tracking ? ['Implémentation'] : []), ...(validating ? ['Validation'] : []), 'Specs'];
+inv += `| ${columns.join(' | ')} |\n|${columns.map(() => '---').join('|')}|\n`;
 for (const feature of features) {
   const byScreen = new Map();
   for (const s of feature.states) {
@@ -180,7 +205,8 @@ for (const feature of features) {
     byScreen.get(s.screen).push(s);
   }
   for (const [screen, list] of byScreen) {
-    inv += `| ${feature.label} | ${label(screen)} | ${feature.screens[screen] ?? list[0].title} | ${list.map((s) => `[${label(s.id)}](#${s.id})`).join(', ')} |${tracking ? ` ${statusOf(feature, screen)} |` : ''} ${specsLink(feature.name, screen)} |\n`;
+    const v = validationOfScreen(feature, screen);
+    inv += `| ${feature.label} | ${label(screen)} | ${feature.screens[screen] ?? list[0].title} | ${list.map((s) => `[${label(s.id)}](#${s.id})`).join(', ')} |${tracking ? ` ${statusOf(feature, screen)} |` : ''}${validating ? ` ${v ? capital(validationText(v)) : '—'} |` : ''} ${specsLink(feature.name, screen)} |\n`;
   }
 }
 write('inventaire.md', inv);
@@ -200,7 +226,8 @@ for (const feature of features) {
       currentScreen = s.screen;
       // Ancre de l'écran entier (renvois « E9 ») quand aucun état ne porte déjà cet identifiant
       const screenAnchor = feature.states.some((x) => x.id === s.screen) ? '' : `<a id="${s.screen}"></a>`;
-      out += `#### ${screenAnchor}${label(s.screen)} · ${feature.screens[s.screen] ?? s.title}\n\n${specsLink(feature.name, s.screen)}${tracking ? ` · implémentation : **${statusOf(feature, s.screen)}**` : ''}\n\n`;
+      const v = validationOfScreen(feature, s.screen);
+      out += `#### ${screenAnchor}${label(s.screen)} · ${feature.screens[s.screen] ?? s.title}\n\n${specsLink(feature.name, s.screen)}${tracking ? ` · implémentation : **${statusOf(feature, s.screen)}**` : ''}${v ? ` · validation : **${validationText(v)}**` : ''}\n\n`;
     }
     out += `##### <a id="${s.id}"></a>${label(s.id)} · ${s.title}\n\n`;
     if (s.intro) out += `${s.intro}\n\n`;
@@ -234,6 +261,9 @@ const produced = new Set(written.map((w) => w.split(' ')[0]));
 const stale = readdirSync(outDir).filter((f) => /^(?:feature-.+|lot-.+|a-livrer)\.md$/.test(f) && !produced.has(f));
 for (const f of stale) rmSync(join(outDir, f));
 
+// Écrans pas encore validés dans les specs : le cahier des charges les décrit tels qu'ils sont, et peut encore changer
+const unvalidated = features.flatMap((f) => [...(f.validation ?? [])].filter(([, v]) => v.code !== 'validated').map(([screen, v]) => `${f.name}/${screen} (${v.code === 'changed' ? 'changed since validated' : 'not validated'})`));
 console.log(`Extracted ${features.length} feature(s), ${features.reduce((n, f) => n + f.states.length, 0)} screen state(s), ${openPoints.length} open point(s) into ${outDir}:`);
 written.forEach((w) => console.log(`  - ${w}`));
 if (stale.length) console.log(`  removed: ${stale.join(', ')}`);
+if (unvalidated.length) console.log(`NOTE: screens not validated in the specs, the requirements describe them as they stand and may still change: ${unvalidated.join(', ')}. Have them validated (validate.mjs of the ui-specs skill), then extract again.`);
