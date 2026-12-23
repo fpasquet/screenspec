@@ -6,6 +6,7 @@
 - **Dépendances** : un ticket d'écran a son parent (`parent`) et dépend (`depends`) des écrans qui y mènent (Depuis, Ensuite) et le précèdent. Les tickets rappelés (`existing`) suivent la portée du ticket et donnent leurs écrans (`screens`).
 - **Évolution** : un ticket par écran dont les critères ou le texte changent, sous un parent quand la fonctionnalité en a plusieurs ou que ses règles changent. Un critère ajouté n'est plus répété dans « Ce qui change » : il est à vérifier plus bas.
 - `references/redacteur.md` : un seul écran par critère, ou aucun pour un critère de toute la fonctionnalité.
+- `scripts/ticket-lot.mjs` (copie de `shared/`) : le résumé du lot montre le parent et les dépendances de chaque ticket.
 
 ## 4.6.0 · 23/12/2026
 

@@ -7,6 +7,7 @@
 - **Dépendances** : `tickets.json` donne le parent de chaque ticket d'écran (`parent`) et les tickets qui le bloquent (`depends`) : les écrans de la fonctionnalité qui y mènent et le précèdent, et le ticket `identite` dans une évolution. Le lot est dans l'ordre d'envoi.
 - **Évolution** : un ticket par écran modifié, sous un parent quand la fonctionnalité en a plusieurs ou que ses règles, ses points ouverts ou son en-tête changent ; le parent résume ce qui change.
 - Le lot rappelle à chaque ticket ceux de sa portée (`existing`) : au parent, ceux de la fonctionnalité ; à un ticket d'écran, ceux de cet écran. Un ticket rappelé donne ses écrans (`screens`) s'il ne couvre pas toute la fonctionnalité.
+- `scripts/ticket-lot.mjs` (copie de `shared/`) : le résumé du lot montre le parent et les dépendances de chaque ticket.
 
 ## 4.8.1 · 23/12/2026
 

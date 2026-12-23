@@ -24,6 +24,7 @@ test('lot.mjs résume le lot, inscrit le ticket créé dans les specs et le note
   assert.equal(summary.code, 0, summary.output);
   assert.match(summary.output, /^Orbe · new specs · outside git · 3 ticket\(s\), no images$/m);
   assert.match(summary.output, /^ {2}demandes · new · Demandes · Traitement des demandes clients · demandes\.md · to send$/m);
+  assert.match(summary.output, /^ {2}demandes-e2 · new · Demandes · E2 Détail d'une demande · demandes-e2\.md · parent: demandes · after: demandes-e1 · to send$/m, 'parent et dépendances');
 
   const recorded = run(script('lot'), [dir, '--record', 'demandes', '--ticket', 'ENG-123', '--ticket-url', 'https://linear.app/acme/issue/ENG-123']);
   assert.equal(recorded.code, 0, recorded.output);
@@ -88,6 +89,7 @@ test('lot.mjs lit aussi le lot du cahier des charges et inscrit son ticket dans 
   assert.equal(summary.code, 0, summary.output);
   assert.match(summary.output, /^Orbe · new requirements · outside git · 3 ticket\(s\), no images$/m);
   assert.match(summary.output, /^ {2}demandes · new · Demandes · règles et critères d'acceptation · demandes\.md · to send$/m);
+  assert.match(summary.output, /^ {2}demandes-e1 · new · Demandes · E1 Liste des demandes · demandes-e1\.md · parent: demandes · to send$/m);
   assert.deepEqual(validate(schema('tickets'), readJson(join(out, 'publish', '_tickets', 'tickets.json'))), []);
 
   const recorded = run(script('lot'), [out, '--record', 'demandes', '--ticket', 'ENG-9']);
