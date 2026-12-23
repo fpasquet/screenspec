@@ -89,13 +89,16 @@ test('--status ne garde que les écrans à développer ou en écart', (t) => {
 test('--changes compare la branche à son point de départ, même écrit en HTML avant la conversion en MDX', async (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
-  // Sur main, un projet d'avant la 4.0.0 : sources en HTML. La branche le convertit, puis retouche E1
+  // Sur main, un projet d'avant la 4.0.0 : sources en HTML. La branche les passe en MDX, puis retouche E1
+  const mdxSources = join(project, 'mdx-sources');
+  cpSync(join(ui, 'sources', 'demandes'), mdxSources, { recursive: true });
   await backToHtml(join(ui, 'sources', 'demandes'));
   git(project, 'init', '-q', '-b', 'main');
   git(project, 'add', '-A');
   git(project, 'commit', '-qm', 'init');
   git(project, 'checkout', '-qb', 'feat');
-  assert.equal(run(script('to-mdx'), [ui]).code, 0);
+  rmSync(join(ui, 'sources', 'demandes'), { recursive: true });
+  cpSync(mdxSources, join(ui, 'sources', 'demandes'), { recursive: true });
   const e1 = join(ui, 'sources', 'demandes', '020-e1.mdx');
   writeFileSync(e1, readFileSync(e1, 'utf8').replace('title: Liste des demandes', 'title: Liste des demandes ouvertes'));
   const { code, output } = run(script('build'), [ui, '--changes', 'main']);
@@ -144,7 +147,7 @@ test('frame-diff : encadre l\'élément touché, le plus extérieur, sans débor
   assert.deepEqual([same.removed, same.added], [0, 0]);
 });
 
-test('build refuse une source HTML d\'état, d\'en-tête ou de section d\'index, et renvoie à to-mdx ; une section libre reste en HTML', async (t) => {
+test('build refuse une source HTML d\'état, d\'en-tête ou de section d\'index, et renvoie à ui-specs 4.x ; une section libre reste en HTML', async (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
   const dir = join(ui, 'sources', 'demandes');
@@ -155,15 +158,26 @@ test('build refuse une source HTML d\'état, d\'en-tête ou de section d\'index,
   const { code, output } = run(script('build'), [ui]);
   assert.equal(code, 1, output);
   assert.match(output, /HTML sources no longer read since ui-specs 4\.0\.0 .*: demandes\/000-header\.html, demandes\/010-regles\.html, demandes\/020-e1\.html, demandes\/030-e2\.html, demandes\/040-ouverts\.html, demandes\/050-journal\.html\./);
-  assert.match(output, /node <skill>\/scripts\/to-mdx\.mjs /);
+  assert.match(output, /Convert the project with ui-specs 4\.x, pages unchanged \(to-mdx\.mjs, https:\/\/github\.com\/fpasquet\/specfirst\/tree\/9ce88a5\/skills\/ui-specs\)/);
   const regroup = run(script('regroup'), [ui, '--plan']);
   assert.equal(regroup.code, 1, regroup.output);
   assert.match(regroup.output, /HTML sources no longer read since ui-specs 4\.0\.0: demandes\/000-header\.html/);
   const scaffold = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', join(project, 'proto')]);
   assert.equal(scaffold.code, 1, scaffold.output);
   assert.match(scaffold.output, /Screen states in HTML, no longer read since ui-specs 4\.0\.0: demandes\/020-e1\.html, demandes\/030-e2\.html/);
-  assert.equal(run(script('to-mdx'), [ui]).code, 0);
-  assert.equal(run(script('build'), [ui]).code, 0);
+});
+
+test("build et regroup refusent un projet d'avant la 3.0.0 (lots), et renvoient à ui-specs 4.x", (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const sitePath = join(ui, 'sources', 'site.json');
+  const { features, ...site } = readJson(sitePath);
+  writeFileSync(sitePath, JSON.stringify({ ...site, lots: features }, null, 2));
+  for (const [name, args] of [['build', [ui]], ['regroup', [ui, '--plan']]]) {
+    const result = run(script(name), args);
+    assert.equal(result.code, 1, result.output);
+    assert.match(result.output, /sources\/site\.json: "lots" \(before ui-specs 3\.0\.0\) is no longer read\. Move the project to features with ui-specs 4\.x/);
+  }
 });
 
 test('source MDX : texte et maquettes à part, rendus comme une source HTML', (t) => {
@@ -216,7 +230,7 @@ test('source MDX : un écart au format arrête le build, avec le fichier et la l
   assert.match(run(script('build'), [join(project, 'ui')]).output, /data-frame="e3-mobile" on the root element, expected "e2-mobile"/);
 });
 
-test('source MDX : variantes (cadres Jira, disposition E2-A) construites, retrouvées par to-mdx, un état chacune dans le prototype', async (t) => {
+test('source MDX : variantes (cadres Jira, disposition E2-A) construites, un état chacune dans le prototype', async (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
   const dir = join(ui, 'sources', 'demandes');
@@ -233,14 +247,6 @@ test('source MDX : variantes (cadres Jira, disposition E2-A) construites, retrou
   assert.match(page, /Desktop · Messagerie · 1280 × 820<\/p>[\s\S]*Desktop · Jira · 1280 × 820<\/p>\n\s*<div class="w-fit[^"]*">\n\s*<div data-frame="e2-jira-desktop"/);
   assert.match(page, /text-doc-accent">E2-A<\/span>Détail, conversation pleine largeur/, 'variante de disposition en capitales');
 
-  // Remis en HTML, l'état à variantes revient au même MDX et aux mêmes maquettes
-  const files = (root) => new Map(readdirSync(root, { recursive: true }).filter((f) => /\.(mdx|html)$/.test(f)).map((f) => [f, readFileSync(join(root, f), 'utf8')]));
-  const before = files(dir);
-  await backToHtml(dir);
-  const result = run(script('to-mdx'), [ui]);
-  assert.equal(result.code, 0, result.output);
-  assert.deepEqual(files(dir), before);
-
   const proto = join(project, 'proto');
   const scaffold = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', proto]);
   assert.equal(scaffold.code, 0, scaffold.output);
@@ -248,7 +254,7 @@ test('source MDX : variantes (cadres Jira, disposition E2-A) construites, retrou
   assert.deepEqual(states, ['e2', 'e2-jira', 'e2-a']);
 });
 
-test('source MDX : un cadre tablette se place entre desktop et mobile, retrouvé par to-mdx ; un ordre inversé arrête le build', async (t) => {
+test('source MDX : un cadre tablette se place entre desktop et mobile ; un ordre inversé arrête le build', async (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
   const dir = join(ui, 'sources', 'demandes');
@@ -266,14 +272,6 @@ test('source MDX : un cadre tablette se place entre desktop et mobile, retrouvé
   const scaffold = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', proto]);
   assert.equal(scaffold.code, 0, scaffold.output);
   assert.deepEqual([...readFileSync(join(proto, 'src', 'pages', 'e2.html'), 'utf8').matchAll(/data-state="([^"]+)"/g)].map((m) => m[1]), ['e2']);
-
-  // Remis en HTML, l'état revient au même MDX et aux mêmes maquettes
-  const files = (root) => new Map(readdirSync(root, { recursive: true }).filter((f) => /\.(mdx|html)$/.test(f)).map((f) => [f, readFileSync(join(root, f), 'utf8')]));
-  const before = files(dir);
-  await backToHtml(dir);
-  const result = run(script('to-mdx'), [ui]);
-  assert.equal(result.code, 0, result.output);
-  assert.deepEqual(files(dir), before);
 
   writeFileSync(e2, source.replace('<Frame src="e2/mobile.html" />', '<Frame src="e2/mobile.html" />\n\n<Frame src="e2/tablet.html" />'));
   const refused = run(script('build'), [ui]);
@@ -842,23 +840,6 @@ async function backToHtml(dir) {
   }
 }
 
-test("to-mdx : l'exemple remis en HTML revient au MDX actuel, et le site ne change pas", async (t) => {
-  const project = copyExample(t);
-  const ui = join(project, 'ui');
-  const dir = join(ui, 'sources', 'demandes');
-  await backToHtml(dir);
-  const result = run(script('to-mdx'), [ui]);
-  assert.equal(result.code, 0, result.output);
-  assert.match(result.output, /Converted \(6\)/);
-  const tree = (root) => readdirSync(root, { recursive: true }).sort();
-  const original = join(EXAMPLE, 'ui', 'sources', 'demandes');
-  assert.deepEqual(tree(dir), tree(original));
-  for (const file of tree(original).filter((f) => /\.(mdx|html|json)$/.test(f))) {
-    assert.equal(readFileSync(join(dir, file), 'utf8'), readFileSync(join(original, file), 'utf8'), file);
-  }
-  assert.equal(run(script('build'), [ui]).code, 0);
-});
-
 /** Projet neuf : tokens d'Orbe, première fonctionnalité « demandes » découpée dans le gabarit. */
 function splitProject(t) {
   const ui = join(tempDir(t), 'ui');
@@ -925,31 +906,6 @@ test('split --new --platform : une application mobile ou desktop ne reprend que 
   assert.equal(run(script('split'), ['--new', 'demandes', '--root', ui, '--platform', 'tv']).code, 2);
 });
 
-test('to-mdx : des sources HTML écrites au gabarit passent en MDX, une section libre reste en HTML, un site qui changerait reste intact', async (t) => {
-  const { ui, dir } = splitProject(t);
-  await backToHtml(dir);
-  writeFileSync(join(dir, '060-ecarts.html'), '<section id="ecarts" class="mt-16"><h2>Écarts</h2><p>Texte libre.</p></section>\n');
-  // Un état qui n'est pas le premier, mais espacé comme le premier : le MDX le rendrait autrement
-  const e2 = readFileSync(join(dir, '030-e2.html'), 'utf8');
-  writeFileSync(join(dir, '030-e2.html'), e2.replace('<section id="e2" class="mt-16', '<section id="e2" class="mt-10'));
-  const refused = run(script('to-mdx'), [ui]);
-  assert.equal(refused.code, 1, refused.output);
-  assert.match(refused.output, /Nothing written: the rebuilt site would differ on 1 page\(s\): demandes\/e2\.html/);
-  assert.ok(existsSync(join(dir, '020-e1.html')) && !existsSync(join(dir, '020-e1.mdx')), 'rien d\'écrit');
-
-  writeFileSync(join(dir, '030-e2.html'), e2);
-  const result = run(script('to-mdx'), [ui]);
-  assert.equal(result.code, 0, result.output);
-  assert.match(result.output, /060-ecarts\.html: no MDX format for this section/);
-  assert.deepEqual(readdirSync(dir).filter((f) => /^\d+-/.test(f)).sort(), [
-    '000-header.mdx', '010-regles.mdx', '020-e1.mdx', '030-e2.mdx', '040-ouverts.mdx', '050-journal.mdx', '060-ecarts.html',
-  ]);
-  assert.match(readFileSync(join(dir, 'e1', 'desktop.html'), 'utf8'), /^<div data-frame="e1-desktop"/);
-  const build = run(script('build'), [ui]);
-  assert.equal(build.code, 0, build.output);
-  assert.doesNotMatch(build.output, /WARNING/, build.output);
-});
-
 test('split --new ajoute une fonctionnalité vide, inscrite dans site.json et construite', (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
@@ -1005,58 +961,6 @@ test("regroup : un plan par fonctionnalités se simule, puis s'applique sans per
   assert.equal(build.code, 0, build.output);
   assert.doesNotMatch(build.output, /WARNING/, build.output);
   assert.ok(existsSync(join(ui, 'site', 'detail', 'e2.html')), build.output);
-});
-
-/** Copie de l'exemple remise au format d'avant ui-specs 3.0.0 : site.json → lots et grouping, lot.json, libellé « Lot 1 · … ». */
-function legacyExample(t) {
-  const project = copyExample(t);
-  const ui = join(project, 'ui');
-  const { features, ...site } = readJson(join(ui, 'sources', 'site.json'));
-  writeFileSync(join(ui, 'sources', 'site.json'), JSON.stringify({ ...site, lots: features, grouping: 'lots' }, null, 2));
-  const dir = join(ui, 'sources', 'demandes');
-  writeFileSync(join(dir, 'lot.json'), JSON.stringify({ ...readJson(join(dir, 'feature.json')), label: 'Lot 1 · Demandes' }, null, 2));
-  rmSync(join(dir, 'feature.json'));
-  return { project, ui };
-}
-
-test("build : un projet d'avant la 3.0.0 (lots, lot.json, grouping) se construit, avec une note qui dit quoi renommer", (t) => {
-  const { ui } = legacyExample(t);
-  const { code, output } = run(script('build'), [ui]);
-  assert.equal(code, 0, output);
-  assert.doesNotMatch(output, /WARNING/, output);
-  assert.match(output, /NOTE: names from before ui-specs 3\.0\.0, still read: sources\/site\.json: rename "lots" to "features"; sources\/site\.json: delete "grouping"; sources\/demandes\/lot\.json: rename it feature\.json\./);
-  const home = readFileSync(join(ui, 'site', 'index.html'), 'utf8');
-  assert.match(home, /<h2 class="text-xl font-semibold">Fonctionnalités<\/h2>/);
-  assert.match(home, />Lot 1 · Demandes<\/a>/, 'le libellé reste celui de lot.json');
-  assert.ok(existsSync(join(ui, 'site', 'demandes', 'e2.html')));
-});
-
-test("regroup : un projet d'avant la 3.0.0 passe au nouveau format, libellés sans numéro de lot", (t) => {
-  const { ui } = legacyExample(t);
-  const planned = run(script('regroup'), [ui, '--plan']);
-  assert.equal(planned.code, 0, planned.output);
-  const plan = readJson(join(ui, 'regroup.json'));
-  assert.deepEqual(plan, { groups: [{ name: 'demandes', label: 'Demandes', screens: ['e1', 'e2'] }] });
-  const apply = run(script('regroup'), [ui]);
-  assert.equal(apply.code, 0, apply.output);
-  const site = readJson(join(ui, 'sources', 'site.json'));
-  assert.deepEqual([site.features, 'lots' in site, 'grouping' in site], [['demandes'], false, false]);
-  const dir = join(ui, 'sources', 'demandes');
-  assert.deepEqual([existsSync(join(dir, 'feature.json')), existsSync(join(dir, 'lot.json'))], [true, false]);
-  assert.equal(readJson(join(dir, 'feature.json')).label, 'Demandes');
-  const build = run(script('build'), [ui]);
-  assert.equal(build.code, 0, build.output);
-  assert.doesNotMatch(build.output, /NOTE: names from before/, build.output);
-});
-
-test("split --new : dans un projet d'avant la 3.0.0, site.json passe à features", (t) => {
-  const { ui } = legacyExample(t);
-  const { code, output } = run(script('split'), ['--new', 'reporting', '--root', ui]);
-  assert.equal(code, 0, output);
-  const site = readJson(join(ui, 'sources', 'site.json'));
-  assert.deepEqual([site.features, 'lots' in site, 'grouping' in site], [['demandes', 'reporting'], false, false]);
-  assert.ok(existsSync(join(ui, 'sources', 'reporting', 'feature.json')));
-  assert.equal(readJson(join(ui, 'sources', 'reporting', 'feature.json')).fonts, readJson(join(ui, 'sources', 'demandes', 'lot.json')).fonts, 'polices reprises du lot.json existant');
 });
 
 test('prepare-publish : toutes les pages, puis confirmation et état à jour', (t) => {

@@ -4,11 +4,9 @@
  *
  * compileSite(root, { assetsDir }) lit <projet>/ui (tokens.css, sources/, propositions.html) et rend chaque page
  * du site complet, sans rien écrire. Elle lève une erreur (message prêt à afficher) sur une source invalide, et sur
- * une source HTML d'état d'écran, d'en-tête ou de section d'index : ces sources s'écrivent en MDX depuis la 4.0.0
- * (to-mdx.mjs convertit un projet). { legacyHtml: true } les lit encore : pour to-mdx.mjs, qui compare le site
- * avant et après conversion, et pour la référence de --changes, qui peut précéder la conversion.
- * Le format des sources est décrit dans l'en-tête de build.mjs. readSite lit aussi les noms d'avant ui-specs 3.0.0
- * (site.json → lots, <lot>/lot.json) et les liste dans warnings.legacyFormat.
+ * une source HTML d'état d'écran, d'en-tête ou de section d'index : ces sources s'écrivent en MDX depuis la 4.0.0.
+ * { legacyHtml: true } les lit encore, pour la référence de --changes, qui peut précéder le passage au MDX.
+ * Le format des sources est décrit dans l'en-tête de build.mjs.
  *
  * La page identite.html est générée depuis tokens.css : chaque token du bloc @theme, rangé sous le commentaire de
  * groupe qui le précède (« Surfaces »), avec son commentaire d'usage et sa valeur dans chaque thème (blocs .dark ou
@@ -198,31 +196,22 @@ ${baseComponents(names)}${themes.length ? `\n${themesSection(names, reference)}`
 // Ajoute data-source="<fonctionnalité>/<fichier>" à la première balise <section> ou <header> d'une source
 const withSource = (html, source) => html.replace(/<(section|header)\b(?![^>]*\bdata-source=)/, `<$1 data-source="${source}"`);
 
-// Fichier de description d'une fonctionnalité : feature.json, ou lot.json dans un projet d'avant ui-specs 3.0.0
-export const featureFile = (dir) => (existsSync(join(dir, 'feature.json')) || !existsSync(join(dir, 'lot.json')) ? 'feature.json' : 'lot.json');
-
 /**
- * Lit sources/site.json. La liste des fonctionnalités est site.features ; un projet d'avant ui-specs 3.0.0 la
- * donne dans site.lots, avec parfois "grouping" (découpage par lots ou par fonctionnalités, retiré) : ces anciens
- * noms restent lus, et legacy dit quoi renommer. La cible du produit (platform) vaut web quand elle est absente.
+ * Lit sources/site.json : site.features liste les fonctionnalités. La cible du produit (platform) vaut web quand elle
+ * est absente. Un projet d'avant ui-specs 3.0.0 (site.json → lots) est refusé.
  */
 export function readSite(root) {
   const site = JSON.parse(read(join(root, 'sources', 'site.json')));
+  if (!site.features && site.lots)
+    throw new Error(`sources/site.json: "lots" (before ui-specs 3.0.0) is no longer read. Move the project to features with ui-specs 4.x (regroup.mjs, https://github.com/fpasquet/specfirst/tree/9ce88a5/skills/ui-specs).`);
+  site.features = site.features ?? [];
   site.platform = site.platform ?? 'web';
   if (!PLATFORMS[site.platform]) throw new Error(`sources/site.json: unknown platform "${site.platform}" (expected: ${Object.keys(PLATFORMS).join(', ')}).`);
-  const legacy = [];
-  if (!site.features && site.lots) legacy.push('sources/site.json: rename "lots" to "features"');
-  if ('grouping' in site) legacy.push('sources/site.json: delete "grouping"');
-  site.features = site.features ?? site.lots ?? [];
-  delete site.lots;
-  delete site.grouping;
-  for (const name of site.features)
-    if (featureFile(join(root, 'sources', name)) === 'lot.json') legacy.push(`sources/${name}/lot.json: rename it feature.json`);
-  return { site, legacy };
+  return { site };
 }
 
 export function compileSite(root, options = {}) {
-  const { site, legacy: legacyFormat } = readSite(root);
+  const { site } = readSite(root);
   const daisyui = daisyuiVersion(site);
   const daisyuiOverrides = daisyuiThemeOverrides(site);
   const tokensCss = read(join(root, 'tokens.css'));
@@ -264,7 +253,7 @@ export function compileSite(root, options = {}) {
   const htmlSources = [];
   const features = site.features.map((name) => {
     const dir = join(root, 'sources', name);
-    const feature = { name, ...JSON.parse(read(join(dir, featureFile(dir)), '{}')) };
+    const feature = { name, ...JSON.parse(read(join(dir, 'feature.json'), '{}')) };
     const files = readdirSync(dir)
       .filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f))
       .filter((f) => {
@@ -340,7 +329,7 @@ export function compileSite(root, options = {}) {
     const list = htmlSources.length > 6 ? [...htmlSources.slice(0, 5), `${htmlSources.length - 5} more`] : htmlSources;
     throw new Error(
       `HTML sources no longer read since ui-specs 4.0.0 (screen states, header, rules, open points and journal are written in MDX): ${list.join(', ')}.\n` +
-        `Convert the project, pages unchanged: node <skill>/scripts/to-mdx.mjs ${root}`,
+        `Convert the project with ui-specs 4.x, pages unchanged (to-mdx.mjs, https://github.com/fpasquet/specfirst/tree/9ce88a5/skills/ui-specs).`,
     );
   }
 
@@ -523,7 +512,7 @@ ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold tex
     root, site, tracking, theme, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
     budgets: checkBudgets(features, budgets),
-    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, legacyFormat, invalidBudgets, contrast: contrastWarnings(reference.contrast) },
+    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, invalidBudgets, contrast: contrastWarnings(reference.contrast) },
   };
 }
 

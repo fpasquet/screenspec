@@ -39,7 +39,7 @@ import { fileURLToPath } from 'node:url';
 import { diffFrame, framesOf } from './frame-diff.mjs';
 import { recordTicket } from './ticket-lot.mjs';
 import { frameName, mdxTextDiff, parseMdx } from './mdx.mjs';
-import { compileSite, featureFile, parseTokens } from './site.mjs';
+import { compileSite, parseTokens } from './site.mjs';
 import { applyTypography } from './typography.mjs';
 import { diffSites, extractTree, resolveBase } from './views.mjs';
 
@@ -248,7 +248,7 @@ function addTicket({ id, title, kind, feature, scope, screens = [], lines, role 
     id, title, kind, feature: feature?.name ?? null, scope, screens, file: `${id}.md`, attachments,
     spec: feature ? urlOf(scope === 'screen' && screens.length ? feature.pages.find((p) => p.screen === screens[0])?.path : feature.indexPath) : urlOf('identite.html'),
     existing: existingOf(feature ? feature.tickets : ctx.site.tickets, scope === 'screen' ? screens : null, role),
-    record: { file: feature ? `sources/${feature.name}/${featureFile(join(root, 'sources', feature.name))}` : 'sources/site.json', ...(scope === 'screen' ? { item: { screens } } : {}) },
+    record: { file: feature ? `sources/${feature.name}/feature.json` : 'sources/site.json', ...(scope === 'screen' ? { item: { screens } } : {}) },
     ...(parent ? { parent } : {}),
     ...(depends.length ? { depends } : {}),
     role,

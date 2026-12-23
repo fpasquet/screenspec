@@ -42,7 +42,7 @@ ui-specs/
 │   ├── developpements.md        statuts, écarts, PR de specs et PR de code, passage aux développements
 │   ├── tickets.md               produire un lot de tickets, l'envoyer sans le skill tickets
 │   ├── retours.md               traiter les retours de relecture
-│   ├── regroupement.md          réorganiser les fonctionnalités, reprendre un projet en lots
+│   ├── regroupement.md          réorganiser les fonctionnalités
 │   ├── delegation.md            répartir le travail entre modèles, fiche d'écran
 │   ├── tokens.md                chargement et vocabulaire des tokens (partagé)
 │   ├── qualite-ui.md            principes de qualité UI et grille de revue (partagé)
@@ -66,7 +66,6 @@ ui-specs/
     ├── daisyui.mjs              daisyUI dans les pages (partagé)
     ├── split.mjs                crée une fonctionnalité
     ├── regroup.mjs              réorganise les fonctionnalités, identifiants inchangés
-    ├── to-mdx.mjs               convertit en MDX un projet d'avant la 4.0.0, pages inchangées
     ├── stage.mjs                assemble les livrables d'un projet en un site statique
     ├── tickets.mjs              lot de tickets tiré des specs (nouvelles ou modifiées), pour tout outil de suivi
     ├── pr-scope.mjs             specs dans l'application : la branche touche-t-elle les specs, le code, les deux ?
