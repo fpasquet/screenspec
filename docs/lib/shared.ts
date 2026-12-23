@@ -1,11 +1,11 @@
-export const appName = 'screenspec';
+export const appName = 'specfirst';
 export const appDescription =
-  "Skills d'agents pour concevoir une interface avant de la développer : directions, specs UI maquettées, prototype cliquable, puis design system de l'application.";
+  "Skills d'agents qui produisent les documents d'un projet à partir de ses specs : directions, specs UI maquettées, prototype cliquable, cahier des charges et tickets, puis design system de l'application.";
 export const docsRoute = '/docs';
 
 export const gitConfig = {
   user: 'fpasquet',
-  repo: 'screenspec',
+  repo: 'specfirst',
   branch: 'main',
 };
 export const repoUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;

@@ -269,7 +269,7 @@ function shell({ title, background, pages, start }) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Version autonome construite par bundle.mjs (screenspec) : reconstruire le site puis ce fichier, ne pas modifier à la main. -->
+<!-- Version autonome construite par bundle.mjs (specfirst) : reconstruire le site puis ce fichier, ne pas modifier à la main. -->
 <title>${title}</title>
 <style>
   html, body { margin: 0; height: 100%; background: ${background}; }

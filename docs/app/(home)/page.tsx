@@ -21,6 +21,12 @@ const skills = [
     text: 'Un prototype tiré des specs, en HTML, Tailwind et Alpine.js, avec des données simulées et des scénarios guidés pour les tests utilisateurs et les démos.',
   },
   {
+    name: 'requirements-doc',
+    step: '4.',
+    title: 'Rédiger le cahier des charges',
+    text: "Critères d'acceptation tirés des règles des specs, exigences non fonctionnelles, architecture et stack validées, export vers l'application et traçabilité par les tests.",
+  },
+  {
     name: 'design-system',
     step: "Dans l'application",
     title: 'Passer au code',
@@ -53,7 +59,7 @@ export default function HomePage() {
           </a>
         </div>
         <pre className="w-fit max-w-full overflow-x-auto rounded-lg border bg-fd-card px-4 py-3 text-sm">
-          <code>npx skills add fpasquet/screenspec</code>
+          <code>npx skills add fpasquet/specfirst</code>
         </pre>
       </section>
 

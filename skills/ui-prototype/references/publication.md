@@ -2,7 +2,7 @@
 
 <!-- Copie de shared/references/publication.md : ne pas modifier ici, modifier la source puis lancer npm run sync. -->
 
-Consignes communes aux skills de screenspec. Les livrables construits (propositions, specs, prototype, et le cahier des charges du skill `requirements-doc` s'il y en a un) sont des fichiers HTML statiques : ils se lisent dans un **artifact** claude.ai, sur un **site statique** déployé par la CI, ou les deux. Rien dans les sources ne dépend de l'un ou de l'autre.
+Consignes communes aux skills de specfirst. Les livrables construits (propositions, specs, prototype, et le cahier des charges du skill `requirements-doc` s'il y en a un) sont des fichiers HTML statiques : ils se lisent dans un **artifact** claude.ai, sur un **site statique** déployé par la CI, ou les deux. Rien dans les sources ne dépend de l'un ou de l'autre.
 
 ## 1. Choisir
 
@@ -39,7 +39,7 @@ Sans outil Artifact (autre agent que Claude, CI), le site statique est la seule 
 
 La CI construit les livrables et assemble le site à chaque push sur la branche principale (dossier `main`) et pour chaque PR de specs (preview `pr-<n>`), puis publie le résumé `changes.md` en commentaire de la PR. Elle récupère tout l'historique (`fetch-depth: 0`) : les vues de revue comparent avec la branche de base. Les sites construits ne sont jamais versionnés : la CI les reconstruit en quelques secondes.
 
-- **Skills** : la CI les installe aux versions de `skills-lock.json` (script `install-skills.mjs`, README de screenspec).
+- **Skills** : la CI les installe aux versions de `skills-lock.json` (script `install-skills.mjs`, README de specfirst).
 - **Portée** (specs dans l'application) : `pr-scope.mjs` du skill `ui-specs` refuse une PR qui mêle specs et code, et seule une PR de specs a une preview (`developpements.md` §3). Dans un dépôt de specs, retirer cette étape.
 - **Hébergement** : n'importe quel hébergement de fichiers statiques, derrière une authentification s'il le faut. L'exemple ci-dessous utilise Cloudflare Pages. Le skill ne crée aucune infrastructure.
 

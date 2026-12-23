@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 2.2.2 · 23/12/2026
+
+- Le dépôt `fpasquet/screenspec` devient `fpasquet/specfirst` : `npx skills add fpasquet/specfirst --skill ui-prototype`. L'ancienne adresse redirige vers la nouvelle.
+- daisyUI : le cache passe dans `~/.cache/specfirst/`, et l'ancien `~/.cache/screenspec/` est relu.
+
 ## 2.2.1 · 23/12/2026
 
 - `requirements-doc` rejoint le dépôt : `claude-ai.md`, `emplacement.md` et `publication.md` ne le présentent plus comme le skill d'un autre dépôt.

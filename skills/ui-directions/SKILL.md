@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.2.1"
+  version: "1.2.2"
 ---
 
 # Directions d'interface : disposition + thème
@@ -54,7 +54,7 @@ Une page de propositions pèse vite 100 Ko : trois dispositions dans les formats
 
 ## Fichiers produits
 
-Les skills de screenspec rangent les livrables d'un projet dans un seul dossier, `<projet>/` (`emplacement.md` §2). Ce skill écrit dans `<projet>/ui/`, que le skill `ui-specs` complète ensuite :
+Les skills de specfirst rangent les livrables d'un projet dans un seul dossier, `<projet>/` (`emplacement.md` §2). Ce skill écrit dans `<projet>/ui/`, que le skill `ui-specs` complète ensuite :
 
 ```
 <projet>/ui/
@@ -81,7 +81,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | `scripts/bundle.mjs` | Version autonome en un seul fichier HTML, sans réseau |
 | `scripts/pack.mjs` | Archive le dossier du projet en `.zip` et la restaure (`--extract`), pour reprendre d'une conversation à l'autre |
 
-Le template contient un produit fictif (« Orbe », demandes clients) qui montre le niveau de finition attendu : en remplacer tout le contenu. Certains fichiers sont partagés avec d'autres skills de screenspec et portent en tête « Copie de shared/… » : ne pas les modifier ici.
+Le template contient un produit fictif (« Orbe », demandes clients) qui montre le niveau de finition attendu : en remplacer tout le contenu. Certains fichiers sont partagés avec d'autres skills de specfirst et portent en tête « Copie de shared/… » : ne pas les modifier ici.
 
 **Où poser les questions.** Une question ne doit jamais exister seulement dans la conversation. Les choix fermés passent par l'outil de questions interactives s'il existe (AskUserQuestion), avec une option recommandée. Tout ce qui attend une réponse est aussi reporté dans la section « À valider » de `propositions.html` et dans `CONTEXTE.md`. Le message indique ce qui est attendu.
 

@@ -1,6 +1,6 @@
 # Travailler dans le chat claude.ai
 
-Consignes communes aux skills de screenspec (`ui-directions`, `ui-specs`, `ui-prototype`, `requirements-doc`) quand ils tournent dans le chat claude.ai plutôt que dans Claude Code. Le reste de chaque `SKILL.md` s'applique tel quel ; seuls changent la reprise d'un projet, la publication, les contrôles en navigateur et l'accès au réseau.
+Consignes communes aux skills de specfirst (`ui-directions`, `ui-specs`, `ui-prototype`, `requirements-doc`) quand ils tournent dans le chat claude.ai plutôt que dans Claude Code. Le reste de chaque `SKILL.md` s'applique tel quel ; seuls changent la reprise d'un projet, la publication, les contrôles en navigateur et l'accès au réseau.
 
 ## 1. Reconnaître l'environnement
 
@@ -12,7 +12,7 @@ Trois différences déterminent tout le reste :
 - **un artifact ne contient qu'un fichier**, sans publication incrémentale ni URL stable à mettre à jour ;
 - **le réseau est filtré** (par défaut, gestionnaires de paquets seulement) et **Chrome n'est pas installé**.
 
-`<skill>` désigne le dossier du skill en cours (par exemple `/mnt/skills/user/ui-specs`) : chaque skill de screenspec a sa copie de `pack.mjs` et de `bundle.mjs`. Pour le cahier des charges, prendre celles de `ui-specs`.
+`<skill>` désigne le dossier du skill en cours (par exemple `/mnt/skills/user/ui-specs`) : chaque skill de specfirst a sa copie de `pack.mjs` et de `bundle.mjs`. Pour le cahier des charges, prendre celles de `ui-specs`.
 
 ## 2. Reprendre un projet : l'archive `specs.zip`
 

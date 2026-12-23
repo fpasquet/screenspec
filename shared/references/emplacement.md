@@ -1,6 +1,6 @@
 # Où vivent les specs
 
-Consignes communes aux skills de screenspec (`ui-directions`, `ui-specs`, `ui-prototype`, `requirements-doc`) sur l'endroit où vivent les livrables. `design-system`, qui travaille dans le code de l'application, lit le même format. Deux emplacements sont possibles, au choix de la personne, et les skills fonctionnent de la même façon dans l'un comme dans l'autre :
+Consignes communes aux skills de specfirst (`ui-directions`, `ui-specs`, `ui-prototype`, `requirements-doc`) sur l'endroit où vivent les livrables. `design-system`, qui travaille dans le code de l'application, lit le même format. Deux emplacements sont possibles, au choix de la personne, et les skills fonctionnent de la même façon dans l'un comme dans l'autre :
 
 - **dans l'application** : un dossier `specs/` à la racine de son dépôt (monorepo). Les specs se relisent dans leur propre PR, avec une preview et la vue des seuls changements, et le code suit dans une PR à part (`developpements.md` §3 du skill `ui-specs`) ;
 - **dans un dépôt de specs**, séparé du code : dédié à un projet, ou partagé entre plusieurs. L'application reçoit une copie des tokens et, s'il y a un cahier des charges, son export (§3).
@@ -20,7 +20,7 @@ Recommandation : **dans l'application** pour un produit dont le code existe et d
 
 ## 2. Structure
 
-`<projet>` désigne, dans les consignes des skills, le dossier qui contient les livrables d'un projet : `specs` dans l'application, la racine d'un dépôt de specs dédié (`.`), ou son dossier dans un dépôt partagé (`orbe/`). La disposition est la même partout, et un dossier passe d'un emplacement à l'autre tel quel (documentation de screenspec, page « Changer d'emplacement »).
+`<projet>` désigne, dans les consignes des skills, le dossier qui contient les livrables d'un projet : `specs` dans l'application, la racine d'un dépôt de specs dédié (`.`), ou son dossier dans un dépôt partagé (`orbe/`). La disposition est la même partout, et un dossier passe d'un emplacement à l'autre tel quel (documentation de specfirst, page « Changer d'emplacement »).
 
 ```text
 orbe-app/                     specs dans l'application : <projet> vaut specs

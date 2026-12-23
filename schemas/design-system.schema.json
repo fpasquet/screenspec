@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/design-system.schema.json",
+  "$id": "https://github.com/fpasquet/specfirst/blob/main/schemas/design-system.schema.json",
   "title": "Référence design (site/design-system/design-system.json)",
-  "description": "Index de la référence design : l'identité d'un produit et ses composants en fichiers ouverts, que toute personne et tout agent lisent sans connaître screenspec. Écrit par design-reference.mjs, dans site/design-system/ par build.mjs (ui-specs, depuis les specs) et dans <app>/design-system/ par reference.mjs (design-system, depuis le code), à côté de README.md (le point d'entrée), tokens.json (format DTCG 2025.10), components/<id>.md et, si le produit a des thèmes, themes/<nom>.tokens.json et tokens.resolver.json. Généré : ne pas le modifier à la main.",
+  "description": "Index de la référence design : l'identité d'un produit et ses composants en fichiers ouverts, que toute personne et tout agent lisent sans connaître specfirst. Écrit par design-reference.mjs, dans site/design-system/ par build.mjs (ui-specs, depuis les specs) et dans <app>/design-system/ par reference.mjs (design-system, depuis le code), à côté de README.md (le point d'entrée), tokens.json (format DTCG 2025.10), components/<id>.md et, si le produit a des thèmes, themes/<nom>.tokens.json et tokens.resolver.json. Généré : ne pas le modifier à la main.",
   "type": "object",
   "required": ["format", "name", "readme", "tokens", "sources", "components"],
   "properties": {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/fpasquet/screenspec/blob/main/schemas/tickets.schema.json",
+  "$id": "https://github.com/fpasquet/specfirst/blob/main/schemas/tickets.schema.json",
   "title": "Lot de tickets (ui/site/_tickets/tickets.json)",
   "description": "Index d'un lot de tickets tiré des specs par tickets.mjs (ui-specs), pour n'importe quel outil de suivi : chaque ticket a son corps en Markdown (<id>.md) et ses captures (images/). Généré, ni commité ni publié ; le ticket créé s'inscrit ensuite dans feature.json → tickets (tickets.mjs --record).",
   "type": "object",

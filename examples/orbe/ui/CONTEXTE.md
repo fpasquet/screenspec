@@ -5,9 +5,9 @@ Moins de 200 lignes : renvoyer vers les sources plutôt que recopier. Dernière 
 
 ## État
 
-Projet d'exemple de screenspec (`examples/orbe/`) : sources seules, site construit en CI. Non publié en artifact.
+Projet d'exemple de specfirst (`examples/orbe/`) : sources seules, site construit en CI. Non publié en artifact.
 
-- **Emplacement** : dossier `examples/orbe/` du dépôt `fpasquet/screenspec`
+- **Emplacement** : dossier `examples/orbe/` du dépôt `fpasquet/specfirst`
 - **Publication** : site statique, construit par `scripts/build-example.mjs`
 
 | Fonctionnalité | Sources | Écrans | Itération | Statut |

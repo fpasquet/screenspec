@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const DOCS = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = resolve(DOCS, '..');
 const CONTENT = join(DOCS, 'content', 'docs');
-const REPO = 'https://github.com/fpasquet/screenspec/blob/main';
+const REPO = 'https://github.com/fpasquet/specfirst/blob/main';
 
 const read = (path) => readFileSync(join(ROOT, path), 'utf8');
 const json = (value) => JSON.stringify(value, null, 2) + '\n';
@@ -139,7 +139,7 @@ function formatPage() {
   const order = ['site', 'feature', 'prototype', 'published', 'design-system', 'tickets'];
   files.sort((a, b) => order.indexOf(a.split('.')[0]) - order.indexOf(b.split('.')[0]));
   let body =
-    "Le format des projets est un contrat : les skills de conception de screenspec l'écrivent, `design-system` le lit pour l'application, et `requirements-doc` en tire le cahier des charges. Les schémas JSON de [`schemas/`](" +
+    "Le format des projets est un contrat : les skills de conception de specfirst l'écrivent, `design-system` le lit pour l'application, et `requirements-doc` en tire le cahier des charges. Les schémas JSON de [`schemas/`](" +
     `${REPO.replace('/blob/main', '/tree/main')}/schemas) en sont la référence ; cette page en est tirée. Les clés inconnues sont tolérées, sauf dans les étapes des scénarios. Les sources des écrans ont leur page : [Sources MDX](/docs/reference/sources-mdx). Un projet complet : [l'exemple Orbe](/docs/galerie).\n`;
   for (const file of files) {
     const schema = JSON.parse(read(`schemas/${file}`));

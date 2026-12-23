@@ -66,7 +66,7 @@ Les fichiers marqués « partagé » sont des copies de `shared/`, à la racine 
 ## Installation
 
 ```bash
-npx skills add fpasquet/screenspec --skill ui-directions ui-specs
+npx skills add fpasquet/specfirst --skill ui-directions ui-specs
 ```
 
 Le README du dépôt décrit les autres modes (global, versions épinglées, CI, chat claude.ai).

@@ -4,7 +4,7 @@ Instructions pour les agents qui modifient ce dépôt. La documentation destiné
 
 ## Nature du dépôt
 
-Skills d'agents pour concevoir une interface avant de la développer, installés avec le CLI [`skills`](https://github.com/vercel-labs/skills) (`npx skills add`). Les skills suivent la [spécification Agent Skills](https://agentskills.io/specification) et ne dépendent d'aucun agent en particulier.
+Skills d'agents qui produisent les documents d'un projet à partir de ses specs (identité, specs UI, prototype, cahier des charges, tickets, design system, audit), installés avec le CLI [`skills`](https://github.com/vercel-labs/skills) (`npx skills add`). Les skills suivent la [spécification Agent Skills](https://agentskills.io/specification) et ne dépendent d'aucun agent en particulier.
 
 | Skill | Rôle |
 |---|---|
@@ -59,12 +59,12 @@ Ne jamais supprimer ni déplacer un espace de travail existant sans accord : ses
 
 ## Documentation (`docs/`)
 
-Site Fumadocs (Next.js) en export statique, déployé sur Cloudflare Pages par `.github/workflows/docs.yml` (projet `screenspec`, servi à la racine du domaine), en français (interface traduite, sans routage par langue). Il a ses propres dépendances, dans `docs/package.json` : `cd docs && npm ci`. Les API de Fumadocs changent vite : vérifier dans sa documentation (`https://fumadocs.dev/llms.txt`) avant d'en employer une.
+Site Fumadocs (Next.js) en export statique, déployé sur Cloudflare Pages par `.github/workflows/docs.yml` (projet `specfirst`, servi à la racine du domaine), en français (interface traduite, sans routage par langue). Il a ses propres dépendances, dans `docs/package.json` : `cd docs && npm ci`. Les API de Fumadocs changent vite : vérifier dans sa documentation (`https://fumadocs.dev/llms.txt`) avant d'en employer une.
 
 - **Pages écrites** : `docs/content/docs/**/*.mdx`, rangées par les `meta.json`. Titres et descriptions du frontmatter entre guillemets (un deux-points suivi d'une espace rend le YAML invalide) ; `<projet>` et tout autre chevron toujours en code, sinon MDX les lit comme du JSX.
 - **Pages générées** par `docs/scripts/generate-pages.mjs`, avant `dev` et `build` : `skills/` (une page par skill, tirée de son `README.md` et de son frontmatter) et `reference/` (format des projets depuis `schemas/`, scripts depuis leurs en-têtes). Ces dossiers sont ignorés par git : modifier la source, jamais la page.
 - **Galerie** : `npm run gallery` (lancé par `build`, avant les pages générées) construit `examples/orbe` avec les skills du dépôt dans `docs/public/galerie/`, lots de tickets compris (`scripts/example-tickets.mjs`, affichés par `<TicketPreview>` dans la galerie et la page générée `reference/tickets.mdx`). Le ticket d'évolution vient de `examples/orbe/evolution.patch`, appliqué à une copie : si une modification d'Orbe l'empêche de s'appliquer, le refaire comme son en-tête l'indique. La page `galerie.mdx` l'intègre avec `<GaleriePreview>` et `<GalerieLink>`, qui produisent des liens ordinaires préfixés, car ce sont des pages HTML autonomes, pas des routes Next.js.
-- **Préfixe de chemin** : `DOCS_BASE_PATH`, vide en local comme sur Cloudflare Pages ; seul un hébergement sous un sous-chemin en a besoin. Next.js préfixe ses propres liens, mais pas ce que le navigateur charge lui-même (index de recherche, pages Markdown, galerie) : ceux-là passent par `basePath` de `lib/shared.ts`. `DOCS_SITE_URL` rend absolus les liens de `llms.txt` (en CI : la variable du dépôt, sinon `https://screenspec.pages.dev`).
+- **Préfixe de chemin** : `DOCS_BASE_PATH`, vide en local comme sur Cloudflare Pages ; seul un hébergement sous un sous-chemin en a besoin. Next.js préfixe ses propres liens, mais pas ce que le navigateur charge lui-même (index de recherche, pages Markdown, galerie) : ceux-là passent par `basePath` de `lib/shared.ts`. `DOCS_SITE_URL` rend absolus les liens de `llms.txt` (en CI : la variable du dépôt, sinon `https://specfirst.pages.dev`).
 - Vérifier une modification avec `npm run build` dans `docs/` : une page MDX invalide fait échouer le build.
 
 ## À ne pas faire
@@ -103,7 +103,7 @@ Les tests (`tests/*.test.mjs`, `node --test`, sans dépendance) lancent les scri
 - **Contrôles** : le hook `commit-msg` (husky, posé par `npm ci`) lance commitlint à chaque commit ; `npm run lint:commits` vérifie ceux de la branche ; la CI (workflow `Commits`) vérifie chaque commit de la PR et son titre.
 - **Branches** : `<type>/<sujet-court>`, créées depuis `main` (`feat/phase-2-ui-prototype`, `fix/capture-timeout`). Aucun commit direct sur `main`.
 - **PR** : le titre suit Conventional Commits, car il devient le message du commit de squash sur `main` (suivi de « (#<numéro>) »), et les messages des commits de la PR en forment le corps. Fusion en squash uniquement ; GitHub supprime la branche après la fusion.
-- **`main` est protégée** par le ruleset `.github/rulesets/main.json` (appliqué par un administrateur : `gh api -X POST repos/fpasquet/screenspec/rulesets --input .github/rulesets/main.json`, ou `PUT …/rulesets/<id>` pour le mettre à jour) : PR obligatoire, conversations résolues, contrôles requis à jour avec `main` (Structure, Découverte par le CLI, Lint Markdown, Tests, Conventional Commits), historique linéaire, ni force-push ni suppression. Un job renommé doit l'être aussi dans ce fichier, sinon la PR attend un contrôle qui n'arrive jamais.
+- **`main` est protégée** par le ruleset `.github/rulesets/main.json` (appliqué par un administrateur : `gh api -X POST repos/fpasquet/specfirst/rulesets --input .github/rulesets/main.json`, ou `PUT …/rulesets/<id>` pour le mettre à jour) : PR obligatoire, conversations résolues, contrôles requis à jour avec `main` (Structure, Découverte par le CLI, Lint Markdown, Tests, Conventional Commits), historique linéaire, ni force-push ni suppression. Un job renommé doit l'être aussi dans ce fichier, sinon la PR attend un contrôle qui n'arrive jamais.
 - **Identité git** : `fpasquet <fab.pasquet@gmail.com>`, sans ligne `Co-Authored-By`.
 
 `git push` et toute écriture distante nécessitent une confirmation explicite.

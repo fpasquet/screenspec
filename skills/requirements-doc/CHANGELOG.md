@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 4.3.1 · 23/12/2026
+
+- Le dépôt `fpasquet/screenspec` devient `fpasquet/specfirst` : `npx skills add fpasquet/specfirst --skill requirements-doc`. L'ancienne adresse redirige vers la nouvelle.
+
 ## 4.3.0 · 23/12/2026
 
 - **Rejoint le dépôt `fpasquet/screenspec`**, avec les skills dont il lit les projets : `npx skills add fpasquet/screenspec --skill requirements-doc`. Le format des specs n'est plus un contrat entre deux dépôts : `scripts/mdx.mjs` est une copie de `shared/`, tenue à jour à chaque changement du format.
