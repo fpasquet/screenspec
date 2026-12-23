@@ -12,5 +12,17 @@
       "status": "gap",
       "note": "L'historique n'affiche pas encore les notes internes."
     }
+  },
+  "validation": {
+    "e1": {
+      "by": "Nora L. (responsable support)",
+      "date": "2026-12-18",
+      "fingerprint": "494dc1285453ad06"
+    },
+    "e2": {
+      "by": "Nora L. (responsable support)",
+      "date": "2026-12-18",
+      "fingerprint": "83948960fcdd4962"
+    }
   }
 }

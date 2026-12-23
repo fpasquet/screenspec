@@ -26,6 +26,7 @@
       "uniqueItems": true
     },
     "implementation": { "type": "boolean", "description": "Affiche le statut d'implémentation (feature.json → status)." },
+    "validation": { "type": "boolean", "description": "Affiche la validation de chaque écran (Validé, À valider, À revalider) dès le cadrage ; sans cette clé, elle s'affiche à la première validation inscrite (feature.json → validation)." },
     "tickets": {
       "type": "array",
       "description": "Tickets de tout le projet créés dans l'outil de suivi (identité : tokens modifiés), inscrits par tickets.mjs --record.",

@@ -17,6 +17,7 @@ import { STATUSES, chip, relativeTo, statusBadge, statusDot, statusNote, stripTa
 import { frameName, mdxReasons, mdxTextDiff, wordOps } from './mdx.mjs';
 import { diffFrame, framesOf } from './frame-diff.mjs';
 import { touchedBudgets } from './budgets.mjs';
+import { validationBadge, validationNote, validationText } from './validation.mjs';
 
 export const VIEW_DIRS = ['_changes', '_status'];
 
@@ -321,6 +322,8 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
     g.items.sort((a, b) => ORDER[a.kind] - ORDER[b.kind]);
     g.after = g.items.some((c) => c.head) ? `${g.key}.html` : null;
     g.before = g.items.some((c) => c.base && c.kind !== 'added') ? `${g.key}.before.html` : null;
+    // Page de l'écran dans la version courante : sa validation (validation.mjs)
+    g.headPage = g.items.find((c) => c.head)?.head.page ?? null;
   }
   for (const g of groups.values()) {
     const shown = g.items.filter((c) => c.head);
@@ -337,6 +340,7 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
       const path = g.after;
       const body = [
         viewNav(head, { home, homeLabel: label, pagePath: path, feature: g.feature, entries }),
+        validationNote(g.headPage?.validation),
         statusNote(g.page.status),
         ...shown.map((c) => {
           const html = head.rewriteLinks(c.head.section.html, `${g.feature.name}/${g.page.screen}.html`, path);
@@ -396,6 +400,8 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
   const nothing = !diff.states.length && !diff.sections.length && !diff.notes.length;
   const homePath = `${home}/index.html`;
   // Budgets dépassés (budgets.mjs) par les écrans touchés, et par la fonctionnalité si elle change
+  // Validation des écrans ajoutés ou modifiés (validation.mjs), si le projet la suit : ce qui reste à valider après la revue
+  const toValidate = (entry) => (head.validation ? entry.screens.filter((g) => g.after && g.headPage && g.headPage.validation.code !== 'validated') : []);
   const overOf = (entry) => touchedBudgets(head.budgets ?? [], entry.feature.name, entry.screens.flatMap((g) => g.items.filter((c) => c.head).map((c) => c.id.match(/^e\d+/)[0])));
   const rowsOf = (entry) => {
     const rows = [];
@@ -403,7 +409,7 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
       for (const c of g.items) {
         const side = c.head ?? c.base;
         const target = c.head ? g.after : g.before;
-        rows.push(`<li class="flex flex-wrap items-baseline gap-2 py-1">${kindBadge(c.kind)}<a href="${relativeTo(homePath, target)}#${c.id}" class="hover:text-doc-accent"><span class="font-mono text-sm text-doc-accent">${c.id.toUpperCase()}</span> ${side.title}</a>${c.reasons.length ? `<span class="text-sm text-doc-muted">${c.reasons.join(' · ')}</span>` : ''}${c.head?.section.status ? statusBadge(c.head.section.status) : ''}</li>`);
+        rows.push(`<li class="flex flex-wrap items-baseline gap-2 py-1">${kindBadge(c.kind)}<a href="${relativeTo(homePath, target)}#${c.id}" class="hover:text-doc-accent"><span class="font-mono text-sm text-doc-accent">${c.id.toUpperCase()}</span> ${side.title}</a>${c.reasons.length ? `<span class="text-sm text-doc-muted">${c.reasons.join(' · ')}</span>` : ''}${c.head?.section.status ? statusBadge(c.head.section.status) : ''}${c.head && g.headPage?.validation ? validationBadge(g.headPage.validation) : ''}</li>`);
       }
     for (const s of entry.sections) {
       const target = s.head ? entry.after : entry.before;
@@ -441,6 +447,9 @@ export function changesView(head, base, diff, { ref, short, url = '' }) {
     // Budgets dépassés par ce que la PR touche : plus long à relire et à valider
     const over = overOf(entry);
     if (over.length) md += `\nBudgets dépassés, plus longs à relire et à valider : ${over.map((b) => b.label).join(' ; ')}.\n`;
+    // Écrans touchés à valider : une case à cocher par écran, puis validate.mjs pour l'inscrire
+    const pending = toValidate(entry);
+    if (pending.length) md += `\nÀ valider (cocher l'écran une fois relu en entier, puis l'inscrire avec validate.mjs) :\n\n${pending.map((g) => `- [ ] ${mdLink(g.after, `${g.headPage.screen.toUpperCase()} · ${g.headPage.title}`)} · ${validationText(g.headPage.validation)}`).join('\n')}\n`;
   }
   if (!nothing) md += `\n${mdLink(`${home}/index.html`, 'Voir les changements')}\n`;
   return { pages, summary: md, empty: nothing };
