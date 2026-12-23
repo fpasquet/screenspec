@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 4.8.0 · 23/12/2026
+
+- **Validation des écrans** : quand les specs la suivent (`validate.mjs` du skill `ui-specs`), `extract.mjs` lit la validation de chaque écran dans son `feature.json` et calcule son empreinte comme les specs, avec `scripts/validation.mjs` (copie de `shared/`). L'inventaire gagne une colonne « Validation », et chaque écran de la partie fonctionnelle une mention sous son titre : validé par qui et quand, à revalider (modifié depuis sa validation) ou à valider. Le ticket d'un écran la reprend.
+- `extract.mjs`, `check.mjs` et `tickets.mjs` notent les écrans pas encore validés : leurs critères et leurs tickets peuvent encore changer.
+- `extract.mjs` range les sources d'une fonctionnalité dans l'ordre du build des specs, nom après numéro.
+
 ## 4.7.0 · 23/12/2026
 
 - **Un ticket par écran, sous un parent** : par défaut, `tickets.mjs` donne pour chaque fonctionnalité un ticket parent (règles RF, écrans dans l'ordre où les prendre, critères qui ne visent pas un seul écran, exigences, décisions et risques liés) et un ticket court par écran : statut d'implémentation, objectif, accès pour le tester (« Pour tester : depuis E1… »), critères qui le citent ou se rangent sous son sous-titre, à cocher, et règles de l'écran. Sans critère qui le cite, ses règles servent de critères, avec une note. Une fonctionnalité d'un seul écran tient en un ticket ; `--by feature` garde un ticket par fonctionnalité.

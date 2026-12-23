@@ -194,10 +194,14 @@ const headerLines = (chapter, feature) => {
   if (feature && specsUrl) lines.push(`**Specs** : [${feature.label}](${specsUrl}${feature.name}/index.html)`, '');
   return lines;
 };
-// Ticket d'un écran : sa section du cahier des charges, puis sa page des specs et son statut d'implémentation
+// Ticket d'un écran : sa section du cahier des charges, puis sa page des specs, son statut d'implémentation et sa
+// validation (extract.mjs). Un écran à valider ou à revalider est signalé : son ticket peut encore changer
+const unvalidated = new Set();
 const screenHeaderLines = (chapter, screen) => {
   const label = `${screen.screen.toUpperCase()} · ${screen.title}`;
   const link = linkTo(screen.anchor);
+  const validation = screen.status?.match(/validation : \*\*(à valider|à revalider)/)?.[1];
+  if (validation) unvalidated.add(`${chapter.feature}/${screen.screen} (${validation === 'à valider' ? 'not validated' : 'changed since validated'})`);
   return [`**Cahier des charges** : ${link ? `[${label}](${link})` : label} · source \`${projectPath}/${criteriaSource(chapter)}\`, ${version}.`, '', ...(screen.status ? [inline(screen.status), ''] : [])];
 };
 
@@ -519,6 +523,7 @@ if (changesRef === undefined) {
   if (technical.length && !wanted) notes.push(`Requirements, decisions or risks changed, without ticket: ${technical.map((c) => `${c.id} (${c.kind})`).join(', ')}; see build.mjs --changes.`);
 }
 if (missing.length) notes.push(`Missing included files: ${[...new Set(missing)].join(', ')} (see build.mjs).`);
+if (unvalidated.size) notes.push(`screens not validated in the specs, their tickets may still change: ${[...unvalidated].join(', ')}. Have them validated (validate.mjs of the ui-specs skill), then extract and build again.`);
 
 // ---------- Écriture du lot ----------
 rmSync(out, { recursive: true, force: true });

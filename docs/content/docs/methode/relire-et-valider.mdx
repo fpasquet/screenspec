@@ -64,3 +64,15 @@ Un écran retouché après sa validation redevient « À revalider », sans rien
 
 - **Avant les développements**, `validate.mjs specs/ui --check` liste ce qui reste à valider, et échoue s'il en reste : une étape de CI peut l'exiger avant de fusionner.
 - **Dans les tickets**, `tickets.mjs` signale les écrans pas encore validés, dont les tickets peuvent encore changer.
+
+## Dans le cahier des charges
+
+Le cahier des charges ([`requirements-doc`](/docs/skills/requirements-doc)) reprend la validation des specs. `extract.mjs` calcule l'empreinte de chaque écran comme elles : l'inventaire gagne une colonne « Validation », et chaque écran de la partie fonctionnelle une mention sous son titre, que son ticket reprend.
+
+```md
+#### E2 · Détail d'une demande
+
+`demandes/e2.html` · implémentation : **Livré** · validation : **à revalider, modifié depuis sa validation par Nora L. le 18 déc. 2026**
+```
+
+`extract.mjs`, `check.mjs` et `tickets.mjs` notent les écrans pas encore validés. Le cahier des charges ne valide rien lui-même : l'écran se fait valider dans les specs, puis `extract.mjs` met la mention à jour.

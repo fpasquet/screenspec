@@ -13,7 +13,7 @@
     "scripts/pack.mjs": ["ui-directions", "ui-prototype", "ui-specs"],
     "scripts/prepare-publish.mjs": ["ui-directions", "ui-specs"],
     "scripts/ticket-lot.mjs": ["requirements-doc", "tickets", "ui-specs"],
-    "scripts/validation.mjs": ["ui-specs"],
+    "scripts/validation.mjs": ["requirements-doc", "ui-specs"],
     "references/claude-ai.md": ["requirements-doc", "ui-directions", "ui-prototype", "ui-specs"],
     "references/claude-design-system.md": ["design-system", "ui-specs"],
     "references/emplacement.md": ["requirements-doc", "ui-audit", "ui-directions", "ui-prototype", "ui-specs"],
