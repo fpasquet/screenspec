@@ -16,6 +16,7 @@ on:
       - 'schemas/**'
       - 'examples/**'
       - 'scripts/build-example.mjs'
+      - 'scripts/example-tickets.mjs'
       - 'README.md'
       - '.github/workflows/docs.yml'
   push:
