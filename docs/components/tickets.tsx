@@ -10,7 +10,24 @@ import { basePath } from '@/lib/shared';
 // (descendus d'un niveau) et l'adresse des images. Le lot vient des specs (ui-specs) ou du cahier des charges
 // (requirements-doc : tickets.json → source)
 
-type Ticket = { id: string; title: string; kind: string; screens: string[]; file: string; attachments: string[] };
+type Ticket = { id: string; title: string; kind: string; scope: string; screens: string[]; file: string; attachments: string[]; parent?: string; depends?: string[] };
+type Lot = { tickets: Ticket[]; source?: string };
+
+const lotDir = (lot: string) => join(process.cwd(), 'public', 'galerie', lot);
+const readLot = (lot: string): Lot | null => {
+  const index = join(lotDir(lot), 'tickets.json');
+  return existsSync(index) ? JSON.parse(readFileSync(index, 'utf8')) : null;
+};
+const Missing = () => (
+  <p className="rounded-xl border border-dashed p-4 text-sm text-fd-muted-foreground">
+    Ticket absent : la galerie n&apos;est pas construite (<code>npm run gallery</code>).
+  </p>
+);
+// Nom court d'un ticket du lot : son écran (E2) ou sa fonctionnalité
+const short = (tickets: Ticket[], id: string) => {
+  const t = tickets.find((x) => x.id === id);
+  return t?.scope === 'screen' ? t.screens[0].toUpperCase() : (t?.id ?? id);
+};
 
 const KINDS: Record<string, Record<string, string>> = {
   'ui-specs': { new: 'Nouvelles specs', change: 'Évolution', identity: 'Identité' },
@@ -25,25 +42,23 @@ const Image = ({ alt, ...props }: ComponentProps<'img'>) => (
 );
 
 export function TicketPreview({ lot, id, height = 640 }: { lot: string; id?: string; height?: number | 'full' }) {
-  const dir = join(process.cwd(), 'public', 'galerie', lot);
-  const index = join(dir, 'tickets.json');
-  if (!existsSync(index)) {
-    return (
-      <p className="rounded-xl border border-dashed p-4 text-sm text-fd-muted-foreground">
-        Ticket absent : la galerie n&apos;est pas construite (<code>npm run gallery</code>).
-      </p>
-    );
-  }
-  const { tickets, source = 'ui-specs' }: { tickets: Ticket[]; source?: string } = JSON.parse(readFileSync(index, 'utf8'));
+  const dir = lotDir(lot);
+  const data = readLot(lot);
+  if (!data) return <Missing />;
+  const { tickets, source = 'ui-specs' } = data;
   const ticket = tickets.find((t) => t.id === (id ?? tickets[0]?.id));
   if (!ticket) throw new Error(`TicketPreview: no ticket ${id ?? ''} in public/galerie/${lot}/tickets.json`);
   const files = `${basePath}/galerie/${lot}`;
   const body = readFileSync(join(dir, ticket.file), 'utf8')
     .replace(/^(#{2,5}) /gm, '#$1 ')
     .replace(/\]\(images\//g, `](${files}/images/`);
+  const children = tickets.filter((t) => t.parent === ticket.id).length;
   const meta = [
     KINDS[source]?.[ticket.kind] ?? ticket.kind,
     ticket.screens.length ? `${plural(ticket.screens.length, 'Écran')} ${ticket.screens.map((s) => s.toUpperCase()).join(', ')}` : null,
+    children ? `Parent de ${children} ${plural(children, 'ticket')}` : null,
+    ticket.parent ? `Sous-ticket de ${ticket.parent}` : null,
+    ticket.depends?.length ? `Bloqué par ${ticket.depends.map((d) => short(tickets, d)).join(', ')}` : null,
     ticket.attachments.length ? `${ticket.attachments.length} ${plural(ticket.attachments.length, 'capture jointe')}` : null,
   ].filter(Boolean);
 
@@ -73,5 +88,43 @@ export function TicketPreview({ lot, id, height = 640 }: { lot: string; id?: str
         </a>
       </figcaption>
     </figure>
+  );
+}
+
+// Découpage d'un lot : chaque parent et ses tickets d'écran, dans l'ordre d'envoi, avec ce qui bloque chacun
+export function TicketLot({ lot }: { lot: string }) {
+  const data = readLot(lot);
+  if (!data) return <Missing />;
+  const { tickets } = data;
+  const top = tickets.filter((t) => !t.parent);
+  const Line = ({ ticket }: { ticket: Ticket }) => (
+    <span className="flex flex-wrap items-baseline gap-x-2">
+      <code className="text-xs">{ticket.file}</code>
+      <span>{ticket.title}</span>
+      {ticket.depends?.length ? (
+        <span className="text-xs text-fd-muted-foreground">après {ticket.depends.map((d) => short(tickets, d)).join(', ')}</span>
+      ) : null}
+    </span>
+  );
+  return (
+    <ol className="not-prose my-6 space-y-2 rounded-xl border bg-fd-card px-5 py-4 text-sm">
+      {top.map((ticket) => {
+        const children = tickets.filter((t) => t.parent === ticket.id);
+        return (
+          <li key={ticket.id}>
+            <Line ticket={ticket} />
+            {children.length ? (
+              <ol className="mt-2 space-y-2 border-l pl-4">
+                {children.map((child) => (
+                  <li key={child.id}>
+                    <Line ticket={child} />
+                  </li>
+                ))}
+              </ol>
+            ) : null}
+          </li>
+        );
+      })}
+    </ol>
   );
 }

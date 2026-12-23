@@ -207,16 +207,28 @@ function scriptsPage() {
 function ticketsPage() {
   const indexFile = join(DOCS, 'public', 'galerie', 'tickets', 'tickets.json');
   const index = existsSync(indexFile) ? JSON.parse(readFileSync(indexFile, 'utf8')) : null;
-  const ticket = index?.tickets[0];
   const lot = index
-    ? `\`\`\`text\n${['tickets.json', ticket.file, ...ticket.attachments].join('\n')}\n\`\`\``
+    ? `\`\`\`text\n${['tickets.json', ...index.tickets.flatMap((t) => [t.file, ...t.attachments])].join('\n')}\n\`\`\``
     : "La galerie n'est pas construite : `npm run gallery` écrit les lots de l'exemple, puis `npm run pages` cette page.";
   const indexBlock = index ? `\`\`\`json\n${JSON.stringify(index, null, 2)}\n\`\`\`` : '';
   const body = `\`tickets.mjs\` (skill \`ui-specs\`) tire des specs un lot de tickets pour n'importe quel outil de suivi : GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown… Le skill [\`tickets\`](/docs/skills/tickets) l'envoie ensuite avec l'accès disponible (connecteur, CLI ou API de l'outil), en suivant les conventions de la cible ([\`outils.md\`](${REPO}/skills/tickets/references/outils.md)), puis inscrit la référence de chaque ticket créé dans \`feature.json\`. Aucun des deux skills ne contient de code propre à un outil, sauf un script pour les champs que la CLI de GitHub ne règle pas. Les options du lot (\`--by feature\`, \`--record\`…) sont sur la page [Scripts](/docs/reference/scripts).
 
-Avec un cahier des charges, \`tickets.mjs\` du skill [\`requirements-doc\`](/docs/skills/requirements-doc) tire un lot du même format : un ticket par fonctionnalité, avec son chapitre, ses critères d'acceptation à cocher et les exigences qui le concernent. Les deux lots inscrivent leurs tickets dans \`feature.json\` : chacun rappelle ce que l'autre a déjà créé.
+Avec un cahier des charges, \`tickets.mjs\` du skill [\`requirements-doc\`](/docs/skills/requirements-doc) tire un lot du même format, avec ses critères d'acceptation. Les deux lots inscrivent leurs tickets dans \`feature.json\` : chacun rappelle ce que l'autre a déjà créé.
 
 Cette page montre quatre lots de [l'exemple Orbe](/docs/galerie), écrits à chaque build de la documentation : celui des specs telles qu'elles sont et celui d'une évolution, puis les mêmes tirés du cahier des charges.
+
+## Des tickets courts
+
+Un ticket doit se lire, se valider et se tester seul, en quelques minutes. Le lot découpe donc chaque fonctionnalité :
+
+- un **ticket parent** : l'objectif de la fonctionnalité, ses écrans dans l'ordre où les prendre, ses règles, et les points ouverts qui ne visent aucun écran ;
+- un **ticket par écran**, sous-ticket du parent : l'objectif de l'écran, comment l'atteindre pour le tester, ses captures, ses critères d'acceptation et ses points ouverts. Le reste (parcours, suite de l'écran) reste dans les specs, que le ticket cite.
+
+Un ticket d'écran **dépend** des écrans qui y mènent : E2, qu'on atteint depuis E1, est bloqué par E1. Le skill \`tickets\` crée le parent d'abord, puis chaque ticket d'écran comme son sous-ticket, bloqué par ceux dont il dépend, avec les liens de l'outil (sous-tickets et « bloqué par » dans GitHub, Jira ou Linear) ou, à défaut, en tête du corps. Une fonctionnalité d'un seul écran tient en un ticket ; \`--by feature\` garde un ticket par fonctionnalité.
+
+Le lot des specs d'Orbe, dans l'ordre d'envoi :
+
+<TicketLot lot="tickets" />
 
 ## Le lot
 
@@ -226,31 +238,39 @@ node skills/ui-specs/scripts/tickets.mjs examples/orbe/ui
 
 ${lot}
 
-- \`tickets.json\` : l'index du lot, à lire plutôt que les corps (schéma : [Format des projets](/docs/reference/format-projet)).
-- \`demandes.md\` : le corps du ticket, en Markdown standard sans HTML. Les annotations des écrans et les règles fonctionnelles y deviennent des critères d'acceptation.
-- \`images/\` : une capture par maquette, jointe au ticket quand l'outil le permet. Sinon, le ticket renvoie à l'écran du site publié.
+- \`tickets.json\` : l'index du lot, à lire plutôt que les corps (schéma : [Format des projets](/docs/reference/format-projet)). Il donne le parent (\`parent\`) et les tickets qui bloquent chacun (\`depends\`).
+- \`demandes.md\`, \`demandes-e1.md\`… : le corps de chaque ticket, en Markdown standard sans HTML. Les annotations des écrans et les règles fonctionnelles y deviennent des critères d'acceptation.
+- \`images/\` : une capture par maquette, jointe au ticket de l'écran quand l'outil le permet. Sinon, le ticket renvoie à l'écran du site publié.
 
-## Ticket de nouvelles specs
+## Tickets de nouvelles specs
 
-Le titre proposé et le corps de \`demandes.md\`, tels qu'un outil de suivi les affiche :
+Le titre proposé et le corps de chaque ticket, tels qu'un outil de suivi les affiche. Le parent :
 
 <TicketPreview lot="tickets" height="full" />
 
-## Ticket d'évolution
+Puis le ticket d'un écran, ici E2, à prendre après E1 :
 
-Le support a décidé d'une confirmation courte avant de résoudre une demande : la spec d'E2 change, une règle s'ajoute, le point ouvert est retiré. Sur la branche qui porte cette évolution ([\`evolution.patch\`](${REPO}/examples/orbe/evolution.patch)), \`--changes\` compare les specs à la branche de base, comme une PR, et ne décrit que ce qui change :
+<TicketPreview lot="tickets" id="demandes-e2" height="full" />
+
+## Tickets d'évolution
+
+Le support a décidé d'une confirmation courte avant de résoudre une demande : la spec d'E2 change, une règle s'ajoute, le point ouvert est retiré. Sur la branche qui porte cette évolution ([\`evolution.patch\`](${REPO}/examples/orbe/evolution.patch)), \`--changes\` compare les specs à la branche de base, comme une PR, et ne décrit que ce qui change : un ticket par écran modifié, sous un parent qui porte les changements de la fonctionnalité.
 
 \`\`\`bash
 node skills/ui-specs/scripts/tickets.mjs <projet>/ui --changes main
 \`\`\`
 
+<TicketLot lot="tickets-changes" />
+
 <TicketPreview lot="tickets-changes" height="full" />
 
-Si le ticket de la fonctionnalité a déjà été créé et inscrit (\`--record\`), le lot le rappelle (\`existing\`) : l'agent le complète, par un commentaire ou un ticket lié, plutôt que d'en créer un doublon.
+<TicketPreview lot="tickets-changes" id="demandes-e2" height="full" />
 
-## Ticket du cahier des charges
+Si le ticket de la fonctionnalité ou de l'écran a déjà été créé et inscrit (\`--record\`), le lot le rappelle (\`existing\`) : l'agent le complète, par un commentaire ou un ticket lié, plutôt que d'en créer un doublon.
 
-Avec un cahier des charges, le ticket de la fonctionnalité vient de son chapitre : règles, écrans et leur statut d'implémentation, critères d'acceptation à cocher, exigences, décisions et risques qui citent ses règles ou ses critères. Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket : chaque ticket renvoie aux parties techniques, à respecter pour qu'il soit terminé.
+## Tickets du cahier des charges
+
+Avec un cahier des charges, les tickets viennent du chapitre de la fonctionnalité. Le parent porte ses règles, les critères qui ne visent pas un seul écran, et les exigences, décisions et risques qui les citent. Chaque ticket d'écran porte son statut d'implémentation, comment le tester, les critères d'acceptation qui le citent, à cocher, et ses règles. Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket : le parent renvoie aux parties techniques, à respecter pour que la fonctionnalité soit terminée.
 
 \`\`\`bash
 node skills/requirements-doc/scripts/tickets.mjs <projet>/requirements
@@ -260,17 +280,21 @@ Ici, le cahier des charges est posé par \`init.mjs\` sur une copie des specs d'
 
 <TicketPreview lot="tickets-requirements" height="full" />
 
-Ce lot inscrit son ticket au même endroit que celui des specs (\`feature.json\` → \`tickets\`) : le premier envoyé est rappelé par l'autre, que l'on complète, par exemple en y joignant les captures des écrans.
+<TicketPreview lot="tickets-requirements" id="demandes-e2" height="full" />
 
-## Ticket d'évolution du cahier des charges
+Ce lot inscrit ses tickets au même endroit que celui des specs (\`feature.json\` → \`tickets\`) : le premier envoyé est rappelé par l'autre, que l'on complète, par exemple en y joignant les captures des écrans.
 
-La même décision du support, reportée dans le cahier des charges : les specs portent l'évolution d'E2 et la nouvelle règle, \`extract.mjs\` en tire de nouveau le chapitre de la fonctionnalité, et ses critères d'acceptation suivent (un modifié, un ajouté). Sur cette branche, \`--changes\` compare le cahier des charges à la branche de base, comme une PR, et ne décrit que ce qui change, avec les critères à vérifier :
+## Tickets d'évolution du cahier des charges
+
+La même décision du support, reportée dans le cahier des charges : les specs portent l'évolution d'E2 et la nouvelle règle, \`extract.mjs\` en tire de nouveau le chapitre de la fonctionnalité, et ses critères d'acceptation suivent (un modifié, un ajouté, tous deux sur E2). Sur cette branche, \`--changes\` compare le cahier des charges à la branche de base, comme une PR, et ne décrit que ce qui change, avec les critères à vérifier : la règle ajoutée va au parent, les critères et le texte d'E2 à son ticket.
 
 \`\`\`bash
 node skills/requirements-doc/scripts/tickets.mjs <projet>/requirements --changes main
 \`\`\`
 
 <TicketPreview lot="tickets-requirements-changes" height="full" />
+
+<TicketPreview lot="tickets-requirements-changes" id="demandes-e2" height="full" />
 
 Une exigence non fonctionnelle, une décision ou un risque modifiés ne font pas de ticket : le lot les signale dans ses notes, pour que l'équipe en tienne compte.
 
@@ -280,7 +304,7 @@ Une exigence non fonctionnelle, une décision ou un risque modifiés ne font pas
 
 ${indexBlock}
 `;
-  return frontmatter({ title: 'Tickets', description: "Les tickets que ui-specs tire des specs pour n'importe quel outil de suivi : nouvelles specs et évolution, sur l'exemple Orbe.", source: 'skills/ui-specs/scripts/tickets.mjs' }) + body;
+  return frontmatter({ title: 'Tickets', description: "Les tickets que ui-specs et requirements-doc tirent des specs pour n'importe quel outil de suivi : un parent par fonctionnalité, un ticket court par écran et leurs dépendances, sur l'exemple Orbe.", source: 'skills/ui-specs/scripts/tickets.mjs' }) + body;
 }
 
 // Écriture : les dossiers générés sont recréés à chaque fois (un skill retiré disparaît de la documentation)
