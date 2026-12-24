@@ -3,6 +3,7 @@
 ## 6.0.0 · 24/12/2026
 
 - Retrait de la reprise des dossiers d'avant la 2.0 : `cdc.json` (et `artifacts.cdc`) n'est plus lu, seul `requirements.json` l'est (`extract.mjs` refuse un dossier qui ne l'a pas), et les specs ne se cherchent plus dans `../specs-ui` (disposition 1.x) : `requirements.json` → `specs`, sinon `../ui`.
+- SKILL.md : un projet à l'ancienne disposition (`cdc.json`) se réorganise toujours avec `migrate-layout.mjs` de `specs-ui` 3.15.0, sans plus de lecture de `cdc.json` en attendant.
 
 ## 5.1.1 · 24/12/2026
 

@@ -58,7 +58,7 @@ Les specs construites d'un produit pèsent souvent plus d'1 Mo ; le cahier des c
 
 ## Étape 0 · Prérequis et préparation
 
-Les livrables de la chaîne vivent dans le dossier du projet, dans l'application (`specs/`) ou dans un dépôt de specs : `<projet>/ui` (specs), `<projet>/prototype` (prototype), `<projet>/requirements` (ce cahier des charges). Un projet qui suit l'ancienne disposition (`specs-ui/`, `cdc/` à la racine, `cdc.json`, `CDC.md`) se réorganise d'abord avec `migrate-layout.mjs` de `specs-ui` 3.15.0, dans l'historique du dépôt `fpasquet/skills` (voir son README) ; d'ici là, les scripts lisent encore `cdc.json`.
+Les livrables de la chaîne vivent dans le dossier du projet, dans l'application (`specs/`) ou dans un dépôt de specs : `<projet>/ui` (specs), `<projet>/prototype` (prototype), `<projet>/requirements` (ce cahier des charges). Un projet qui suit l'ancienne disposition (`specs-ui/`, `cdc/` à la racine, `cdc.json`, `CDC.md`) se réorganise d'abord avec `migrate-layout.mjs` de `specs-ui` 3.15.0, dans l'historique du dépôt `fpasquet/skills` (voir son README) : les scripts ne lisent que `requirements.json`.
 
 Il faut un projet de specs `ui-specs` (avec `sources/site.json`). Sinon, proposer d'abord les specs (skill `ui-specs`, du même dépôt). Le **brief** des specs (`sources/brief.mdx`), s'il existe, donne le contexte, les objectifs, le périmètre et les contraintes : la présentation l'inclut tel quel. D'autres documents fournis par la personne (notes, ancien cahier des charges) se lisent au cadrage et se citent en documents de référence.
 
