@@ -12,7 +12,9 @@
  *                        maquettes s'il y a une tablette ou des variantes, règles annotées, portée mobile)
  *   points-ouverts.md    points ouverts de toutes les fonctionnalités (question, recommandé, à trancher par, écrans)
  *   identite.md          tokens de l'identité visuelle (couleurs, polices, formes) depuis tokens.css
- * Un fichier qu'elle n'écrit plus est supprimé : fonctionnalité retirée des specs. Affiche la taille de chaque fichier : c'est ce que liront le modèle et les rédacteurs,
+ *   brief-<partie>.md    brief des specs (sources/brief.mdx), une partie par fichier : brief-contexte.md,
+ *                        brief-objectifs.md, brief-perimetre.md, brief-contraintes.md ; la présentation les inclut
+ * Un fichier qu'elle n'écrit plus est supprimé : fonctionnalité ou partie du brief retirée des specs. Affiche la taille de chaque fichier : c'est ce que liront le modèle et les rédacteurs,
  * à la place du HTML.
  *
  * Une règle marquée data-rf="CONN-03" dans les specs (regroupement d'écrans ; en MDX, « - `CONN-03` … ») garde cet
@@ -24,7 +26,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync
 import { join, resolve } from 'node:path';
 import { configPath, loadConfig, specsDirOf } from './config.mjs';
 import { PLATFORMS, frameName, loadFrames, MdxError, parseMdx, renderMdx } from './mdx.mjs';
-import { featureFile, readSpecs, ruleIds, STATUS_LABELS } from './specs.mjs';
+import { BRIEF_PARTS, featureFile, readSpecs, ruleIds, STATUS_LABELS } from './specs.mjs';
 
 const root = process.argv[2] && resolve(process.argv[2]);
 if (!root || !configPath(root)) {
@@ -228,9 +230,28 @@ const rows = [...theme.matchAll(/--([\w-]+)\s*:\s*([^;]+);[ \t]*(?:\/\*([\s\S]*?
 );
 write('identite.md', header('tokens.css') + (rows.length ? `| Token | Valeur | Usage |\n|---|---|---|\n${rows.join('\n')}\n` : '_Aucun tokens.css trouvé._\n'));
 
-// Fichiers que l'extraction n'écrit plus : fonctionnalité retirée des specs
+// Brief des specs : une source par partie, que la présentation inclut (10-presentation.md, 1.2 à 1.5). Un lien vers
+// un écran (#e2, demandes/e2.html#e2) vise son ancre dans le cahier des charges.
+const briefSource = join(sourcesDir, 'brief.mdx');
+if (existsSync(briefSource)) {
+  let brief;
+  try {
+    brief = parseMdx(readFileSync(briefSource, 'utf8'), 'brief.mdx');
+  } catch (e) {
+    if (!(e instanceof MdxError)) throw e;
+    console.error(`${e.message} (fix the specs brief, sources/brief.mdx, then extract again)`);
+    process.exit(1);
+  }
+  const anchors = (text) => text.replace(/\]\([^)\s#]*#(e\d+[a-z0-9-]*)\)/gi, (_, id) => `](#${id.toLowerCase()})`);
+  for (const part of brief.parts) {
+    const blocks = [...part.paragraphs, ...(part.items.length ? [part.items.map((i) => `- ${i}`).join('\n')] : [])];
+    write(BRIEF_PARTS.find((b) => b.part === part.title).file, header(`brief, ${part.title.toLowerCase()}`) + anchors(blocks.join('\n\n')) + '\n');
+  }
+}
+
+// Fichiers que l'extraction n'écrit plus : fonctionnalité ou partie du brief retirée des specs
 const produced = new Set(written.map((w) => w.split(' ')[0]));
-const stale = readdirSync(outDir).filter((f) => /^feature-.+\.md$/.test(f) && !produced.has(f));
+const stale = readdirSync(outDir).filter((f) => /^(?:feature-.+|brief-[a-z]+)\.md$/.test(f) && !produced.has(f));
 for (const f of stale) rmSync(join(outDir, f));
 
 console.log(`Extracted ${features.length} feature(s), ${features.reduce((n, f) => n + f.states.length, 0)} screen state(s), ${openPoints.length} open point(s) into ${outDir}:`);

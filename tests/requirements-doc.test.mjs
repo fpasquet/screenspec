@@ -43,6 +43,26 @@ test('init extrait des specs la cible, les écrans et les règles, sans lire leu
   }
 });
 
+test('la présentation reprend le brief des specs, partie par partie, et suit ses changements', (t) => {
+  const { project, out } = requirements(t);
+  const presentation = readFileSync(join(out, 'sources', '10-presentation.md'), 'utf8');
+  for (const [section, file] of [['1.2 Contexte et enjeux', 'contexte'], ['1.3 Objectifs', 'objectifs'], ['1.4 Périmètre', 'perimetre'], ['1.5 Contraintes', 'contraintes']])
+    assert.match(presentation, new RegExp(`### ${section}\\n\\n<!-- include: generated/brief-${file}\\.md -->\\n`));
+  const doc = readFileSync(join(out, 'requirements.md'), 'utf8');
+  assert.match(doc, /<\/a>1\.2 Contexte et enjeux\s+L'équipe support d'une boutique en ligne/);
+  assert.match(doc, /<\/a>1\.4 Périmètre\s+- \*\*Inclus\*\* : la file de l'équipe/);
+  assert.match(doc, /<\/a>1\.5 Contraintes\s+- Les clients écrivent toujours/);
+
+  // Le brief change : l'extraction suit ; une partie retirée des specs manque au cahier des charges, qui le signale
+  const brief = join(project, 'ui', 'sources', 'brief.mdx');
+  writeFileSync(brief, readFileSync(brief, 'utf8').replace(/\n## Contraintes[\s\S]*$/, '\n').replace('les statistiques de l\'équipe.', 'les statistiques de l\'équipe, les modèles de réponse ([E2](#e2)).'));
+  const extract = run(script('extract'), [out]);
+  assert.equal(extract.code, 0, extract.output);
+  assert.match(extract.output, /removed: brief-contraintes\.md/);
+  assert.match(readFileSync(join(out, 'sources', 'generated', 'brief-perimetre.md'), 'utf8'), /les modèles de réponse \(\[E2\]\(#e2\)\)\./);
+  assert.match(run(script('build'), [out]).output, /WARNING: missing included files: generated\/brief-contraintes\.md/);
+});
+
 test('check signale les gabarits non remplis, et rien d’autre sur un cahier des charges neuf', (t) => {
   const { out } = requirements(t);
   const check = run(script('check'), [out]);

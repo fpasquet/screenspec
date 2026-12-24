@@ -11,7 +11,7 @@ Il ne chiffre pas et ne planifie pas. Il rédige aussi, à la demande, des réfl
 
 ## Ce que fait ce skill
 
-- **Suit les specs** : il en extrait les écrans, les règles et les points ouverts sans les réécrire, et signale ce qui a changé.
+- **Suit les specs** : il en extrait les écrans, les règles et les points ouverts sans les réécrire, et signale ce qui a changé. Sa présentation reprend leur **brief** : contexte, objectifs, périmètre, contraintes.
 - **Se relit par ses changements** : sur une branche, `build.mjs --changes` montre les critères ajoutés, modifiés (avant et après) ou retirés.
 - **Sert le code** : les tests citent les critères (`CA-CONN-27`), et la CI mesure leur couverture (`trace.mjs`). Depuis un dépôt de specs, l'application reçoit un **export** en Markdown.
 - **Prépare les tickets** : un parent par fonctionnalité, un ticket court par écran avec ses critères à cocher, que le skill [`tickets`](../tickets/README.md) envoie.

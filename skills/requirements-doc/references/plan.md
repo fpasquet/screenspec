@@ -7,7 +7,7 @@ Ce que contient chaque partie, d'où vient sa matière et comment l'écrire. Lec
 | Source | Partie | Matière | Qui écrit | Exportée |
 |---|---|---|---|---|
 | `00-titre.md` | Titre, version, liens, sommaire | rempli par `init.mjs` ; version et statut à tenir à jour | modèle principal | non (remplacé par `README.md`) |
-| `10-presentation.md` | 1. Présentation | introduction des specs (`site.json`), CONTEXTE.md (décisions, périmètre) | modèle principal | oui |
+| `10-presentation.md` | 1. Présentation | brief des specs (`generated/brief-*.md`, inclus en 1.2 à 1.5), introduction des specs (`site.json`), CONTEXTE.md (décisions) | modèle principal | oui |
 | `20-utilisateurs.md` | 2. Utilisateurs et rôles | personas et rôles de CONTEXTE.md ; matrice des permissions tirée des règles RF | modèle principal | oui |
 | `30-specs.md` | 3. Spécifications fonctionnelles et UI | **généré** (`generated/feature-*.md`) + critères d'acceptation (`features/*-criteres.md`) | extraction + rédacteurs | oui, un fichier par fonctionnalité |
 | `40-interface.md` | 4. Interface et identité visuelle | décision d'identité (CONTEXTE.md), tokens (**généré**), composants partagés | modèle principal | oui |
