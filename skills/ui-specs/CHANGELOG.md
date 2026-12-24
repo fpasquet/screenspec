@@ -3,6 +3,9 @@
 ## 6.0.0 · 24/12/2026
 
 - `capture.mjs` (partagé) : retrait de `--lot`, l'ancien nom de `--feature` (avant la 3.0.0). `daisyui.mjs` (partagé) ne relit plus les feuilles de daisyUI des anciens caches (`~/.cache/screenspec`, `~/.cache/specs-ui`) : elles se retéléchargent une fois.
+- `build.mjs --changes` et `tickets.mjs --changes` ne lisent plus une référence aux sources HTML (d'avant la 4.0.0) : elle est refusée, avec le renvoi à ui-specs 4.x.
+- Une ancienne annexe d'identité (`NNN-identite.html`) n'est plus écartée ni signalée par `build.mjs` et `regroup.mjs` : c'est une section libre comme une autre, à supprimer. Les liens `#identite` mènent toujours à `identite.html`.
+- Schémas `site.json` et `feature.json` : le format 1 (`lots`, `lot.json`) y est dit refusé, et non plus « encore lu ».
 
 ## 5.3.0 · 24/12/2026
 

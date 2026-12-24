@@ -181,10 +181,10 @@ test('--status ne garde que les écrans à développer ou en écart', (t) => {
   assert.deepEqual(pages.filter((p) => /^e\d/.test(p)), ['e2.html'], 'E1 est livré, E2 a un écart');
 });
 
-test('--changes compare la branche à son point de départ, même écrit en HTML avant la conversion en MDX', async (t) => {
+test("--changes refuse une référence aux sources HTML (d'avant la 4.0.0), et renvoie à ui-specs 4.x", async (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
-  // Sur main, un projet d'avant la 4.0.0 : sources en HTML. La branche les passe en MDX, puis retouche E1
+  // Sur main, un projet d'avant la 4.0.0 : sources en HTML. La branche les passe en MDX
   const mdxSources = join(project, 'mdx-sources');
   cpSync(join(ui, 'sources', 'demandes'), mdxSources, { recursive: true });
   await backToHtml(join(ui, 'sources', 'demandes'));
@@ -194,13 +194,10 @@ test('--changes compare la branche à son point de départ, même écrit en HTML
   git(project, 'checkout', '-qb', 'feat');
   rmSync(join(ui, 'sources', 'demandes'), { recursive: true });
   cpSync(mdxSources, join(ui, 'sources', 'demandes'), { recursive: true });
-  const e1 = join(ui, 'sources', 'demandes', '020-e1.mdx');
-  writeFileSync(e1, readFileSync(e1, 'utf8').replace('title: Liste des demandes', 'title: Liste des demandes ouvertes'));
   const { code, output } = run(script('build'), [ui, '--changes', 'main']);
-  assert.equal(code, 0, output);
-  assert.match(output, /0 added, 1 modified, 0 moved, 0 removed state\(s\)/, 'la conversion seule ne change rien');
-  const summary = readFileSync(join(ui, 'site', '_changes', 'summary.md'), 'utf8');
-  assert.match(summary, /Modifié · \[E1 · Liste des demandes ouvertes\]\(demandes\/e1\.html#e1\)/);
+  assert.equal(code, 1, output);
+  assert.match(output, /demandes\/020-e1\.html/);
+  assert.match(output, /ui-specs 4\.x/);
 });
 
 test('--changes montre une maquette modifiée avant et après, côte à côte, les zones changées encadrées', (t) => {
@@ -444,26 +441,6 @@ test('--changes apparie un texte retouché, même renuméroté ; un texte rééc
   assert.deepEqual(diff.added, ['1. Pièces jointes du client.', '4. Une confirmation précède la clôture.']);
 });
 
-test('--changes : passer un état de HTML à MDX ne change rien pour la revue', async (t) => {
-  const { loadFrames, parseMdx, renderMdx } = await import('../skills/ui-specs/scripts/mdx.mjs');
-  const project = copyExample(t);
-  const dir = join(project, 'ui', 'sources', 'demandes');
-  const mdx = readFileSync(join(dir, '030-e2.mdx'), 'utf8');
-  // Avant : E2 écrit en HTML, tel que le rendu de sa source MDX
-  const doc = parseMdx(mdx, 'demandes/030-e2.mdx');
-  writeFileSync(join(dir, '030-e2.html'), `${renderMdx(doc, loadFrames(doc, dir, 'demandes/030-e2.mdx'))}\n`);
-  rmSync(join(dir, '030-e2.mdx'));
-  git(project, 'init', '-q', '-b', 'main');
-  git(project, 'add', '-A');
-  git(project, 'commit', '-qm', 'html');
-  git(project, 'checkout', '-qb', 'feat');
-  rmSync(join(dir, '030-e2.html'));
-  writeFileSync(join(dir, '030-e2.mdx'), mdx);
-  const { code, output } = run(script('build'), [join(project, 'ui'), '--changes', 'main']);
-  assert.equal(code, 0, output);
-  assert.match(output, /Changes since main \([0-9a-f]+\): none/);
-});
-
 test("source MDX : l'en-tête, les règles, les points ouverts et le journal rendus comme dans le gabarit", (t) => {
   const { site } = builtExample(t);
   const index = readFileSync(join(site, 'demandes', 'index.html'), 'utf8');
@@ -515,17 +492,11 @@ test('check-contrast et build contrôlent chaque thème : une paire sous le seui
   assert.match(readFileSync(join(ui, 'site', 'design-system', 'README.md'), 'utf8'), /\| `text-muted` \| `bg-surface` \| 4,5:1 \| 5,93 \| \*\*2,17\*\* \(échec\) \|/);
 });
 
-test("build : une ancienne annexe d'identité est ignorée et signalée, ses liens mènent à identite.html", (t) => {
-  const project = copyExample(t);
-  const ui = join(project, 'ui');
-  writeFileSync(join(ui, 'sources', 'demandes', '060-identite.html'), '<section id="identite" class="mt-16 scroll-mt-16">\n  <h2 class="text-xl font-semibold">Annexe · Identité visuelle</h2>\n</section>\n');
-  const { code, output } = run(script('build'), [ui]);
-  assert.equal(code, 0, output);
-  assert.match(output, /NOTE: the identity page is now generated from tokens\.css \(identite\.html\); these old annexes are ignored, delete them: demandes\/060-identite\.html/);
-  assert.doesNotMatch(output, /WARNING/, output);
-  const index = readFileSync(join(ui, 'site', 'demandes', 'index.html'), 'utf8');
-  assert.doesNotMatch(index, /Annexe · Identité/);
+test('build : les liens « #identite » mènent à identite.html', (t) => {
+  const { site } = builtExample(t);
+  const index = readFileSync(join(site, 'demandes', 'index.html'), 'utf8');
   assert.match(index, /href="\.\.\/identite\.html"/);
+  assert.doesNotMatch(index, /href="#identite"/);
 });
 
 test('build : référence design dans site/design-system, liée depuis identite.html et valide', (t) => {
@@ -878,30 +849,6 @@ test("--changes compare une section d'index MDX règle par règle, point par poi
   const page = readFileSync(join(project, 'ui', 'site', '_changes', 'demandes', 'index.html'), 'utf8');
   assert.match(page, /Textes modifiés · 1 modifié<[\s\S]*?<ins [^>]*>[^<]*30 jours\.<\/ins>/, 'la règle retouchée, mots changés surlignés');
   assert.match(page, /Textes modifiés · 1 ajouté<[\s\S]*?Point ouvert[^<]*Faut-il prévenir le client[^<]*Oui, par e-mail/, 'le point ajouté, seul');
-});
-
-test("--changes : passer l'en-tête et les sections d'index de HTML à MDX ne change rien pour la revue", async (t) => {
-  const { parseMdx, renderMdx } = await import('../skills/ui-specs/scripts/mdx.mjs');
-  const project = copyExample(t);
-  const dir = join(project, 'ui', 'sources', 'demandes');
-  const blocks = ['000-header', '010-regles', '040-ouverts', '050-journal'];
-  const sources = new Map(blocks.map((b) => [b, readFileSync(join(dir, `${b}.mdx`), 'utf8')]));
-  // Avant : les blocs écrits en HTML, tels que le rendu de leur source MDX
-  for (const [b, mdx] of sources) {
-    writeFileSync(join(dir, `${b}.html`), `${renderMdx(parseMdx(mdx, `demandes/${b}.mdx`))}\n`);
-    rmSync(join(dir, `${b}.mdx`));
-  }
-  git(project, 'init', '-q', '-b', 'main');
-  git(project, 'add', '-A');
-  git(project, 'commit', '-qm', 'html');
-  git(project, 'checkout', '-qb', 'feat');
-  for (const [b, mdx] of sources) {
-    rmSync(join(dir, `${b}.html`));
-    writeFileSync(join(dir, `${b}.mdx`), mdx);
-  }
-  const { code, output } = run(script('build'), [join(project, 'ui'), '--changes', 'main']);
-  assert.equal(code, 0, output);
-  assert.match(output, /Changes since main \([0-9a-f]+\): none/);
 });
 
 test("htmlToMdx : le HTML d'une section redonne sa source MDX ; ce qui sort du format reste en HTML", async () => {

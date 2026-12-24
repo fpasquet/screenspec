@@ -400,7 +400,7 @@ if (changesRef === undefined) {
   tmp = mkdtempSync(join(tmpdir(), 'ui-specs-tickets-'));
   try {
     target = resolveBase(root, changesRef ?? undefined);
-    if (extractTree(root, target.sha, tmp)) base = compileSite(tmp, { assetsDir: ctx.assetsDir, legacyHtml: true });
+    if (extractTree(root, target.sha, tmp)) base = compileSite(tmp, { assetsDir: ctx.assetsDir });
   } catch (e) {
     rmSync(tmp, { recursive: true, force: true });
     fail(e.message);
