@@ -19,7 +19,7 @@ compatibility: >-
   Markdown.
 metadata:
   author: fpasquet
-  version: "2.2.1"
+  version: "2.3.0"
 ---
 
 # Tickets
@@ -99,8 +99,8 @@ Le cahier des charges (skill `requirements-doc`) donne un lot du même format, s
    Les options (`--feature`, `--by feature`, `--url`) sont dans `<ui-specs>/references/tickets.md`. Sans navigateur, le lot sort sans captures : le dire à la personne.
 
    Depuis le cahier des charges : `node <requirements-doc>/scripts/tickets.mjs <projet>/requirements [--changes [<ref>]]`, lot dans `<projet>/requirements/publish/_tickets/`.
-2. **Lire le résumé** : `node <skill>/scripts/lot.mjs <projet>/ui` (ou `<projet>/requirements`, ou le dossier du lot). Il dit, ticket par ticket, son parent (`parent:`), les tickets qui le bloquent (`after:`) et ce qui reste à envoyer.
-3. **Annoncer le lot** (titres, outil, projet ou tableau, parents et dépendances) et attendre l'accord.
+2. **Lire le résumé** : `node <skill>/scripts/lot.mjs <projet>/ui` (ou `<projet>/requirements`, ou le dossier du lot). Il dit, ticket par ticket, son parent (`parent:`), les tickets qui le bloquent (`after:`), les points ouverts bloquants qui le visent (`not ready:`) et ce qui reste à envoyer.
+3. **Annoncer le lot** (titres, outil, projet ou tableau, parents et dépendances, tickets pas encore prêts) et attendre l'accord.
 4. **Pour chaque ticket à envoyer**, dans l'ordre du lot, qui met un parent avant ses sous-tickets et un ticket après ceux qui le bloquent :
    1. **déjà créé** (`existing`) : un ticket de même portée (avec `screens`, celui d'un écran ; sans, celui de la fonctionnalité) se complète plutôt que d'en créer un autre (ci-dessous, « Specs qui évoluent ») ;
    2. **doublon** : sinon, chercher dans l'outil par le titre et le nom de la fonctionnalité ; un ticket proche se propose à la place ;
@@ -114,11 +114,12 @@ Le cahier des charges (skill `requirements-doc`) donne un lot du même format, s
       ```
 
       La référence est celle que donne l'outil (`ACME-12`, `owner/app#42`, l'identifiant d'une carte). Elle va dans les specs (`feature.json` → `tickets`, ou `site.json` pour le ticket d'identité) : la commiter avec elles. Le lot la note aussi, si bien qu'un envoi interrompu reprend sans doublon.
+   7. **pas encore prêt** (`blocking`) : le ticket reste au statut d'entrée, avec l'étiquette que l'équipe réserve aux tickets en attente d'une décision si elle en a une. Son corps rappelle déjà les points à trancher. En fin d'envoi, lister ces tickets avec leurs points et qui les tranche.
 5. **Sans accès à l'outil**, le lot est le livrable : donner le chemin de son dossier, puis, dans l'ordre du lot, le titre, le fichier, le parent et les dépendances de chaque ticket. La personne colle le corps, joint les images et relie les tickets, puis donne la référence à inscrire.
 
 **Specs qui évoluent** : une spec modifiée après la création de son ticket donne un lot `--changes`, qui ne décrit que ce qui change et rappelle le ticket existant (`existing`). Suivre la convention de l'équipe ; à défaut :
 
-- ticket encore ouvert : ajouter le corps en commentaire, ou mettre à jour la description si l'équipe la tient à jour ;
+- ticket encore ouvert : ajouter le corps en commentaire, ou mettre à jour la description si l'équipe la tient à jour ; un point ouvert tranché depuis l'envoi se note en commentaire avec sa décision, et retire l'encadré « Point ouvert bloquant » ;
 - ticket terminé : créer un nouveau ticket, lié au premier (« suite de »), puis l'inscrire.
 
 ## Prendre un ticket
@@ -127,6 +128,7 @@ Le cahier des charges (skill `requirements-doc`) donne un lot du même format, s
    - il a des critères d'acceptation ;
    - son statut est « prêt », si l'outil en a un ;
    - personne d'autre n'y est assigné ;
+   - aucun point ouvert bloquant ne vise ses écrans : dans les specs quand on y a accès (elles font foi, et un point tranché en sort), lignes du tableau `sources/<feature>/NNN-ouverts.mdx` qui citent ses écrans sans « (non bloquant) » à la fin de leur réponse recommandée ; sinon d'après l'encadré « Point ouvert bloquant » de son corps. Ne pas trancher un tel point soi-même ;
    - aucun préalable n'est ouvert : ticket qui le bloque, ou PR de specs ou de documentation à fusionner d'abord si le dépôt l'exige.
 
    Sinon, nommer ce qui bloque et s'arrêter. Un sous-ticket ouvert qui ne bloque pas se signale seulement : il peut être une partie du travail.
@@ -152,7 +154,8 @@ Le cahier des charges (skill `requirements-doc`) donne un lot du même format, s
    - les doublons probables ;
    - les tickets sans critères ;
    - ceux qui attendent un préalable que l'équipe demande sans qu'il existe ;
-   - ceux marqués comme prêts alors qu'un ticket ouvert les bloque.
+   - ceux marqués comme prêts alors qu'un ticket ouvert les bloque ;
+   - ceux marqués comme prêts alors qu'un point ouvert bloquant des specs vise leurs écrans ; et ceux dont l'encadré « Point ouvert bloquant » cite un point déjà tranché dans les specs.
 3. **Appliquer après validation**, ticket par ticket. Un doublon se ferme comme tel (« not planned », « Duplicate »…), avec un lien vers l'autre ticket.
 
 ## Ressources
