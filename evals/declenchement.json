@@ -60,6 +60,8 @@
     { "prompt": "J'ai fini le #42 : vérifie les critères et ouvre la PR.", "expected": "tickets" },
     { "prompt": "Trie les cartes Trello du backlog qui n'ont pas d'étiquette.", "expected": "tickets" },
     { "prompt": "Le ticket #57 signale que le code d'E3 n'affiche pas le compteur : note l'écart dans les specs.", "expected": "ui-specs", "note": "proche de tickets : un écart se tranche dans les specs" },
+    { "prompt": "Écris le brief du projet de facturation : contexte, objectifs, ce qui est dans le périmètre et ce qui n'y est pas.", "expected": "ui-specs", "note": "brief des specs (sources/brief.mdx)" },
+    { "prompt": "Qu'est-ce qui va changer dans l'application d'après les specs ? Je veux voir les changements à venir.", "expected": "ui-specs", "note": "accueil des specs : changements à venir" },
 
     { "prompt": "Implémente l'écran de connexion en React avec notre API.", "expected": null, "note": "code de production" },
     { "prompt": "Crée un logo pour notre startup.", "expected": null },

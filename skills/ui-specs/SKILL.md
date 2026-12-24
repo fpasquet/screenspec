@@ -2,24 +2,25 @@
 name: ui-specs
 description: >-
   Crée et fait évoluer des spécifications UI maquettées en HTML + Tailwind CSS pour un site
-  responsive, une application mobile (iOS, Android) ou desktop : écrans annotés, parcours, règles
-  fonctionnelles, points ouverts et journal des itérations, publiés comme un petit site (artifact ou
-  site statique), pour valider le fonctionnement et le rendu avant de développer. Part d'une identité
-  choisie avec le skill ui-directions, d'une charte fournie ou d'un site existant. Utiliser dès que la
-  personne parle de maquettes, wireframes, specs UI, spécifications fonctionnelles avec écrans, écrans
-  ou parcours à maquetter, ou nouvelle fonctionnalité à spécifier sur un produit existant, même sans
-  prononcer le mot « specs ». Aussi pendant les développements : statut des écrans, écarts avec
-  l'implémentation, PR de specs relue par la vue de ses seuls changements, site statique avec preview
-  par PR, lot de tickets tiré d'une spec nouvelle ou modifiée, captures comprises.
+  responsive, une application mobile (iOS, Android) ou desktop : brief du projet, écrans annotés,
+  parcours, règles fonctionnelles, points ouverts et journal des itérations, publiés comme un petit
+  site (artifact ou site statique), pour valider le fonctionnement et le rendu avant de développer.
+  Part d'une identité choisie avec le skill ui-directions, d'une charte fournie ou d'un site existant.
+  Utiliser dès que la personne parle de maquettes, wireframes, specs UI, spécifications fonctionnelles
+  avec écrans, brief ou résumé du projet, écrans ou parcours à maquetter, ou nouvelle fonctionnalité à
+  spécifier sur un produit existant, même sans prononcer le mot « specs ». Aussi pendant les
+  développements : changements à venir, statut des écrans, écarts avec l'implémentation, PR de specs
+  relue par la vue de ses seuls changements, preview par PR, lot de tickets tiré d'une spec nouvelle
+  ou modifiée, captures comprises.
 license: MIT
 metadata:
   author: fpasquet
-  version: "5.2.0"
+  version: "5.2.1"
 ---
 
 # Specs UI maquettées en Tailwind
 
-Ce skill produit un petit site de specs (une page par écran, publié comme un seul artifact multi-pages ou sur un site statique) qui sert de référence entre le métier et les développeurs : chaque écran y est maquetté en Tailwind (desktop et mobile pour un site responsive, téléphone pour une application mobile, fenêtre pour une application desktop), situé dans son parcours et annoté avec ses règles. On itère jusqu'à valider le fonctionnement et le rendu, puis les développements reprennent les mêmes tokens et les mêmes classes.
+Ce skill produit un petit site de specs (une page par écran, publié comme un seul artifact multi-pages ou sur un site statique) qui sert de référence entre le métier et les développeurs. Son accueil résume le brief du projet et les changements à venir ; chaque écran y est maquetté en Tailwind (desktop et mobile pour un site responsive, téléphone pour une application mobile, fenêtre pour une application desktop), situé dans son parcours et annoté avec ses règles. On itère jusqu'à valider le fonctionnement et le rendu, puis les développements reprennent les mêmes tokens et les mêmes classes.
 
 Documents, libellés, annotations et échanges sont en français. Le code (scripts, attributs, variables, identifiants techniques) est en anglais ; ses commentaires peuvent être en français.
 
@@ -111,9 +112,9 @@ Les références sont dans la table ci-dessus. Chaque script décrit son usage e
 2. **Reprise ?** Si `<projet>/ui/` a des sources (`sources/site.json`), lire `CONTEXTE.md` et reprendre à l'étape utile.
 3. **Identité** : `<projet>/ui/tokens.css` existe-t-il ? **Non, et elle est à définir ou à reprendre d'un site existant** → skill `ui-directions` d'abord (propositions, ou identité du site), puis revenir ici. **Fournie** (charte, design system, tokens) → écrire directement `tokens.css` depuis `templates/tokens.css`, puis passer à l'étape 2. Un produit sous daisyUI se déclare dans `sources/site.json` (`"daisyui": "<version>"`) : les maquettes emploient ses classes (`tailwind.md` §9).
 4. **Cible** : site ou application web responsive (par défaut), application mobile (iOS, Android) ou application desktop (macOS, Windows, Linux) ? Elle fixe les formats de maquette, les coquilles et les sujets à couvrir (`plateformes.md`). La noter dans `CONTEXTE.md` ; `split.mjs --platform` l'inscrit dans `sources/site.json` à la première fonctionnalité.
-5. **Besoin fonctionnel** : objectif, utilisateurs, règles, documents fournis. Un brief qui s'appuie sur une bibliothèque ou une documentation se lit avant de concevoir, puis se traduit en vocabulaire fonctionnel (`redaction-specs.md` §1). La bibliothèque n'apparaît jamais dans les specs. Le besoin se résume dans `sources/brief.mdx` (modèle `templates/brief.mdx`, `redaction-specs.md` §1) : contexte, objectifs, périmètre, contraintes, sur l'accueil du site.
+5. **Besoin fonctionnel** : objectif, utilisateurs, règles, documents fournis. Une demande qui s'appuie sur une bibliothèque ou une documentation se lit avant de concevoir, puis se traduit en vocabulaire fonctionnel (`redaction-specs.md` §1). La bibliothèque n'apparaît jamais dans les specs. Le besoin se résume dans `sources/brief.mdx` (modèle `templates/brief.mdx`, `redaction-specs.md` §1) : contexte, objectifs, périmètre, contraintes, sur l'accueil du site.
 
-S'il manque des informations, les demander **toutes dans un seul message**. Si le brief suffit, ne rien demander : écrire les hypothèses et produire. Sans nom de produit, en choisir un provisoire et le signaler.
+S'il manque des informations, les demander **toutes dans un seul message**. Si la demande suffit, ne rien demander : écrire les hypothèses et produire. Sans nom de produit, en choisir un provisoire et le signaler.
 
 ## Étape 1 · Identité et disposition
 

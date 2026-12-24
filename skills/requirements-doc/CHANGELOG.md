@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 5.1.1 · 24/12/2026
+
+- Les modèles des sous-agents sont nommés comme dans les autres skills (modèle intermédiaire, modèle rapide), quand l'agent permet de les choisir (SKILL.md, `plan.md`).
+- `publication.md` (partagé) précise que `developpements.md` est une référence de ui-specs.
+
 ## 5.1.0 · 24/12/2026
 
 - **Brief des specs** dans la présentation : `extract.mjs` écrit une source par partie du brief (`sources/brief.mdx` des specs, ui-specs 5.2.0) dans `generated/brief-contexte.md`, `brief-objectifs.md`, `brief-perimetre.md` et `brief-contraintes.md`, et `init.mjs` les inclut en 1.2 à 1.5 de `10-presentation.md`. Le cahier des charges suit ainsi le brief : une partie retirée des specs manque au build, qui le signale.

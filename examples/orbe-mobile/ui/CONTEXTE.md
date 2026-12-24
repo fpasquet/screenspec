@@ -10,6 +10,7 @@ Projet d'exemple de specfirst (`examples/orbe-mobile/`) : sources seules, site c
 - **Emplacement** : dossier `examples/orbe-mobile/` du dépôt `fpasquet/specfirst`
 - **Publication** : site statique, construit par `scripts/build-example.mjs`
 - **Cible** : application mobile (iOS, Android) (`sources/site.json` → `platform` ; formats et conventions : `plateformes.md` du skill `ui-specs`)
+- **Brief** : `sources/brief.mdx` (contexte, objectifs, périmètre, contraintes), sur l'accueil du site
 
 | Fonctionnalité | Sources | Écrans | Itération | Statut |
 |---|---|---|---|---|

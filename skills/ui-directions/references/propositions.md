@@ -4,7 +4,7 @@
 
 ## 1. Ce qu'il faut savoir avant de proposer
 
-Tout demander en une seule fois, avec les questions de l'étape 0 du SKILL.md, et seulement ce que la conversation n'a pas déjà dit. Un brief détaillé suffit souvent : dans ce cas, ne rien demander et écrire les hypothèses.
+Tout demander en une seule fois, avec les questions de l'étape 0 du SKILL.md, et seulement ce que la conversation n'a pas déjà dit. Une demande détaillée suffit souvent : dans ce cas, ne rien demander et écrire les hypothèses.
 
 - **Cible du produit** : site ou application web responsive, application mobile (iOS, Android), application desktop (macOS, Windows, Linux). Elle fixe les formats des propositions (§6) et se note dans `CONTEXTE.md` → « Cible ».
 - **Qui utilise l'outil, combien de temps, sur quel support, pour faire quoi** : surveiller, traiter une file, configurer, comprendre… Souvent plusieurs profils coexistent, et chaque disposition peut en servir un en priorité.
@@ -44,7 +44,7 @@ Deux dispositions ne doivent pas partager à la fois la navigation **et** l'orga
 
 Deux thèmes ne doivent pas se ressembler sur plus de deux axes. Au moins un des trois thèmes devrait explorer une autre luminosité (sombre, ou navigation sombre) quand le public s'y prête : outils de développeurs, supervision, usage prolongé.
 
-**Éviter les archétypes vus partout** quand rien dans le brief ne les justifie : crème + terracotta + serif éditoriale, dégradé violet sur fond noir, bleu SaaS + Inter sans autre parti pris.
+**Éviter les archétypes vus partout** quand rien dans la demande ne les justifie : crème + terracotta + serif éditoriale, dégradé violet sur fond noir, bleu SaaS + Inter sans autre parti pris.
 
 Si la marque impose une couleur, les trois thèmes la gardent et diffèrent par tout le reste (neutres, luminosité, typographie, formes, densité, place de la couleur).
 

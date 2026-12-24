@@ -34,7 +34,7 @@ Pour les règles et les cas limites, demander ce qui manque vraiment (volumes, d
 
 **L'inventaire validé fait référence** pour la numérotation et le découpage : le relire (section « À valider » des propositions, ou début du premier document) avant chaque nouvelle fonctionnalité, et ne jamais le reconstituer de mémoire. Un écran ajouté en cours de route prend une lettre (`E5c`) ou le numéro libre suivant, et l'inventaire est mis à jour.
 
-**Brief en plusieurs fonctionnalités.** Quand le brief couvre plusieurs fonctionnalités (connexion, projets, sessions…), regrouper les écrans par fonctionnalité ou espace du produit, sans ordre de livraison (SKILL.md, étape 2) :
+**Demande en plusieurs fonctionnalités.** Quand la demande couvre plusieurs fonctionnalités (connexion, projets, sessions…), regrouper les écrans par fonctionnalité ou espace du produit, sans ordre de livraison (SKILL.md, étape 2) :
 
 - un dossier de sources par fonctionnalité (`<projet>/ui/sources/connexion/`, `<projet>/ui/sources/sessions/`…), toutes avec le même `tokens.css` et les mêmes coquilles ;
 - une numérotation **unique pour tout le projet** (E1 à E16 répartis entre les fonctionnalités), pour qu'un « E12 » cité dans un ticket ou une conversation ne soit jamais ambigu ;
@@ -145,7 +145,7 @@ Chaque retour de la personne (« E3 : ajoute un filtre par auteur », « on ne v
    Profiter du changement pour factoriser ce qui se répète dans les écrans touchés (barre d'onglets recopiée, fond de calque recopié au lieu d'un `data-backdrop`).
 4. **Production** : la fonctionnalité qui porte le cœur de l'évolution d'abord, puis les autres fonctionnalités touchées (nouvelle itération si un écran change, maintenance si seule la coquille change).
 
-**Brief qui s'appuie sur une bibliothèque ou une documentation** (package, API, SDK) : la lire avant de concevoir, pour comprendre les concepts et leurs limites, puis les traduire en **vocabulaire fonctionnel**. Ce que la bibliothèque ne couvre pas (niveaux, versions, partage…) devient des décisions explicites, pas des suppositions silencieuses. La bibliothèque elle-même n'apparaît jamais dans les specs : ni son nom, ni ses fonctions, ni sa notation. Elle sert d'inspiration, pas de contenu.
+**Demande qui s'appuie sur une bibliothèque ou une documentation** (package, API, SDK) : lire cette documentation avant de concevoir, pour comprendre les concepts et leurs limites, puis les traduire en **vocabulaire fonctionnel**. Ce que la bibliothèque ne couvre pas (niveaux, versions, partage…) devient des décisions explicites, pas des suppositions silencieuses. La bibliothèque elle-même n'apparaît jamais dans les specs : ni son nom, ni ses fonctions, ni sa notation. Elle sert d'inspiration, pas de contenu.
 
 **Specs fonctionnelles, sans code.** Les specs décrivent ce que l'utilisateur voit et fait, et les règles de gestion. Elles ne contiennent :
 

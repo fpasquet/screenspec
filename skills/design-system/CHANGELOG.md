@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.8.4 · 24/12/2026
+
+- Les modèles des sous-agents sont nommés comme dans les autres skills (modèle intermédiaire, modèle rapide), quand l'agent permet de les choisir.
+
 ## 1.8.3 · 23/12/2026
 
 - SKILL.md : le tableau des ressources ne répète plus les références de la table « À lire » ni les options des scripts, que donne leur en-tête ; les modules internes n'y figurent plus.

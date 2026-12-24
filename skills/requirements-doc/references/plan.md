@@ -51,7 +51,7 @@ Les écrire en gras là où ils sont définis (`**NF-03**`), en texte simple dan
 
 ## Critères d'acceptation (partie 3)
 
-Rédigés par fonctionnalité, depuis `generated/feature-<feature>.md` seulement, par un rédacteur `sonnet` (consigne : `references/redacteur.md`). 2 à 5 par état d'écran, au format « Étant donné … quand … alors … », chacun rattaché à son état (`[E13a](#e13a)`) et, si possible, à une règle RF.
+Rédigés par fonctionnalité, depuis `generated/feature-<feature>.md` seulement, par un rédacteur (modèle intermédiaire ; consigne : `references/redacteur.md`). 2 à 5 par état d'écran, au format « Étant donné … quand … alors … », chacun rattaché à son état (`[E13a](#e13a)`) et, si possible, à une règle RF.
 
 ## Version et suivi
 

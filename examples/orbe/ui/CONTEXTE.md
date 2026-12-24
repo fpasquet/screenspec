@@ -9,6 +9,7 @@ Projet d'exemple de specfirst (`examples/orbe/`) : sources seules, site construi
 
 - **Emplacement** : dossier `examples/orbe/` du dépôt `fpasquet/specfirst`
 - **Publication** : site statique, construit par `scripts/build-example.mjs`
+- **Brief** : `sources/brief.mdx` (contexte, objectifs, périmètre, contraintes), sur l'accueil du site
 
 | Fonctionnalité | Sources | Écrans | Itération | Statut |
 |---|---|---|---|---|
