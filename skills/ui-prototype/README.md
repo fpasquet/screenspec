@@ -4,7 +4,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui transforme des specs UI
 
 - parcours principaux câblés ;
 - données simulées gardées dans le navigateur, avec réinitialisation ;
-- scénarios de test guidés et mode démo ;
+- scénarios de test guidés et mode démo, et sur l'accueil le brief des specs (contexte, objectifs, périmètre) ;
 - pour une application mobile, chaque écran dans un téléphone.
 
 Il se publie comme artifact claude.ai ou sur le site statique des specs. Le prototype suit les specs, pas le code : `drift.mjs` indique les écrans modifiés depuis leur reprise.

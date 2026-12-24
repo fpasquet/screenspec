@@ -11,7 +11,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "3.0.2"
+  version: "3.1.0"
 ---
 
 # Prototype UI à partir des specs
@@ -60,7 +60,7 @@ Il faut un projet de specs à jour (`<projet>/ui/` : `sources/site.json`, au moi
 
 ## Étape 1 · Cadrage
 
-Lire `<projet>/ui/CONTEXTE.md` (parcours, personas, faits du fil rouge, inventaire). Demander avec **AskUserQuestion**, avec des choix tirés des specs :
+Lire `<projet>/ui/CONTEXTE.md` (parcours, personas, faits du fil rouge, inventaire) et le brief des specs (`<projet>/ui/sources/brief.mdx`) s'il existe : les parcours câblés servent ses objectifs et restent dans son périmètre. Demander avec **AskUserQuestion**, avec des choix tirés des specs :
 
 - **les parcours à câbler**, en général 2 à 4 : premier usage, tâche principale, cas d'erreur important ;
 - **l'usage** : tests utilisateurs, démo, ou les deux ;
@@ -156,7 +156,7 @@ Versionner `src/`, `fiches/`, `PROTOTYPE.md`, `site/.published.json` et `src/spe
 
 ## Suivre les specs
 
-`drift.mjs <projet>/prototype` indique quels écrans ont changé dans les specs depuis la dernière reprise (empreintes dans `src/specs-sync.json`), ainsi que l'identité et les coquilles partagées. Si les specs ont été modifiées après le câblage, relancer `scaffold.mjs`, qui dépose la version des specs dans `src/_from-specs/`. Comparer avec `outline.mjs <projet>/prototype eN --specs` plutôt que de lire les deux pages, reporter les changements dans la page câblée et dans sa fiche, puis supprimer `src/_from-specs/` et lancer `drift.mjs <projet>/prototype --mark eN`. `--pages e7,e8 --force` régénère seulement des pages pas encore câblées (puis `--mark` sur ces écrans).
+`drift.mjs <projet>/prototype` indique quels écrans ont changé dans les specs depuis la dernière reprise (empreintes dans `src/specs-sync.json`), ainsi que l'identité, les coquilles partagées et le brief. Un brief modifié ne change aucune page (l'accueil le reprend au build) : relire les scénarios au regard de ses objectifs et de son périmètre, puis `--mark brief`. Si les specs ont été modifiées après le câblage, relancer `scaffold.mjs`, qui dépose la version des specs dans `src/_from-specs/`. Comparer avec `outline.mjs <projet>/prototype eN --specs` plutôt que de lire les deux pages, reporter les changements dans la page câblée et dans sa fiche, puis supprimer `src/_from-specs/` et lancer `drift.mjs <projet>/prototype --mark eN`. `--pages e7,e8 --force` régénère seulement des pages pas encore câblées (puis `--mark` sur ces écrans).
 
 ## Maintenir pendant les développements
 

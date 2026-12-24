@@ -29,6 +29,21 @@ test("build produit l'accueil, une page par écran, les données et le moteur du
   assert.match(e1, /\$store\.app\.go\('e2\.html\?id=d-4821'\)/, 'le câblage de la page est conservé');
 });
 
+test("l'accueil reprend le brief des specs, replié ; drift le suit", (t) => {
+  const { project, prototype, site } = builtPrototype(t);
+  const home = readFileSync(join(site, 'index.html'), 'utf8');
+  assert.match(home, /<details[^>]*data-brief>\s*<summary[^>]*>Brief : contexte, objectifs, périmètre, contraintes<\/summary>[\s\S]*?boîte mail partagée[\s\S]*?data-part="Objectifs"[\s\S]*?<b class="font-semibold">Inclus<\/b>[\s\S]*?<\/details>/);
+  assert.match(run(script('drift'), [prototype]).output, /in sync with the specs/, "l'exemple a repris son brief");
+
+  // Un lien vers un écran du prototype y mène ; vers un écran qu'il n'a pas, il devient du texte
+  const brief = join(project, 'ui', 'sources', 'brief.mdx');
+  writeFileSync(brief, readFileSync(brief, 'utf8').replace("le détail d'une demande,", "le détail d'une demande ([E2](#e2)), les modèles ([E9](#e9)),"));
+  assert.equal(run(script('build'), [prototype, '--cdn']).code, 0);
+  const linked = readFileSync(join(site, 'index.html'), 'utf8');
+  assert.match(linked, /<a href="e2\.html" class="text-primary hover:underline">E2<\/a>\), les modèles \(E9\)/);
+  assert.match(run(script('drift'), [prototype]).output, /specs changed since the last sync \(1\): brief \(check that the scenarios still serve/);
+});
+
 test('un second build ne change aucune page', (t) => {
   const { prototype } = builtPrototype(t);
   const { code, output } = run(script('build'), [prototype, '--cdn']);

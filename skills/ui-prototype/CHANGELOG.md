@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 3.1.0 · 24/12/2026
+
+- **Brief des specs** sur l'accueil du prototype : `build.mjs` lit `sources/brief.mdx` des specs (ui-specs 5.2.0) et l'affiche replié (contexte, objectifs, périmètre, contraintes), pour qui anime un test ou une démo. Un lien vers un écran mène à sa page du prototype, ou devient du texte si le prototype ne l'a pas.
+- `drift.mjs` suit le brief : modifié, il demande de relire les scénarios au regard de ses objectifs et de son périmètre, puis `--mark brief`.
+- Cadrage et `scenarios.md` : les parcours câblés et les scénarios servent les objectifs du brief et restent dans son périmètre.
+
 ## 3.0.2 · 24/12/2026
 
 - `mdx.mjs` (copie de `shared/`) lit aussi le brief des specs (`sources/brief.mdx`) ; le prototype ne l'emploie pas.
