@@ -84,7 +84,7 @@ export function daisyuiComponents(html) {
  * `@layer base` et `@layer utilities` passeraient devant `theme` et `components`), puis les feuilles elles-mêmes,
  * intégrées à la page : un artifact n'accepte une feuille externe que de Google Fonts, un `<link>` vers le CDN y est
  * bloqué sans erreur visible (fenêtres sans fond, boutons nus). Chaque feuille est lue une fois sur le CDN, puis gardée
- * dans le cache local (`~/.cache/specfirst/daisyui/<version>/`, ou l'ancien `~/.cache/specs-ui/daisyui/` s'il l'a déjà).
+ * dans le cache local (`~/.cache/specfirst/daisyui/<version>/`).
  */
 export function daisyuiHead(version, files) {
   return [
@@ -101,11 +101,6 @@ function daisyuiCss(version, path) {
   const cache = process.env.XDG_CACHE_HOME || join(homedir(), '.cache');
   const file = join(cache, 'specfirst', 'daisyui', version, path);
   if (existsSync(file)) return readFileSync(file, 'utf8');
-  // Cache des versions précédentes (dépôt screenspec, skills specs-ui et prototype-ui) : relu plutôt que retéléchargé
-  for (const previous of ['screenspec', 'specs-ui']) {
-    const legacy = join(cache, previous, 'daisyui', version, path);
-    if (existsSync(legacy)) return readFileSync(legacy, 'utf8');
-  }
   const url = `https://cdn.jsdelivr.net/npm/daisyui@${version}/${path}`;
   let css;
   try {

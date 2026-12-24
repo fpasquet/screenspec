@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.0.0 · 24/12/2026
+
+- `capture.mjs` (partagé) : retrait de `--lot`, l'ancien nom de `--feature` (avant ui-specs 3.0.0).
+
 ## 1.2.4 · 24/12/2026
 
 - Le mot « brief » désigne le seul `sources/brief.mdx` des specs : la demande de la personne s'appelle « demande » (cadrage, `propositions.md`).

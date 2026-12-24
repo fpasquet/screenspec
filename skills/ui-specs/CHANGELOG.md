@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 6.0.0 · 24/12/2026
+
+- `capture.mjs` (partagé) : retrait de `--lot`, l'ancien nom de `--feature` (avant la 3.0.0). `daisyui.mjs` (partagé) ne relit plus les feuilles de daisyUI des anciens caches (`~/.cache/screenspec`, `~/.cache/specs-ui`) : elles se retéléchargent une fois.
+
 ## 5.3.0 · 24/12/2026
 
 - `build.mjs` signale un projet sans brief (`NOTE: no project brief`) ; en reprise, le skill propose d'écrire `sources/brief.mdx` à partir de `CONTEXTE.md` et des fonctionnalités, pour que les projets d'avant le brief le reçoivent aussi.
