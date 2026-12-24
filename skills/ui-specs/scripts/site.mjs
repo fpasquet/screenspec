@@ -484,6 +484,47 @@ ${finalScript}
       pages.set(p.path, renderPage({ title: `${p.screen.toUpperCase()} · ${p.title} · ${site.title}`, fonts: feature.fonts, featureStyle: feature.style, templates: usedTemplates(body, feature.allTemplates), body }));
     });
   }
+  // Changements à venir, sur l'accueil : ce que les specs annoncent et que l'application n'a pas encore. Avec le statut
+  // d'implémentation, les écrans et les états non livrés (statut, note) ; sans lui, les états marqués Nouveau ou Modifié.
+  // Par fonctionnalité, avec le ticket de chaque écran s'il a été créé, et la dernière entrée du journal des specs.
+  const mark = (label) => `<span data-mark="${label === 'Nouveau' ? 'new' : 'changed'}" class="rounded bg-${label === 'Nouveau' ? 'doc-new' : 'doc-changed'}/15 px-1.5 py-0.5 font-doc text-xs font-semibold text-${label === 'Nouveau' ? 'doc-new' : 'doc-changed'}">${label}</span>`;
+  const ticketLink = (t) => (t ? ` <a${t.url ? ` href="${esc(t.url)}"` : ''} class="font-mono text-xs text-doc-muted hover:text-doc-accent">${esc(t.ref)}</a>` : '');
+  function upcomingOf(feature) {
+    const ticketOf = (screen) => [...(feature.tickets ?? [])].reverse().find((t) => (screen ? t.screens?.includes(screen) : !t.screens?.length));
+    const items = feature.pages.flatMap((p) => {
+      if (tracking) {
+        if (p.status.code === 'done') return [];
+        const states = p.status.code === 'change' ? p.sections.filter((s) => s.id !== p.screen && s.status && s.status.code !== 'done').map((s) => ({ id: s.id, badge: statusBadge(s.status), title: p.states.find((x) => x.id === s.id)?.title })) : [];
+        return [{ page: p, badge: statusBadge(p.status), note: p.status.note, isNew: p.status.code === 'todo' && !p.status.note, states }];
+      }
+      const marked = p.sections.filter((s) => ['Nouveau', 'Modifié'].includes(s.doc?.data.badge));
+      if (!marked.length) return [];
+      const isNew = marked.length === p.sections.length && marked.every((s) => s.doc.data.badge === 'Nouveau');
+      return [{ page: p, badge: mark(isNew ? 'Nouveau' : 'Modifié'), note: '', isNew, states: isNew ? [] : marked.map((s) => ({ id: s.id, badge: mark(s.doc.data.badge), title: p.states.find((x) => x.id === s.id)?.title })) }];
+    });
+    if (!items.length) return '';
+    const link = (p, anchor = '') => `<a href="${p.path}${anchor}" class="hover:text-doc-accent"><span class="font-mono">${(anchor.slice(1) || p.screen).toUpperCase()}</span> ${anchor ? p.states.find((x) => `#${x.id}` === anchor)?.title ?? '' : p.title}</a>`;
+    // Fonctionnalité entièrement nouvelle : ses écrans sur une ligne, plutôt qu'une liste
+    const allNew = items.length > 1 && items.length === feature.pages.length && items.every((i) => i.isNew);
+    const list = allNew
+      ? `<p class="mt-2 text-sm">${mark('Nouveau')} Nouvelle fonctionnalité, ${items.length} écrans : ${items.map((i) => `${link(i.page)}${ticketLink(ticketOf(i.page.screen))}`).join(' · ')}</p>`
+      : `<ul class="mt-2 flex flex-col gap-1.5 text-sm">${items.map((i) => `<li>${i.badge} ${link(i.page)}${ticketLink(ticketOf(i.page.screen))}${i.note ? `<span class="text-doc-muted"> : ${i.note}</span>` : ''}${i.states.length ? `<ul class="mt-1 ml-4 flex flex-col gap-1">${i.states.map((st) => `<li>${st.badge} ${link(i.page, `#${st.id}`)}</li>`).join('')}</ul>` : ''}</li>`).join('')}</ul>`;
+    const journal = feature.sections.find((s) => s.id === 'journal');
+    const latest = journal?.html.match(/<li\b[^>]*>([\s\S]*?)<\/li>/)?.[1];
+    return `<li class="rounded-xl border border-doc-line bg-doc-card px-5 py-4"><a href="${feature.indexPath}" class="text-lg font-semibold hover:text-doc-accent">${feature.label ?? feature.name}</a>${ticketLink(ticketOf(null))}
+      ${list}${latest ? `
+      <div class="mt-3 border-t border-doc-line pt-2 text-sm"><p class="font-mono text-xs font-medium tracking-wider text-doc-muted uppercase">Dernière itération des specs</p>${rewriteLinks(latest, feature.indexPath, 'index.html')}</div>` : ''}</li>`;
+  }
+  const upcomingCards = features.map(upcomingOf).filter(Boolean);
+  const upcoming = upcomingCards.length
+    ? `<section id="a-venir" class="mt-8">
+  <h2 class="text-xl font-semibold">Changements à venir</h2>
+  <p class="mt-1 text-sm text-doc-muted">${tracking ? "Ce que les specs annoncent et que l'application n'a pas encore : écrans à développer, en cours, à faire évoluer, et écarts." : 'Les écrans et les états marqués « Nouveau » ou « Modifié » dans les specs.'}</p>
+  <ol class="mt-3 flex flex-col gap-4">
+    ${upcomingCards.join('\n    ')}
+  </ol>
+</section>`
+    : '';
   // Accueil du projet
   const homeBody = `<header>
   <p class="font-mono text-xs font-medium tracking-wider text-doc-accent uppercase">${site.title} · Specs UI</p>
@@ -492,6 +533,7 @@ ${finalScript}
 </header>
 ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold text-doc-fg">Implémentation</b> : ${progress(features.flatMap((l) => l.pages))}</p>` : ''}
 <p class="mt-6 flex flex-wrap gap-2">${hasPropositions ? `<a href="propositions.html" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Propositions d'interface et décision →</a>` : ''}<a href="identite.html" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Identité visuelle →</a></p>
+${upcoming}
 <section id="fonctionnalites" class="mt-8">
   <h2 class="text-xl font-semibold">Fonctionnalités</h2>
   <ol class="mt-3 grid gap-4 md:grid-cols-2">
