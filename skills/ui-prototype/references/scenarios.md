@@ -41,6 +41,7 @@ Un scénario donne à la personne testée un objectif réaliste et la laisse tro
 - **Les étapes nomment des résultats** (« Projet créé avec ses dépôts »), pas des écrans ni des boutons.
 - **Le persona et les données concordent** : le persona utilise les noms, projets et tickets du fil rouge, que le preset met en place.
 - **Un scénario, une tâche.** Mieux vaut trois scénarios courts qu'un long : chacun se rejoue et s'analyse seul.
+- **Servir les objectifs du brief** (`ui/sources/brief.mdx`, s'il existe) : chaque objectif que le prototype peut montrer a son scénario, et aucun scénario ne sort du périmètre.
 - **Couvrir les cas qui comptent** : premier usage, tâche principale répétée, récupération après une erreur (échec de tests, connexion expirée). Chacun a son preset.
 - Rester dans les parcours câblés : un scénario qui oblige à passer par une page statique bloque le testeur.
 

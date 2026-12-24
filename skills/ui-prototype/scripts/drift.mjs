@@ -8,7 +8,8 @@
  *
  * L'empreinte d'un écran couvre ses sources dans les specs (sources/<feature>/NNN-eN*.mdx et le dossier de leurs
  * maquettes, <id>/) ;
- * l'identité (tokens.css) et les coquilles partagées sont suivies à part. Les empreintes reprises sont
+ * l'identité (tokens.css), les coquilles partagées et le brief (sources/brief.mdx : objectifs et périmètre, que les
+ * scénarios servent) sont suivis à part. Les empreintes reprises sont
  * dans src/specs-sync.json, à versionner. Après un scaffold, ou après avoir reporté les changements des
  * specs dans une page (SKILL.md, « Suivre les specs »), lancer --mark sur les écrans concernés.
  */
@@ -37,6 +38,7 @@ const current = {};
 const sharedDir = join(specsDir, 'sources', 'shared');
 current['tokens'] = sha([read(join(specsDir, 'tokens.css'))]);
 current['shared'] = sha(existsSync(sharedDir) ? readdirSync(sharedDir).sort().map((f) => read(join(sharedDir, f))) : []);
+current['brief'] = sha([read(join(specsDir, 'sources', 'brief.mdx'))]);
 for (const feature of site.features ?? []) {
   const dir = join(specsDir, 'sources', feature);
   if (!existsSync(dir)) continue;
@@ -79,7 +81,7 @@ if (!existsSync(statePath)) {
 const pages = new Set((config.pages ?? []).map((p) => p.screen));
 const changed = Object.keys(current).filter((k) => synced[k] !== current[k]);
 const removed = Object.keys(synced).filter((k) => !(k in current));
-const describe = (k) => (k === 'tokens' ? 'identity (tokens.css)' : k === 'shared' ? 'shared shells and components' : k.startsWith('templates:') ? `templates of feature ${k.slice(10)}` : `${k.toUpperCase()}${pages.has(k) ? '' : ' (new screen, not in the prototype)'}`);
+const describe = (k) => (k === 'tokens' ? 'identity (tokens.css)' : k === 'shared' ? 'shared shells and components' : k === 'brief' ? 'brief (check that the scenarios still serve its objectives and scope)' : k.startsWith('templates:') ? `templates of feature ${k.slice(10)}` : `${k.toUpperCase()}${pages.has(k) ? '' : ' (new screen, not in the prototype)'}`);
 if (!changed.length && !removed.length) console.log('Prototype: in sync with the specs.');
 else {
   if (changed.length) console.log(`Prototype: specs changed since the last sync (${changed.length}): ${changed.map(describe).join(', ')}`);

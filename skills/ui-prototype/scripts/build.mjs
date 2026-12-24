@@ -12,7 +12,7 @@
  * Cible du produit (site.json → platform) : pour une application mobile, chaque écran s'affiche dans un téléphone
  * (390 × 844) sur un écran large, et en plein écran sur un téléphone.
  *
- * Sortie (<projet>/prototype/site/) : index.html (accueil : scénarios, exploration libre, liste des écrans) et une
+ * Sortie (<projet>/prototype/site/) : index.html (accueil : brief des specs, scénarios, exploration libre, liste des écrans) et une
  * page par écran. Chaque page embarque Tailwind, Alpine.js, Lucide, l'état simulé (store), les actions,
  * les coquilles qu'elle utilise et le panneau « Scénarios ». Affiche les pages modifiées et supprime les
  * pages sans source.
@@ -22,6 +22,7 @@ import { execFileSync } from 'node:child_process';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, daisyuiVersion } from './daisyui.mjs';
+import { MdxError, inline, parseMdx } from './mdx.mjs';
 
 const args = process.argv.slice(2);
 const root = args[0] && !args[0].startsWith('--') && resolve(args[0]);
@@ -241,6 +242,36 @@ for (const p of config.pages ?? []) {
   if (!byFeature.has(feature)) byFeature.set(feature, []);
   byFeature.get(feature).push(p);
 }
+// Brief des specs (sources/brief.mdx), replié : le contexte et les objectifs du produit, pour qui anime un test ou une
+// démo. Un lien vers un écran mène à sa page du prototype, ou devient du texte si le prototype ne l'a pas.
+let brief = '';
+const briefFile = join(specsDir, 'sources', 'brief.mdx');
+if (existsSync(briefFile)) {
+  let doc;
+  try {
+    doc = parseMdx(read(briefFile), 'brief.mdx');
+  } catch (e) {
+    if (!(e instanceof MdxError)) throw e;
+    console.error(`${e.message} (fix the specs brief, then build again)`);
+    process.exit(1);
+  }
+  const links = (md) =>
+    md.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (all, text, href) => {
+      const screen = (href.match(/#(e\d+)/i) ?? href.match(/(?:^|\/)(e\d+)\.html/i))?.[1]?.toLowerCase();
+      if (screen && screenFiles.includes(`${screen}.html`)) return `[${text}](${screen}.html)`;
+      return /^https?:\/\//.test(href) ? all : text;
+    });
+  const text = (md) => inline(links(md), { bold: 'font-semibold', link: 'text-primary hover:underline' });
+  const list = (items) => (items.length ? `<ul class="mt-1 list-disc space-y-1 pl-5 text-sm">${items.map((i) => `<li>${text(i)}</li>`).join('')}</ul>` : '');
+  const [context, ...others] = doc.parts;
+  brief = `<details class="mt-8 rounded-card border border-line bg-surface p-4 shadow-card" data-brief>
+    <summary class="cursor-pointer font-display font-semibold">${text(doc.data.title)} : ${doc.parts.map((p) => p.title.toLowerCase()).join(', ')}</summary>
+    ${context.paragraphs.map((p) => `<p class="mt-3 text-sm text-muted">${text(p)}</p>`).join('\n    ')}${list(context.items)}
+    <div class="mt-4 grid gap-4 md:grid-cols-${Math.min(others.length, 3)}">
+      ${others.map((p) => `<div data-part="${p.title}"><p class="text-xs font-medium tracking-wider text-muted uppercase">${p.title}</p>${p.paragraphs.map((x) => `<p class="mt-1 text-sm">${text(x)}</p>`).join('')}${list(p.items)}</div>`).join('\n      ')}
+    </div>
+  </details>`;
+}
 const home = `<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6" x-data="protoScenarios">
   <p class="font-mono text-xs font-medium tracking-wider text-primary uppercase">Prototype</p>
   <h1 class="mt-1 font-display text-3xl font-semibold tracking-tight">${config.title}</h1>
@@ -249,6 +280,7 @@ const home = `<main class="mx-auto max-w-5xl px-4 py-10 sm:px-6" x-data="protoSc
     <a href="${config.start}" class="inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary">Explorer librement</a>
     <button type="button" class="inline-flex h-control items-center gap-2 rounded-control border border-line-strong bg-surface px-4 font-medium" @click="$store.app.reset()">Réinitialiser les données</button>
   </div>
+  ${brief}
   <section class="mt-10">
     <h2 class="font-display text-lg font-semibold">Scénarios de test</h2>
     <p class="mt-1 text-sm text-muted">Chaque scénario donne un objectif et des étapes à cocher dans le panneau « Scénarios », sur le bord droit de l’écran.</p>
