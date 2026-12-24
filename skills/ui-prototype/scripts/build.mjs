@@ -234,13 +234,12 @@ for (const f of screenFiles) {
 }
 
 // ---------- Accueil ----------
-// Écrans par fonctionnalité (pages[].feature ; lot dans un prototype.json d'avant ui-prototype 1.2.0)
+// Écrans par fonctionnalité (pages[].feature)
 const byFeature = new Map();
 for (const p of config.pages ?? []) {
   if (!screenFiles.includes(`${p.screen}.html`)) continue;
-  const feature = p.feature ?? p.lot;
-  if (!byFeature.has(feature)) byFeature.set(feature, []);
-  byFeature.get(feature).push(p);
+  if (!byFeature.has(p.feature)) byFeature.set(p.feature, []);
+  byFeature.get(p.feature).push(p);
 }
 // Brief des specs (sources/brief.mdx), replié : le contexte et les objectifs du produit, pour qui anime un test ou une
 // démo. Un lien vers un écran mène à sa page du prototype, ou devient du texte si le prototype ne l'a pas.

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 4.0.0 · 24/12/2026
+
+- Retrait de la lecture de `pages[].lot` (prototype.json d'avant la 1.2.0) : seul `pages[].feature` regroupe les écrans sur l'accueil ; le schéma perd `lot`.
+
 ## 3.1.1 · 24/12/2026
 
 - `publication.md` (partagé) précise que `developpements.md` est une référence de ui-specs.

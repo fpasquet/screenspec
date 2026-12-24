@@ -22,8 +22,7 @@
         "properties": {
           "screen": { "type": "string", "pattern": "^e[0-9]+$" },
           "title": { "type": "string" },
-          "feature": { "type": "string", "description": "Fonctionnalité de l'écran, pour regrouper les pages sur l'accueil." },
-          "lot": { "type": "string", "description": "Ancien nom de feature (format 1), encore lu." }
+          "feature": { "type": "string", "description": "Fonctionnalité de l'écran, pour regrouper les pages sur l'accueil." }
         }
       }
     },
