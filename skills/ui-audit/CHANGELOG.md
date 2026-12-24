@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.3.0 · 24/12/2026
+
+- Un passage d'avant `--sizes` (`audit.json` sans `sizes`) n'est plus comparé au suivant : `checks.md` ne donne les corrections et les nouveautés que depuis un passage qui note ses formats.
+
 ## 0.2.3 · 23/12/2026
 
 - README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.
