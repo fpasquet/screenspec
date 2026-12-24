@@ -2,15 +2,16 @@
 name: ui-specs
 description: >-
   Crée et fait évoluer des spécifications UI maquettées en HTML + Tailwind CSS pour un site
-  responsive, une application mobile (iOS, Android) ou desktop : écrans annotés, parcours, règles
-  fonctionnelles, points ouverts et journal des itérations, publiés comme un petit site (artifact ou
-  site statique), pour valider le fonctionnement et le rendu avant de développer. Part d'une identité
-  choisie avec le skill ui-directions, d'une charte fournie ou d'un site existant. Utiliser dès que la
-  personne parle de maquettes, wireframes, specs UI, spécifications fonctionnelles avec écrans, écrans
-  ou parcours à maquetter, ou nouvelle fonctionnalité à spécifier sur un produit existant, même sans
-  prononcer le mot « specs ». Aussi pendant les développements : statut des écrans, écarts avec
-  l'implémentation, PR de specs relue par la vue de ses seuls changements, site statique avec preview
-  par PR, lot de tickets tiré d'une spec nouvelle ou modifiée, captures comprises.
+  responsive, une application mobile (iOS, Android) ou desktop : brief du projet, écrans annotés,
+  parcours, règles fonctionnelles, points ouverts et journal des itérations, publiés comme un petit
+  site (artifact ou site statique), pour valider le fonctionnement et le rendu avant de développer.
+  Part d'une identité choisie avec le skill ui-directions, d'une charte fournie ou d'un site existant.
+  Utiliser dès que la personne parle de maquettes, wireframes, specs UI, spécifications fonctionnelles
+  avec écrans, brief ou résumé du projet, écrans ou parcours à maquetter, ou nouvelle fonctionnalité à
+  spécifier sur un produit existant, même sans prononcer le mot « specs ». Aussi pendant les
+  développements : changements à venir, statut des écrans, écarts avec l'implémentation, PR de specs
+  relue par la vue de ses seuls changements, preview par PR, lot de tickets tiré d'une spec nouvelle
+  ou modifiée, captures comprises.
 license: MIT
 metadata:
   author: fpasquet
@@ -19,7 +20,7 @@ metadata:
 
 # Specs UI maquettées en Tailwind
 
-Ce skill produit un petit site de specs (une page par écran, publié comme un seul artifact multi-pages ou sur un site statique) qui sert de référence entre le métier et les développeurs : chaque écran y est maquetté en Tailwind (desktop et mobile pour un site responsive, téléphone pour une application mobile, fenêtre pour une application desktop), situé dans son parcours et annoté avec ses règles. On itère jusqu'à valider le fonctionnement et le rendu, puis les développements reprennent les mêmes tokens et les mêmes classes.
+Ce skill produit un petit site de specs (une page par écran, publié comme un seul artifact multi-pages ou sur un site statique) qui sert de référence entre le métier et les développeurs. Son accueil résume le brief du projet et les changements à venir ; chaque écran y est maquetté en Tailwind (desktop et mobile pour un site responsive, téléphone pour une application mobile, fenêtre pour une application desktop), situé dans son parcours et annoté avec ses règles. On itère jusqu'à valider le fonctionnement et le rendu, puis les développements reprennent les mêmes tokens et les mêmes classes.
 
 Documents, libellés, annotations et échanges sont en français. Le code (scripts, attributs, variables, identifiants techniques) est en anglais ; ses commentaires peuvent être en français.
 
