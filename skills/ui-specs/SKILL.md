@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "5.2.1"
+  version: "5.3.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -109,7 +109,7 @@ Les références sont dans la table ci-dessus. Chaque script décrit son usage e
 ## Étape 0 · Cadrer
 
 1. **Où ?** Le projet vit dans `<projet>/` : `specs/` dans l'application, ou un dossier d'un dépôt de specs. Pour un nouveau projet, demander l'emplacement (dans l'application, dépôt de specs dédié ou partagé) et la publication (artifact, site statique, les deux) s'ils ne sont pas connus ; questions et options recommandées dans `emplacement.md` §1 et `publication.md` §1. Noter les réponses dans `CONTEXTE.md`. Un emplacement existant se garde ; ne proposer de le changer que si la personne le demande ou si le travail en souffre.
-2. **Reprise ?** Si `<projet>/ui/` a des sources (`sources/site.json`), lire `CONTEXTE.md` et reprendre à l'étape utile.
+2. **Reprise ?** Si `<projet>/ui/` a des sources (`sources/site.json`), lire `CONTEXTE.md` et reprendre à l'étape utile. Un projet sans brief (`build.mjs` le signale) : proposer d'écrire `sources/brief.mdx` à partir de `CONTEXTE.md` et des fonctionnalités, et le faire valider.
 3. **Identité** : `<projet>/ui/tokens.css` existe-t-il ? **Non, et elle est à définir ou à reprendre d'un site existant** → skill `ui-directions` d'abord (propositions, ou identité du site), puis revenir ici. **Fournie** (charte, design system, tokens) → écrire directement `tokens.css` depuis `templates/tokens.css`, puis passer à l'étape 2. Un produit sous daisyUI se déclare dans `sources/site.json` (`"daisyui": "<version>"`) : les maquettes emploient ses classes (`tailwind.md` §9).
 4. **Cible** : site ou application web responsive (par défaut), application mobile (iOS, Android) ou application desktop (macOS, Windows, Linux) ? Elle fixe les formats de maquette, les coquilles et les sujets à couvrir (`plateformes.md`). La noter dans `CONTEXTE.md` ; `split.mjs --platform` l'inscrit dans `sources/site.json` à la première fonctionnalité.
 5. **Besoin fonctionnel** : objectif, utilisateurs, règles, documents fournis. Une demande qui s'appuie sur une bibliothèque ou une documentation se lit avant de concevoir, puis se traduit en vocabulaire fonctionnel (`redaction-specs.md` §1). La bibliothèque n'apparaît jamais dans les specs. Le besoin se résume dans `sources/brief.mdx` (modèle `templates/brief.mdx`, `redaction-specs.md` §1) : contexte, objectifs, périmètre, contraintes, sur l'accueil du site.

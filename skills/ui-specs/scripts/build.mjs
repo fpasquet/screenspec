@@ -242,6 +242,7 @@ if (previousVersion && previousVersion !== version) console.log(`NOTE: template 
 const sizes = [...pages.values()].map((h) => h.length);
 console.log(`Built ${relative(process.cwd(), outDir) || outDir}: ${pages.size + (hasPropositions ? 1 : 0)} pages (largest ${Math.round(Math.max(...sizes) / 1024)} KB), template ${version}.`);
 console.log(changed.length ? `Changed pages (${changed.length}): ${changed.join(', ')}` : 'No page changed.');
+if (!ctx.brief) console.log('NOTE: no project brief: write sources/brief.mdx from templates/brief.mdx of ui-specs (context, objectives, scope, constraints), shown on the home page.');
 const referenceThemes = ctx.reference.themes.length ? `; themes: ${ctx.reference.contexts.map((c) => c.name).join(', ')}` : '';
 console.log(`Design reference: ${relative(process.cwd(), join(outDir, 'design-system')) || 'design-system'}/README.md (${ctx.reference.tokens} tokens, ${ctx.reference.components.length} components${referenceThemes}).`);
 for (const line of ctx.warnings.contrast) console.log(`WARNING: ${line}`);

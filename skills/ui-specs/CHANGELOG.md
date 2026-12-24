@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 5.3.0 · 24/12/2026
+
+- `build.mjs` signale un projet sans brief (`NOTE: no project brief`) ; en reprise, le skill propose d'écrire `sources/brief.mdx` à partir de `CONTEXTE.md` et des fonctionnalités, pour que les projets d'avant le brief le reçoivent aussi.
+
 ## 5.2.1 · 24/12/2026
 
 - Le mot « brief » désigne le seul `sources/brief.mdx` : la demande de la personne s'appelle « demande » (cadrage, `redaction-specs.md`).

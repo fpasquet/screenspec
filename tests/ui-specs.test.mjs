@@ -24,13 +24,13 @@ test("build construit l'accueil, l'index de la fonctionnalité et une page par �
   for (const page of ['index.html', 'propositions.html', 'demandes/index.html', 'demandes/e1.html', 'demandes/e2.html']) {
     assert.ok(existsSync(join(site, page)), `${page} absent\n${output}`);
   }
-  assert.doesNotMatch(output, /WARNING|BUDGET/, output);
+  assert.doesNotMatch(output, /WARNING|BUDGET|no project brief/, output);
   const e1 = readFileSync(join(site, 'demandes', 'e1.html'), 'utf8');
   assert.match(e1, /<meta name="specs-ui-template" content="[0-9.]+">/);
   assert.match(e1, /--color-primary/, 'les tokens du produit sont injectés');
 });
 
-test('brief.mdx : contexte, objectifs, périmètre et contraintes, sur l\'accueil ; ses changements nommés dans la vue des changements', async (t) => {
+test('brief.mdx : contexte, objectifs, périmètre et contraintes, sur l\'accueil ; ses changements nommés dans la vue des changements ; son absence signalée', async (t) => {
   const { parseMdx, stringifyMdx, MdxError } = await import('../skills/ui-specs/scripts/mdx.mjs');
   const text = readFileSync(join(EXAMPLE, 'ui', 'sources', 'brief.mdx'), 'utf8');
   const doc = parseMdx(text, 'brief.mdx');
@@ -68,7 +68,9 @@ test('brief.mdx : contexte, objectifs, périmètre et contraintes, sur l\'accuei
   assert.doesNotMatch(linked.output, /unresolved|WARNING/i);
   assert.match(readFileSync(join(ui, 'site', 'index.html'), 'utf8'), /<section id="brief"[\s\S]*?<a href="demandes\/e2\.html#e2"[^>]*>E2<\/a>/);
   rmSync(briefFile);
-  assert.equal(run(script('build'), [ui, '--changes', 'main']).code, 0);
+  const without = run(script('build'), [ui, '--changes', 'main']);
+  assert.equal(without.code, 0, without.output);
+  assert.match(without.output, /NOTE: no project brief: write sources\/brief\.mdx from templates\/brief\.mdx/, 'un projet sans brief est signalé');
   assert.match(readFileSync(join(ui, 'site', '_changes', 'summary.md'), 'utf8'), /\n- Brief retiré\.\n/);
   assert.doesNotMatch(readFileSync(join(ui, 'site', 'index.html'), 'utf8'), /id="brief"/, 'sans brief, pas de section');
 });
