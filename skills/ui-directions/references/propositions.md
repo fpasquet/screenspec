@@ -4,7 +4,7 @@
 
 ## 1. Ce qu'il faut savoir avant de proposer
 
-Tout demander en une seule fois, avec les questions de l'étape 0 du SKILL.md, et seulement ce que la conversation n'a pas déjà dit. Une demande détaillée suffit souvent : dans ce cas, ne rien demander et écrire les hypothèses.
+Tout demander en une seule fois, avec les questions de l'étape 0 du SKILL.md, et seulement ce que la conversation n'a pas déjà dit. Une demande détaillée suffit souvent : dans ce cas, ne rien demander et écrire les hypothèses. Le brief (`sources/brief.mdx`, étape 0) en garde le contexte, les objectifs, le périmètre et les contraintes.
 
 - **Cible du produit** : site ou application web responsive, application mobile (iOS, Android), application desktop (macOS, Windows, Linux). Elle fixe les formats des propositions (§6) et se note dans `CONTEXTE.md` → « Cible ».
 - **Qui utilise l'outil, combien de temps, sur quel support, pour faire quoi** : surveiller, traiter une file, configurer, comprendre… Souvent plusieurs profils coexistent, et chaque disposition peut en servir un en priorité.

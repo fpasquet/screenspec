@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Directions d'interface : disposition + thème
@@ -61,10 +61,11 @@ Les skills de specfirst rangent les livrables d'un projet dans un seul dossier, 
 ├── CONTEXTE.md          mémoire du projet (créée ici, reprise par ui-specs)
 ├── tokens.css           identité : bloc @theme Tailwind, source unique des couleurs, polices, rayons
 ├── propositions.html    trois propositions, comparatif, « À valider », puis encadré « Décision » (jamais supprimé)
+├── sources/brief.mdx    brief du projet : contexte, objectifs, périmètre, contraintes (repris par ui-specs)
 └── captures/            (étape 1B) captures du site existant, à côté du rapport d'extraction
 ```
 
-Les captures de vérification vont dans un dossier temporaire (le scratchpad de la session s'il existe), jamais dans le projet. Dans le dépôt, versionner `CONTEXTE.md`, `tokens.css`, `propositions.html` et `captures/`.
+Les captures de vérification vont dans un dossier temporaire (le scratchpad de la session s'il existe), jamais dans le projet. Dans le dépôt, versionner `CONTEXTE.md`, `tokens.css`, `propositions.html`, `sources/brief.mdx` et `captures/`.
 
 ## Ressources du skill
 
@@ -73,7 +74,7 @@ Les références sont dans la table ci-dessus. Scripts et gabarits :
 | Fichier | Rôle |
 |---|---|
 | `templates/propositions.html` | Page de comparaison : trois dispositions, trois thèmes, combinables en direct, comparatif, « À valider » |
-| `templates/tokens.css`, `templates/contexte.md` | Fichier d'identité, mémoire du projet |
+| `templates/tokens.css`, `templates/contexte.md`, `templates/brief.mdx` | Fichier d'identité, mémoire du projet, brief du projet |
 | `scripts/check-contrast.mjs` | Contrôle WCAG AA des tokens (`tokens.css`) et des trois thèmes de `propositions.html` |
 | `scripts/capture.mjs` | Contrôles et captures : `--thumbnails` (test de la vignette), `--themes c,a,b` (combinaisons), `--frames` |
 | `scripts/extract-identity.mjs` | Rapport d'identité d'une URL ou d'un dossier de code (couleurs, variables, polices, rayons, navigation, daisyUI), captures avec `--screenshots` |
@@ -92,8 +93,10 @@ Le template contient un produit fictif (« Orbe », demandes clients) qui montre
 3. **Quel chemin ?**
    - **interface à inventer** → étape 1A ;
    - **produit existant** (site, application, back-office de la personne ou de son organisation) → étape 1B ;
-   - **charte, design system ou tokens fournis** → pas de propositions : écrire `tokens.css` depuis `templates/tokens.css` avec les valeurs fournies et leur origine, vérifier les contrastes, puis passer à `ui-specs`. Seule la disposition peut encore faire l'objet de propositions (étape 1A, thème fixe).
+   - **charte, design system ou tokens fournis** → pas de propositions : écrire `tokens.css` depuis `templates/tokens.css` avec les valeurs fournies et leur origine, vérifier les contrastes et écrire le brief (point 5), puis passer à `ui-specs`. Seule la disposition peut encore faire l'objet de propositions (étape 1A, thème fixe).
 4. **Ce qu'il faut savoir** : cible du produit (site ou application web responsive, application mobile iOS et Android, application desktop), utilisateurs et usages, contraintes imposées (marque, logo, police, accessibilité, mode sombre), ton recherché, densité (`propositions.md` §1). La cible fixe les formats des propositions ; la noter dans `CONTEXTE.md` → « Cible ». Pour une reprise : pages concernées, moyen d'accès (code, URL, captures), ce qui ne doit pas changer (`identite-existante.md` §1).
+
+5. **Brief** : le besoin compris se résume dans `<projet>/ui/sources/brief.mdx`, depuis `templates/brief.mdx` : `## Contexte` (le produit, ses utilisateurs, le problème résolu), `## Objectifs` (vérifiables), `## Périmètre` (« **Inclus** », « **Exclus** ») et `## Contraintes` (facultatives), dans cet ordre ; dans chaque partie, les paragraphes puis la liste, et plus aucun `{{…}}`. Une page, moins de 250 mots. Les propositions servent ces utilisateurs et ces contraintes. Ce que le brief suppose (un objectif, une exclusion) devient une question de « À valider » ; `ui-specs` le reprend, l'affiche sur l'accueil des specs et refuse un écart au format. Un brief existant se garde : le compléter, ne pas le réécrire.
 
 S'il manque des informations, les demander **toutes dans un seul message**. Si la demande suffit, ne rien demander : écrire les hypothèses et produire. Sans nom de produit, en choisir un provisoire et le signaler.
 
@@ -154,7 +157,7 @@ Un choix composite se reformule précisément avant d'être appliqué. S'il rest
 
 ## Étape 3 · Passer aux specs
 
-L'identité et la disposition sont prêtes : le skill `ui-specs` reprend `CONTEXTE.md`, `tokens.css` et la décision, et commence par l'inventaire des écrans (son étape 2). La cible devient `platform` dans `sources/site.json` (`split.mjs --platform`, `plateformes.md` du skill `ui-specs`). Le dire dans le message de fin, avec ce qui reste ouvert.
+L'identité et la disposition sont prêtes : le skill `ui-specs` reprend `CONTEXTE.md`, `tokens.css`, la décision et le brief, et commence par l'inventaire des écrans (son étape 2). La cible devient `platform` dans `sources/site.json` (`split.mjs --platform`, `plateformes.md` du skill `ui-specs`). Le dire dans le message de fin, avec ce qui reste ouvert.
 
 Plus tard, un changement d'identité passe toujours par `tokens.css` (puis un build des specs) ; une disposition remise en cause pour tout le produit se retravaille ici, dans le même `propositions.html`, avec un nouvel encadré « Décision ». Une disposition d'écran qui fait débat se règle dans les specs, par des variantes (`E5-A`, `E5-B`).
 

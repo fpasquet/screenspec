@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "6.0.0"
+  version: "6.1.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -112,7 +112,7 @@ Les références sont dans la table ci-dessus. Chaque script décrit son usage e
 2. **Reprise ?** Si `<projet>/ui/` a des sources (`sources/site.json`), lire `CONTEXTE.md` et reprendre à l'étape utile. Un projet sans brief (`build.mjs` le signale) : proposer d'écrire `sources/brief.mdx` à partir de `CONTEXTE.md` et des fonctionnalités, et le faire valider.
 3. **Identité** : `<projet>/ui/tokens.css` existe-t-il ? **Non, et elle est à définir ou à reprendre d'un site existant** → skill `ui-directions` d'abord (propositions, ou identité du site), puis revenir ici. **Fournie** (charte, design system, tokens) → écrire directement `tokens.css` depuis `templates/tokens.css`, puis passer à l'étape 2. Un produit sous daisyUI se déclare dans `sources/site.json` (`"daisyui": "<version>"`) : les maquettes emploient ses classes (`tailwind.md` §9).
 4. **Cible** : site ou application web responsive (par défaut), application mobile (iOS, Android) ou application desktop (macOS, Windows, Linux) ? Elle fixe les formats de maquette, les coquilles et les sujets à couvrir (`plateformes.md`). La noter dans `CONTEXTE.md` ; `split.mjs --platform` l'inscrit dans `sources/site.json` à la première fonctionnalité.
-5. **Besoin fonctionnel** : objectif, utilisateurs, règles, documents fournis. Une demande qui s'appuie sur une bibliothèque ou une documentation se lit avant de concevoir, puis se traduit en vocabulaire fonctionnel (`redaction-specs.md` §1). La bibliothèque n'apparaît jamais dans les specs. Le besoin se résume dans `sources/brief.mdx` (modèle `templates/brief.mdx`, `redaction-specs.md` §1) : contexte, objectifs, périmètre, contraintes, sur l'accueil du site.
+5. **Besoin fonctionnel** : objectif, utilisateurs, règles, documents fournis. Une demande qui s'appuie sur une bibliothèque ou une documentation se lit avant de concevoir, puis se traduit en vocabulaire fonctionnel (`redaction-specs.md` §1). La bibliothèque n'apparaît jamais dans les specs. Le besoin se résume dans `sources/brief.mdx` (modèle `templates/brief.mdx`, `redaction-specs.md` §1) : contexte, objectifs, périmètre, contraintes, sur l'accueil du site. Le skill `ui-directions` l'écrit à son cadrage : s'il existe, le relire et le compléter, sans le réécrire.
 
 S'il manque des informations, les demander **toutes dans un seul message**. Si la demande suffit, ne rien demander : écrire les hypothèses et produire. Sans nom de produit, en choisir un provisoire et le signaler.
 

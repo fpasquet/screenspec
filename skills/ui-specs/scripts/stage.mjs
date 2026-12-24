@@ -130,7 +130,8 @@ const title = site.title ?? project.split('/').pop();
 
 // Specs
 const uiSite = join(project, 'ui', 'site');
-if (existsSync(join(project, 'ui', 'sources'))) {
+// Specs commencées : sources/site.json (le brief seul, écrit par ui-directions, n'en fait pas encore)
+if (existsSync(join(project, 'ui', 'sources', 'site.json'))) {
   if (!existsSync(join(uiSite, 'index.html'))) warnings.push('specs not built: run build.mjs <projet>/ui first');
   else {
     copyTree(uiSite, join(out, 'ui'), ['_tickets']); // lot de tickets (tickets.mjs) : pour l'outil de suivi, pas pour le site

@@ -19,6 +19,7 @@
     "references/publication.md": ["requirements-doc", "ui-directions", "ui-prototype", "ui-specs"],
     "references/qualite-ui.md": ["ui-audit", "ui-directions", "ui-specs"],
     "references/tokens.md": ["ui-directions", "ui-specs"],
+    "templates/brief.mdx": ["ui-directions", "ui-specs"],
     "templates/contexte.md": ["ui-directions", "ui-specs"],
     "templates/tokens.css": ["ui-directions", "ui-specs"]
   }

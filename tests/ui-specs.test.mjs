@@ -1037,13 +1037,14 @@ test('stage assemble les specs et leurs vues de revue, sans les fichiers de suiv
   assert.ok(!existsSync(join(out, 'ui', '.published.json')), 'les fichiers de suivi ne sont pas copiés');
 });
 
-test('stage publie les propositions seules tant que les specs ne sont pas construites', (t) => {
+test('stage publie les propositions seules tant que les specs ne sont pas commencées, brief compris', (t) => {
   const project = join(tempDir(t), 'orbe');
-  mkdirSync(join(project, 'ui'), { recursive: true });
-  for (const file of ['propositions.html', 'tokens.css']) cpSync(join(EXAMPLE, 'ui', file), join(project, 'ui', file));
+  mkdirSync(join(project, 'ui', 'sources'), { recursive: true });
+  for (const file of ['propositions.html', 'tokens.css', 'sources/brief.mdx']) cpSync(join(EXAMPLE, 'ui', file), join(project, 'ui', file));
   const out = join(tempDir(t), 'public');
   const { code, output } = run(script('stage'), [project, out]);
   assert.equal(code, 0, output);
+  assert.doesNotMatch(output, /specs not built/, 'le brief de ui-directions ne fait pas des specs');
   assert.ok(existsSync(join(out, 'ui', 'propositions.html')), output);
   assert.match(readFileSync(join(out, 'index.html'), 'utf8'), /href="ui\/propositions\.html"/);
 });

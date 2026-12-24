@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.1.0 · 24/12/2026
+
+- **Brief du projet** au cadrage (étape 0, point 5) : le besoin se résume dans `<projet>/ui/sources/brief.mdx`, depuis `templates/brief.mdx` (modèle partagé avec ui-specs) ; les propositions servent ses utilisateurs et ses contraintes, et ce qu'il suppose devient une question de « À valider ». ui-specs le reprend et l'affiche sur l'accueil des specs.
+
 ## 2.0.0 · 24/12/2026
 
 - `capture.mjs` (partagé) : retrait de `--lot`, l'ancien nom de `--feature` (avant ui-specs 3.0.0).
