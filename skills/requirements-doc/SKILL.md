@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "6.0.0"
+  version: "6.1.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -150,6 +150,7 @@ Des tickets courts, pour n'importe quel outil de suivi : chacun se lit, se valid
 - Un **ticket parent par fonctionnalité** : ses règles RF, ses écrans dans l'ordre où les prendre, les critères d'acceptation **CA** qui ne visent pas un seul écran, et les exigences, décisions et risques qui citent ses règles ou ses critères.
 - Un **ticket par écran**, sous-ticket du parent : son statut d'implémentation, son objectif, comment l'atteindre pour le tester (« Pour tester : depuis E1… »), les critères qui le citent (`E2`, ou le sous-titre `##### E2 · …` qui les regroupe) en cases à cocher, et ses règles. Sans critère qui le cite, ses règles servent de critères, et le compte rendu le signale.
 - Un ticket d'écran **dépend** (`depends`) des écrans qui y mènent et le précèdent. Une fonctionnalité d'un seul écran tient en un ticket ; `--by feature` garde un ticket par fonctionnalité.
+- Un ticket visé par un **point ouvert bloquant** des specs (sans « (non bloquant) » à la fin de sa réponse recommandée) le rappelle en tête de son corps, et le lot le note (`blocking`, ligne `NOT READY`) : il n'est pas prêt à prendre tant que le point n'est pas tranché dans les specs.
 
 Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket : ce sont des conditions de « terminé », que chaque parent rappelle.
 

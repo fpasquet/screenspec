@@ -7,7 +7,9 @@
  * d'implémentation, objectif, accès pour le tester, critères d'acceptation qui citent l'écran (E2) en cases à cocher,
  * règles de l'écran. Un ticket d'écran dépend (depends) des écrans qui y mènent et le précèdent. Une fonctionnalité d'un
  * seul écran tient en un ticket. Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket :
- * ce sont des conditions de « terminé ».
+ * ce sont des conditions de « terminé ». Un ticket visé par un point ouvert bloquant des specs (sans « (non bloquant) » à
+ * la fin de sa réponse recommandée) le dit en tête de son corps et dans le lot (blocking) : il n'est pas prêt à prendre
+ * tant que le point n'est pas tranché dans les specs.
  *
  * Même format que le lot de ui-specs (tickets.json, schéma tickets.schema.json) : le skill tickets l'envoie, et le
  * ticket créé s'inscrit au même endroit, sources/<feature>/feature.json → tickets des specs. Un lot de l'un rappelle
@@ -39,8 +41,9 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { assembleSources, featureChapters, slug, sourceFiles } from './assemble.mjs';
 import { compare, KINDS, parse, resolveBase, withSourcesAt } from './changes.mjs';
 import { loadConfig, specsDirOf } from './config.mjs';
+import { parseMdx } from './mdx.mjs';
 import { featureFile, readSpecs } from './specs.mjs';
-import { recordTicket } from './ticket-lot.mjs';
+import { blockingLines, blockingRows, recordTicket } from './ticket-lot.mjs';
 
 const USAGE = `Usage: node tickets.mjs <projet>/requirements [--changes [<ref>]] [--feature <name>,<name>] [--by feature] [--out <dir>] [--url <requirements url>] [--force]
        node tickets.mjs <projet>/requirements --record <id> --ticket <reference> [--ticket-url <url>] [--out <dir>]`;
@@ -345,19 +348,34 @@ const existingOf = (list, screens, role) =>
   (list ?? [])
     .filter((t) => (role === 'parent' ? !t.screens : role === 'child' ? t.screens?.some((s) => screens.includes(s)) : !t.screens || !screens || t.screens.some((s) => screens.includes(s))))
     .map((t) => ({ ref: t.ref, ...(t.url ? { url: t.url } : {}), ...(t.screens ? { screens: t.screens } : {}) }));
+// Points ouverts d'une fonctionnalité des specs (sources/<feature>/NNN-ouverts.mdx) : fichier et lignes du tableau
+const openPoints = new Map();
+function openOf(name) {
+  if (!openPoints.has(name)) {
+    const dir = join(specsDir, 'sources', name);
+    const file = existsSync(dir) ? readdirSync(dir).find((f) => /^\d+-ouverts\.mdx$/.test(f)) : null;
+    openPoints.set(name, file ? { file: join(dir, file), rows: parseMdx(readFileSync(join(dir, file), 'utf8'), `${name}/${file}`).rows } : { file: null, rows: [] });
+  }
+  return openPoints.get(name);
+}
+const plain = (text) => text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+
 function addTicket({ chapter, title, kind, lines, screen = null, role = null, parent = null, depends = [] }) {
   const feature = specsFeature(chapter.feature);
   const file = featureFile(join(specsDir, 'sources', chapter.feature));
   const data = file ? JSON.parse(readFileSync(file, 'utf8')) : {};
   if (!file && !screen) notes.push(`« ${labelOf(chapter)} » (${chapter.feature}) is not a feature of the specs: its tickets cannot be recorded there.`);
   const id = screen ? `${chapter.feature}-${screen}` : chapter.feature;
+  const screens = screen ? [screen] : Object.keys(feature?.screens ?? {});
+  // Points ouverts bloquants qui le visent, dans les specs : encadré en tête du corps, et blocking dans le lot
+  const blocking = blockingRows(openOf(chapter.feature).rows, { scope: screen ? 'screen' : 'feature', role, screens });
   tickets.push({
     id,
     title,
     kind,
     feature: chapter.feature,
     scope: screen ? 'screen' : 'feature',
-    screens: screen ? [screen] : Object.keys(feature?.screens ?? {}),
+    screens,
     file: `${id}.md`,
     attachments: [],
     spec: feature && specsUrl ? `${specsUrl}${feature.name}/${screen ? `${screen}.html` : 'index.html'}` : null,
@@ -365,7 +383,8 @@ function addTicket({ chapter, title, kind, lines, screen = null, role = null, pa
     ...(file ? { record: { file: posix(relative(lotRoot, realpathSync(file))), ...(screen ? { item: { screens: [screen] } } : {}) } } : {}),
     ...(parent ? { parent } : {}),
     ...(depends.length ? { depends } : {}),
-    body: `${lines.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`,
+    ...(blocking.length ? { blocking: blocking.map((r) => plain(r[0])) } : {}),
+    body: `${[...blockingLines(blocking, plain), ...lines].join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`,
   });
 }
 
@@ -544,5 +563,8 @@ const what = target ? `changes since ${target.ref} (${target.short})` : 'new req
 console.log(`Tickets: ${show(join(out, 'tickets.json'))}, ${tickets.length} ticket(s) for the ${what}${tickets.length ? ':' : '.'}`);
 for (const t of tickets) console.log(`  ${t.id} · ${t.title}${t.parent ? ` · under ${t.parent}` : ''}${t.depends ? ` · after ${t.depends.join(', ')}` : ''}`);
 for (const t of tickets.filter((x) => x.existing.length)) console.log(`EXISTING: ${t.id} already has ${t.existing.map((e) => e.ref).join(', ')}: complete it (comment or linked ticket) instead of creating a duplicate.`);
+for (const t of tickets.filter((x) => x.blocking)) {
+  console.log(`NOT READY: ${t.id} has ${t.blocking.length} blocking open point(s): settle them in the specs (${show(openOf(t.feature).file)}) before it is taken; until then keep it out of "ready". A point that does not block ends its recommended answer with "(non bloquant)".`);
+}
 for (const n of notes) console.log(`NOTE: ${n}`);
 if (tickets.length) console.log(`Next: send the lot with the tickets skill, or by hand: parents first, then each ticket after the ones it depends on. Record each ticket: node tickets.mjs ${show(root)} --record <id> --ticket <reference> [--ticket-url <url>]`);

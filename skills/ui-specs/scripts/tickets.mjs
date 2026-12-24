@@ -14,7 +14,9 @@
  *                  sans écran) et un ticket par écran, court, qui se lit, se valide et se teste seul : objectif, accès
  *                  pour le tester, captures, annotations en critères d'acceptation, points ouverts de l'écran. Une
  *                  fonctionnalité d'un seul écran tient en un ticket. Un ticket d'écran dépend (depends) des écrans de
- *                  la fonctionnalité qui y mènent et le précèdent.
+ *                  la fonctionnalité qui y mènent et le précèdent. Un ticket visé par un point ouvert bloquant (sans
+ *                  « (non bloquant) » à la fin de sa réponse recommandée) le dit en tête de son corps et dans le lot
+ *                  (blocking) : il n'est pas prêt à prendre tant que le point n'est pas tranché dans les specs.
  *   --changes      évolution depuis <ref> (défaut : la branche par défaut, origin/HEAD), comparée comme une PR :
  *                  seulement ce qui change (textes et maquettes avant et après, zones changées encadrées), un ticket
  *                  par écran modifié, sous un parent quand la fonctionnalité en a plusieurs ou que ses règles
@@ -37,7 +39,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { diffFrame, framesOf } from './frame-diff.mjs';
-import { recordTicket } from './ticket-lot.mjs';
+import { blockingLines, blockingRows, openRowsFor, recordTicket } from './ticket-lot.mjs';
 import { frameName, mdxTextDiff, parseMdx } from './mdx.mjs';
 import { compileSite, parseTokens } from './site.mjs';
 import { applyTypography } from './typography.mjs';
@@ -209,9 +211,9 @@ const openBlock = (feature, doc, rows = doc?.rows ?? []) =>
 // Objectif de la fonctionnalité : le premier paragraphe de son en-tête
 const objectiveOf = (feature, doc) => (doc?.intro[0] ? [md(doc.intro[0], feature), ''] : []);
 const headerBlock = (feature, doc) => objectiveOf(feature, doc);
-// Points ouverts d'un écran : ceux dont la colonne Écrans cite l'un de ses états ; ids null : ceux qui n'en citent aucun
-const openRowsOf = (doc, ids) =>
-  (doc?.rows ?? []).filter((r) => (ids ? ids.some((id) => new RegExp(`#${id}\\b`, 'i').test(r.at(-1) ?? '')) : !/#e\d+/i.test(r.at(-1) ?? '')));
+// Points ouverts d'un écran : ceux dont la colonne Écrans le cite (ou l'un de ses états) ; screens null : ceux qui n'en
+// citent aucun
+const openRowsOf = (doc, screens) => openRowsFor(doc?.rows, screens);
 
 // Dépendances entre écrans d'une fonctionnalité : un écran dépend de ceux d'où l'on y vient (from) et de ceux qui y
 // mènent (next), s'ils le précèdent dans la liste. L'ordre des écrans garantit qu'aucune dépendance ne boucle
@@ -242,7 +244,9 @@ const existingOf = (list, screens, role) =>
     .map((t) => ({ ref: t.ref, ...(t.url ? { url: t.url } : {}), ...(t.screens ? { screens: t.screens } : {}) }));
 // role : parent (ticket d'une fonctionnalité qui a des tickets d'écran), child (ticket d'écran sous ce parent), ou rien
 function addTicket({ id, title, kind, feature, scope, screens = [], lines, role = null, parent = null, depends = [] }) {
-  const body = `${lines.join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
+  // Points ouverts bloquants qui le visent, dans les sources actuelles : encadré en tête du corps, et blocking dans le lot
+  const blocking = feature ? blockingRows(docs.get(feature.name)?.ouverts?.rows, { scope, role, screens }) : [];
+  const body = `${[...blockingLines(blocking, (text) => md(text, feature)), ...lines].join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
   const attachments = [...body.matchAll(/!\[[^\]]*\]\((images\/[^)]+)\)/g)].map((m) => m[1]);
   tickets.push({
     id, title, kind, feature: feature?.name ?? null, scope, screens, file: `${id}.md`, attachments,
@@ -251,6 +255,7 @@ function addTicket({ id, title, kind, feature, scope, screens = [], lines, role 
     record: { file: feature ? `sources/${feature.name}/feature.json` : 'sources/site.json', ...(scope === 'screen' ? { item: { screens } } : {}) },
     ...(parent ? { parent } : {}),
     ...(depends.length ? { depends } : {}),
+    ...(blocking.length ? { blocking: blocking.map((r) => md(r[0], feature)) } : {}),
     role,
     body,
   });
@@ -279,7 +284,7 @@ function newTickets(feature) {
     const states = statesOf(page);
     const lines = [screenSpecLine(feature, page, states), ''];
     for (const doc of states) lines.push(...stateBlock(feature, page, doc, { heading: states.length > 1 ? '##' : null, link: false }));
-    lines.push(...openBlock(feature, d.ouverts, openRowsOf(d.ouverts, states.map((s) => s.data.id))));
+    lines.push(...openBlock(feature, d.ouverts, openRowsOf(d.ouverts, [page.screen])));
     const depends = deps.get(page.screen).map((s) => `${feature.name}-${s}`);
     addTicket({ id: `${feature.name}-${page.screen}`, title: `${label} · ${page.screen.toUpperCase()} ${page.title}`, kind: 'new', feature, scope: 'screen', screens: [page.screen], lines, role: 'child', parent: feature.name, depends });
   }
@@ -546,6 +551,10 @@ const what = target ? `changes since ${target.ref} (${target.short}${base ? '' :
 console.log(`Tickets: ${show(join(out, 'tickets.json'))}, ${tickets.length} ticket(s) for the ${what}${tickets.length ? ':' : '.'}`);
 for (const t of tickets) console.log(`  ${t.id} · ${t.title}${t.attachments.length ? ` · ${t.attachments.length} image(s)` : ''}${t.parent ? ` · under ${t.parent}` : ''}${t.depends ? ` · after ${t.depends.join(', ')}` : ''}`);
 for (const t of tickets.filter((x) => x.existing.length)) console.log(`EXISTING: ${t.id} already has ${t.existing.map((e) => e.ref).join(', ')}: complete it (comment or linked ticket) instead of creating a duplicate.`);
+for (const t of tickets.filter((x) => x.blocking)) {
+  const file = docs.get(t.feature)?.ouverts?.file;
+  console.log(`NOT READY: ${t.id} has ${t.blocking.length} blocking open point(s): settle them in the specs (${sourcesOf(t.feature)}/${file}) before it is taken; until then keep it out of "ready". A point that does not block ends its recommended answer with "(non bloquant)".`);
+}
 for (const n of notes) console.log(`NOTE: ${n}`);
 if (images && shots.length && captured.size < shots.reduce((k, s) => k + s.frames.length, 0)) console.log(browserNote ?? 'WARNING: some frames could not be captured; their images are left out of the tickets.');
 if (tickets.length) console.log(`Next: send the lot with the tickets skill, or by hand (references/tickets.md): parents first, then each ticket after the ones it depends on. Record each ticket: node tickets.mjs ${show(root)} --record <id> --ticket <reference> [--ticket-url <url>]`);

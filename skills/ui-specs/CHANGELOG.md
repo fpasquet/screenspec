@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 6.2.0 · 24/12/2026
+
+- Tickets prêts seulement sans point ouvert bloquant. Un point bloque les tickets des écrans qu'il cite (le ticket de la fonctionnalité s'il n'en cite aucun), sauf si sa réponse recommandée finit par « (non bloquant) » (`redaction-specs.md`, `developpements.md` §5). `tickets.mjs` le rappelle en tête du corps du ticket visé, le note dans le lot (`blocking`) et l'annonce (`NOT READY`) ; `tickets.md` dit que le ticket s'envoie sans passer au statut « prêt ». Les points ouverts d'un ticket d'écran incluent ceux qui citent l'écran lui-même (`#e2`) et non plus seulement l'un de ses états. Exemples Orbe : le point sur les comptes professionnels est non bloquant.
+
 ## 6.1.0 · 24/12/2026
 
 - `stage.mjs` ne tient les specs pour commencées qu'avec `sources/site.json` : le brief seul (`sources/brief.mdx`, écrit par ui-directions avant les specs) ne fait plus signaler « specs not built » à côté des propositions.

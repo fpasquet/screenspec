@@ -24,7 +24,7 @@ test('lot.mjs résume le lot, inscrit le ticket créé dans les specs et le note
   assert.equal(summary.code, 0, summary.output);
   assert.match(summary.output, /^Orbe · new specs · outside git · 3 ticket\(s\), no images$/m);
   assert.match(summary.output, /^ {2}demandes · new · Demandes · Traitement des demandes clients · demandes\.md · to send$/m);
-  assert.match(summary.output, /^ {2}demandes-e2 · new · Demandes · E2 Détail d'une demande · demandes-e2\.md · parent: demandes · after: demandes-e1 · to send$/m, 'parent et dépendances');
+  assert.match(summary.output, /^ {2}demandes-e2 · new · Demandes · E2 Détail d'une demande · demandes-e2\.md · parent: demandes · after: demandes-e1 · not ready: 1 blocking open point\(s\) · to send$/m, 'parent, dépendances, point ouvert bloquant');
 
   const recorded = run(script('lot'), [dir, '--record', 'demandes', '--ticket', 'ENG-123', '--ticket-url', 'https://linear.app/acme/issue/ENG-123']);
   assert.equal(recorded.code, 0, recorded.output);
