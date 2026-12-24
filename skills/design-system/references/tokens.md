@@ -83,8 +83,6 @@ Pour les tailles de texte, les rayons et les hauteurs, on part aussi des valeurs
 
 Les specs vivent dans `specs/` de l'application ou dans un dépôt de specs séparé. Dans les deux cas, l'application garde une copie de leurs tokens (`<styles>/tokens.css`), précédée d'un commentaire de provenance : dépôt, chemin et empreinte du fichier des specs. `tokens.mjs` la pose et la recopie, `tokens.mjs --check` et l'audit (`tokens-copy-edited`) signalent une copie en retard ou modifiée à la main. L'empreinte ignore les espaces et les guillemets : un formateur peut repasser sur le fichier. Les maquettes et l'application partagent ainsi les mêmes valeurs. Une couleur, un rayon ou une police se change dans les specs, avec le skill `ui-specs`, jamais dans l'application.
 
-Disposition 3.0 à 3.6 de `specs-ui` (l'ancien nom de `ui-specs`) : l'entrée importe directement `specs/ui/tokens.css` (`@import '../../../../specs/ui/tokens.css'`). Cela fonctionne, mais un changement d'identité modifie alors l'application dès la PR de specs, qui ne doit pas toucher le code : `tokens.mjs` pose la copie, et l'entrée importe `<styles>/tokens.css` à la place.
-
 ## Thème shadcn/ui
 
 `theme.css` fait pointer les variables de shadcn vers les tokens (`--background: var(--color-canvas)`, `--primary-foreground: var(--color-on-primary)`…), puis les expose à Tailwind dans un `@theme inline`. Les composants de shadcn gardent ainsi leurs classes (`bg-background`, `text-muted-foreground`) et suivent l'identité.
