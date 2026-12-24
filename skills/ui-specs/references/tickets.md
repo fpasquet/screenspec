@@ -32,9 +32,11 @@ Les liens vers les écrans deviennent absolus avec l'adresse du site publié (`s
 
 Un ticket d'écran **dépend** (`depends`) des écrans de la même fonctionnalité qui y mènent (`from`, ou `next` d'un autre écran) et le précèdent dans la liste : E2, qu'on atteint depuis E1, se prend après E1. Une fonctionnalité d'un seul écran tient en un ticket, sans parent. `--by feature` garde un ticket par fonctionnalité.
 
+**Un ticket n'est prêt à prendre que sans point ouvert bloquant.** Un point bloque les tickets des écrans qu'il cite, ou le ticket de la fonctionnalité (parent ou ticket seul) s'il n'en cite aucun, sauf si sa réponse recommandée finit par « (non bloquant) » (`redaction-specs.md`). Le ticket qu'il vise le rappelle en tête de son corps (« Point ouvert bloquant : à trancher dans les specs avant de prendre ce ticket »), et le lot le note (`blocking`, ligne `NOT READY` du script). Le ticket s'envoie quand même, mais ne passe pas au statut « prêt » avant que le point soit tranché : un agent qui le prendrait trancherait seul la question.
+
 Une évolution suit le même découpage : un ticket par écran modifié, sous un parent quand la fonctionnalité en a plusieurs ou que ses règles, ses points ouverts ou son en-tête changent. Le parent résume ce qui change et porte les changements de la fonctionnalité. Le ticket `identite` (tokens modifiés) vient en premier, et les tickets d'écran en dépendent.
 
-- **`tickets.json`** : l'index du lot (schéma `tickets.schema.json`). Pour chaque ticket, il donne le titre proposé, le genre (`new`, `change`, `identity`), la fonctionnalité et les écrans, le parent (`parent`) et les tickets dont il dépend (`depends`), le fichier du corps, les pièces jointes, la page du site publié, les tickets déjà créés (`existing`) et l'endroit où inscrire le ticket créé (`record`). Les tickets y sont dans l'ordre d'envoi : un parent avant ses tickets d'écran, un ticket après ceux dont il dépend. Lire cet index plutôt que les corps.
+- **`tickets.json`** : l'index du lot (schéma `tickets.schema.json`). Pour chaque ticket, il donne le titre proposé, le genre (`new`, `change`, `identity`), la fonctionnalité et les écrans, le parent (`parent`) et les tickets dont il dépend (`depends`), les points ouverts bloquants qui le visent (`blocking`), le fichier du corps, les pièces jointes, la page du site publié, les tickets déjà créés (`existing`) et l'endroit où inscrire le ticket créé (`record`). Les tickets y sont dans l'ordre d'envoi : un parent avant ses tickets d'écran, un ticket après ceux dont il dépend. Lire cet index plutôt que les corps.
 - **`<id>.md`** : le corps du ticket en Markdown standard (CommonMark et cases à cocher), sans HTML. Les annotations et les règles y deviennent des critères d'acceptation. Une évolution ne décrit que ce qui change : textes avant et après, maquettes avant et après (zones changées encadrées), critères à revoir.
 - **`images/`** : une capture par cadre, citée dans le corps en lien relatif (`![E2 · desktop](images/e2-desktop.png)`).
 
@@ -59,3 +61,5 @@ Commiter ce fichier avec les specs : dans l'application, dans la PR de specs (`d
 ## 5. Specs qui évoluent
 
 Une spec qui change après la création de son ticket donne un lot `--changes`, dont les tickets rappellent le ticket existant (`existing`) : on complète ce ticket plutôt que d'en créer un autre. Le skill `tickets` le fait selon la convention de l'équipe.
+
+Un point ouvert tranché sort du tableau des points ouverts, et sa décision va dans la règle ou l'annotation qu'il touche. Le ticket déjà créé reçoit la décision en commentaire et perd son encadré « Point ouvert bloquant » : il peut alors passer au statut « prêt ».

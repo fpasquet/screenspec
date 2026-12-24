@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.3.0 · 24/12/2026
+
+- Tickets prêts seulement sans point ouvert bloquant. À l'envoi, un ticket du lot visé par un point ouvert bloquant (`blocking`, `not ready:` dans le résumé de `lot.mjs`) reste au statut d'entrée, avec l'étiquette de l'équipe pour les tickets en attente d'une décision si elle en a une. Prendre un ticket vérifie qu'aucun point bloquant ne vise ses écrans, dans les specs quand on y a accès, sans le trancher soi-même ; le tri signale les tickets prêts malgré un tel point, et les encadrés d'un point déjà tranché.
+
 ## 2.2.1 · 23/12/2026
 
 - README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.

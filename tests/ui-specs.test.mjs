@@ -1057,6 +1057,8 @@ test('tickets : un parent par fonctionnalité et un ticket court par écran, ave
   const result = run(script('tickets'), [ui, '--no-images', '--url', 'https://specs.orbe.dev/main/ui']);
   assert.equal(result.code, 0, result.output);
   assert.match(result.output, /3 ticket\(s\) for the new specs:\n {2}demandes · Demandes · Traitement des demandes clients\n {2}demandes-e1 · Demandes · E1 Liste des demandes · under demandes\n {2}demandes-e2 · Demandes · E2 Détail d'une demande · under demandes · after demandes-e1\n/);
+  assert.match(result.output, /^NOT READY: demandes-e2 has 1 blocking open point\(s\): settle them in the specs \(orbe\/ui\/sources\/demandes\/040-ouverts\.mdx\)/m);
+  assert.doesNotMatch(result.output, /NOT READY: demandes(-e1)? /, 'le point de E1 est non bloquant');
   const index = readJson(join(lot(ui), 'tickets.json'));
   assert.deepEqual(validate(schema('tickets'), index), []);
   assert.equal(index.kind, 'new');
@@ -1066,6 +1068,7 @@ test('tickets : un parent par fonctionnalité et un ticket court par écran, ave
     ['demandes-e1', 'new', 'screen', 'e1', 'demandes', null, 'https://specs.orbe.dev/main/ui/demandes/e1.html'],
     ['demandes-e2', 'new', 'screen', 'e2', 'demandes', ['demandes-e1'], 'https://specs.orbe.dev/main/ui/demandes/e2.html'],
   ]);
+  assert.deepEqual(index.tickets.map((x) => x.blocking ?? null), [null, null, ['Faut-il confirmer avant de résoudre une demande\u202f?']], 'points ouverts bloquants');
   assert.deepEqual([index.root, index.tickets[0].record, index.tickets[2].record], ['../..', { file: 'sources/demandes/feature.json' }, { file: 'sources/demandes/feature.json', item: { screens: ['e2'] } }], 'où inscrire le ticket créé');
   // Parent : objectif, écrans dans l'ordre, règles de la fonctionnalité ; aucun détail d'écran
   const parent = readFileSync(join(lot(ui), 'demandes.md'), 'utf8');
@@ -1075,7 +1078,7 @@ test('tickets : un parent par fonctionnalité et un ticket court par écran, ave
   assert.doesNotMatch(parent, /Critères d'acceptation|Parcours|Faut-il confirmer/);
   // Écran : sa source, son objectif, comment l'atteindre pour le tester, ses critères, ses points ouverts
   const e2 = readFileSync(join(lot(ui), 'demandes-e2.md'), 'utf8');
-  assert.match(e2, /^\*\*Specs\*\* : \[E2 · Détail d'une demande\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/e2\.html#e2\) · source `orbe\/ui\/sources\/demandes\/030-e2\.mdx`/);
+  assert.match(e2, /^> \*\*Point ouvert bloquant\*\* : à trancher dans les specs avant de prendre ce ticket\.\n>\n> - Faut-il confirmer avant de résoudre une demande.\? \(à trancher par Support\)\n\n\*\*Specs\*\* : \[E2 · Détail d'une demande\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/e2\.html#e2\) · source `orbe\/ui\/sources\/demandes\/030-e2\.mdx`/);
   assert.match(e2, /\*\*Pour tester\*\* : depuis \[E1\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/e1\.html#e1\) au clic sur une ligne\.\n/);
   assert.match(e2, /## Critères d'acceptation\n\n- \[ \] 1\. Statut, priorité et personne assignée/);
   assert.match(e2, /\| Faut-il confirmer avant de résoudre une demande.\? \|/);
@@ -1094,6 +1097,29 @@ test('tickets : un parent par fonctionnalité et un ticket court par écran, ave
   const out = join(tempDir(t), 'stage');
   assert.equal(run(script('stage'), [project, out]).code, 0);
   assert.ok(existsSync(join(out, 'ui', 'index.html')) && !existsSync(join(out, 'ui', '_tickets')));
+});
+
+test('tickets : un point ouvert bloquant rend non prêts les tickets de ses écrans, ou le parent quand il ne cite aucun écran', (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const file = join(ui, 'sources', 'demandes', '040-ouverts.mdx');
+  // Le point de E2 devient non bloquant ; un point sans écran, sans réponse recommandée, bloque la fonctionnalité
+  const open = readFileSync(file, 'utf8').replace('Oui, une confirmation courte |', 'Oui, une confirmation courte (non bloquant) |');
+  writeFileSync(file, `${open}| Faut-il un export CSV ? | — | Produit | — |\n`);
+  const result = run(script('tickets'), [ui, '--no-images']);
+  assert.equal(result.code, 0, result.output);
+  assert.match(result.output, /^NOT READY: demandes has 1 blocking open point\(s\)/m);
+  assert.doesNotMatch(result.output, /NOT READY: demandes-e/, 'les points des écrans sont non bloquants');
+  const index = readJson(join(lot(ui), 'tickets.json'));
+  assert.deepEqual(validate(schema('tickets'), index), []);
+  assert.deepEqual(index.tickets.map((x) => [x.id, x.blocking ?? null]), [['demandes', ['Faut-il un export CSV ?']], ['demandes-e1', null], ['demandes-e2', null]]);
+  assert.match(readFileSync(join(lot(ui), 'demandes.md'), 'utf8'), /^> \*\*Point ouvert bloquant\*\* : à trancher dans les specs avant de prendre ce ticket\.\n>\n> - Faut-il un export CSV \? \(à trancher par Produit\)\n\n\*\*Specs\*\* : /);
+  assert.doesNotMatch(readFileSync(join(lot(ui), 'demandes-e2.md'), 'utf8'), /^> /m, 'aucun encadré sans point bloquant');
+  // --by feature : le ticket seul porte les points bloquants de ses écrans et ceux sans écran
+  writeFileSync(file, open.replace('Oui, une confirmation courte (non bloquant) |', 'Oui, une confirmation courte |').concat('| Faut-il un export CSV ? | — | Produit | — |\n'));
+  assert.equal(run(script('tickets'), [ui, '--no-images', '--by', 'feature']).code, 0);
+  assert.equal(readJson(join(lot(ui), 'tickets.json')).tickets[0].blocking.length, 2);
+  assert.match(readFileSync(join(lot(ui), 'demandes.md'), 'utf8'), /^> \*\*2 points ouverts bloquants\*\* : /);
 });
 
 test('tickets --changes : seulement ce qui change, par fonctionnalité, et un ticket pour les tokens', (t) => {
@@ -1137,7 +1163,7 @@ test('tickets --changes : seulement ce qui change, par fonctionnalité, et un ti
   assert.match(parent, /## Règles fonctionnelles \(changements\)\n\n\*\*Textes\*\*\n\n- Ajouté : \*\*Une demande résolue se rouvre\*\*/);
   assert.doesNotMatch(parent, /Maquette desktop|avant : 3\./, 'le détail de l\'écran est dans son ticket');
   const body = readFileSync(join(lot(ui), 'demandes-e2.md'), 'utf8');
-  assert.match(body, /^Évolution des specs de « Demandes », écran E2, depuis `main`/);
+  assert.match(body, /\n\nÉvolution des specs de « Demandes », écran E2, depuis `main`/, 'après l\'encadré du point ouvert bloquant');
   assert.match(body, /- Modifié :\n {2}- avant : 3\. « Résoudre »[^\n]*brouillon\. \*\*À valider[^\n]*\n {2}- après : 3\.[^\n]*confirmation courte précède/);
   assert.match(body, /\*\*Pour tester\*\* : depuis E1 au clic sur une ligne\./);
   assert.match(body, /\*\*Maquette desktop\*\* : modifiée\./);

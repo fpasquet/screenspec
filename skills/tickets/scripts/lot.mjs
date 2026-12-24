@@ -10,7 +10,8 @@
  *   <lot>       dossier du lot (celui de tickets.json), dossier ui/ d'un projet de specs (lot dans site/_tickets/), ou
  *               dossier requirements/ d'un cahier des charges (lot dans publish/_tickets/)
  *   (défaut)    résumé : projet, genre du lot, version des sources, puis une ligne par ticket (identifiant, genre,
- *               titre, fichier du corps, images, tickets déjà créés, envoyé ou à envoyer) et les notes
+ *               titre, fichier du corps, parent, dépendances, images, points ouverts bloquants, tickets déjà créés,
+ *               envoyé ou à envoyer) et les notes
  *   --record    inscrit le ticket créé pour <id> là où le lot l'indique (feature.json → tickets, ou site.json pour le
  *               ticket d'identité), et le note envoyé dans le lot : un envoi interrompu reprend sans doublon
  */

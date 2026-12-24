@@ -201,6 +201,8 @@ test('lot de tickets : un parent et un ticket par écran, critères répartis, i
   assert.doesNotMatch(result.output, /NOTE: « Demandes » E2/);
   const index = JSON.parse(readFileSync(join(lot, 'tickets.json'), 'utf8'));
   assert.deepEqual(validate(schema('tickets'), index), []);
+  assert.deepEqual(index.tickets.map((x) => x.blocking ?? null), [null, null, ['Faut-il confirmer avant de résoudre une demande\u202f?']], 'points ouverts bloquants des specs');
+  assert.match(result.output, /^NOT READY: demandes-e2 has 1 blocking open point\(s\)/m);
   assert.deepEqual([index.source, index.root, index.images, index.tickets[0].record, index.tickets[0].screens], ['requirements-doc', '../../..', false, { file: 'ui/sources/demandes/feature.json' }, ['e1', 'e2']]);
   assert.deepEqual(index.tickets.slice(1).map((x) => [x.id, x.scope, x.parent, x.depends ?? null, x.record]), [
     ['demandes-e1', 'screen', 'demandes', null, { file: 'ui/sources/demandes/feature.json', item: { screens: ['e1'] } }],
@@ -215,7 +217,7 @@ test('lot de tickets : un parent et un ticket par écran, critères répartis, i
   assert.doesNotMatch(body, /CA-DEMA-03|## E1 · |<a id=|<!--/, 'le détail des écrans est dans leurs tickets');
   // Écran : sa section, son statut, comment l'atteindre, ses critères à cocher, ses règles
   const e2 = readFileSync(join(lot, 'demandes-e2.md'), 'utf8');
-  assert.match(e2, /^\*\*Cahier des charges\*\* : \[E2 · Détail d'une demande\]\(https:\/\/specs\.example\/requirements\/#e2\)/);
+  assert.match(e2, /^> \*\*Point ouvert bloquant\*\* : à trancher dans les specs avant de prendre ce ticket\.\n>\n> - Faut-il confirmer avant de résoudre une demande.\? \(à trancher par Support\)\n\n\*\*Cahier des charges\*\* : \[E2 · Détail d'une demande\]\(https:\/\/specs\.example\/requirements\/#e2\)/);
   assert.match(e2, /^`demandes\/e2\.html` · implémentation : \*\*Écart/m);
   assert.match(e2, /\*\*Pour tester\*\* : depuis \[E1\]\(https:\/\/specs\.example\/requirements\/#e1\) au clic sur une ligne\.\n/, 'renvoi absolu avec --url');
   assert.match(e2, /## Critères d'acceptation\n\n- \[ \] \*\*CA-DEMA-03\*\* · /);
@@ -267,7 +269,7 @@ test('lot de tickets : un parent et un ticket par écran, critères répartis, i
   assert.doesNotMatch(change, /NF-21/);
   assert.match(body, /NF-21/, 'le ticket complet garde toutes les exigences de la fonctionnalité');
   const changeE2 = readFileSync(join(lot, 'demandes-e2.md'), 'utf8');
-  assert.match(changeE2, /^Évolution du cahier des charges pour « Demandes », écran E2, depuis `HEAD`/);
+  assert.match(changeE2, /\n\nÉvolution du cahier des charges pour « Demandes », écran E2, depuis `HEAD`/, 'après l\'encadré du point ouvert bloquant');
   assert.match(changeE2, /\*\*Pour tester\*\* : depuis E1 au clic sur une ligne\./);
   assert.match(changeE2, /- Modifié · \*\*CA-DEMA-03\*\*\n {2}- avant : .*reste désactivé.*\n {2}- après : .*reste grisé/);
   assert.doesNotMatch(changeE2, /CA-DEMA-02|À respecter aussi/);

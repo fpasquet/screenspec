@@ -6,11 +6,49 @@
  * dans l'outil de suivi, puis inscrit la référence donnée par l'outil à l'endroit que le lot indique pour ce ticket
  * (record : un fichier JSON du projet, tableau tickets), et la note aussi dans le lot (sent), pour reprendre un envoi
  * interrompu sans rien créer deux fois.
+ *
+ * Un ticket n'est prêt à prendre qu'une fois tranchés les points ouverts bloquants qui le visent : ceux des écrans qu'il
+ * couvre, et ceux qui ne citent aucun écran pour un ticket de fonctionnalité. Un point est bloquant par défaut ; il ne
+ * l'est pas quand sa réponse recommandée, qui peut se développer telle quelle, finit par « (non bloquant) ».
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
 export const LOT_FORMAT = 1;
+
+/** Réponse recommandée d'un point ouvert qui n'empêche pas de développer : elle finit par « (non bloquant) ». */
+export const NON_BLOCKING = /\(\s*non bloquant\s*\)\s*$/i;
+
+/**
+ * Points ouverts (lignes Question, Recommandé, À trancher par, Écrans) qui visent ces écrans ou états (e2 vise aussi
+ * e2a, e2b) ; screens null : ceux dont la colonne Écrans ne cite aucun écran.
+ */
+export const openRowsFor = (rows, screens) =>
+  (rows ?? []).filter((r) => (screens ? screens.some((id) => new RegExp(`#${id}(?![0-9])`, 'i').test(r.at(-1) ?? '')) : !/#e\d+/i.test(r.at(-1) ?? '')));
+
+/**
+ * Points ouverts bloquants d'un ticket : ceux de ses écrans pour un ticket d'écran, ceux sans écran pour un parent, les
+ * deux pour un ticket seul (toute une fonctionnalité, ou une partie à l'évolution).
+ */
+export function blockingRows(rows, { scope, role, screens }) {
+  const own = scope === 'screen' ? openRowsFor(rows, screens) : role === 'parent' ? openRowsFor(rows, null) : [...openRowsFor(rows, screens), ...openRowsFor(rows, null)];
+  return own.filter((r) => !NON_BLOCKING.test(r[1] ?? ''));
+}
+
+/**
+ * Encadré en tête du corps d'un ticket visé par des points ouverts bloquants (CommonMark) ; inline : Markdown en ligne
+ * d'une cellule (liens rendus absolus ou réduits à leur texte). Vide sans point bloquant.
+ */
+export function blockingLines(rows, inline = (text) => text) {
+  if (!rows.length) return [];
+  const n = rows.length;
+  return [
+    `> **${n > 1 ? `${n} points ouverts bloquants` : 'Point ouvert bloquant'}** : à trancher dans les specs avant de prendre ce ticket.`,
+    '>',
+    ...rows.map((r) => `> - ${inline(r[0])}${r[2] && r[2] !== '—' ? ` (à trancher par ${inline(r[2])})` : ''}`),
+    '',
+  ];
+}
 
 /** Index du lot ; une erreur dit pourquoi il ne se lit pas. */
 export function readLot(dir) {
@@ -35,6 +73,7 @@ export function lotSummary(dir) {
     if (t.parent) parts.push(`parent: ${t.parent}`);
     if (t.depends?.length) parts.push(`after: ${t.depends.join(', ')}`);
     if (t.attachments.length) parts.push(`${t.attachments.length} image(s)`);
+    if (t.blocking?.length) parts.push(`not ready: ${t.blocking.length} blocking open point(s)`);
     if (t.existing.length) parts.push(`existing: ${t.existing.map((e) => e.ref).join(', ')}`);
     parts.push(t.sent ? `sent: ${t.sent.ref}` : 'to send');
     lines.push(`  ${parts.join(' · ')}`);

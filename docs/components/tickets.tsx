@@ -10,7 +10,7 @@ import { basePath } from '@/lib/shared';
 // (descendus d'un niveau) et l'adresse des images. Le lot vient des specs (ui-specs) ou du cahier des charges
 // (requirements-doc : tickets.json → source)
 
-type Ticket = { id: string; title: string; kind: string; scope: string; screens: string[]; file: string; attachments: string[]; parent?: string; depends?: string[] };
+type Ticket = { id: string; title: string; kind: string; scope: string; screens: string[]; file: string; attachments: string[]; parent?: string; depends?: string[]; blocking?: string[] };
 type Lot = { tickets: Ticket[]; source?: string };
 
 const lotDir = (lot: string) => join(process.cwd(), 'public', 'galerie', lot);
@@ -59,6 +59,7 @@ export function TicketPreview({ lot, id, height = 640 }: { lot: string; id?: str
     children ? `Parent de ${children} ${plural(children, 'ticket')}` : null,
     ticket.parent ? `Sous-ticket de ${ticket.parent}` : null,
     ticket.depends?.length ? `Bloqué par ${ticket.depends.map((d) => short(tickets, d)).join(', ')}` : null,
+    ticket.blocking?.length ? `Pas prêt : ${ticket.blocking.length} ${plural(ticket.blocking.length, 'point ouvert bloquant')}` : null,
     ticket.attachments.length ? `${ticket.attachments.length} ${plural(ticket.attachments.length, 'capture jointe')}` : null,
   ].filter(Boolean);
 
@@ -104,6 +105,7 @@ export function TicketLot({ lot }: { lot: string }) {
       {ticket.depends?.length ? (
         <span className="text-xs text-fd-muted-foreground">après {ticket.depends.map((d) => short(tickets, d)).join(', ')}</span>
       ) : null}
+      {ticket.blocking?.length ? <span className="text-xs text-fd-muted-foreground">pas prêt : point ouvert à trancher</span> : null}
     </span>
   );
   return (
