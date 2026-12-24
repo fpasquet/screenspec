@@ -3,6 +3,7 @@
 ## 1.2.4 · 24/12/2026
 
 - Le mot « brief » désigne le seul `sources/brief.mdx` des specs : la demande de la personne s'appelle « demande » (cadrage, `propositions.md`).
+- `CONTEXTE.md` renvoie au brief des specs (`sources/brief.mdx`) au lieu de le recopier (`templates/contexte.md`).
 
 ## 1.2.3 · 23/12/2026
 

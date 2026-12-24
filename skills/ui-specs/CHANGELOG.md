@@ -3,6 +3,7 @@
 ## 5.2.1 · 24/12/2026
 
 - Le mot « brief » désigne le seul `sources/brief.mdx` : la demande de la personne s'appelle « demande » (cadrage, `redaction-specs.md`).
+- `CONTEXTE.md` renvoie au brief (`sources/brief.mdx`) au lieu de le recopier (`templates/contexte.md`, exemples Orbe).
 
 ## 5.2.0 · 24/12/2026
 
