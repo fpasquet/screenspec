@@ -5,6 +5,7 @@
 - Le mot « brief » désigne le seul `sources/brief.mdx` : la demande de la personne s'appelle « demande » (cadrage, `redaction-specs.md`).
 - `CONTEXTE.md` renvoie au brief (`sources/brief.mdx`) au lieu de le recopier (`templates/contexte.md`, exemples Orbe).
 - La description et l'introduction citent le brief du projet et les changements à venir de l'accueil, pour que le skill se charge sur ces demandes (deux cas ajoutés aux évaluations de déclenchement).
+- `publication.md` (partagé) précise que `developpements.md` est une référence de ui-specs.
 
 ## 5.2.0 · 24/12/2026
 

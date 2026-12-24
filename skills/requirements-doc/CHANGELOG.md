@@ -3,6 +3,7 @@
 ## 5.1.1 · 24/12/2026
 
 - Les modèles des sous-agents sont nommés comme dans les autres skills (modèle intermédiaire, modèle rapide), quand l'agent permet de les choisir (SKILL.md, `plan.md`).
+- `publication.md` (partagé) précise que `developpements.md` est une référence de ui-specs.
 
 ## 5.1.0 · 24/12/2026
 

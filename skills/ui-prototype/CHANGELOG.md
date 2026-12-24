@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.1.1 · 24/12/2026
+
+- `publication.md` (partagé) précise que `developpements.md` est une référence de ui-specs.
+
 ## 3.1.0 · 24/12/2026
 
 - **Brief des specs** sur l'accueil du prototype : `build.mjs` lit `sources/brief.mdx` des specs (ui-specs 5.2.0) et l'affiche replié (contexte, objectifs, périmètre, contraintes), pour qui anime un test ou une démo. Un lien vers un écran mène à sa page du prototype, ou devient du texte si le prototype ne l'a pas.

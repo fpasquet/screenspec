@@ -4,6 +4,7 @@
 
 - Le mot « brief » désigne le seul `sources/brief.mdx` des specs : la demande de la personne s'appelle « demande » (cadrage, `propositions.md`).
 - `CONTEXTE.md` renvoie au brief des specs (`sources/brief.mdx`) au lieu de le recopier (`templates/contexte.md`).
+- `publication.md` (partagé) précise que `developpements.md` est une référence de ui-specs.
 
 ## 1.2.3 · 23/12/2026
 

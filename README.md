@@ -14,7 +14,7 @@ Anciennement `screenspec` : l'ancienne adresse du dépôt redirige vers celle-ci
 |---|---|---|
 | [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; pour un site, une application mobile ou desktop ; ou l'identité d'un site existant | 1.2.4 |
 | [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind pour un site responsive, une application mobile ou desktop : brief du projet, écrans annotés, parcours, règles, points ouverts, publiées comme un site dont l'accueil résume les changements à venir | 5.2.1 |
-| [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 3.1.0 |
+| [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 3.1.1 |
 | [`requirements-doc`](skills/requirements-doc/README.md) | Cahier des charges de l'équipe de développement, tiré des specs : critères d'acceptation, exigences non fonctionnelles, architecture et stack validées, export vers l'application, traçabilité par les tests, lot de tickets par fonctionnalité | 5.1.1 |
 | [`tickets`](skills/tickets/README.md) | Tickets dans n'importe quel outil de suivi (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), selon ses conventions : créer, envoyer ceux que donnent les specs, prendre, finir, trier | 2.2.1 |
 | [`design-system`](skills/design-system/README.md) | Design system de l'application React avec Tailwind CSS v4 : copie des tokens des specs, classes sémantiques, composants shadcn/ui ou daisyUI, Storybook | 1.8.4 |
