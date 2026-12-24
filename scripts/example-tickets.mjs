@@ -2,7 +2,8 @@
 /**
  * Écrit les lots de tickets de l'exemple Orbe, pour la page « Tickets » de la documentation :
  *
- *   <out>/tickets/                nouvelles specs (tickets.mjs de ui-specs) : le ticket de la fonctionnalité « Demandes »
+ *   <out>/tickets/                nouvelles specs (tickets.mjs de ui-specs, --components) : le ticket des composants
+ *                                 partagés, puis ceux de la fonctionnalité « Demandes »
  *   <out>/tickets-changes/        évolution : examples/orbe/evolution.patch appliqué à une copie des specs, sur la
  *                                 branche evolution d'un dépôt git temporaire, puis tickets.mjs --changes main
  *   <out>/tickets-requirements/   cahier des charges (tickets.mjs de requirements-doc) : un cahier des charges posé par
@@ -44,7 +45,7 @@ const node = (args, stdio = 'inherit') => execFileSync(process.execPath, args, {
 // Nouvelles specs, avec des liens vers les écrans de la galerie
 const docsUrl = process.env.DOCS_SITE_URL?.replace(/\/+$/, '');
 const galleryUi = docsUrl ? `${docsUrl}${process.env.DOCS_BASE_PATH ?? ''}/galerie/ui` : null;
-node([script('tickets.mjs'), UI, '--out', join(out, 'tickets'), ...noImages, ...(galleryUi ? ['--url', galleryUi] : [])]);
+node([script('tickets.mjs'), UI, '--components', '--out', join(out, 'tickets'), ...noImages, ...(galleryUi ? ['--url', galleryUi] : [])]);
 
 // Auteur et dates fixes dans les dépôts temporaires : les mêmes sources donnent les mêmes commits, donc le même ticket
 const date = '2026-12-22T09:00:00Z';
