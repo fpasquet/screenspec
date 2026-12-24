@@ -6,7 +6,7 @@
  * où inscrire le ticket créé. Le skill tickets l'envoie ensuite (references/tickets.md) ; --record, ici ou dans son
  * lot.mjs, inscrit le ticket créé.
  *
- * Usage : node tickets.mjs <projet>/ui [--changes [<ref>]] [--feature <nom>,<nom>] [--by feature|screen]
+ * Usage : node tickets.mjs <projet>/ui [--changes [<ref>]] [--feature <nom>,<nom>] [--by feature|screen] [--components]
  *                                      [--out <dossier>] [--url <adresse du site>] [--no-images] [--force]
  *         node tickets.mjs <projet>/ui --record <id> --ticket <référence> [--ticket-url <url>] [--out <dossier>]
  *
@@ -24,12 +24,18 @@
  *                  fonctionnalité absente de <ref> a des tickets complets, comme une nouvelle spec.
  *   --feature      limite aux fonctionnalités nommées
  *   --by feature   un seul ticket par fonctionnalité, sans parent ni ticket d'écran
+ *   --components   en plus, un ticket « composants » en tête du lot (après celui de l'identité) : les composants de
+ *                  la référence design, ceux de base tirés des tokens et les templates partagés (sources/shared/),
+ *                  avec leurs variantes, emplacements, écrans qui les emploient et captures ; à l'évolution, seulement
+ *                  ceux qui changent. Les tickets à prendre en dépendent. Pour une application à construire, dont les
+ *                  composants n'existent pas encore.
  *   --out          dossier du lot (défaut : <projet>/ui/site/_tickets, ni commité ni publié), réécrit en entier ;
  *                  refusé s'il contient autre chose qu'un lot, sauf --force
  *   --url          adresse du site publié (défaut : sources/site.json → url) : chaque écran cité y renvoie
  *   --no-images    sans captures (sinon, Chrome ou Chromium, comme capture.mjs)
  *   --record       après l'envoi : inscrit le ticket créé pour <id> (identifiant dans le lot) dans
- *                  sources/<feature>/feature.json → tickets (site.json pour le ticket « identite »). Les lots
+ *                  sources/<feature>/feature.json → tickets (site.json, avec son sujet, pour les tickets « identite »
+ *                  et « composants »). Les lots
  *                  suivants le rappellent (existing) : on complète ce ticket plutôt que d'en créer un doublon. Le lot
  *                  le note envoyé (sent).
  */
@@ -45,7 +51,7 @@ import { compileSite, parseTokens } from './site.mjs';
 import { applyTypography } from './typography.mjs';
 import { diffSites, extractTree, resolveBase } from './views.mjs';
 
-const USAGE = `Usage: node tickets.mjs <projet>/ui [--changes [<ref>]] [--feature <name>,<name>] [--by feature|screen] [--out <dir>] [--url <site url>] [--no-images] [--force]
+const USAGE = `Usage: node tickets.mjs <projet>/ui [--changes [<ref>]] [--feature <name>,<name>] [--by feature|screen] [--components] [--out <dir>] [--url <site url>] [--no-images] [--force]
        node tickets.mjs <projet>/ui --record <id> --ticket <reference> [--ticket-url <url>] [--out <dir>]`;
 const args = process.argv.slice(2);
 const root = args[0] && !args[0].startsWith('--') ? resolve(args[0]) : null;
@@ -167,7 +173,7 @@ const frameLabel = (id, name) => frameName(name.slice(id.length + 1));
 const shots = [];
 function frameImages({ side, site, feature, pagePath, id, frames, suffix = '' }) {
   if (!images || !frames.length) return [];
-  const list = frames.map((f) => ({ name: f.name, html: f.html, file: `images/${f.name}${suffix}.png`, alt: `${id.toUpperCase()} · ${frameLabel(id, f.name)}${suffix ? ` · ${suffix === '-before' ? 'avant' : 'après'}` : ''}` }));
+  const list = frames.map((f) => ({ name: f.name, html: f.html, file: `images/${f.name}${suffix}.png`, alt: f.alt ?? `${id.toUpperCase()} · ${frameLabel(id, f.name)}${suffix ? ` · ${suffix === '-before' ? 'avant' : 'après'}` : ''}` }));
   shots.push({ side, site, feature, pagePath, id, frames: list });
   return list;
 }
@@ -242,8 +248,9 @@ const existingOf = (list, screens, role) =>
   (list ?? [])
     .filter((t) => (role === 'parent' ? !t.screens : role === 'child' ? t.screens?.some((s) => screens.includes(s)) : !t.screens || !screens || t.screens.some((s) => screens.includes(s))))
     .map((t) => ({ ref: t.ref, ...(t.url ? { url: t.url } : {}), ...(t.screens ? { screens: t.screens } : {}) }));
-// role : parent (ticket d'une fonctionnalité qui a des tickets d'écran), child (ticket d'écran sous ce parent), ou rien
-function addTicket({ id, title, kind, feature, scope, screens = [], lines, role = null, parent = null, depends = [] }) {
+// role : parent (ticket d'une fonctionnalité qui a des tickets d'écran), child (ticket d'écran sous ce parent), ou rien ;
+// topic : sujet d'un ticket de tout le projet (identity, components), inscrit avec lui dans site.json
+function addTicket({ id, title, kind, feature, scope, screens = [], lines, role = null, parent = null, depends = [], topic = null }) {
   // Points ouverts bloquants qui le visent, dans les sources actuelles : encadré en tête du corps, et blocking dans le lot
   const blocking = feature ? blockingRows(docs.get(feature.name)?.ouverts?.rows, { scope, role, screens }) : [];
   const body = `${[...blockingLines(blocking, (text) => md(text, feature)), ...lines].join('\n').replace(/\n{3,}/g, '\n\n').trim()}\n`;
@@ -251,8 +258,9 @@ function addTicket({ id, title, kind, feature, scope, screens = [], lines, role 
   tickets.push({
     id, title, kind, feature: feature?.name ?? null, scope, screens, file: `${id}.md`, attachments,
     spec: feature ? urlOf(scope === 'screen' && screens.length ? feature.pages.find((p) => p.screen === screens[0])?.path : feature.indexPath) : urlOf('identite.html'),
-    existing: existingOf(feature ? feature.tickets : ctx.site.tickets, scope === 'screen' ? screens : null, role),
-    record: { file: feature ? `sources/${feature.name}/feature.json` : 'sources/site.json', ...(scope === 'screen' ? { item: { screens } } : {}) },
+    // Un ticket de tout le projet inscrit avant que les sujets existent est celui de l'identité
+    existing: feature ? existingOf(feature.tickets, scope === 'screen' ? screens : null, role) : existingOf((ctx.site.tickets ?? []).filter((t) => (t.topic ?? 'identity') === topic), null, role),
+    record: { file: feature ? `sources/${feature.name}/feature.json` : 'sources/site.json', ...(scope === 'screen' ? { item: { screens } } : topic ? { item: { topic } } : {}) },
     ...(parent ? { parent } : {}),
     ...(depends.length ? { depends } : {}),
     ...(blocking.length ? { blocking: blocking.map((r) => md(r[0], feature)) } : {}),
@@ -472,12 +480,106 @@ if (changesRef === undefined) {
         '- [ ] Les tokens de l\'application reprennent ceux des specs (copie de `tokens.css`, `tokens.mjs` du skill `design-system`).',
         '- [ ] Les écrans qui emploient ces tokens sont vérifiés.',
       ];
-      addTicket({ id: 'identite', title: `Identité · ${rows.length} token${rows.length > 1 ? 's' : ''} modifié${rows.length > 1 ? 's' : ''}`, kind: 'identity', feature: null, scope: 'project', lines });
+      addTicket({ id: 'identite', title: `Identité · ${rows.length} token${rows.length > 1 ? 's' : ''} modifié${rows.length > 1 ? 's' : ''}`, kind: 'identity', feature: null, scope: 'project', lines, topic: 'identity' });
       tickets.unshift(tickets.pop()); // le ticket d'identité vient en premier, et les écrans en dépendent
       for (const t of tickets.slice(1)) if (t.role !== 'parent') t.depends = ['identite', ...(t.depends ?? [])];
     }
     notes.push(...diff.notes.filter((n) => !n.startsWith('Identité modifiée')));
   }
+}
+
+// ---------- Composants partagés (--components) ----------
+// Composants de la référence design : ceux de base tirés des tokens, et les templates partagés (sources/shared/).
+// Nouvelles specs : tous ; évolution : ceux qui changent depuis <ref>. Le ticket vient en tête du lot, après celui de
+// l'identité dont il dépend, et les tickets à prendre en dépendent.
+if (args.includes('--components')) componentsTicket();
+
+function componentsTicket() {
+  const key = (c) => JSON.stringify([c.name, c.summary, c.variants, c.html, c.slots, c.zones, c.navs]);
+  const then = target && base ? new Map(base.reference.components.map((c) => [c.id, c])) : null;
+  const list = ctx.reference.components.filter((c) => !then?.has(c.id) || key(then.get(c.id)) !== key(c));
+  const removed = then ? [...then.values()].filter((c) => !ctx.reference.components.some((x) => x.id === c.id)) : [];
+  if (!list.length && !removed.length) {
+    notes.push(`Composants partagés inchangés depuis ${target.ref} : pas de ticket « composants ».`);
+    return;
+  }
+  const code = (s) => `\`${s}\``;
+  const enumerate = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} et ${items.at(-1)}` : items.join(''));
+  const change = (c) => (then ? (then.has(c.id) ? ', modifié' : ', ajouté') : '');
+  const sentence = (text) => (text ? `${text[0].toUpperCase()}${text.slice(1)}${/[.!?…]$/.test(text) ? '' : '.'}` : '');
+  // Variantes d'un composant de base, quand il en a plusieurs
+  const variants = (c) => (c.variants.length > 1 ? enumerate(c.variants.map((v) => v.label)) : null);
+  const reference = (c) => {
+    const path = `design-system/components/${c.id}.md`;
+    return urlOf(path) ? `[${code(`components/${c.id}.md`)}](${urlOf(path)})` : code(`components/${c.id}.md`);
+  };
+  // Écrans qui emploient un template (data-use), par fonctionnalité
+  const usedBy = (id) =>
+    ctx.features
+      .map((f) => [f, f.pages.filter((p) => p.sections.some((x) => x.html.includes(`data-use="${id}"`)))])
+      .filter(([, pages]) => pages.length)
+      .map(([f, pages]) => `${f.label ?? f.name} (${pages.map((p) => (urlOf(p.path) ? `[${p.screen.toUpperCase()}](${urlOf(p.path)})` : p.screen.toUpperCase())).join(', ')})`);
+  const parts = (c) => [
+    ...(c.slots.length ? [`emplacements ${c.slots.map(code).join(', ')}`] : []),
+    ...(c.zones.length ? [`zones ${c.zones.map(code).join(', ')}`] : []),
+    ...(c.navs.length ? [`navigation ${c.navs.map(code).join(', ')}`] : []),
+  ];
+  const baseList = list.filter((c) => c.kind === 'base');
+  const templates = list.filter((c) => c.kind === 'template');
+  const sources = [...new Set([...list, ...removed].map((c) => c.source))];
+  const readme = urlOf('design-system/README.md');
+  const lines = [
+    then
+      ? `Composants partagés des specs qui changent depuis ${code(target.ref)} (${code(target.short)}) : à reprendre dans l'application avant les écrans, dont les tickets dépendent de celui-ci.`
+      : 'Composants partagés des specs, à construire avant les écrans : les tickets des écrans dépendent de celui-ci.',
+    '',
+    `**Specs** : ${urlOf('identite.html') ? `[Identité visuelle](${urlOf('identite.html')}) · ` : ''}sources ${sources.map((f) => code(`${projectPath}/${f}`)).join(', ')}, ${version()}.`,
+    '',
+    `**Référence design** : ${readme ? `[${code('design-system/README.md')}](${readme})` : code(`${projectPath}/site/design-system/README.md`)} (règles d'usage, tokens, puis un fichier par composant avec ses classes)${readme ? '' : ', écrite par `build.mjs`'}.`,
+    '',
+  ];
+  const shell = { fonts: ctx.features[0]?.fonts, style: '', allTemplates: ctx.sharedTemplates };
+  const criteria = [];
+  if (baseList.length) {
+    lines.push('## Composants de base', '', 'Tirés des tokens de `tokens.css` : boutons, champs et pastilles de tous les écrans.', '');
+    for (const c of baseList) {
+      lines.push(`- **${c.name}** (${code(c.id)}${change(c)}) : ${lowerFirst(sentence(c.summary))}${variants(c) ? ` Variantes : ${variants(c)}.` : ''}`);
+      criteria.push(`- [ ] ${c.name} conforme à la référence design (${reference(c)})${variants(c) ? ` : variantes ${variants(c)}` : ''}.`);
+    }
+    lines.push('');
+    // Une capture : chaque composant de base et ses variantes, sur une ligne
+    const rows = baseList.map((c) => `    <div><p class="mb-2 text-xs text-muted">${c.name}</p><div class="flex flex-wrap items-center gap-3">${c.variants.map((v) => v.html).join('')}</div></div>`);
+    const frame = `<div data-frame="composants-base" class="h-[${48 + 84 * baseList.length}px] w-[720px] overflow-hidden bg-canvas p-6 font-sans text-sm text-ink">\n  <div class="flex flex-col gap-6">\n${rows.join('\n')}\n  </div>\n</div>`;
+    lines.push(...imageLines(frameImages({ side: 'after', site: ctx, feature: shell, id: 'composants', frames: [{ name: 'composants-base', html: frame, alt: 'Composants de base' }] })));
+  }
+  if (templates.length) {
+    lines.push('## Templates partagés', '', 'Parties communes des écrans (`sources/shared/`), que chaque maquette emploie par `data-use` : à construire une fois, en composants de l\'application.', '');
+    for (const c of templates) {
+      const used = usedBy(c.id);
+      lines.push(
+        `### ${c.name} (${code(c.id)}${change(c)})`,
+        '',
+        `${c.summary ? `${sentence(c.summary)} ` : ''}Source ${code(`${projectPath}/${c.source}`)}${parts(c).length ? ` : ${parts(c).join(' ; ')}` : ''}.${used.length ? ` Employé par ${enumerate(used)}.` : ''}`,
+        '',
+      );
+      const [w, h] = /mobile$/.test(c.id) ? [390, 844] : /tablet$/.test(c.id) ? [820, 1180] : [1280, 820];
+      const frame = `<div data-frame="composants-${c.id}" class="relative h-[${h}px] w-[${w}px] overflow-hidden bg-canvas font-sans text-sm text-ink" data-use="${c.id}"></div>`;
+      lines.push(...imageLines(frameImages({ side: 'after', site: ctx, feature: shell, id: 'composants', frames: [{ name: `composants-${c.id}`, html: frame, alt: c.name }] })));
+      criteria.push(`- [ ] ${c.name} conforme au template ${code(`tpl-${c.id}`)} (${reference(c)}), en un composant de l'application que ses écrans emploient.`);
+    }
+  }
+  if (removed.length) {
+    lines.push('## Composants retirés', '', ...removed.map((c) => `- **${c.name}** (${code(c.id)}) : retiré des specs.`), '');
+    criteria.push(...removed.map((c) => `- [ ] ${c.name} retiré de l'application, s'il n'y sert plus.`));
+  }
+  lines.push('**Critères d\'acceptation**', '', ...criteria, '- [ ] Les composants n\'emploient que les tokens de l\'identité (`tokens.css`), sans valeur en dur.');
+  const n = list.length + removed.length;
+  const title = then ? `Composants · ${n} composant${n > 1 ? 's qui changent' : ' qui change'}` : `Composants · ${n} composant${n > 1 ? 's' : ''} partagé${n > 1 ? 's' : ''}`;
+  const identity = tickets.some((t) => t.id === 'identite');
+  addTicket({ id: 'composants', title, kind: 'components', feature: null, scope: 'project', lines, depends: identity ? ['identite'] : [], topic: 'components' });
+  // En tête du lot, après le ticket d'identité ; les tickets à prendre attendent les composants (et par eux l'identité)
+  tickets.splice(identity ? 1 : 0, 0, tickets.pop());
+  for (const t of tickets) if (t.role !== 'parent' && !['identite', 'composants'].includes(t.id)) t.depends = ['composants', ...(t.depends ?? []).filter((d) => d !== 'identite')];
 }
 
 // ---------- Captures ----------
