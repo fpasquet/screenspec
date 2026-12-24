@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 5.1.0 · 24/12/2026
+
+- **Changements à venir** sur l'accueil du site : par fonctionnalité, les écrans pas encore livrés avec leur statut et leur note (écart, évolution), les états à développer d'un écran qui évolue, le ticket de chaque écran (`feature.json` → `tickets`) et la dernière entrée du journal des specs. Une fonctionnalité entièrement nouvelle tient sur une ligne. Sans statut d'implémentation, la section reprend les états marqués « Nouveau » ou « Modifié ». Rien à venir : pas de section.
+- `developpements.md` §1 la décrit, et rappelle de poser les badges avec soin sur un produit existant. Inscrire un ticket change désormais l'accueil (`tickets.md` §4), aucune autre page.
+
 ## 5.0.2 · 23/12/2026
 
 - SKILL.md plus court : les scripts renvoient à leur en-tête plutôt qu'à un tableau qui répétait leurs options, et la description du build et de `site/` est resserrée. Corrigé : un projet d'avant la 3.0.0 (lots) n'est plus construit depuis la 5.0.0. `developpements.md` : la section « Ordre et suivi », qui répétait les §2 et §3, est retirée.

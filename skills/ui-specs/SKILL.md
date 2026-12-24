@@ -14,7 +14,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "5.0.2"
+  version: "5.1.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -224,7 +224,7 @@ Pour faire tester les parcours ou les montrer avant de développer, le skill `ui
 
 ## Étape 7 · Maintenir pendant les développements
 
-Une fois les développements lancés, les specs restent **la référence** et suivent l'implémentation (`developpements.md`) : statut par écran et par état (§1) ; écart tranché puis reporté dans les specs, jamais dans la PR de code (§2) ; specs dans l'application, une PR de specs puis une PR de code (§3) ; tickets complétés quand une spec change (`tickets.md` §5).
+Une fois les développements lancés, les specs restent **la référence** et suivent l'implémentation (`developpements.md`) : statut par écran et par état (§1), que l'accueil du site résume en « Changements à venir » ; écart tranché puis reporté dans les specs, jamais dans la PR de code (§2) ; specs dans l'application, une PR de specs puis une PR de code (§3) ; tickets complétés quand une spec change (`tickets.md` §5).
 
 ## Ce que ce skill ne fait pas
 

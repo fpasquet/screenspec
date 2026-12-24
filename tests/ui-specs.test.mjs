@@ -30,6 +30,56 @@ test("build construit l'accueil, l'index de la fonctionnalité et une page par �
   assert.match(e1, /--color-primary/, 'les tokens du produit sont injectés');
 });
 
+test("l'accueil résume les changements à venir : écrans non livrés avec leur note, états à développer, tickets, dernière itération", (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const dir = join(ui, 'sources', 'demandes');
+  // E1 livré qui évolue : un état E1b ajouté, à développer ; E2 en écart ; le ticket de E1
+  cpSync(join(dir, 'e1'), join(dir, 'e1b'), { recursive: true });
+  for (const f of readdirSync(join(dir, 'e1b'))) writeFileSync(join(dir, 'e1b', f), readFileSync(join(dir, 'e1b', f), 'utf8').replaceAll('data-frame="e1-', 'data-frame="e1b-'));
+  writeFileSync(join(dir, '025-e1b.mdx'), readFileSync(join(dir, '020-e1.mdx'), 'utf8').replace('id: e1\n', 'id: e1b\n').replace('title: Liste des demandes\n', 'title: "Liste des demandes : filtre par agent"\n').replace('badge: Nouveau', 'badge: Modifié').replaceAll('e1/', 'e1b/'));
+  const featureFile = join(dir, 'feature.json');
+  const feature = readJson(featureFile);
+  feature.status = { e1: { status: 'change', note: 'E1b : filtre par agent.' }, e1b: 'todo', e2: feature.status.e2 };
+  feature.tickets = [{ ref: 'ORB-12', url: 'https://tickets.example/ORB-12', screens: ['e1'] }];
+  writeFileSync(featureFile, JSON.stringify(feature));
+  assert.deepEqual(validate(schema('feature'), readJson(featureFile)), []);
+  const build = run(script('build'), [ui]);
+  assert.equal(build.code, 0, build.output);
+  const home = readFileSync(join(ui, 'site', 'index.html'), 'utf8');
+  const section = home.match(/<section id="a-venir"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(section, /<h2[^>]*>Changements à venir<\/h2>/);
+  assert.match(section, /data-status="change"[^>]*>À faire évoluer<\/span> <a href="demandes\/e1\.html"[^>]*><span[^>]*>E1<\/span> Liste des demandes<\/a> <a href="https:\/\/tickets\.example\/ORB-12"[^>]*>ORB-12<\/a>/);
+  assert.match(section, /data-status="todo"[^>]*>À développer<\/span> <a href="demandes\/e1\.html#e1b"/, "l'état ajouté, sous son écran");
+  assert.match(section, /data-status="gap"[^>]*>Écart<\/span> <a href="demandes\/e2\.html"[^>]*>[\s\S]*?L'historique n'affiche pas encore les notes internes\./);
+  assert.match(section, /Dernière itération des specs[\s\S]*?Itération 1[\s\S]*?<a href="demandes\/e1\.html#e1"/, 'la dernière entrée du journal, liens réécrits depuis l\'accueil');
+
+  // Tout est livré : rien à venir, pas de section
+  writeFileSync(featureFile, JSON.stringify({ ...feature, status: { e1: 'done', e2: 'done' } }));
+  assert.equal(run(script('build'), [ui]).code, 0);
+  assert.doesNotMatch(readFileSync(join(ui, 'site', 'index.html'), 'utf8'), /id="a-venir"/);
+});
+
+test("sans statut d'implémentation, les changements à venir sont les états marqués Nouveau ou Modifié", (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const siteFile = join(ui, 'sources', 'site.json');
+  writeFileSync(siteFile, JSON.stringify({ ...readJson(siteFile), implementation: false }));
+  const build = run(script('build'), [ui]);
+  assert.equal(build.code, 0, build.output);
+  const home = readFileSync(join(ui, 'site', 'index.html'), 'utf8');
+  assert.match(home, /data-mark="new"[^>]*>Nouveau<\/span> Nouvelle fonctionnalité, 2 écrans\s:\s<a href="demandes\/e1\.html"/);
+  // Un état existant retouché : l'écran apparaît comme modifié, avec ses seuls états marqués
+  const e2 = join(ui, 'sources', 'demandes', '030-e2.mdx');
+  writeFileSync(e2, readFileSync(e2, 'utf8').replace('badge: Nouveau', 'badge: Modifié'));
+  const e1 = join(ui, 'sources', 'demandes', '020-e1.mdx');
+  writeFileSync(e1, readFileSync(e1, 'utf8').replace('badge: Nouveau', 'badge: Existant'));
+  assert.equal(run(script('build'), [ui]).code, 0);
+  const section = readFileSync(join(ui, 'site', 'index.html'), 'utf8').match(/<section id="a-venir"[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert.match(section, /data-mark="changed"[^>]*>Modifié<\/span> <a href="demandes\/e2\.html"/);
+  assert.doesNotMatch(section, /demandes\/e1\.html"/, "un écran existant n'est pas à venir");
+});
+
 test('budgets : le build signale un état, un écran ou une fonctionnalité trop longs, réglables dans site.json', (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
@@ -1118,7 +1168,7 @@ test('tickets --record : le ticket créé est rappelé au lot suivant, sans doub
   assert.match(again.output, /EXISTING: demandes-e2 already has ACME-12/);
   assert.doesNotMatch(again.output, /EXISTING: demandes(-e1)? /, 'ni le parent ni un autre écran');
   assert.deepEqual(readJson(join(lot(ui), 'tickets.json')).tickets.map((x) => x.existing), [[], [], [{ ref: 'ACME-12', url: 'https://acme.example/browse/ACME-12', screens: ['e2'] }]], 'le ticket d\'un écran, avec ses écrans');
-  assert.match(run(script('build'), [ui]).output, /No page changed\./, 'le suivi des tickets ne change pas les specs');
+  assert.match(run(script('build'), [ui]).output, /Changed pages \(1\): index\.html\n/, "le suivi des tickets ne change que l'accueil, qui donne le ticket de chaque écran à venir");
 
   assert.equal(run(script('tickets'), [ui, '--record', 'demandes-e9', '--ticket', 'X']).code, 1);
   const other = join(tempDir(t), 'other');
