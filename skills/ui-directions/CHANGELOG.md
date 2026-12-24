@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 1.2.4 · 24/12/2026
+
+- Le mot « brief » désigne le seul `sources/brief.mdx` des specs : la demande de la personne s'appelle « demande » (cadrage, `propositions.md`).
+
 ## 1.2.3 · 23/12/2026
 
 - README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.

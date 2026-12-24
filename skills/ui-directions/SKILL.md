@@ -13,7 +13,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.2.3"
+  version: "1.2.4"
 ---
 
 # Directions d'interface : disposition + thème
@@ -95,7 +95,7 @@ Le template contient un produit fictif (« Orbe », demandes clients) qui montre
    - **charte, design system ou tokens fournis** → pas de propositions : écrire `tokens.css` depuis `templates/tokens.css` avec les valeurs fournies et leur origine, vérifier les contrastes, puis passer à `ui-specs`. Seule la disposition peut encore faire l'objet de propositions (étape 1A, thème fixe).
 4. **Ce qu'il faut savoir** : cible du produit (site ou application web responsive, application mobile iOS et Android, application desktop), utilisateurs et usages, contraintes imposées (marque, logo, police, accessibilité, mode sombre), ton recherché, densité (`propositions.md` §1). La cible fixe les formats des propositions ; la noter dans `CONTEXTE.md` → « Cible ». Pour une reprise : pages concernées, moyen d'accès (code, URL, captures), ce qui ne doit pas changer (`identite-existante.md` §1).
 
-S'il manque des informations, les demander **toutes dans un seul message**. Si le brief suffit, ne rien demander : écrire les hypothèses et produire. Sans nom de produit, en choisir un provisoire et le signaler.
+S'il manque des informations, les demander **toutes dans un seul message**. Si la demande suffit, ne rien demander : écrire les hypothèses et produire. Sans nom de produit, en choisir un provisoire et le signaler.
 
 ## Étape 1A · Trois propositions : disposition + thème
 
