@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "5.1.0"
+  version: "5.1.1"
 ---
 
 # Cahier des charges à partir des specs
@@ -31,19 +31,19 @@ Document et échanges en français. Code des scripts en anglais ; commentaires e
 
 ## Économiser les tokens (à lire en premier)
 
-Les specs d'un produit pèsent souvent plus d'1 Mo de HTML ; le cahier des charges, 150 à 300 Ko de Markdown. Règles :
+Les specs construites d'un produit pèsent souvent plus d'1 Mo ; le cahier des charges, 150 à 300 Ko de Markdown. Règles :
 
 1. **`<projet>/requirements/REQUIREMENTS.md` est la mémoire** : à lire en premier en reprise, en s'en contentant autant que possible. Elle contient l'avancement par source, les contraintes, les **décisions techniques DT** et ce qui reste à valider. La tenir à jour à la fin de chaque étape, sous 150 lignes.
 2. **Ne jamais lire les sources des specs** (HTML ou MDX) : `extract.mjs` en tire la matière en Markdown dans `<projet>/requirements/sources/generated/` (environ 7 fois plus court). Le modèle principal lit `generated/inventaire.md` et `<projet>/ui/CONTEXTE.md`, puis seulement les extraits utiles des fonctionnalités (par morceaux).
 3. **Ne jamais lire les documents assemblés** (`<projet>/requirements/requirements.md` et `.html`, nommés par `requirements.json` → `output`), ni `<projet>/requirements/publish/`, ni l'export de l'application (`export.mjs --check` indique s'il est à jour). Pour savoir ce qui a changé sur une branche, lire l'en-tête de `changes.md` (`build.mjs --changes`, étape 5) et la sortie du script, pas le détail. Travailler dans `<projet>/requirements/sources/` (une source par partie), puis lancer `build.mjs` et `check.mjs`.
 4. **Un fichier par partie** : modifier une partie, c'est modifier sa source, pas relire le document.
-5. **Déléguer au bon modèle** :
+5. **Déléguer au bon modèle**, quand l'agent permet de choisir le modèle d'un sous-agent :
 
 | Rôle | Modèle | Tâches |
 |---|---|---|
 | Conception | modèle principal | Cadrage, questions, architecture, stack, infrastructure, exigences non fonctionnelles, risques, présentation, relecture, publication |
-| Rédaction | `sonnet` | Critères d'acceptation d'une fonctionnalité depuis `generated/feature-<feature>.md` (consigne : `references/redacteur.md`) ; un rédacteur par fonctionnalité, en parallèle |
-| Exécution mécanique | `haiku` | Lancer `extract`, `build`, `check`, `export`, `trace` et rendre compte des résultats |
+| Rédaction | modèle intermédiaire (Sonnet chez Claude) | Critères d'acceptation d'une fonctionnalité depuis `generated/feature-<feature>.md` (consigne : `references/redacteur.md`) ; un rédacteur par fonctionnalité, en parallèle |
+| Exécution mécanique | modèle rapide (Haiku chez Claude) | Lancer `extract`, `build`, `check`, `export`, `trace` et rendre compte des résultats |
 
 | Tâche | À lire |
 |---|---|
@@ -85,7 +85,7 @@ Rien de technique ne s'écrit comme décidé sans validation : une recommandatio
 
 ## Étape 3 · Partie fonctionnelle
 
-- **Critères d'acceptation** : un rédacteur `sonnet` par fonctionnalité, en parallèle, avec `references/redacteur.md`, son fichier `generated/feature-<feature>.md` et la source `features/<feature>-criteres.md` à remplir. Lire leurs comptes rendus : une règle floue devient un point « À valider » ou une question à la personne.
+- **Critères d'acceptation** : un rédacteur (modèle intermédiaire) par fonctionnalité, en parallèle, avec `references/redacteur.md`, son fichier `generated/feature-<feature>.md` et la source `features/<feature>-criteres.md` à remplir. Lire leurs comptes rendus : une règle floue devient un point « À valider » ou une question à la personne.
 - **Le modèle principal rédige** :
   - `10-presentation.md` : les sous-parties 1.2 à 1.5 incluent le brief des specs (`<!-- include: generated/brief-contexte.md -->`…), à ne pas réécrire ; un enjeu propre au cahier des charges se rédige après l'inclusion. Sans brief, les rédiger, et proposer d'écrire le brief dans les specs. Un cahier commencé avant le brief : remplacer le texte de ces sous-parties par les inclusions ;
   - `20-utilisateurs.md` (matrice des rôles depuis les RF) ;

@@ -14,7 +14,7 @@ description: >
 license: MIT
 metadata:
   author: fpasquet
-  version: "1.8.3"
+  version: "1.8.4"
 ---
 
 # Design system React : tokens, classes sémantiques, shadcn/ui, Storybook
@@ -49,11 +49,13 @@ Une application compte des centaines de composants. Les lire « pour voir » est
 4. **Scripts plutôt que travail à la main** : `scaffold.mjs` pose le socle, et `rehome.mjs` range et prépare un composant de shadcn. Les deux donnent un compte rendu court : le lire au lieu de relire les fichiers produits.
 5. **Travailler par lot** : un dossier ou un composant à la fois, contrôlé par `eslint <dossier>` et `audit.mjs --rule …`, avec un commit par lot.
 
+Quand l'agent permet de choisir le modèle d'un sous-agent :
+
 | Rôle | Modèle | Tâches |
 |---|---|---|
 | Conception | modèle principal | Mode, tokens et leurs noms, thème, conventions, plan de migration, revue des réécritures, mémoire |
-| Rédaction | `sonnet` | Réécrire un composant ou un dossier selon le document de conventions : classes, histoires, textes |
-| Exécution mécanique | `haiku` | Lancer les scripts, le lint et les tests, et rendre compte des résultats ; corriger ce que signale le lint |
+| Rédaction | modèle intermédiaire (Sonnet chez Claude) | Réécrire un composant ou un dossier selon le document de conventions : classes, histoires, textes |
+| Exécution mécanique | modèle rapide (Haiku chez Claude) | Lancer les scripts, le lint et les tests, et rendre compte des résultats ; corriger ce que signale le lint |
 
 Deux rédacteurs ne touchent jamais les mêmes fichiers. **Seul le modèle principal modifie les tokens, `theme.css` et `components.css`.** Un rédacteur reçoit le document de conventions et la liste de ses fichiers, pas l'historique de la conversation.
 
