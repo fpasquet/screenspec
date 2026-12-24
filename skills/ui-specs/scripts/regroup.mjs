@@ -37,8 +37,7 @@
  *     s'ils sont tous dans le même ; sinon, ou sans écran, à l'héritier de sa fonctionnalité. Les points d'une
  *     fonctionnalité répartis entre plusieurs groupes sont signalés : "open" les garde ensemble ;
  *   - journal : chaque groupe reprend les entrées de ses fonctionnalités d'origine, plus une entrée « Maintenance » ;
- *   - <template> propres aux fonctionnalités et style.css : repris des fonctionnalités d'origine. Une ancienne annexe
- *     d'identité (NNN-identite.html) n'est pas reprise : build.mjs génère identite.html depuis tokens.css ;
+ *   - <template> propres aux fonctionnalités et style.css : repris des fonctionnalités d'origine ;
  *   - sources MDX (mdx.mjs) : un état garde sa source et ses maquettes. L'en-tête, les règles, les points ouverts et le
  *     journal sont lus tels que le build les rend, puis réécrits en MDX ; rien n'est écrit si l'un d'eux ne rentre
  *     plus dans le format. Une section libre (écarts…) reste en HTML. Un projet dont ces sources sont encore en HTML
@@ -168,7 +167,7 @@ function tagRules(html, featureName) {
 const kindOf = (file) => {
   const rest = file.replace(/^\d+-/, '');
   if (/^e\d+/i.test(rest)) return 'screen';
-  return ['header', 'regles', 'ouverts', 'journal', 'identite'].find((k) => rest.startsWith(k)) ?? 'other';
+  return ['header', 'regles', 'ouverts', 'journal'].find((k) => rest.startsWith(k)) ?? 'other';
 };
 
 // ---------- Fonctionnalités actuelles ----------
@@ -237,9 +236,6 @@ if (!existsSync(planFile)) {
 const plan = JSON.parse(read(planFile));
 const errors = [];
 const warnings = [];
-// Ancienne annexe d'identité : pas reprise, build.mjs génère identite.html depuis tokens.css
-const annexFeatures = oldFeatures.filter((l) => fileOf(l, 'identite'));
-if (annexFeatures.length) warnings.push(`identity annex of ${annexFeatures.map((l) => `"${l.name}"`).join(', ')} not carried over: build.mjs now generates identite.html from tokens.css`);
 const groups = (plan.groups ?? []).map((g) => ({ ...g, screens: (g.screens ?? []).map((s) => s.toLowerCase()) }));
 const seenNames = new Set();
 for (const g of groups) {

@@ -154,7 +154,7 @@ if (!args.includes('--force') && !specsInApp && (!destTop || (top && within(top,
   process.exit(2);
 }
 const artifacts = Object.fromEntries(
-  Object.entries({ ...config.artifacts, specs: config.artifacts?.specs || site.artifact }).filter(([key, url]) => url && key !== 'cdc'),
+  Object.entries({ ...config.artifacts, specs: config.artifacts?.specs || site.artifact }).filter(([, url]) => url),
 );
 // Adresses de lecture : site statique (site.json → url, requirements.json → url) s'il est déployé, sinon artifact
 const readAt = { ...artifacts, ...(site.url ? { specs: site.url } : {}), ...(config.url ? { requirements: config.url } : {}) };

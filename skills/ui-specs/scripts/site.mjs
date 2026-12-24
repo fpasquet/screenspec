@@ -5,7 +5,6 @@
  * compileSite(root, { assetsDir }) lit <projet>/ui (tokens.css, sources/, propositions.html) et rend chaque page
  * du site complet, sans rien écrire. Elle lève une erreur (message prêt à afficher) sur une source invalide, et sur
  * une source HTML d'état d'écran, d'en-tête ou de section d'index : ces sources s'écrivent en MDX depuis la 4.0.0.
- * { legacyHtml: true } les lit encore, pour la référence de --changes, qui peut précéder le passage au MDX.
  * Le format des sources est décrit dans l'en-tête de build.mjs.
  *
  * La page identite.html est générée depuis tokens.css : chaque token du bloc @theme, rangé sous le commentaire de
@@ -247,8 +246,6 @@ export function compileSite(root, options = {}) {
   }
 
   // ---------- Lecture des fonctionnalités ----------
-  // Ancienne annexe d'identité (NNN-identite.html) : remplacée par identite.html, ignorée et signalée
-  const obsoleteIdentity = new Set();
   // Sources HTML d'un genre qui s'écrit en MDX (état, en-tête, règles, points ouverts, journal) : refusées
   const htmlSources = [];
   // Brief du projet (sources/brief.mdx, facultatif) : contexte, objectifs, périmètre, contraintes, sur l'accueil
@@ -259,21 +256,16 @@ export function compileSite(root, options = {}) {
     const feature = { name, ...JSON.parse(read(join(dir, 'feature.json'), '{}')) };
     const files = readdirSync(dir)
       .filter((f) => /^\d+-.*\.(?:html|mdx)$/.test(f))
-      .filter((f) => {
-        if (!/^\d+-identite\.(?:html|mdx)$/.test(f)) return true;
-        obsoleteIdentity.add(`${name}/${f}`);
-        return false;
-      })
       .sort((a, b) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b));
-    if (!options.legacyHtml) htmlSources.push(...files.filter((f) => f.endsWith('.html') && mdxKind(f.replace(/\.html$/, '.mdx'))).map((f) => `${name}/${f}`));
-    // En-tête : 000-header.mdx (mdx.mjs) ; 000-header.html avec legacyHtml
+    htmlSources.push(...files.filter((f) => f.endsWith('.html') && mdxKind(f.replace(/\.html$/, '.mdx'))).map((f) => `${name}/${f}`));
+    // En-tête : 000-header.mdx (mdx.mjs)
     const headerFile = files.find((f) => /^0+-/.test(f));
     feature.header = '';
     if (headerFile?.endsWith('.mdx')) {
       const doc = parseMdx(read(join(dir, headerFile)), `${name}/${headerFile}`);
       feature.header = withSource(renderMdx(doc), `${name}/${headerFile}`);
       feature.headerMdx = partsOf(doc);
-    } else if (headerFile) feature.header = withSource(read(join(dir, headerFile)).trim(), `${name}/${headerFile}`);
+    }
     let stateSeen = false;
     feature.sections = files.filter((f) => !/^0+-/.test(f)).map((f) => {
       // Source MDX (mdx.mjs) : section d'index (règles, points ouverts, journal), dont l'ancre est le genre, ou état
@@ -294,8 +286,8 @@ export function compileSite(root, options = {}) {
         const html = withSource(section, `${name}/${f}`);
         return { file: f, id: doc.data.id, screen: doc.data.id.match(/^e\d+/)[0], html, mdx: partsOf(doc, frames), doc };
       }
-      // Section libre en HTML (écarts…), ou source d'avant la 4.0.0 avec legacyHtml. La source de chaque section est
-      // inscrite dans la page (data-source) : un retour de relecture la cite.
+      // Section libre en HTML (écarts…). La source de chaque section est inscrite dans la page (data-source) : un
+      // retour de relecture la cite.
       const html = withSource(read(join(dir, f)).trim(), `${name}/${f}`);
       const id = html.match(/^<section\b[^>]*\bid="([^"]+)"/)?.[1] ?? f.replace(/^\d+-|\.html$/g, '');
       const screen = id.match(/^e(\d+)/i)?.[0].toLowerCase() ?? null;
@@ -383,7 +375,7 @@ export function compileSite(root, options = {}) {
     return html.replace(/href="([\w.-]+\.html)?(#[\w-]+)?"/g, (link, file, anchor) => {
       if (!file && !anchor) return link;
       if (file === 'propositions.html' && hasPropositions) return `href="${relativeTo(fromPath, 'propositions.html')}${anchor ?? ''}"`;
-      // Identité : la page générée, depuis « #identite » (ancienne annexe) comme depuis « identite.html »
+      // Identité : la page générée, depuis « #identite » comme depuis « identite.html »
       if (file === 'identite.html' || (anchor === '#identite' && (!file || featurePage.has(file)))) return `href="${relativeTo(fromPath, 'identite.html')}"`;
       let target;
       const id = anchor?.slice(1);
@@ -558,7 +550,7 @@ ${brief ? `${rewriteLinks(renderMdx(brief), 'index.html')}
     root, site, tracking, theme, brief, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
     budgets: checkBudgets(features, budgets),
-    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, invalidBudgets, contrast: contrastWarnings(reference.contrast) },
+    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, invalidBudgets, contrast: contrastWarnings(reference.contrast) },
   };
 }
 

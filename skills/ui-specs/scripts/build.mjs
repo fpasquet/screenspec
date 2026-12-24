@@ -66,7 +66,7 @@
  *
  * Sortie : ui/site/index.html, site/identite.html, site/<feature>/index.html, site/<feature>/eN.html,
  * site/propositions.html, et site/design-system/ : la référence design (README.md, tokens.json au format DTCG,
- * components/<id>.md, design-system.json), que tout agent lit sans connaître ces specs (design-reference.mjs). Une ancienne annexe d'identité (NNN-identite.html) est ignorée et signalée : identite.html la remplace.
+ * components/<id>.md, design-system.json), que tout agent lit sans connaître ces specs (design-reference.mjs).
  * Le build est déterministe (aucune date) : le site construit ne change que si ses sources changent.
  * Les liens « #e13b », « sessions.html#e13b », « propositions.html#retenu » ou « #identite » sont réécrits vers la bonne page.
  * L'habillage, le script et la version viennent du template du skill ; la typographie française est appliquée.
@@ -115,7 +115,7 @@ try {
   process.exit(1);
 }
 const { pages, hasPropositions, assetsDir, usedAssets, tracking, features } = ctx;
-const { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity } = ctx.warnings;
+const { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses } = ctx.warnings;
 
 // ---------- Vues partielles ----------
 const views = new Map(); // chemin → html (sous site/_changes/ ou site/_status/)
@@ -127,8 +127,7 @@ if (changesRef !== undefined) {
   try {
     target = resolveBase(root, changesRef ?? undefined);
     // Référence compilée depuis ses sources, avec les images de la version courante
-    // La référence peut précéder la conversion en MDX : ses sources HTML se lisent encore
-    if (extractTree(root, target.sha, tmp)) base = compileSite(tmp, { assetsDir, legacyHtml: true });
+    if (extractTree(root, target.sha, tmp)) base = compileSite(tmp, { assetsDir });
   } catch (e) {
     console.error(e.message);
     process.exit(1);
@@ -285,7 +284,6 @@ const changeWithoutStates = tracking
   : [];
 if (changeWithoutStates.length) console.log(`WARNING: screens to evolve (change) without any state marked, all their states show as delivered: ${changeWithoutStates.join(', ')}. Mark the added states "todo" and the retouched ones "change" in feature.json → status (e.g. "e4d": "todo").`);
 if (unbalanced.size) console.log(`WARNING: unclosed or extra tags, the layout breaks after them (${unbalanced.size}): ${[...unbalanced].join(', ')}`);
-if (obsoleteIdentity.size) console.log(`NOTE: the identity page is now generated from tokens.css (identite.html); these old annexes are ignored, delete them: ${[...obsoleteIdentity].join(', ')}`);
 if (ctx.warnings.invalidBudgets.length) console.log(`WARNING: unknown or invalid budgets in sources/site.json → budgets (${Object.keys(BUDGETS).join(', ')}: a positive integer, or null): ${ctx.warnings.invalidBudgets.join(', ')}`);
 // Budgets dépassés : écrans et fonctionnalités trop longs pour se relire, se valider et se tester d'un coup
 for (const b of ctx.budgets.slice(0, 15)) console.log(`BUDGET: ${b.message}`);

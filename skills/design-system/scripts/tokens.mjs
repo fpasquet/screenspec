@@ -48,7 +48,7 @@ if (source && !existsSync(source)) {
   process.exit(2);
 }
 
-// Copie : le fichier de tokens de l'application, jamais celui d'un projet de specs (ancienne disposition)
+// Copie : le fichier de tokens de l'application, jamais celui d'un projet de specs
 const inRepo = (file) => file && resolve(file).startsWith(project.repo + sep);
 const target = project.tokens && inRepo(project.tokens) && !isSpecsTokens(project.tokens) && !project.tokensInTheme ? project.tokens : join(project.styles, 'tokens.css');
 if (source && resolve(source) === resolve(target)) {
@@ -56,11 +56,6 @@ if (source && resolve(source) === resolve(target)) {
   process.exit(2);
 }
 const notes = [];
-// Ancienne disposition : la feuille d'entrée importe directement les tokens des specs
-const legacyImport = project.tokens && isSpecsTokens(project.tokens) && project.entry ? project.tokens : null;
-if (legacyImport && options.check) {
-  notes.push(`${rel(project, project.entry)} imports the specs tokens directly (${rel(project, legacyImport)}, old layout): copy them with --from, which also switches the import to ${rel(project, target)}.`);
-}
 if (project.tokensInTheme) notes.push(`${rel(project, project.theme)} holds the tokens: split them first (SKILL.md, step 2), the copy goes to ${rel(project, target)}.`);
 
 const current = read(target);
@@ -119,20 +114,6 @@ const newColors = added.filter((name) => name.startsWith('--color-'));
 if (specsThemes) console.log(`Themes come with the specs tokens (${shown}): keep the .dark block of theme.css empty.`);
 else if (darkMode && newColors.length && current) console.log(`Dark mode: give ${newColors.join(', ')} a value in the .dark block of theme.css.`);
 const entry = project.entry;
-// L'entrée importait les tokens des specs : elle importe désormais la copie
-if (legacyImport) {
-  let switched = false;
-  const css = read(entry).replace(/@import\s+(['"])([^'"]+)\1/g, (match, quote, path) => {
-    if (resolve(dirname(entry), path) !== resolve(legacyImport)) return match;
-    switched = true;
-    const to = relative(dirname(entry), target).split(sep).join('/');
-    return `@import ${quote}${to.startsWith('.') ? to : `./${to}`}${quote}`;
-  });
-  if (switched) {
-    if (!options['dry-run']) writeFileSync(entry, css);
-    console.log(`${options['dry-run'] ? 'Would switch' : 'Switched'} the import of ${rel(project, entry)} from ${rel(project, legacyImport)} to ${shown}.`);
-  }
-}
 if (entry && !new RegExp(`@import\\s+['"][^'"]*${target.split(sep).at(-1).replace('.', '\\.')}['"]`).test(read(entry))) {
   notes.push(`${rel(project, entry)} does not import ${shown} yet: scaffold.mjs adds it, or add the @import after Tailwind.`);
 }

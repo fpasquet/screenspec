@@ -14,8 +14,8 @@
  *             l'application utilise déjà daisyUI
  *   --specs   specs du skill ui-specs, dans le dépôt de specs (dossier <projet>/ui ou son tokens.css, depuis le dossier
  *             courant) : leurs tokens sont copiés dans <styles>/tokens.css avec leur provenance (tokens.mjs les recopie)
- *   --tokens  fichier de tokens existant de l'application (par défaut : celui que la feuille d'entrée importe, sinon
- *             specs/ui/tokens.css à la racine du dépôt, ancienne disposition, sinon un nouveau <styles>/tokens.css)
+ *   --tokens  fichier de tokens existant de l'application (par défaut : celui que la feuille d'entrée importe, sinon un
+ *             nouveau <styles>/tokens.css)
  *   --rule    où écrire les conventions (par défaut .claude/rules/design-system.md si le dépôt a .claude/rules/,
  *             sinon docs/design-system.md)
  */
@@ -127,18 +127,14 @@ function sheetsOf(file) {
 const fill = (text, values) => text.replace(/\{\{(\w+)\}\}/g, (match, key) => (key in values ? values[key] : match));
 
 // ---------- Tokens ----------
-// Ancienne disposition : specs/ dans le dépôt de l'application, tokens importés sans copie
-const specsTokens = join(project.repo, 'specs', 'ui', 'tokens.css');
 // Couleurs déclarées par la feuille d'entrée elle-même (shadcn d'origine) : ce ne sont pas encore des tokens
 const tokensInEntry = project.tokens && project.tokens === project.entry;
 // Tokens rangés dans theme.css (design system maison) : ils iront dans <styles>/tokens.css à l'étape 2, que les pages et
 // les conventions citent déjà
+// Jamais le fichier d'un projet de specs : l'application en garde une copie (tokens.mjs)
 const tokens = project.tokensInTheme
   ? join(project.styles, 'tokens.css')
-  : specsSource
-    ? (!tokensInEntry && project.tokens && !isSpecsTokens(project.tokens) && project.tokens) || join(project.styles, 'tokens.css')
-    : (!tokensInEntry && project.tokens) || (existsSync(specsTokens) ? specsTokens : join(project.styles, 'tokens.css'));
-const tokensFromSpecs = tokens === specsTokens;
+  : (!tokensInEntry && project.tokens && !isSpecsTokens(project.tokens) && project.tokens) || join(project.styles, 'tokens.css');
 const tokensCopied = Boolean(specsSource) && !project.tokensInTheme;
 if (tokensCopied) {
   const existing = read(tokens);
@@ -153,10 +149,6 @@ if (tokensCopied) {
       `${rel(project, tokens)} holds the application tokens, not a copy of the specs: compare them with ${relative(process.cwd(), specsSource)}, then replace them with tokens.mjs --from ${options.specs} --force.`,
     );
   }
-} else if (tokensFromSpecs) {
-  notes.push(
-    `${fromRepo(specsTokens)} is imported directly (old layout, specs/ in the application). Once the specs move to the specs repository, copy their tokens: node <skill>/scripts/tokens.mjs ${positional[0]} --from <projet>/ui.`,
-  );
 }
 if (project.tokensInTheme) {
   notes.push(
@@ -399,9 +391,7 @@ const ruleValues = {
   cn: `\`${project.cnImport}\``,
   tokensSource: tokensCopied
     ? ' Le fichier est une copie des tokens des specs (skill `ui-specs`) : une couleur, un rayon ou une police se change dans les specs, puis `tokens.mjs` recopie le fichier ; jamais dans l\'application.'
-    : tokensFromSpecs
-      ? ' Le fichier est partagé avec les maquettes des specs (skill `ui-specs`) : une couleur, un rayon ou une police se change dans les specs, jamais dans l\'application.'
-      : '',
+    : '',
 };
 let ruleText = fill(template('rule.md'), { ...ruleValues, uiAlias: project.componentsJson?.aliases?.ui ?? '@/…' });
 // Composants d'interface et blocs partagés dans le même dossier (paquet de composants d'un monorepo) : une seule mention
@@ -435,9 +425,7 @@ write(
       // Copie des specs : provenance, et chemin du clone local pour recopier avec tokens.mjs --from
       specsTokens: tokensCopied
         ? `${sourceLabel(specsSource)}, clone local \`${posix(relative(project.repo, dirname(specsSource)))}\` (\`tokens.mjs --from\`)`
-        : tokensFromSpecs
-          ? `\`${fromRepo(specsTokens)}\`, importé tel quel (ancienne disposition)`
-          : 'aucun',
+        : 'aucun',
     }),
   ),
 );

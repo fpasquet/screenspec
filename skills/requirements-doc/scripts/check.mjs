@@ -84,7 +84,7 @@ const cited = [...new Set([...prose.matchAll(/(?<![\w-])((?:RF|CA|NF|DT|RQ)-[A-Z
 const undefinedIds = cited.filter((id) => !defined.has(id));
 if (undefinedIds.length) problems.push(`identifiers cited but never defined (${undefinedIds.length}): ${undefinedIds.slice(0, 12).join(', ')}`);
 
-// Fonctionnalités des specs dans la partie 3, ancienne partie 9, couverture de l'inventaire
+// Fonctionnalités des specs dans la partie fonctionnelle, couverture de l'inventaire
 const specsSection = prose.split(/^## /m).find((part) => /^[^\n]*fonctionnel/i.test(part) && !/non fonctionnel/i.test(part.split('\n')[0])) ?? '';
 // Chapitres de la partie 3 (titres de niveau 3, sans ancre ni numéro)
 const chapters = [...specsSection.matchAll(/^### (.+)$/gm)].map((m) => m[1].replace(/<[^>]+>/g, '').replace(/^[\d.]+\s+/, '').trim().toLowerCase());

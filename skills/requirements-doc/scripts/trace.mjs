@@ -77,9 +77,9 @@ const appRepo = exportDir ? repoOf(exportDir) : null;
 const appUsable = Boolean(appRepo) && (!specsRepo || (!within(specsRepo, appRepo) && appRepo !== commonOf(specsRepo, appRepo)));
 // Specs dans l'application : specs/requirements à la racine de son dépôt, export facultatif. Dans un dépôt de specs
 // (dédié ou partagé), deux niveaux au-dessus désignent le dépôt de specs ou son dossier parent, pas l'application
-const legacyApp = resolve(root, '../..');
-const legacy = !exported && dirname(root).split(sep).pop() === 'specs' && [null, legacyApp].includes(specsRepo);
-const defaultCode = exported ? [appRepo ?? legacyApp] : legacy ? [legacyApp] : exportDir ? (appUsable ? [appRepo] : []) : [];
+const appOfSpecs = resolve(root, '../..');
+const specsInApp = !exported && dirname(root).split(sep).pop() === 'specs' && [null, appOfSpecs].includes(specsRepo);
+const defaultCode = exported ? [appRepo ?? appOfSpecs] : specsInApp ? [appOfSpecs] : exportDir ? (appUsable ? [appRepo] : []) : [];
 if (!exported && !valueOf('--code') && !config.code && !defaultCode.length) {
   console.log(exportDir
     ? `NOTE: no code traced: the export folder (requirements.json → export.to: ${config.export.to}) is not in a clone of the application. Clone it next to the specs repository, or pass --code.`

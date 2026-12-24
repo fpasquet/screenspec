@@ -35,7 +35,7 @@ const TEMPLATE_VERSION = templateVersion('specs.html');
 const PROPOSITIONS_VERSION = templateVersion('propositions.html');
 
 const args = process.argv.slice(2);
-const WITH_VALUE = new Set(['--ids', '--height', '--width', '--themes', '--feature', '--lot']);
+const WITH_VALUE = new Set(['--ids', '--height', '--width', '--themes', '--feature']);
 const option = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : fallback;
@@ -100,8 +100,7 @@ const suffix = themes ? `-themes-${themes.replace(/,/g, '')}` : '';
 const isDir = statSync(input).isDirectory();
 const listPages = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? listPages(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []));
 const pageMatches = (f) => !onlyIds || matchesIds(basename(f, '.html')) || [...withoutCode(readFileSync(f, 'utf8')).matchAll(/data-frame="([^"]+)"/g)].some((m) => matchesIds(m[1]));
-// --lot : ancien nom de --feature (avant ui-specs 3.0.0)
-const featureFilter = option('feature', null) ?? option('lot', null);
+const featureFilter = option('feature', null);
 // Vues partielles (_changes/, _status/) : elles reprennent les sections du site complet, déjà contrôlées
 const files = isDir ? listPages(input).filter((f) => !relative(input, f).startsWith('_')).filter((f) => !featureFilter || relative(input, f).split(/[\\/]/)[0] === featureFilter).filter(pageMatches) : [input];
 

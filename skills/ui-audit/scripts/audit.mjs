@@ -523,10 +523,10 @@ for (const { name, sizes: bySize } of results) {
 // couleurs pour le contraste)
 const id = (i) => `${i.page}|${i.size}|${i.check}|${i.key ?? ''}`;
 let since = null;
-if (previous?.issues && previous.pages) {
-  // Pages et formats audités les deux fois (un passage d'avant --sizes a audité desktop et mobile)
+if (previous?.issues && previous.pages && previous.sizes) {
+  // Pages et formats audités les deux fois
   const common = new Set(previous.pages.map((p) => p.name).filter((n) => pages.some((p) => p.name === n)));
-  const commonSizes = new Set((previous.sizes ?? ['desktop', 'mobile']).filter((s) => sizeNames.includes(s)));
+  const commonSizes = new Set(previous.sizes.filter((s) => sizeNames.includes(s)));
   const before = previous.issues.filter((i) => common.has(i.page) && commonSizes.has(i.size));
   const now = issues.filter((i) => common.has(i.page) && commonSizes.has(i.size));
   const [beforeIds, nowIds] = [new Set(before.map(id)), new Set(now.map(id))];
