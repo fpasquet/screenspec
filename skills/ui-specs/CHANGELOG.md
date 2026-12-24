@@ -3,6 +3,7 @@
 ## 6.1.0 · 24/12/2026
 
 - `stage.mjs` ne tient les specs pour commencées qu'avec `sources/site.json` : le brief seul (`sources/brief.mdx`, écrit par ui-directions avant les specs) ne fait plus signaler « specs not built » à côté des propositions.
+- Le brief peut venir de ui-directions, qui l'écrit à son cadrage : le cadrage et `redaction-specs.md` disent de le relire et de le compléter, sans le réécrire. `templates/brief.mdx` est désormais une copie de `shared/`.
 
 ## 6.0.0 · 24/12/2026
 

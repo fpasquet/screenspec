@@ -4,13 +4,13 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui fixe **l'identité et l
 
 ## Ce que fait ce skill
 
-1. **Cadre** le point de départ : interface à inventer, produit existant ou charte fournie (dans ce cas, il écrit seulement `tokens.css`).
+1. **Cadre** le point de départ : interface à inventer, produit existant ou charte fournie (dans ce cas, il écrit seulement `tokens.css`). Le besoin se résume dans le **brief** du projet (contexte, objectifs, périmètre, contraintes), que les specs affichent sur leur accueil.
 2. **Propose trois interfaces** qui diffèrent par la disposition (navigation, organisation des écrans) et par le thème (palette, typographie, formes, densité), sur le même écran, aux formats de la cible. On choisit une lettre, une combinaison (« disposition C avec le thème A ») ou des retouches.
 3. **Ou reprend un site existant** : couleurs, polices, rayons et navigation, depuis une URL ou un dossier de code, chaque valeur avec son origine.
 4. **Vérifie** les contrastes (WCAG AA) des trois thèmes, et que les trois dispositions se distinguent à taille réduite.
 5. **Fige la décision** : le thème dans `tokens.css`, la disposition dans la mémoire du projet, un encadré « Décision » dans `propositions.html`.
 
-[`ui-specs`](../ui-specs/README.md) reprend ensuite l'identité et la disposition pour maquetter les écrans.
+[`ui-specs`](../ui-specs/README.md) reprend ensuite le brief, l'identité et la disposition pour maquetter les écrans.
 
 ## Exemples de demandes
 

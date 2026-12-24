@@ -14,7 +14,7 @@ Le document de specs sert deux publics. Le métier y valide le fonctionnement, l
 
 ## 1. Inventaire avant maquettes
 
-**Le brief d'abord.** Le besoin compris au cadrage se résume dans `sources/brief.mdx`, depuis `templates/brief.mdx` : `## Contexte` (le produit, ses utilisateurs, le problème résolu), `## Objectifs` (ce qui doit être vrai à la livraison, vérifiable), `## Périmètre` (« - **Inclus** : … », « - **Exclus** : … ») et `## Contraintes` (délai, hébergement, conformité, outils existants), s'il y en a. Une page, moins de 250 mots : le détail va dans les écrans et les règles. Ce qui n'est pas tranché devient une hypothèse ou un point ouvert, pas une phrase vague du brief. L'accueil du site l'affiche ; le tenir à jour quand le périmètre ou les objectifs changent.
+**Le brief d'abord.** Le besoin compris au cadrage se résume dans `sources/brief.mdx`, depuis `templates/brief.mdx` (le skill `ui-directions` l'écrit à son cadrage : le relire et le compléter) : `## Contexte` (le produit, ses utilisateurs, le problème résolu), `## Objectifs` (ce qui doit être vrai à la livraison, vérifiable), `## Périmètre` (« - **Inclus** : … », « - **Exclus** : … ») et `## Contraintes` (délai, hébergement, conformité, outils existants), s'il y en a. Une page, moins de 250 mots : le détail va dans les écrans et les règles. Ce qui n'est pas tranché devient une hypothèse ou un point ouvert, pas une phrase vague du brief. L'accueil du site l'affiche ; le tenir à jour quand le périmètre ou les objectifs changent.
 
 Avant de dessiner, proposer dans la conversation la liste des écrans et des parcours, puis la faire valider. Corriger une ligne de tableau coûte moins cher que de refaire une maquette.
 
