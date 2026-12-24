@@ -2,7 +2,7 @@
 
 ## 5.2.0 · 24/12/2026
 
-- **Brief du projet** : `sources/brief.mdx` (facultatif, modèle `templates/brief.mdx`) résume le besoin en une page, en parties `## Contexte`, `## Objectifs`, `## Périmètre` (inclus, exclu) et `## Contraintes`. L'accueil du site l'affiche avant les changements à venir. `mdx.mjs` le lit et refuse une partie inconnue, hors d'ordre ou vide, et un `{{…}}` laissé par le modèle.
+- **Brief du projet** : `sources/brief.mdx` (facultatif, modèle `templates/brief.mdx`) résume le besoin en une page, en parties `## Contexte`, `## Objectifs`, `## Périmètre` (inclus, exclu) et `## Contraintes`. L'accueil du site l'affiche avant les changements à venir ; un lien vers un écran (`[E2](#e2)`) mène à sa page. `mdx.mjs` le lit et refuse une partie inconnue, hors d'ordre ou vide, et un `{{…}}` laissé par le modèle.
 - La vue des changements (`--changes`) signale un brief ajouté, retiré ou modifié, en nommant les parties qui changent.
 - SKILL.md (étapes 0 et 5) et `redaction-specs.md` §1 disent quand l'écrire et le tenir à jour ; Orbe et Orbe mobile ont le leur.
 

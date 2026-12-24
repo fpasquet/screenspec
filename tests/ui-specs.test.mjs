@@ -61,6 +61,12 @@ test('brief.mdx : contexte, objectifs, périmètre et contraintes, sur l\'accuei
   writeFileSync(briefFile, text.replace('les statistiques de l\'équipe.', 'les statistiques de l\'équipe, les modèles de réponse.'));
   assert.equal(run(script('build'), [ui, '--changes', 'main']).code, 0);
   assert.match(readFileSync(join(ui, 'site', '_changes', 'summary.md'), 'utf8'), /\n- Brief modifié \(accueil\) : Périmètre\.\n/);
+  // Un lien vers un écran, comme ailleurs dans les specs (#e2), mène à sa page
+  writeFileSync(briefFile, text.replace("le détail d'une demande,", "le détail d'une demande ([E2](#e2)),"));
+  const linked = run(script('build'), [ui]);
+  assert.equal(linked.code, 0, linked.output);
+  assert.doesNotMatch(linked.output, /unresolved|WARNING/i);
+  assert.match(readFileSync(join(ui, 'site', 'index.html'), 'utf8'), /<section id="brief"[\s\S]*?<a href="demandes\/e2\.html#e2"[^>]*>E2<\/a>/);
   rmSync(briefFile);
   assert.equal(run(script('build'), [ui, '--changes', 'main']).code, 0);
   assert.match(readFileSync(join(ui, 'site', '_changes', 'summary.md'), 'utf8'), /\n- Brief retiré\.\n/);

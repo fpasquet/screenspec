@@ -536,7 +536,7 @@ ${finalScript}
 </header>
 ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold text-doc-fg">Implémentation</b> : ${progress(features.flatMap((l) => l.pages))}</p>` : ''}
 <p class="mt-6 flex flex-wrap gap-2">${hasPropositions ? `<a href="propositions.html" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Propositions d'interface et décision →</a>` : ''}<a href="identite.html" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Identité visuelle →</a></p>
-${brief ? `${renderMdx(brief)}
+${brief ? `${rewriteLinks(renderMdx(brief), 'index.html')}
 ` : ''}${upcoming}
 <section id="fonctionnalites" class="mt-8">
   <h2 class="text-xl font-semibold">Fonctionnalités</h2>
