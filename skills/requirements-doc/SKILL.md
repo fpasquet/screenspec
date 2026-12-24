@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "5.0.3"
+  version: "5.1.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -60,7 +60,7 @@ Les specs d'un produit pèsent souvent plus d'1 Mo de HTML ; le cahier des charg
 
 Les livrables de la chaîne vivent dans le dossier du projet, dans l'application (`specs/`) ou dans un dépôt de specs : `<projet>/ui` (specs), `<projet>/prototype` (prototype), `<projet>/requirements` (ce cahier des charges). Un projet qui suit l'ancienne disposition (`specs-ui/`, `cdc/` à la racine, `cdc.json`, `CDC.md`) se réorganise d'abord avec `migrate-layout.mjs` de `specs-ui` 3.15.0, dans l'historique du dépôt `fpasquet/skills` (voir son README) ; d'ici là, les scripts lisent encore `cdc.json`.
 
-Il faut un projet de specs `ui-specs` (avec `sources/site.json`). Sinon, proposer d'abord les specs (skill `ui-specs`, du même dépôt). D'autres documents fonctionnels fournis par la personne (brief, notes) se lisent au cadrage et se citent en documents de référence.
+Il faut un projet de specs `ui-specs` (avec `sources/site.json`). Sinon, proposer d'abord les specs (skill `ui-specs`, du même dépôt). Le **brief** des specs (`sources/brief.mdx`), s'il existe, donne le contexte, les objectifs, le périmètre et les contraintes : la présentation l'inclut tel quel. D'autres documents fournis par la personne (notes, ancien cahier des charges) se lisent au cadrage et se citent en documents de référence.
 
 ```sh
 node <skill>/scripts/init.mjs --specs <projet>/ui --out <projet>/requirements [--prototype <projet>/prototype]
@@ -70,7 +70,7 @@ Le script crée `<projet>/requirements/` (`requirements.json`, `REQUIREMENTS.md`
 
 ## Étape 1 · Cadrage
 
-Lire `<projet>/ui/CONTEXTE.md` et `<projet>/requirements/sources/generated/inventaire.md`. Puis demander avec **AskUserQuestion** les **contraintes** qui pèsent sur la technique : hébergement imposé ou souhaité, compétences de l'équipe (langages, frameworks), sécurité et conformité (SSO, données en UE, audit), volumes attendus, budget d'infrastructure, échéance. Toujours proposer une option « pas de contrainte ». Noter les réponses dans `REQUIREMENTS.md`.
+Lire `<projet>/ui/CONTEXTE.md`, le brief des specs (`<projet>/ui/sources/brief.mdx`) s'il existe, et `<projet>/requirements/sources/generated/inventaire.md`. Puis demander avec **AskUserQuestion** les **contraintes** qui pèsent sur la technique et que le brief ne donne pas déjà : hébergement imposé ou souhaité, compétences de l'équipe (langages, frameworks), sécurité et conformité (SSO, données en UE, audit), volumes attendus, budget d'infrastructure, échéance. Toujours proposer une option « pas de contrainte ». Noter les réponses dans `REQUIREMENTS.md`.
 
 ## Étape 2 · Architecture, stack et infrastructure
 
@@ -87,7 +87,7 @@ Rien de technique ne s'écrit comme décidé sans validation : une recommandatio
 
 - **Critères d'acceptation** : un rédacteur `sonnet` par fonctionnalité, en parallèle, avec `references/redacteur.md`, son fichier `generated/feature-<feature>.md` et la source `features/<feature>-criteres.md` à remplir. Lire leurs comptes rendus : une règle floue devient un point « À valider » ou une question à la personne.
 - **Le modèle principal rédige** :
-  - `10-presentation.md` ;
+  - `10-presentation.md` : les sous-parties 1.2 à 1.5 incluent le brief des specs (`<!-- include: generated/brief-contexte.md -->`…), à ne pas réécrire ; un enjeu propre au cahier des charges se rédige après l'inclusion. Sans brief, les rédiger, et proposer d'écrire le brief dans les specs. Un cahier commencé avant le brief : remplacer le texte de ces sous-parties par les inclusions ;
   - `20-utilisateurs.md` (matrice des rôles depuis les RF) ;
   - `40-interface.md` (principes, composants, cible et formats, accessibilité ; les tokens sont générés) ;
   - `50-exigences-non-fonctionnelles.md` (chiffrées, en reprenant d'abord les valeurs des specs).

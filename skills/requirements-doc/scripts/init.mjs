@@ -9,6 +9,8 @@
  *   <projet>/requirements/REQUIREMENTS.md                   mémoire du cahier des charges
  *   <projet>/requirements/sources/NN-*.md          une source par partie, avec les valeurs connues déjà remplies et des
  *                                gabarits {{…}} à rédiger (check.mjs les signale tant qu'il en reste)
+ *                                La présentation inclut les parties du brief des specs (sources/brief.mdx), s'il existe :
+ *                                <!-- include: generated/brief-contexte.md --> sous « 1.2 Contexte et enjeux »…
  *   <projet>/requirements/sources/30-specs.md      partie fonctionnelle et UI : un chapitre par fonctionnalité des
  *                                specs, qui inclut l'extraction
  *   <projet>/requirements/sources/features/<feature>-criteres.md   critères d'acceptation de la fonctionnalité, à rédiger
@@ -18,7 +20,8 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 
 import { join, resolve, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { criteriaTemplate, readSpecs } from './specs.mjs';
+import { MdxError, parseMdx } from './mdx.mjs';
+import { BRIEF_PARTS, criteriaTemplate, readSpecs } from './specs.mjs';
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
@@ -70,9 +73,24 @@ const fill = (text) =>
     .replaceAll('{{GROUPS}}', `${features.length} ${features.length > 1 ? 'fonctionnalités' : 'fonctionnalité'}`)
     .replaceAll('{{SCREENS}}', String(screens))
     .replaceAll('{{STATES}}', String(states));
+// Brief des specs : chaque partie présente remplace le gabarit de sa sous-partie de la présentation (un brief invalide
+// est laissé à extract.mjs, qui le signale)
+let briefParts = [];
+try {
+  const briefFile = join(specsDir, 'sources', 'brief.mdx');
+  if (existsSync(briefFile)) briefParts = parseMdx(readFileSync(briefFile, 'utf8'), 'brief.mdx').parts.map((p) => p.title);
+} catch (e) {
+  if (!(e instanceof MdxError)) throw e;
+}
+const withBrief = (text) =>
+  text.replace(/(### \d+\.\d+ ([^\n]+)\n\n)([\s\S]*?)(?=\n### |$)/g, (section, heading, title) => {
+    const part = BRIEF_PARTS.find((b) => b.section === title && briefParts.includes(b.part));
+    return part ? `${heading}<!-- include: generated/${part.file} -->\n` : section;
+  });
 const templates = join(skillDir, 'templates', 'sources');
 for (const f of readdirSync(templates)) {
-  writeIfMissing(join('sources', f), fill(readFileSync(join(templates, f), 'utf8')));
+  const text = fill(readFileSync(join(templates, f), 'utf8'));
+  writeIfMissing(join('sources', f), f === '10-presentation.md' ? withBrief(text) : text);
 }
 writeIfMissing('REQUIREMENTS.md', fill(readFileSync(join(skillDir, 'templates', 'memory.md'), 'utf8')));
 

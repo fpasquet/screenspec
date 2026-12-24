@@ -17,7 +17,7 @@ Mémoire du cahier des charges. À lire en premier à chaque reprise, à mettre 
 
 ## Contraintes données par la personne
 
-- {{hébergement imposé, compétences de l'équipe, budget, sécurité, délais…}}
+- {{hébergement imposé, compétences de l'équipe, budget, sécurité, délais… ; celles du brief des specs sont déjà dans la présentation (1.5)}}
 
 ## Décisions techniques (DT-xx)
 

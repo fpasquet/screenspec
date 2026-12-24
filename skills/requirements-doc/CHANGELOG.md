@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 5.1.0 · 24/12/2026
+
+- **Brief des specs** dans la présentation : `extract.mjs` écrit une source par partie du brief (`sources/brief.mdx` des specs, ui-specs 5.2.0) dans `generated/brief-contexte.md`, `brief-objectifs.md`, `brief-perimetre.md` et `brief-contraintes.md`, et `init.mjs` les inclut en 1.2 à 1.5 de `10-presentation.md`. Le cahier des charges suit ainsi le brief : une partie retirée des specs manque au build, qui le signale.
+- Nouvelle sous-partie « 1.5 Contraintes » ; « Documents de référence » et « Glossaire » deviennent 1.6 et 1.7.
+- Cadrage : le brief se lit avec `CONTEXTE.md`, et seules les contraintes qu'il ne donne pas se demandent.
+
 ## 5.0.3 · 24/12/2026
 
 - `mdx.mjs` (copie de `shared/`) lit aussi le brief des specs (`sources/brief.mdx`).
