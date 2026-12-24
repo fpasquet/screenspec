@@ -251,6 +251,9 @@ export function compileSite(root, options = {}) {
   const obsoleteIdentity = new Set();
   // Sources HTML d'un genre qui s'écrit en MDX (état, en-tête, règles, points ouverts, journal) : refusées
   const htmlSources = [];
+  // Brief du projet (sources/brief.mdx, facultatif) : contexte, objectifs, périmètre, contraintes, sur l'accueil
+  const briefFile = join(root, 'sources', 'brief.mdx');
+  const brief = existsSync(briefFile) ? parseMdx(read(briefFile), 'brief.mdx') : null;
   const features = site.features.map((name) => {
     const dir = join(root, 'sources', name);
     const feature = { name, ...JSON.parse(read(join(dir, 'feature.json'), '{}')) };
@@ -533,7 +536,8 @@ ${finalScript}
 </header>
 ${tracking ? `<p class="mt-6 text-sm text-doc-muted"><b class="font-semibold text-doc-fg">Implémentation</b> : ${progress(features.flatMap((l) => l.pages))}</p>` : ''}
 <p class="mt-6 flex flex-wrap gap-2">${hasPropositions ? `<a href="propositions.html" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Propositions d'interface et décision →</a>` : ''}<a href="identite.html" class="rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent">Identité visuelle →</a></p>
-${upcoming}
+${brief ? `${renderMdx(brief)}
+` : ''}${upcoming}
 <section id="fonctionnalites" class="mt-8">
   <h2 class="text-xl font-semibold">Fonctionnalités</h2>
   <ol class="mt-3 grid gap-4 md:grid-cols-2">
@@ -551,7 +555,7 @@ ${upcoming}
   // Budgets des specs (budgets.mjs) : taille au-delà de laquelle un écran ou une fonctionnalité se valide mal
   const { budgets, invalid: invalidBudgets } = budgetsOf(site);
   return {
-    root, site, tracking, theme, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
+    root, site, tracking, theme, brief, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
     budgets: checkBudgets(features, budgets),
     warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, obsoleteIdentity, invalidBudgets, contrast: contrastWarnings(reference.contrast) },

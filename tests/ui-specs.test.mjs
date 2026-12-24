@@ -30,6 +30,43 @@ test("build construit l'accueil, l'index de la fonctionnalité et une page par �
   assert.match(e1, /--color-primary/, 'les tokens du produit sont injectés');
 });
 
+test('brief.mdx : contexte, objectifs, périmètre et contraintes, sur l\'accueil ; ses changements nommés dans la vue des changements', async (t) => {
+  const { parseMdx, stringifyMdx, MdxError } = await import('../skills/ui-specs/scripts/mdx.mjs');
+  const text = readFileSync(join(EXAMPLE, 'ui', 'sources', 'brief.mdx'), 'utf8');
+  const doc = parseMdx(text, 'brief.mdx');
+  assert.equal(doc.kind, 'brief');
+  assert.deepEqual(doc.parts.map((p) => p.title), ['Contexte', 'Objectifs', 'Périmètre', 'Contraintes']);
+  assert.equal(stringifyMdx(doc), text, 'le MDX relu redonne la source');
+  const errors = [
+    [text.replace('## Objectifs', '## Buts'), /brief\.mdx:\d+: unknown heading "## Buts" \(expected, in this order: "## Contexte", "## Objectifs"/],
+    [text.replace(/## Objectifs[\s\S]*?(?=## Périmètre)/, ''), /missing "## Objectifs"/],
+    [text.replace('## Contraintes', '## Objectifs'), /"## Objectifs" given twice/],
+    [text.replace('## Contexte\n', '## Périmètre\n'), /"## Périmètre" given twice|comes before/],
+    [text.replace('## Contraintes\n\n', '## Contraintes\n\n- Un point.\n\nUn paragraphe.\n\n'), /the paragraphs of "## Contraintes" go before its list/],
+    [readFileSync('skills/ui-specs/templates/brief.mdx', 'utf8'), /brief\.mdx:7: placeholder "\{\{…\}\}" left from the template/],
+  ];
+  for (const [source, message] of errors) assert.throws(() => parseMdx(source, 'brief.mdx'), (e) => e instanceof MdxError && message.test(e.message), String(message));
+
+  // Sur l'accueil, entre la présentation et les changements à venir
+  const { project, ui } = builtExample(t);
+  const home = readFileSync(join(ui, 'site', 'index.html'), 'utf8');
+  assert.match(home, /<section id="brief"[\s\S]*?<h2[^>]*>Brief<\/h2>[\s\S]*?boîte mail partagée[\s\S]*?data-part="Objectifs"[\s\S]*?data-part="Périmètre"[\s\S]*?<b class="text-doc-fg">Exclus<\/b>[\s\S]*?data-part="Contraintes"[\s\S]*?<\/section>\s*<section id="a-venir"/);
+
+  // Vue des changements : les parties modifiées, nommées
+  git(project, 'init', '-q', '-b', 'main');
+  git(project, 'add', '-A');
+  git(project, 'commit', '-qm', 'init');
+  git(project, 'checkout', '-qb', 'feat');
+  const briefFile = join(ui, 'sources', 'brief.mdx');
+  writeFileSync(briefFile, text.replace('les statistiques de l\'équipe.', 'les statistiques de l\'équipe, les modèles de réponse.'));
+  assert.equal(run(script('build'), [ui, '--changes', 'main']).code, 0);
+  assert.match(readFileSync(join(ui, 'site', '_changes', 'summary.md'), 'utf8'), /\n- Brief modifié \(accueil\) : Périmètre\.\n/);
+  rmSync(briefFile);
+  assert.equal(run(script('build'), [ui, '--changes', 'main']).code, 0);
+  assert.match(readFileSync(join(ui, 'site', '_changes', 'summary.md'), 'utf8'), /\n- Brief retiré\.\n/);
+  assert.doesNotMatch(readFileSync(join(ui, 'site', 'index.html'), 'utf8'), /id="brief"/, 'sans brief, pas de section');
+});
+
 test("l'accueil résume les changements à venir : écrans non livrés avec leur note, états à développer, tickets, dernière itération", (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
