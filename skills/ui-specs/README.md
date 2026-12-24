@@ -4,7 +4,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécific
 
 ## Ce que fait ce skill
 
-1. **Cadre** le projet : où vivent les specs, comment elles se lisent, d'où vient l'identité, quelle est la cible.
+1. **Cadre** le projet : où vivent les specs, comment elles se lisent, d'où vient l'identité, quelle est la cible. Le besoin se résume dans un **brief** d'une page (contexte, objectifs, périmètre, contraintes), sur l'accueil du site.
 2. **Part d'une identité** : celle choisie avec [`ui-directions`](../ui-directions/README.md), une charte fournie, ou un produit existant reproduit en écran « E0 · Existant ».
 3. **Inventorie** les écrans et les parcours, par fonctionnalités, et les fait valider avant de dessiner.
 4. **Rédige les specs** par écran : le texte en MDX, chaque maquette dans son fichier HTML, aux formats de la cible. `build.mjs` en construit un site, une page par écran.

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/fpasquet/specfirst/blob/main/schemas/mdx.schema.json",
   "title": "Frontmatter des sources MDX (ui/sources/<feature>/NNN-<id>.mdx)",
-  "description": "Format des sources MDX des specs (ui-specs 3.2.0). Le nom du fichier dit le genre de la source, donc son frontmatter : un état d'écran (NNN-e2.mdx), l'en-tête (000-header.mdx), ou une section d'index (NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx). Lu par build.mjs (ui-specs) et ui-prototype, et par requirements-doc. Les clés inconnues sont refusées. Une valeur ne contient ni balise HTML ni accolade.",
+  "description": "Format des sources MDX des specs (ui-specs 3.2.0). Le nom du fichier dit le genre de la source, donc son frontmatter : un état d'écran (NNN-e2.mdx), l'en-tête (000-header.mdx), une section d'index (NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx) ou le brief du projet (sources/brief.mdx). Lu par build.mjs (ui-specs) et ui-prototype, et par requirements-doc. Les clés inconnues sont refusées. Une valeur ne contient ni balise HTML ni accolade.",
   "oneOf": [{ "$ref": "#/$defs/state" }, { "$ref": "#/$defs/header" }, { "$ref": "#/$defs/section" }],
   "$defs": {
     "state": {
@@ -36,10 +36,10 @@
     },
     "section": {
       "type": "object",
-      "description": "Section d'index : NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx.",
+      "description": "Section d'index (NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx) ou brief du projet (sources/brief.mdx).",
       "required": ["title"],
       "properties": {
-        "title": { "type": "string", "pattern": "^[^<>{}]+$", "description": "Titre de la section (« Règles fonctionnelles »)." }
+        "title": { "type": "string", "pattern": "^[^<>{}]+$", "description": "Titre de la section (« Règles fonctionnelles », « Brief »)." }
       },
       "additionalProperties": false
     }

@@ -14,7 +14,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "5.1.0"
+  version: "5.2.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -81,6 +81,7 @@ Les skills de specfirst rangent les livrables d'un projet dans un seul dossier, 
 ├── assets/                     (facultatif) images du produit : logos, illustrations, photos de démonstration
 ├── sources/
 │   ├── site.json               titre, introduction, adresses de lecture (artifact, url du site), cible (platform), liste ordonnée des fonctionnalités (features), dossier des images
+│   ├── brief.mdx               brief du projet : contexte, objectifs, périmètre, contraintes (sur l'accueil du site)
 │   ├── shared/shells.html      coquilles <template id="tpl-shell-…"> communes à toutes les fonctionnalités
 │   └── <feature>/              feature.json, 000-header.mdx, NNN-<id>.mdx (un état d'écran par fichier) et ses maquettes
 │                               <id>/desktop.html, tablet.html, mobile.html selon la cible, règles, points ouverts et journal
@@ -110,7 +111,7 @@ Les références sont dans la table ci-dessus. Chaque script décrit son usage e
 2. **Reprise ?** Si `<projet>/ui/` a des sources (`sources/site.json`), lire `CONTEXTE.md` et reprendre à l'étape utile.
 3. **Identité** : `<projet>/ui/tokens.css` existe-t-il ? **Non, et elle est à définir ou à reprendre d'un site existant** → skill `ui-directions` d'abord (propositions, ou identité du site), puis revenir ici. **Fournie** (charte, design system, tokens) → écrire directement `tokens.css` depuis `templates/tokens.css`, puis passer à l'étape 2. Un produit sous daisyUI se déclare dans `sources/site.json` (`"daisyui": "<version>"`) : les maquettes emploient ses classes (`tailwind.md` §9).
 4. **Cible** : site ou application web responsive (par défaut), application mobile (iOS, Android) ou application desktop (macOS, Windows, Linux) ? Elle fixe les formats de maquette, les coquilles et les sujets à couvrir (`plateformes.md`). La noter dans `CONTEXTE.md` ; `split.mjs --platform` l'inscrit dans `sources/site.json` à la première fonctionnalité.
-5. **Besoin fonctionnel** : objectif, utilisateurs, règles, documents fournis. Un brief qui s'appuie sur une bibliothèque ou une documentation se lit avant de concevoir, puis se traduit en vocabulaire fonctionnel (`redaction-specs.md` §1). La bibliothèque n'apparaît jamais dans les specs.
+5. **Besoin fonctionnel** : objectif, utilisateurs, règles, documents fournis. Un brief qui s'appuie sur une bibliothèque ou une documentation se lit avant de concevoir, puis se traduit en vocabulaire fonctionnel (`redaction-specs.md` §1). La bibliothèque n'apparaît jamais dans les specs. Le besoin se résume dans `sources/brief.mdx` (modèle `templates/brief.mdx`, `redaction-specs.md` §1) : contexte, objectifs, périmètre, contraintes, sur l'accueil du site.
 
 S'il manque des informations, les demander **toutes dans un seul message**. Si le brief suffit, ne rien demander : écrire les hypothèses et produire. Sans nom de produit, en choisir un provisoire et le signaler.
 
@@ -211,6 +212,7 @@ Selon le type de changement :
 - **identité** : modifier `tokens.css`, puis reconstruire ;
 - **coquille** : modifier `shells.html`, puis reconstruire (c'est une maintenance, pas une itération) ;
 - **disposition d'un écran qui fait débat** : maquetter des variantes `E5-A` / `E5-B` côte à côte ;
+- **objectifs ou périmètre** : mettre à jour le brief (`sources/brief.mdx`) ; la vue des changements nomme les parties modifiées ;
 - **évolution transverse** : analyse d'impact, décisions, inventaire révisé dans `CONTEXTE.md` et les propositions, puis production en commençant par la fonctionnalité qui la porte ;
 - **question ouverte qui demande une analyse avant toute maquette** (coûts, faisabilité, plusieurs pistes) : la poser en point ouvert avec les pistes et une recommandation, et la trancher avant de maquetter.
 

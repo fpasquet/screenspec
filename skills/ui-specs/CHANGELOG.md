@@ -1,5 +1,11 @@
 # Journal des versions
 
+## 5.2.0 · 24/12/2026
+
+- **Brief du projet** : `sources/brief.mdx` (facultatif, modèle `templates/brief.mdx`) résume le besoin en une page, en parties `## Contexte`, `## Objectifs`, `## Périmètre` (inclus, exclu) et `## Contraintes`. L'accueil du site l'affiche avant les changements à venir ; un lien vers un écran (`[E2](#e2)`) mène à sa page. `mdx.mjs` le lit et refuse une partie inconnue, hors d'ordre ou vide, et un `{{…}}` laissé par le modèle.
+- La vue des changements (`--changes`) signale un brief ajouté, retiré ou modifié, en nommant les parties qui changent.
+- SKILL.md (étapes 0 et 5) et `redaction-specs.md` §1 disent quand l'écrire et le tenir à jour ; Orbe et Orbe mobile ont le leur.
+
 ## 5.1.0 · 24/12/2026
 
 - **Changements à venir** sur l'accueil du site : par fonctionnalité, les écrans pas encore livrés avec leur statut et leur note (écart, évolution), les états à développer d'un écran qui évolue, le ticket de chaque écran (`feature.json` → `tickets`) et la dernière entrée du journal des specs. Une fonctionnalité entièrement nouvelle tient sur une ligne. Sans statut d'implémentation, la section reprend les états marqués « Nouveau » ou « Modifié ». Rien à venir : pas de section.

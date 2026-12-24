@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { STATUSES, chip, relativeTo, statusBadge, statusDot, statusNote, stripTags, withStatus } from './site.mjs';
-import { frameName, mdxReasons, mdxTextDiff, wordOps } from './mdx.mjs';
+import { frameName, mdxReasons, mdxTextDiff, partsOf, wordOps } from './mdx.mjs';
 import { diffFrame, framesOf } from './frame-diff.mjs';
 import { touchedBudgets } from './budgets.mjs';
 
@@ -284,6 +284,15 @@ export function diffSites(head, base) {
       if (old && (old.label ?? old.name) !== (feature.label ?? feature.name)) notes.push(`« ${old.label ?? old.name} » renommé « ${feature.label ?? feature.name} ».`);
     }
     if (JSON.stringify([head.site.heading, head.site.intro]) !== JSON.stringify([base.site.heading, base.site.intro])) notes.push('Présentation du projet modifiée (accueil).');
+    // Brief : les parties qui changent, nommées
+    if (head.brief && !base.brief) notes.push('Brief ajouté (accueil).');
+    else if (!head.brief && base.brief) notes.push('Brief retiré.');
+    else if (head.brief) {
+      const before = partsOf(base.brief).texts;
+      const after = partsOf(head.brief).texts;
+      const changed = [...new Set([...before.keys(), ...after.keys()])].filter((k) => before.get(k) !== after.get(k)).map((k) => (k === 'title' ? 'titre' : k.slice(5)));
+      if (changed.length) notes.push(`Brief modifié (accueil) : ${changed.join(', ')}.`);
+    }
     if (head.hasPropositions !== base.hasPropositions) notes.push(head.hasPropositions ? 'Propositions d\'interface ajoutées.' : 'Propositions d\'interface retirées.');
   }
   return { states, sections, notes };

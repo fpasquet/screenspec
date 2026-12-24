@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 5.0.3 · 24/12/2026
+
+- `mdx.mjs` (copie de `shared/`) lit aussi le brief des specs (`sources/brief.mdx`).
+
 ## 5.0.2 · 23/12/2026
 
 - SKILL.md : les contrôles de `check.mjs`, le contenu et les chemins de l'export et les options de `tickets.mjs --changes` tiennent en une phrase chacun ; le détail est dans l'en-tête des scripts.

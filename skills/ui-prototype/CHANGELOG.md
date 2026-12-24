@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.0.2 · 24/12/2026
+
+- `mdx.mjs` (copie de `shared/`) lit aussi le brief des specs (`sources/brief.mdx`) ; le prototype ne l'emploie pas.
+
 ## 3.0.1 · 23/12/2026
 
 - README raccourci : ce que fait le skill, exemples, installation. L'usage des scripts est sur la page Scripts de la documentation, la liste des fichiers dans le dépôt.

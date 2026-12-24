@@ -9,6 +9,7 @@
  *   <feature>/NNN-regles.mdx   les règles fonctionnelles
  *   <feature>/NNN-ouverts.mdx  les points ouverts
  *   <feature>/NNN-journal.mdx  le journal des itérations
+ *   brief.mdx                  le brief du projet (sources/brief.mdx, facultatif), sur l'accueil du site
  * Les autres sections (écarts, sections libres) s'écrivent en HTML : NNN-<id>.html, la section entière.
  *
  * Sous-ensemble strict de MDX, lu sans dépendance : tout écart est une erreur avec fichier et ligne. Frontmatter : une
@@ -80,6 +81,16 @@
  *   - points ouverts : un tableau aux colonnes Question, Recommandé, À trancher par, Écrans, dans cet ordre ; une
  *     barre verticale dans une cellule s'écrit \| ;
  *   - journal : une entrée par titre de niveau 2 (« ## Itération 2 · 3 nov. 2026 »), suivi d'un ou plusieurs paragraphes.
+ *
+ * Brief (sources/brief.mdx) : title dans le frontmatter (title: Brief), puis ces parties, dans cet ordre, chacune faite
+ * de paragraphes puis d'une liste à puces (une ligne de suite s'indente de deux espaces) :
+ *
+ *   ## Contexte        le produit, ses utilisateurs, le problème résolu (requis)
+ *   ## Objectifs       ce qui doit être vrai à la livraison, vérifiable (requis)
+ *   ## Périmètre       « - **Inclus** : … », « - **Exclus** : … »
+ *   ## Contraintes     délai, hébergement, conformité, outils existants
+ *
+ * Un « {{…}} » laissé par un modèle est refusé.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -91,8 +102,11 @@ const KEYS = {
   regles: ['title'],
   ouverts: ['title'],
   journal: ['title'],
+  brief: ['title'],
 };
-const REQUIRED = { state: ['id', 'title'], header: ['kicker', 'title'], regles: ['title'], ouverts: ['title'], journal: ['title'] };
+const REQUIRED = { state: ['id', 'title'], header: ['kicker', 'title'], regles: ['title'], ouverts: ['title'], journal: ['title'], brief: ['title'] };
+// Parties du brief (sources/brief.mdx), dans cet ordre ; les deux premières sont requises
+const BRIEF_PARTS = ['Contexte', 'Objectifs', 'Périmètre', 'Contraintes'];
 const LISTS = new Set(['pills']);
 const OPEN_COLUMNS = ['Question', 'Recommandé', 'À trancher par', 'Écrans'];
 const BADGES = {
@@ -117,6 +131,7 @@ export class MdxError extends Error {}
 
 /** Genre d'une source MDX d'après son nom : state, header, regles, ouverts, journal ; null pour un autre nom. */
 export function mdxKind(file) {
+  if (file === 'brief.mdx') return 'brief';
   const name = file.split('/').pop();
   if (/^0+-/.test(name)) return 'header';
   const rest = name.replace(/^\d+-/, '');
@@ -133,14 +148,14 @@ const plainOk = (v) => Boolean(v) && v === v.trim() && !/^[[\]{}'"#>|&*!%@`,]|^[
  * Lit une source MDX ; file est son chemin (<feature>/<fichier>.mdx), dont le nom dit le genre. Rend { kind, data, … } :
  * état : intro, frames [{ src, line }], annotations [{ n, text }], notes ; en-tête : intro, journeys
  * [{ label, steps: [{ text, href }] }] ; règles : rules [{ id, text }] ; points ouverts : rows [[cellules]] ; journal :
- * entries [{ title, date, paragraphs }].
+ * entries [{ title, date, paragraphs }] ; brief (sources/brief.mdx) : parts [{ title, paragraphs, items }].
  */
 export function parseMdx(text, file) {
   const fail = (line, message) => {
     throw new MdxError(`${file}:${line}: ${message}`);
   };
   const kind = mdxKind(file);
-  if (!kind) fail(1, 'an MDX source is a screen state (NNN-e2.mdx), the header (000-header.mdx) or an index section (NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx); write other sections in HTML.');
+  if (!kind) fail(1, 'an MDX source is a screen state (NNN-e2.mdx), the header (000-header.mdx), an index section (NNN-regles.mdx, NNN-ouverts.mdx, NNN-journal.mdx) or the brief (sources/brief.mdx); write other sections in HTML.');
   const lines = text.replace(/\r\n?/g, '\n').split('\n');
   if (lines[0] !== '---') fail(1, 'the file must start with a frontmatter (---).');
   const end = lines.indexOf('---', 1);
@@ -192,6 +207,7 @@ export function parseMdx(text, file) {
     current.lines.push(line);
   }
   const checkText = (text, line) => {
+    if (text.includes('{{')) fail(line, 'placeholder "{{…}}" left from the template: write the text, or remove the line.');
     if (/[<>{}]/.test(text)) fail(line, `no HTML tag nor braces in the text${kind === 'state' ? ': a mockup goes in its own file (<Frame src="…" />)' : ''}.`);
   };
   // Paragraphe : ni composant, ni titre, ni liste, ni tableau, ni retrait
@@ -202,7 +218,7 @@ export function parseMdx(text, file) {
     block.lines.forEach((line, k) => checkText(line, block.line + k));
     return block.lines.map((l) => l.trim()).join(' ');
   };
-  const parse = { state: parseState, header: parseHeader, regles: parseRules, ouverts: parseOpen, journal: parseJournal }[kind];
+  const parse = { state: parseState, header: parseHeader, regles: parseRules, ouverts: parseOpen, journal: parseJournal, brief: parseBrief }[kind];
   return { kind, data, ...parse(blocks, { fail, checkText, paragraph, end }) };
 }
 
@@ -285,6 +301,42 @@ function parseHeader(blocks, { fail, checkText, paragraph }) {
     });
   }
   return doc;
+}
+
+// Brief du projet : « ## Contexte », « ## Objectifs », puis « ## Périmètre » et « ## Contraintes » s'il y a lieu ; dans
+// chaque partie, des paragraphes puis une liste à puces
+function parseBrief(blocks, { fail, checkText, paragraph, end }) {
+  const parts = [];
+  const expected = `expected, in this order: ${BRIEF_PARTS.map((p) => `"## ${p}"`).join(', ')}`;
+  for (const block of blocks) {
+    const first = block.lines[0];
+    if (first.startsWith('#')) {
+      const title = first.match(/^## (.+)$/)?.[1];
+      if (!BRIEF_PARTS.includes(title) || block.lines.length > 1) fail(block.line, `unknown heading "${first}" (${expected}).`);
+      if (parts.some((p) => p.title === title)) fail(block.line, `"## ${title}" given twice.`);
+      if (parts.length && BRIEF_PARTS.indexOf(title) < BRIEF_PARTS.indexOf(parts.at(-1).title)) fail(block.line, `"## ${title}" comes before "## ${parts.at(-1).title}" (${expected}).`);
+      parts.push({ title, line: block.line, paragraphs: [], items: [] });
+      continue;
+    }
+    const part = parts.at(-1);
+    if (!part) fail(block.line, 'the brief starts with "## Contexte".');
+    if (/^- /.test(first)) {
+      if (part.items.length) fail(block.line, `one bullet list per part, with no blank line in it ("## ${part.title}").`);
+      block.lines.forEach((line, k) => {
+        const m = line.match(/^- (.+)$/);
+        if (m) part.items.push(m[1].trim());
+        else if (/^ {2}\S/.test(line)) part.items[part.items.length - 1] += ` ${line.trim()}`;
+        else fail(block.line + k, `expected "- item" or a continuation indented by two spaces, got "${line}".`);
+        checkText(line, block.line + k);
+      });
+      continue;
+    }
+    if (part.items.length) fail(block.line, `the paragraphs of "## ${part.title}" go before its list.`);
+    part.paragraphs.push(paragraph(block, 'the brief'));
+  }
+  for (const title of BRIEF_PARTS.slice(0, 2)) if (!parts.some((p) => p.title === title)) fail(end + 2, `missing "## ${title}" in the brief.`);
+  for (const part of parts) if (!part.paragraphs.length && !part.items.length) fail(part.line, `"## ${part.title}" is empty.`);
+  return { parts: parts.map(({ line, ...part }) => part) };
 }
 
 // Identifiant d'une règle (data-rf) : « DEMA-01 », « CONN-12 »
@@ -419,7 +471,7 @@ const stateLabel = (id) => id.replace(/^e/, 'E').replace(/-[a-z0-9]+/g, (s) => s
 
 /** HTML d'une source MDX, identique à celui qu'on écrirait à la main dans une source .html (frames : état d'écran). */
 export function renderMdx(doc, frames = []) {
-  return { state: renderState, header: renderHeader, regles: renderRules, ouverts: renderOpen, journal: renderJournal }[doc.kind](doc, frames);
+  return { state: renderState, header: renderHeader, regles: renderRules, ouverts: renderOpen, journal: renderJournal, brief: renderBrief }[doc.kind](doc, frames);
 }
 
 function renderState(doc, frames) {
@@ -468,6 +520,24 @@ function renderHeader({ data, intro, journeys }) {
     out.push('', '  <div class="mt-6 flex flex-col gap-2 text-[15px]">', ...journeys.map(row), '  </div>');
   }
   out.push('</header>');
+  return out.join('\n');
+}
+
+// Brief, sur l'accueil : le contexte en texte courant, les autres parties en cartes
+function renderBrief({ data, parts }) {
+  const list = (items) => `<ul class="mt-2 list-disc space-y-1 pl-5 text-sm">${items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>`;
+  const [context, ...others] = parts;
+  const out = ['<section id="brief" class="mt-8">', `  <h2 class="text-xl font-semibold">${inline(data.title)}</h2>`];
+  context.paragraphs.forEach((p) => out.push(`  <p class="mt-2 max-w-[75ch] text-doc-muted">${inline(p)}</p>`));
+  if (context.items.length) out.push(`  ${list(context.items).replace('text-sm', 'max-w-[75ch] text-doc-muted')}`);
+  out.push(`  <div class="mt-4 grid gap-4 md:grid-cols-${Math.min(others.length, 3)}">`);
+  for (const part of others) {
+    out.push(`    <div data-part="${part.title}" class="rounded-xl border border-doc-line bg-doc-card px-5 py-4">`, `      <h3 class="font-mono text-xs font-medium tracking-wider text-doc-muted uppercase">${part.title}</h3>`);
+    part.paragraphs.forEach((p) => out.push(`      <p class="mt-2 text-sm">${inline(p)}</p>`));
+    if (part.items.length) out.push(`      ${list(part.items)}`);
+    out.push('    </div>');
+  }
+  out.push('  </div>', '</section>');
   return out.join('\n');
 }
 
@@ -534,6 +604,8 @@ export function partsOf(doc, frames = []) {
     regles: () => [['title', `Titre : ${data.title}`], ...doc.rules.map((r, i) => [`rule${r.id ?? i}`, `Règle${r.id ? ` ${r.id}` : ''} : ${r.text}`])],
     ouverts: () => [['title', `Titre : ${data.title}`], ...doc.rows.map((cells, i) => [`open${i}`, `Point ouvert : ${cells.join(' | ')}`])],
     journal: () => [['title', `Titre : ${data.title}`], ...doc.entries.map((e, i) => [`entry${i}`, `${e.title}${e.date ? ` · ${e.date}` : ''} : ${e.paragraphs.join(' ')}`])],
+    // Une partie se compare en entier : un objectif ajouté change la partie, pas les suivantes
+    brief: () => [['title', `Titre : ${data.title}`], ...doc.parts.map((p) => [`part:${p.title}`, `${p.title} : ${[...p.paragraphs, ...p.items.map((i) => `- ${i}`)].join('\n')}`])],
   }[doc.kind](doc);
   return { texts: new Map(texts), frames: new Map(frames.map((f) => [f.key ?? f.size, squash(f.html)])) };
 }
@@ -667,6 +739,7 @@ export function stringifyMdx(doc) {
       return [[row(OPEN_COLUMNS), row(OPEN_COLUMNS.map(() => '---')), ...doc.rows.map(row)].join('\n')];
     },
     journal: () => doc.entries.flatMap((e) => [`## ${e.title}${e.date ? ` · ${e.date}` : ''}`, ...e.paragraphs]),
+    brief: () => doc.parts.flatMap((p) => [`## ${p.title}`, ...p.paragraphs, ...(p.items.length ? [p.items.map((i) => `- ${i}`).join('\n')] : [])]),
   }[doc.kind]();
   return `${front.join('\n')}\n\n${blocks.join('\n\n')}\n`;
 }
