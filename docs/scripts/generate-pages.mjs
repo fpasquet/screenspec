@@ -225,6 +225,8 @@ Un ticket doit se lire, se valider et se tester seul, en quelques minutes. Le lo
 - un **ticket parent** : l'objectif de la fonctionnalité, ses écrans dans l'ordre où les prendre, ses règles, et les points ouverts qui ne visent aucun écran ;
 - un **ticket par écran**, sous-ticket du parent : l'objectif de l'écran, comment l'atteindre pour le tester, ses captures, ses critères d'acceptation et ses points ouverts. Le reste (parcours, suite de l'écran) reste dans les specs, que le ticket cite.
 
+Un ticket n'est **prêt** qu'une fois tranchés les points ouverts bloquants qui le visent. Un point bloque les tickets des écrans qu'il cite (le parent s'il n'en cite aucun), sauf si sa réponse recommandée finit par « (non bloquant) » : elle peut alors se développer telle quelle. Le ticket visé le rappelle en tête de son corps, et le lot le note (\`blocking\`). Dans Orbe, le point sur la confirmation avant de résoudre bloque E2, et celui sur les comptes professionnels, non bloquant, laisse E1 prêt.
+
 Un ticket d'écran **dépend** des écrans qui y mènent : E2, qu'on atteint depuis E1, est bloqué par E1. Le skill \`tickets\` crée le parent d'abord, puis chaque ticket d'écran comme son sous-ticket, bloqué par ceux dont il dépend, avec les liens de l'outil (sous-tickets et « bloqué par » dans GitHub, Jira ou Linear) ou, à défaut, en tête du corps. Une fonctionnalité d'un seul écran tient en un ticket ; \`--by feature\` garde un ticket par fonctionnalité.
 
 Le lot des specs d'Orbe, dans l'ordre d'envoi :
