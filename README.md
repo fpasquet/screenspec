@@ -13,7 +13,7 @@ Anciennement `screenspec` : l'ancienne adresse du dépôt redirige vers celle-ci
 | Skill | Rôle | État |
 |---|---|---|
 | [`ui-directions`](skills/ui-directions/README.md) | Trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; pour un site, une application mobile ou desktop ; ou l'identité d'un site existant | 2.0.0 |
-| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind pour un site responsive, une application mobile ou desktop : brief du projet, écrans annotés, parcours, règles, points ouverts, publiées comme un site dont l'accueil résume les changements à venir | 6.0.0 |
+| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind pour un site responsive, une application mobile ou desktop : brief du projet, écrans annotés, parcours, règles, points ouverts, publiées comme un site dont l'accueil résume les changements à venir | 6.1.0 |
 | [`ui-prototype`](skills/ui-prototype/README.md) | Prototype cliquable en HTML + Tailwind + Alpine.js, avec scénarios de test guidés et données simulées | 4.0.0 |
 | [`requirements-doc`](skills/requirements-doc/README.md) | Cahier des charges de l'équipe de développement, tiré des specs : critères d'acceptation, exigences non fonctionnelles, architecture et stack validées, export vers l'application, traçabilité par les tests, lot de tickets par fonctionnalité | 6.0.0 |
 | [`tickets`](skills/tickets/README.md) | Tickets dans n'importe quel outil de suivi (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), selon ses conventions : créer, envoyer ceux que donnent les specs, prendre, finir, trier | 2.2.1 |

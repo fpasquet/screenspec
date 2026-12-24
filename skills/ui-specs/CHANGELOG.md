@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 6.1.0 · 24/12/2026
+
+- `stage.mjs` ne tient les specs pour commencées qu'avec `sources/site.json` : le brief seul (`sources/brief.mdx`, écrit par ui-directions avant les specs) ne fait plus signaler « specs not built » à côté des propositions.
+
 ## 6.0.0 · 24/12/2026
 
 - `capture.mjs` (partagé) : retrait de `--lot`, l'ancien nom de `--feature` (avant la 3.0.0). `daisyui.mjs` (partagé) ne relit plus les feuilles de daisyUI des anciens caches (`~/.cache/screenspec`, `~/.cache/specs-ui`) : elles se retéléchargent une fois.
