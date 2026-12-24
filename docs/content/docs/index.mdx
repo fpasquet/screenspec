@@ -18,7 +18,7 @@ specfirst réunit des skills d'agents qui produisent les documents d'un projet *
 | Étape | Skill | Produit |
 |---|---|---|
 | 1. Choisir l'identité et la disposition | [`ui-directions`](/docs/skills/ui-directions) | `propositions.html` (trois propositions à comparer ou à combiner), puis `tokens.css` et la décision écrite |
-| 2. Maquetter et spécifier | [`ui-specs`](/docs/skills/ui-specs) | un site de specs : écrans annotés (desktop et mobile d'un site responsive, téléphone d'une application mobile, fenêtre d'une application desktop), parcours, règles, points ouverts, journal ; puis le statut d'implémentation pendant les développements |
+| 2. Maquetter et spécifier | [`ui-specs`](/docs/skills/ui-specs) | un site de specs : brief du projet et changements à venir sur l'accueil, écrans annotés (desktop et mobile d'un site responsive, téléphone d'une application mobile, fenêtre d'une application desktop), parcours, règles, points ouverts, journal ; puis le statut d'implémentation pendant les développements |
 | 3. Prototyper | [`ui-prototype`](/docs/skills/ui-prototype) | un prototype en HTML, Tailwind et Alpine.js, avec données simulées et scénarios de test guidés |
 | 4. Rédiger le cahier des charges | [`requirements-doc`](/docs/skills/requirements-doc) | le document de l'équipe de développement, en Markdown et en page HTML : critères d'acceptation, exigences non fonctionnelles, architecture et stack validées |
 | 5. Créer et suivre les tickets | [`tickets`](/docs/skills/tickets) | les tickets des specs dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), avec captures et critères d'acceptation ; puis leur prise, leur livraison et leur tri, selon les conventions de l'outil |
@@ -40,7 +40,7 @@ Les specs servent un site ou une application web responsive, une application mob
 - **Tout vit dans un dossier du dépôt** : `specs/` dans l'application, ou un dépôt de specs à part ([Où vivent les specs](/docs/equipe/emplacement)). Le texte de chaque écran s'écrit en MDX et ses maquettes en HTML et Tailwind, relus dans des PR comme du code.
 - **Les sites se reconstruisent** en quelques secondes avec des scripts Node sans dépendance ; ils ne sont pas versionnés.
 - **Ils se lisent** dans un artifact claude.ai, sur un site statique déployé par la CI, ou les deux ([Relire et publier](/docs/equipe/relire-et-publier)). Chaque PR de specs a sa preview, ainsi qu'une vue limitée à ses changements.
-- **Une mémoire courte** par projet (`CONTEXTE.md`, `PROTOTYPE.md`, `AUDIT.md`) évite à l'agent de relire l'ensemble du projet à chaque demande ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants)).
+- **Une mémoire courte** par livrable (`CONTEXTE.md`, `PROTOTYPE.md`, `REQUIREMENTS.md`, `AUDIT.md`…) évite à l'agent de relire l'ensemble du projet à chaque demande ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants)).
 - **Des identifiants stables** pour les écrans, les états et les règles, que citent le code, les tests et le cahier des charges ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants#des-identifiants-qui-ne-changent-jamais)).
 
 ## Pour aller plus loin
