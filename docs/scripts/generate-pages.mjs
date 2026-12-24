@@ -168,6 +168,7 @@ function mdxPage() {
     `\n## Les fichiers d'une fonctionnalité\n\nLa fonctionnalité « demandes » de l'exemple Orbe, dans \`ui/sources/demandes/\` :\n\n\`\`\`text\n${tree.join('\n')}\n\`\`\`\n` +
     "\nLe préfixe numérique donne l'ordre des sections dans la page de la fonctionnalité ; le nom dit le genre de la source. Chaque maquette est un fichier HTML dont l'élément racine porte `data-frame=\"e2-desktop\"`.\n" +
     `\n## Un état d'écran\n\n\`030-e2.mdx\`, tel qu'il est dans l'exemple :\n\n\`\`\`mdx\n${read(`${feature}/030-e2.mdx`).trim()}\n\`\`\`\n` +
+    `\n## Le brief du projet\n\n\`sources/brief.mdx\`, facultatif, s'affiche sur l'accueil du site : le contexte, les objectifs, le périmètre et les contraintes, en une page. Celui de l'exemple :\n\n\`\`\`mdx\n${read('examples/orbe/ui/sources/brief.mdx').trim()}\n\`\`\`\n` +
     `\n## Frontmatter\n\n${escapeText(schema.description)} Schéma : [\`mdx.schema.json\`](${REPO}/schemas/mdx.schema.json).\n`;
   for (const [name, def] of Object.entries(schema.$defs)) body += `\n### \`${name}\`\n\n${escapeText(def.description)}\n\n${schemaTables(def, schema)}`;
   body += `\n## Règles du format\n\nL'en-tête de [\`mdx.mjs\`](${REPO}/shared/scripts/mdx.mjs), qui lit les sources et refuse tout écart, avec le fichier et la ligne :\n\n\`\`\`text\n${scriptHeader(read('shared/scripts/mdx.mjs'))}\n\`\`\`\n`;
