@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 6.3.0 · 24/12/2026
+
+- **Ticket des composants** : `tickets.mjs --components` ajoute en tête du lot un ticket `composants` tiré de la référence design, pour une application à construire : les composants de base (bouton, champ, pastille d'état) et les templates partagés de `sources/shared/`, avec leurs variantes, emplacements, les écrans qui les emploient et une capture de chacun, et un critère d'acceptation par composant. Les tickets à prendre en dépendent ; à l'évolution, il ne garde que les composants qui changent, après le ticket `identite`. Il s'inscrit dans `site.json` avec son sujet (`topic`), que le ticket d'identité reçoit aussi. Le résumé du lot (`lot.mjs` du skill `tickets`) donne les vagues.
+
 ## 6.2.0 · 24/12/2026
 
 - Tickets prêts seulement sans point ouvert bloquant. Un point bloque les tickets des écrans qu'il cite (le ticket de la fonctionnalité s'il n'en cite aucun), sauf si sa réponse recommandée finit par « (non bloquant) » (`redaction-specs.md`, `developpements.md` §5). `tickets.mjs` le rappelle en tête du corps du ticket visé, le note dans le lot (`blocking`) et l'annonce (`NOT READY`) ; `tickets.md` dit que le ticket s'envoie sans passer au statut « prêt ». Les points ouverts d'un ticket d'écran incluent ceux qui citent l'écran lui-même (`#e2`) et non plus seulement l'un de ses états. Exemples Orbe : le point sur les comptes professionnels est non bloquant.

@@ -229,27 +229,35 @@ Un ticket n'est **prêt** qu'une fois tranchés les points ouverts bloquants qui
 
 Un ticket d'écran **dépend** des écrans qui y mènent : E2, qu'on atteint depuis E1, est bloqué par E1. Le skill \`tickets\` crée le parent d'abord, puis chaque ticket d'écran comme son sous-ticket, bloqué par ceux dont il dépend, avec les liens de l'outil (sous-tickets et « bloqué par » dans GitHub, Jira ou Linear) ou, à défaut, en tête du corps. Une fonctionnalité d'un seul écran tient en un ticket ; \`--by feature\` garde un ticket par fonctionnalité.
 
-Le lot des specs d'Orbe, dans l'ordre d'envoi :
+Pour une application à construire, \`--components\` ajoute en tête du lot un **ticket des composants** partagés, tiré de la référence design : les composants de base (boutons, champs, pastilles d'état) et les templates communs aux écrans (coquilles desktop et mobile), avec leurs variantes, les écrans qui les emploient et une capture de chacun. Les tickets des écrans en dépendent : chacun emploie ces composants au lieu de les refaire. À l'évolution, il ne garde que les composants qui changent.
+
+Le résumé du lot (\`lot.mjs\` du skill \`tickets\`) range les tickets en **vagues** : la première n'attend aucun ticket, chacune des suivantes attend celles d'avant. Les tickets d'une même vague se prennent en parallèle, par plusieurs personnes ou agents. Dans Orbe : les composants, puis E1, puis E2.
+
+Le lot des specs d'Orbe, dans l'ordre d'envoi, avec la vague de chaque ticket :
 
 <TicketLot lot="tickets" />
 
 ## Le lot
 
 \`\`\`bash
-node skills/ui-specs/scripts/tickets.mjs examples/orbe/ui
+node skills/ui-specs/scripts/tickets.mjs examples/orbe/ui --components
 \`\`\`
 
 ${lot}
 
-- \`tickets.json\` : l'index du lot, à lire plutôt que les corps (schéma : [Format des projets](/docs/reference/format-projet)). Il donne le parent (\`parent\`) et les tickets qui bloquent chacun (\`depends\`).
-- \`demandes.md\`, \`demandes-e1.md\`… : le corps de chaque ticket, en Markdown standard sans HTML. Les annotations des écrans et les règles fonctionnelles y deviennent des critères d'acceptation.
+- \`tickets.json\` : l'index du lot, à lire plutôt que les corps (schéma : [Format des projets](/docs/reference/format-projet)). Il donne le parent (\`parent\`) et les tickets qui bloquent chacun (\`depends\`), d'où se tirent les vagues.
+- \`composants.md\`, \`demandes.md\`, \`demandes-e1.md\`… : le corps de chaque ticket, en Markdown standard sans HTML. Les annotations des écrans et les règles fonctionnelles y deviennent des critères d'acceptation.
 - \`images/\` : une capture par maquette, jointe au ticket de l'écran quand l'outil le permet. Sinon, le ticket renvoie à l'écran du site publié.
 
 ## Tickets de nouvelles specs
 
-Le titre proposé et le corps de chaque ticket, tels qu'un outil de suivi les affiche. Le parent :
+Le titre proposé et le corps de chaque ticket, tels qu'un outil de suivi les affiche. Le ticket des composants, à prendre en premier :
 
-<TicketPreview lot="tickets" height="full" />
+<TicketPreview lot="tickets" id="composants" height="full" />
+
+Le parent de la fonctionnalité :
+
+<TicketPreview lot="tickets" id="demandes" height="full" />
 
 Puis le ticket d'un écran, ici E2, à prendre après E1 :
 

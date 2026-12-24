@@ -32,9 +32,9 @@
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Identifiant dans le lot (demandes, demandes-e2, identite), repris par --record." },
           "title": { "type": "string", "description": "Titre proposé du ticket." },
-          "kind": { "enum": ["new", "change", "identity"], "description": "Nouvelle spec, évolution d'une spec, ou tokens modifiés." },
+          "kind": { "enum": ["new", "change", "identity", "components"], "description": "Nouvelle spec, évolution d'une spec, tokens modifiés, ou composants partagés à construire (tickets.mjs --components)." },
           "feature": { "oneOf": [{ "type": "string" }, { "type": "null" }], "description": "Fonctionnalité (dossier de sources/), null pour l'identité." },
-          "scope": { "enum": ["feature", "screen", "project"], "description": "Portée : une fonctionnalité (ticket parent de ses tickets d'écran, ou ticket seul), un écran, ou tout le projet (identité)." },
+          "scope": { "enum": ["feature", "screen", "project"], "description": "Portée : une fonctionnalité (ticket parent de ses tickets d'écran, ou ticket seul), un écran, ou tout le projet (identité, composants partagés)." },
           "parent": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "Identifiant dans le lot du ticket parent : le ticket d'écran est créé comme son sous-ticket. Absent : pas de parent dans le lot." },
           "depends": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }, "uniqueItems": true, "description": "Identifiants dans le lot des tickets qui bloquent celui-ci (« est bloqué par ») : les écrans qui y mènent, le ticket d'identité. Ils le précèdent dans le lot. Absent : aucune dépendance." },
           "screens": { "type": "array", "items": { "type": "string", "pattern": "^e[0-9]+$" }, "description": "Écrans concernés." },
@@ -52,11 +52,11 @@
             "description": "Où inscrire le ticket créé : le tableau tickets d'un fichier JSON du projet, avec ces valeurs en plus de la référence, de l'adresse et du commit du lot.",
             "required": ["file"],
             "properties": {
-              "file": { "type": "string", "pattern": "\\.json$", "description": "Fichier relatif à root (sources/demandes/feature.json, sources/site.json pour l'identité ; ui/sources/demandes/feature.json pour requirements-doc)." },
+              "file": { "type": "string", "pattern": "\\.json$", "description": "Fichier relatif à root (sources/demandes/feature.json, sources/site.json pour l'identité et les composants ; ui/sources/demandes/feature.json pour requirements-doc)." },
               "item": {
                 "type": "object",
-                "properties": { "screens": { "type": "array", "items": { "type": "string", "pattern": "^e[0-9]+$" } } },
-                "description": "Valeurs propres au ticket (écrans d'un ticket par écran)."
+                "properties": { "screens": { "type": "array", "items": { "type": "string", "pattern": "^e[0-9]+$" } }, "topic": { "$ref": "#/$defs/topic" } },
+                "description": "Valeurs propres au ticket (écrans d'un ticket par écran, sujet d'un ticket de tout le projet)."
               }
             }
           },
@@ -83,8 +83,13 @@
         "ref": { "type": "string", "description": "Référence donnée par l'outil (ACME-12, owner/repo#42, identifiant de carte)." },
         "url": { "type": "string", "description": "Adresse du ticket." },
         "screens": { "type": "array", "items": { "type": "string", "pattern": "^e[0-9]+$" }, "description": "Écrans du ticket, s'il ne couvre pas toute la fonctionnalité." },
+        "topic": { "$ref": "#/$defs/topic" },
         "commit": { "type": "string", "description": "Commit des sources au moment de l'envoi." }
       }
+    },
+    "topic": {
+      "enum": ["identity", "components"],
+      "description": "Sujet d'un ticket de tout le projet (site.json → tickets) : identité (tokens modifiés) ou composants partagés. Sans sujet, l'identité."
     }
   }
 }

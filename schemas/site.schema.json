@@ -28,7 +28,7 @@
     "implementation": { "type": "boolean", "description": "Affiche le statut d'implémentation (feature.json → status)." },
     "tickets": {
       "type": "array",
-      "description": "Tickets de tout le projet créés dans l'outil de suivi (identité : tokens modifiés), inscrits par tickets.mjs --record.",
+      "description": "Tickets de tout le projet créés dans l'outil de suivi (identité : tokens modifiés ; composants partagés), inscrits par tickets.mjs --record avec leur sujet (topic).",
       "items": { "$ref": "tickets.schema.json#/$defs/ticket" }
     },
     "assets": { "type": "string", "description": "Dossier des images du produit, relatif à ui/ (défaut : ui/assets/)." },

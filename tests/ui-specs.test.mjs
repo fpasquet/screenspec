@@ -1174,6 +1174,65 @@ test('tickets --changes : seulement ce qui change, par fonctionnalité, et un ti
   assert.match(identity, /\| `--color-muted \(sombre\)` \| `#a2acb8` \| `#b0b8c2` \|/, 'valeur du thème sombre');
 });
 
+test('tickets --components : un ticket des composants partagés en tête du lot, dont dépendent les tickets à prendre', (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  const result = run(script('tickets'), [ui, '--components', '--no-images']);
+  assert.equal(result.code, 0, result.output);
+  const index = readJson(join(lot(ui), 'tickets.json'));
+  assert.deepEqual(validate(schema('tickets'), index), []);
+  assert.deepEqual(index.tickets.map((x) => [x.id, x.kind, x.scope, x.depends ?? null]), [
+    ['composants', 'components', 'project', null],
+    ['demandes', 'new', 'feature', null],
+    ['demandes-e1', 'new', 'screen', ['composants']],
+    ['demandes-e2', 'new', 'screen', ['composants', 'demandes-e1']],
+  ]);
+  const components = index.tickets[0];
+  assert.equal(components.title, 'Composants · 5 composants partagés');
+  assert.deepEqual(components.record, { file: 'sources/site.json', item: { topic: 'components' } });
+  const body = readFileSync(join(lot(ui), 'composants.md'), 'utf8');
+  assert.match(body, /## Composants de base\n\n[^\n]*\n\n- \*\*Bouton\*\* \(`button`\) : déclenche une action ; sa variante dit son poids\. Variantes : Principal, Secondaire, Discret et Supprimer\.\n/);
+  assert.match(body, /### Coquille desktop \(`shell-desktop`\)\n\nNavigation latérale[^\n]*emplacements `content` ; zones `views`, `profile` ; navigation `accueil`[^\n]* Employé par Demandes \(E1, E2\)\.\n/);
+  assert.match(body, /\*\*Critères d'acceptation\*\*\n\n- \[ \] Bouton conforme à la référence design \(`components\/button\.md`\) : variantes Principal/);
+  assert.match(body, /- \[ \] Coquille mobile conforme au template `tpl-shell-mobile`/);
+  assert.match(run('skills/tickets/scripts/lot.mjs', [ui]).output, /^ {2}wave 1: composants\n {2}wave 2: demandes-e1\n {2}wave 3: demandes-e2 \(not ready\)$/m);
+
+  // Inscrit dans site.json avec son sujet : le lot suivant le rappelle à lui seul, pas au ticket d'identité
+  assert.equal(run(script('tickets'), [ui, '--record', 'composants', '--ticket', 'ACME-3']).code, 0);
+  const site = readJson(join(ui, 'sources', 'site.json'));
+  assert.deepEqual(site.tickets, [{ ref: 'ACME-3', topic: 'components' }]);
+  assert.deepEqual(validate(schema('site'), site), []);
+  assert.match(run(script('tickets'), [ui, '--components', '--no-images']).output, /EXISTING: composants already has ACME-3/);
+  assert.deepEqual(readJson(join(lot(ui), 'tickets.json')).tickets[0].existing, [{ ref: 'ACME-3' }]);
+});
+
+test('tickets --changes --components : seulement les composants qui changent, après le ticket d\'identité', (t) => {
+  const project = copyExample(t);
+  const ui = join(project, 'ui');
+  writeFileSync(join(ui, '.gitignore'), 'site/\n');
+  git(project, 'init', '-q', '-b', 'main');
+  git(project, 'add', '-A');
+  git(project, 'commit', '-qm', 'init');
+  assert.match(run(script('tickets'), [ui, '--changes', 'main', '--components', '--no-images']).output, /NOTE: Composants partagés inchangés depuis main : pas de ticket « composants »\./);
+
+  const shells = join(ui, 'sources', 'shared', 'shells.html');
+  writeFileSync(shells, readFileSync(shells, 'utf8').replace('></i>Rapports</a>', '></i>Statistiques</a>'));
+  writeFileSync(join(ui, 'tokens.css'), readFileSync(join(ui, 'tokens.css'), 'utf8').replace(/--color-primary: #[0-9a-f]+/i, '--color-primary: #1e40af'));
+  const result = run(script('tickets'), [ui, '--changes', 'main', '--components', '--no-images']);
+  assert.equal(result.code, 0, result.output);
+  const index = readJson(join(lot(ui), 'tickets.json'));
+  assert.deepEqual(validate(schema('tickets'), index), []);
+  const [identity, components, ...others] = index.tickets;
+  assert.deepEqual([identity.id, components.id, components.depends, components.title], ['identite', 'composants', ['identite'], 'Composants · 1 composant qui change']);
+  assert.ok(others.length > 0, result.output);
+  for (const x of others.filter((o) => o.parent || !others.some((c) => c.parent === o.id))) assert.equal(x.depends?.[0], 'composants', `${x.id} attend les composants, et par eux l'identité`);
+  assert.ok(others.every((x) => !x.depends?.includes('identite')));
+  const body = readFileSync(join(lot(ui), 'composants.md'), 'utf8');
+  assert.match(body, /qui changent depuis `main`/);
+  assert.match(body, /### Coquille desktop \(`shell-desktop`, modifié\)/);
+  assert.doesNotMatch(body, /Coquille mobile|Bouton/, 'ce qui ne change pas : un token modifié change sa valeur (ticket d\'identité), pas les classes du bouton');
+});
+
 test('tickets --record : le ticket créé est rappelé au lot suivant, sans doublon', (t) => {
   const { ui } = builtExample(t);
   assert.equal(run(script('tickets'), [ui, '--no-images']).code, 0);

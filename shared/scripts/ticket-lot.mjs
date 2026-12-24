@@ -9,6 +9,10 @@
  * Un ticket n'est prêt à prendre qu'une fois tranchés les points ouverts bloquants qui le visent : ceux des écrans qu'il
  * couvre, et ceux qui ne citent aucun écran pour un ticket de fonctionnalité. Un point est bloquant par défaut ; il ne
  * l'est pas quand sa réponse recommandée, qui peut se développer telle quelle, finit par « (non bloquant) ».
+ *
+ * Les vagues ordonnent les tickets à prendre (les parents, qui regroupent, à part) : la première n'attend aucun ticket
+ * du lot, chacune des suivantes attend celles d'avant (depends). Les tickets d'une même vague se prennent en parallèle,
+ * par plusieurs personnes ou agents.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
@@ -49,6 +53,29 @@ export function blockingLines(rows, inline = (text) => text) {
   ];
 }
 
+/**
+ * Vagues du lot : identifiants des tickets à prendre, par vague, dans l'ordre du lot. Un parent (ticket que d'autres
+ * désignent par parent) n'y figure pas ; une dépendance hors du lot (déjà créée, ou d'un autre lot) n'attend rien.
+ * cycle : tickets qu'aucune vague ne peut prendre, parce que leurs dépendances se bouclent.
+ */
+export function lotWaves(tickets) {
+  const parents = new Set(tickets.map((t) => t.parent).filter(Boolean));
+  const left = new Map(tickets.filter((t) => !parents.has(t.id)).map((t) => [t.id, t.depends ?? []]));
+  const inLot = new Set(left.keys());
+  const done = new Set();
+  const waves = [];
+  while (left.size) {
+    const wave = [...left].filter(([, deps]) => deps.every((d) => done.has(d) || !inLot.has(d))).map(([id]) => id);
+    if (!wave.length) break;
+    for (const id of wave) {
+      left.delete(id);
+      done.add(id);
+    }
+    waves.push(wave);
+  }
+  return { waves, cycle: [...left.keys()] };
+}
+
 /** Index du lot ; une erreur dit pourquoi il ne se lit pas. */
 export function readLot(dir) {
   const file = join(dir, 'tickets.json');
@@ -77,6 +104,11 @@ export function lotSummary(dir) {
     parts.push(t.sent ? `sent: ${t.sent.ref}` : 'to send');
     lines.push(`  ${parts.join(' · ')}`);
   }
+  // Vagues : tickets à prendre en parallèle, une vague après l'autre
+  const { waves, cycle } = lotWaves(index.tickets);
+  const notReady = new Set(index.tickets.filter((t) => t.blocking?.length).map((t) => t.id));
+  for (const [i, wave] of waves.entries()) lines.push(`  wave ${i + 1}: ${wave.map((id) => (notReady.has(id) ? `${id} (not ready)` : id)).join(', ')}`);
+  if (cycle.length) lines.push(`  WARNING: dependency cycle, no wave can take ${cycle.join(', ')}: fix their depends.`);
   for (const note of index.notes) lines.push(`  note: ${note}`);
   return lines.join('\n');
 }

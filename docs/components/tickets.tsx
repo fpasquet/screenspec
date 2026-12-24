@@ -30,9 +30,27 @@ const short = (tickets: Ticket[], id: string) => {
 };
 
 const KINDS: Record<string, Record<string, string>> = {
-  'ui-specs': { new: 'Nouvelles specs', change: 'Évolution', identity: 'Identité' },
+  'ui-specs': { new: 'Nouvelles specs', change: 'Évolution', identity: 'Identité', components: 'Composants' },
   'requirements-doc': { new: 'Cahier des charges', change: 'Évolution du cahier des charges' },
 };
+
+// Vague de chaque ticket à prendre, comme lotWaves (shared/scripts/ticket-lot.mjs) : la première n'attend aucun ticket
+// du lot, chacune des suivantes attend celles d'avant ; les parents, qui regroupent, n'en ont pas
+function wavesOf(tickets: Ticket[]) {
+  const parents = new Set(tickets.map((t) => t.parent).filter(Boolean));
+  const left = tickets.filter((t) => !parents.has(t.id));
+  const inLot = new Set(left.map((t) => t.id));
+  const wave = new Map<string, number>();
+  for (let n = 1; left.length; n++) {
+    const ready = left.filter((t) => (t.depends ?? []).every((d) => (wave.get(d) ?? n) < n || !inLot.has(d)));
+    if (!ready.length) break;
+    for (const t of ready) {
+      wave.set(t.id, n);
+      left.splice(left.indexOf(t), 1);
+    }
+  }
+  return wave;
+}
 
 const plural = (count: number, words: string) => (count > 1 ? words.replace(/\S+/g, (word) => `${word}s`) : words);
 
@@ -53,8 +71,10 @@ export function TicketPreview({ lot, id, height = 640 }: { lot: string; id?: str
     .replace(/^(#{2,5}) /gm, '#$1 ')
     .replace(/\]\(images\//g, `](${files}/images/`);
   const children = tickets.filter((t) => t.parent === ticket.id).length;
+  const wave = wavesOf(tickets).get(ticket.id);
   const meta = [
     KINDS[source]?.[ticket.kind] ?? ticket.kind,
+    wave ? `Vague ${wave}` : null,
     ticket.screens.length ? `${plural(ticket.screens.length, 'Écran')} ${ticket.screens.map((s) => s.toUpperCase()).join(', ')}` : null,
     children ? `Parent de ${children} ${plural(children, 'ticket')}` : null,
     ticket.parent ? `Sous-ticket de ${ticket.parent}` : null,
@@ -92,14 +112,16 @@ export function TicketPreview({ lot, id, height = 640 }: { lot: string; id?: str
   );
 }
 
-// Découpage d'un lot : chaque parent et ses tickets d'écran, dans l'ordre d'envoi, avec ce qui bloque chacun
+// Découpage d'un lot : chaque parent et ses tickets d'écran, dans l'ordre d'envoi, avec la vague et ce qui bloque chacun
 export function TicketLot({ lot }: { lot: string }) {
   const data = readLot(lot);
   if (!data) return <Missing />;
   const { tickets } = data;
   const top = tickets.filter((t) => !t.parent);
+  const waves = wavesOf(tickets);
   const Line = ({ ticket }: { ticket: Ticket }) => (
     <span className="flex flex-wrap items-baseline gap-x-2">
+      {waves.has(ticket.id) ? <span className="rounded-full border px-1.5 text-xs text-fd-muted-foreground">vague {waves.get(ticket.id)}</span> : null}
       <code className="text-xs">{ticket.file}</code>
       <span>{ticket.title}</span>
       {ticket.depends?.length ? (

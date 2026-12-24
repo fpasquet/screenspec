@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "6.1.0"
+  version: "6.1.1"
 ---
 
 # Cahier des charges à partir des specs
