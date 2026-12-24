@@ -5,6 +5,7 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { copyExample, readJson, run, schema, tempDir, validate } from './helpers.mjs';
+import { lotWaves } from '../skills/tickets/scripts/ticket-lot.mjs';
 
 const script = (name) => `skills/tickets/scripts/${name}.mjs`;
 const specsTickets = 'skills/ui-specs/scripts/tickets.mjs';
@@ -25,6 +26,7 @@ test('lot.mjs résume le lot, inscrit le ticket créé dans les specs et le note
   assert.match(summary.output, /^Orbe · new specs · outside git · 3 ticket\(s\), no images$/m);
   assert.match(summary.output, /^ {2}demandes · new · Demandes · Traitement des demandes clients · demandes\.md · to send$/m);
   assert.match(summary.output, /^ {2}demandes-e2 · new · Demandes · E2 Détail d'une demande · demandes-e2\.md · parent: demandes · after: demandes-e1 · not ready: 1 blocking open point\(s\) · to send$/m, 'parent, dépendances, point ouvert bloquant');
+  assert.match(summary.output, /^ {2}wave 1: demandes-e1\n {2}wave 2: demandes-e2 \(not ready\)$/m, 'vagues, sans le parent');
 
   const recorded = run(script('lot'), [dir, '--record', 'demandes', '--ticket', 'ENG-123', '--ticket-url', 'https://linear.app/acme/issue/ENG-123']);
   assert.equal(recorded.code, 0, recorded.output);
@@ -96,4 +98,22 @@ test('lot.mjs lit aussi le lot du cahier des charges et inscrit son ticket dans 
   assert.equal(recorded.code, 0, recorded.output);
   assert.deepEqual(readJson(join(project, 'ui', 'sources', 'demandes', 'feature.json')).tickets, [{ ref: 'ENG-9' }]);
   assert.match(run(specsTickets, [join(project, 'ui'), '--no-images']).output, /EXISTING: demandes already has ENG-9/);
+});
+
+test('vagues du lot : en parallèle ce qui ne s\'attend pas, sans les parents, et les cycles signalés', (t) => {
+  const lot = [
+    { id: 'composants' },
+    { id: 'demandes' },
+    { id: 'demandes-e1', parent: 'demandes', depends: ['composants'] },
+    { id: 'demandes-e2', parent: 'demandes', depends: ['composants', 'demandes-e1'] },
+    { id: 'clients', depends: ['composants', 'ACME-9'] },
+  ];
+  assert.deepEqual(lotWaves(lot), { waves: [['composants'], ['demandes-e1', 'clients'], ['demandes-e2']], cycle: [] }, 'une dépendance hors du lot n\'attend rien');
+  assert.deepEqual(lotWaves([{ id: 'a', depends: ['b'] }, { id: 'b', depends: ['a'] }, { id: 'c' }]), { waves: [['c']], cycle: ['a', 'b'] });
+
+  const { ui, dir } = lotOf(t);
+  const index = readJson(join(dir, 'tickets.json'));
+  index.tickets.find((x) => x.id === 'demandes-e1').depends = ['demandes-e2'];
+  writeFileSync(join(dir, 'tickets.json'), `${JSON.stringify(index, null, 2)}\n`);
+  assert.match(run(script('lot'), [ui]).output, /^ {2}WARNING: dependency cycle, no wave can take demandes-e1, demandes-e2: fix their depends\.$/m);
 });

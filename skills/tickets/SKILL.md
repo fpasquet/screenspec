@@ -19,7 +19,7 @@ compatibility: >-
   Markdown.
 metadata:
   author: fpasquet
-  version: "2.3.0"
+  version: "2.4.0"
 ---
 
 # Tickets
@@ -96,11 +96,11 @@ Le cahier des charges (skill `requirements-doc`) donne un lot du même format, s
    node <ui-specs>/scripts/tickets.mjs <projet>/ui --changes [<ref>]   # évolution depuis la branche de base
    ```
 
-   Les options (`--feature`, `--by feature`, `--url`) sont dans `<ui-specs>/references/tickets.md`. Sans navigateur, le lot sort sans captures : le dire à la personne.
+   Pour une application à construire, dont les composants n'existent pas encore, ajouter `--components` : un ticket des composants partagés vient en tête du lot, et les tickets des écrans en dépendent. Les autres options (`--feature`, `--by feature`, `--url`) sont dans `<ui-specs>/references/tickets.md`. Sans navigateur, le lot sort sans captures : le dire à la personne.
 
    Depuis le cahier des charges : `node <requirements-doc>/scripts/tickets.mjs <projet>/requirements [--changes [<ref>]]`, lot dans `<projet>/requirements/publish/_tickets/`.
-2. **Lire le résumé** : `node <skill>/scripts/lot.mjs <projet>/ui` (ou `<projet>/requirements`, ou le dossier du lot). Il dit, ticket par ticket, son parent (`parent:`), les tickets qui le bloquent (`after:`), les points ouverts bloquants qui le visent (`not ready:`) et ce qui reste à envoyer.
-3. **Annoncer le lot** (titres, outil, projet ou tableau, parents et dépendances, tickets pas encore prêts) et attendre l'accord.
+2. **Lire le résumé** : `node <skill>/scripts/lot.mjs <projet>/ui` (ou `<projet>/requirements`, ou le dossier du lot). Il dit, ticket par ticket, son parent (`parent:`), les tickets qui le bloquent (`after:`), les points ouverts bloquants qui le visent (`not ready:`) et ce qui reste à envoyer. Puis les **vagues** (`wave 1:`…) : la première n'attend aucun ticket du lot, chacune des suivantes attend celles d'avant ; les tickets d'une même vague se prennent en parallèle, par plusieurs personnes ou agents.
+3. **Annoncer le lot** (titres, outil, projet ou tableau, parents et dépendances, vagues, tickets pas encore prêts) et attendre l'accord.
 4. **Pour chaque ticket à envoyer**, dans l'ordre du lot, qui met un parent avant ses sous-tickets et un ticket après ceux qui le bloquent :
    1. **déjà créé** (`existing`) : un ticket de même portée (avec `screens`, celui d'un écran ; sans, celui de la fonctionnalité) se complète plutôt que d'en créer un autre (ci-dessous, « Specs qui évoluent ») ;
    2. **doublon** : sinon, chercher dans l'outil par le titre et le nom de la fonctionnalité ; un ticket proche se propose à la place ;
@@ -113,7 +113,7 @@ Le cahier des charges (skill `requirements-doc`) donne un lot du même format, s
       node <skill>/scripts/lot.mjs <projet>/ui --record <id> --ticket <référence> [--ticket-url <url>]
       ```
 
-      La référence est celle que donne l'outil (`ACME-12`, `owner/app#42`, l'identifiant d'une carte). Elle va dans les specs (`feature.json` → `tickets`, ou `site.json` pour le ticket d'identité) : la commiter avec elles. Le lot la note aussi, si bien qu'un envoi interrompu reprend sans doublon.
+      La référence est celle que donne l'outil (`ACME-12`, `owner/app#42`, l'identifiant d'une carte). Elle va dans les specs (`feature.json` → `tickets`, ou `site.json` pour les tickets d'identité et des composants) : la commiter avec elles. Le lot la note aussi, si bien qu'un envoi interrompu reprend sans doublon.
    7. **pas encore prêt** (`blocking`) : le ticket reste au statut d'entrée, avec l'étiquette que l'équipe réserve aux tickets en attente d'une décision si elle en a une. Son corps rappelle déjà les points à trancher. En fin d'envoi, lister ces tickets avec leurs points et qui les tranche.
 5. **Sans accès à l'outil**, le lot est le livrable : donner le chemin de son dossier, puis, dans l'ordre du lot, le titre, le fichier, le parent et les dépendances de chaque ticket. La personne colle le corps, joint les images et relie les tickets, puis donne la référence à inscrire.
 
@@ -129,7 +129,9 @@ Le cahier des charges (skill `requirements-doc`) donne un lot du même format, s
    - son statut est « prêt », si l'outil en a un ;
    - personne d'autre n'y est assigné ;
    - aucun point ouvert bloquant ne vise ses écrans : dans les specs quand on y a accès (elles font foi, et un point tranché en sort), lignes du tableau `sources/<feature>/NNN-ouverts.mdx` qui citent ses écrans sans « (non bloquant) » à la fin de leur réponse recommandée ; sinon d'après l'encadré « Point ouvert bloquant » de son corps. Ne pas trancher un tel point soi-même ;
-   - aucun préalable n'est ouvert : ticket qui le bloque, ou PR de specs ou de documentation à fusionner d'abord si le dépôt l'exige.
+   - aucun préalable n'est ouvert : ticket qui le bloque (le ticket des composants, pour un écran qui en dépend), ou PR de specs ou de documentation à fusionner d'abord si le dépôt l'exige.
+
+   Pour choisir parmi les tickets d'un lot, partir de la première vague qui reste (`lot.mjs`) ; plusieurs personnes ou agents prennent chacun un ticket de cette vague.
 
    Sinon, nommer ce qui bloque et s'arrêter. Un sous-ticket ouvert qui ne bloque pas se signale seulement : il peut être une partie du travail.
 2. **S'assigner et passer le ticket en cours** (accord de la personne).

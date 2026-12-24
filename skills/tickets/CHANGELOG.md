@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.4.0 · 24/12/2026
+
+- **Vagues** : le résumé de `lot.mjs` range les tickets à prendre en vagues, tirées des dépendances (`wave 1:`…, un ticket pas encore prêt marqué `(not ready)`, un cycle signalé). Les tickets d'une même vague se prennent en parallèle, par plusieurs personnes ou agents ; prendre un ticket part de la première vague qui reste. Le lot de `ui-specs` peut commencer par le ticket des composants (`--components`), inscrit dans `site.json` comme celui de l'identité.
+
 ## 2.3.0 · 24/12/2026
 
 - Tickets prêts seulement sans point ouvert bloquant. À l'envoi, un ticket du lot visé par un point ouvert bloquant (`blocking`, `not ready:` dans le résumé de `lot.mjs`) reste au statut d'entrée, avec l'étiquette de l'équipe pour les tickets en attente d'une décision si elle en a une. Prendre un ticket vérifie qu'aucun point bloquant ne vise ses écrans, dans les specs quand on y a accès, sans le trancher soi-même ; le tri signale les tickets prêts malgré un tel point, et les encadrés d'un point déjà tranché.

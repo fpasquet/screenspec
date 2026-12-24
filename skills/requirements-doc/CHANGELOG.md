@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 6.1.1 · 24/12/2026
+
+- `scripts/ticket-lot.mjs` (copie de `shared/`) : le résumé du lot donne les vagues ; le lot de ce skill ne change pas.
+
 ## 6.1.0 · 24/12/2026
 
 - Le lot de tickets rappelle, en tête du ticket visé et dans `tickets.json` (`blocking`), les points ouverts bloquants des specs qui visent ses écrans (le parent s'ils n'en citent aucun) : un point sans « (non bloquant) » à la fin de sa réponse recommandée. `NOT READY` les annonce : le ticket n'est pas prêt à prendre avant qu'ils soient tranchés dans les specs.
