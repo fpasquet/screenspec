@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 6.4.0 · 25/12/2026
+
+- **Parcours cliquable** : `build.mjs` construit pour chaque fonctionnalité `site/<fonctionnalité>/parcours.html`, qui montre ses maquettes une à une en plein écran, sans pastilles ni anneau, pour un test utilisateur ou une démo. Un élément de maquette porte la cible de son clic (`data-goto="e2"` ou `"e2b"`, aussi dans une coquille) ; le clic garde le format (desktop, mobile), et un clic à côté montre les zones cliquables. Le parcours s'ouvre depuis la navigation de la fonctionnalité, le bout de chaque parcours de l'en-tête et le titre de chaque état (« ▶ Parcourir »). Le build signale un `data-goto` sans maquette. Gabarit 4.3.0 ; exemples Orbe et Orbe mobile câblés (`tailwind.md` §5).
+
 ## 6.3.1 · 24/12/2026
 
 - `tokens.json` de la référence design : l'extension DTCG de chaque token s'appelle `com.github.fpasquet.specfirst` (et non plus `com.github.fpasquet.screenspec`, l'ancien nom du dépôt). Un outil qui lit la variable CSS d'un token par cette clé doit suivre.

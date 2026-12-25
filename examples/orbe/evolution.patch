@@ -83,8 +83,8 @@ index 6c89d04..c0389b0 100644
            <h3 class="mt-1 font-display text-lg font-semibold">Remboursement non reçu après retour</h3>
          </div>
          <button type="button" aria-label="Autres actions" class="inline-flex h-control items-center gap-2 rounded-control border border-line-strong bg-surface px-4 font-medium"><i data-lucide="ellipsis" class="size-4"></i></button>
--        <button type="button" class="next-step relative inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary"><span class="anno -top-3 -right-3">3</span><i data-lucide="check" class="size-4"></i>Résoudre</button>
-+        <button type="button" class="next-step relative inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary"><span class="anno -top-3 -right-3">3</span><i data-lucide="check" class="size-4"></i>Résoudre…</button>
+-        <button type="button" data-goto="e1" class="next-step relative inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary"><span class="anno -top-3 -right-3">3</span><i data-lucide="check" class="size-4"></i>Résoudre</button>
++        <button type="button" data-goto="e1" class="next-step relative inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary"><span class="anno -top-3 -right-3">3</span><i data-lucide="check" class="size-4"></i>Résoudre…</button>
        </div>
        <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-6">
          <div class="max-w-[620px] rounded-card border border-line bg-surface p-4">
@@ -96,6 +96,6 @@ index da61b1c..b8a8a70 100644
      <div class="rounded-card border border-warning/30 bg-warning-soft p-3"><p class="text-xs text-warning"><b class="font-medium">Note interne</b> · Karim D.</p><p class="mt-1.5 leading-relaxed">Retour bien réceptionné, remboursement bloqué : motif de retour non saisi.</p></div>
    </div>
    <div class="relative flex items-center gap-2 border-t border-line bg-surface p-3"><span class="anno -top-3 left-2">2</span><span class="flex h-control flex-1 items-center rounded-full border border-line-strong px-4 text-muted">Répondre…</span><span class="grid size-10 place-items-center rounded-full bg-primary text-on-primary"><i data-lucide="send" class="size-4"></i></span></div>
--  <div class="relative bg-surface px-3 pb-4"><span class="anno -top-1 right-2">3</span><button type="button" class="next-step flex h-control w-full items-center justify-center gap-2 rounded-control bg-primary font-medium text-on-primary"><i data-lucide="check" class="size-4"></i>Résoudre</button></div>
-+  <div class="relative bg-surface px-3 pb-4"><span class="anno -top-1 right-2">3</span><button type="button" class="next-step flex h-control w-full items-center justify-center gap-2 rounded-control bg-primary font-medium text-on-primary"><i data-lucide="check" class="size-4"></i>Résoudre…</button></div>
+-  <div class="relative bg-surface px-3 pb-4"><span class="anno -top-1 right-2">3</span><button type="button" data-goto="e1" class="next-step flex h-control w-full items-center justify-center gap-2 rounded-control bg-primary font-medium text-on-primary"><i data-lucide="check" class="size-4"></i>Résoudre</button></div>
++  <div class="relative bg-surface px-3 pb-4"><span class="anno -top-1 right-2">3</span><button type="button" data-goto="e1" class="next-step flex h-control w-full items-center justify-center gap-2 rounded-control bg-primary font-medium text-on-primary"><i data-lucide="check" class="size-4"></i>Résoudre…</button></div>
  </div>

@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "6.3.1"
+  version: "6.4.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -87,8 +87,8 @@ Les skills de specfirst rangent les livrables d'un projet dans un seul dossier, 
 │   └── <feature>/              feature.json, 000-header.mdx, NNN-<id>.mdx (un état d'écran par fichier) et ses maquettes
 │                               <id>/desktop.html, tablet.html, mobile.html selon la cible, règles, points ouverts et journal
 │                               en .mdx, templates.html
-└── site/                       construit par build.mjs, jamais modifié à la main : une page par écran, index des
-                                fonctionnalités, identite.html, design-system/ (référence design), assets/ ;
+└── site/                       construit par build.mjs, jamais modifié à la main : une page par écran, index et
+                                parcours.html des fonctionnalités, identite.html, design-system/ (référence design), assets/ ;
                                 vues de revue _changes/ et _status/ (--changes, --status)
 ```
 
@@ -159,7 +159,7 @@ Les coquilles se modifient une seule fois dans `shells.html`, pour toutes les fo
 node <skill>/scripts/build.mjs <projet>/ui
 ```
 
-`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère `identite.html` depuis `tokens.css` (tokens, thèmes, contrastes : les liens `#identite` y mènent) et la **référence design** `site/design-system/` : `README.md` (règles d'usage, tokens, thèmes, contrastes, composants de `sources/shared/`), `tokens.json` au format DTCG, une fiche par composant. Un agent qui code un écran hors de ces specs part de ce `README.md`. Sur demande, `--claude-design-system <dossier>` en fait un système du type d'artifact « Design System » de claude.ai (`claude-design-system.md`). Les pages construites n'ont jamais besoin de mise à niveau. Le build signale les liens non résolus, les paires sous le seuil WCAG et les budgets dépassés (`redaction-specs.md` §6), et liste les pages modifiées.
+`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère `identite.html` depuis `tokens.css` (tokens, thèmes, contrastes : les liens `#identite` y mènent) et la **référence design** `site/design-system/` : `README.md` (règles d'usage, tokens, thèmes, contrastes, composants de `sources/shared/`), `tokens.json` au format DTCG, une fiche par composant. Un agent qui code un écran hors de ces specs part de ce `README.md`. Pour chaque fonctionnalité, `parcours.html` enchaîne ses maquettes en plein écran, au clic sur les éléments `data-goto="e2"` : le parcours cliquable d'un test utilisateur ou d'une démo (`tailwind.md` §5). Sur demande, `--claude-design-system <dossier>` en fait un système du type d'artifact « Design System » de claude.ai (`claude-design-system.md`). Les pages construites n'ont jamais besoin de mise à niveau. Le build signale les liens non résolus, les `data-goto` sans maquette, les paires sous le seuil WCAG et les budgets dépassés (`redaction-specs.md` §6), et liste les pages modifiées.
 
 **Vues de revue**, ajoutées au site complet dans un sous-dossier (jamais publiées dans l'artifact, supprimées par un build sans option) :
 
@@ -171,7 +171,7 @@ node <skill>/scripts/build.mjs <projet>/ui --status [gap,change] # site/_status/
 - `--changes` compare au point de départ de la branche, comme une PR, en incluant les modifications qui ne sont pas encore dans un commit : états ajoutés, modifiés, déplacés ou retirés, avec leur version d'avant (détail dans `publication.md` §2). `site/_changes/summary.md` les résume.
 - `--status` nécessite le statut d'implémentation (`developpements.md` §1).
 
-Contenu : suivre `tailwind.md` et `tokens.md` (tokens uniquement, catalogue de composants, annotations) et `qualite-ui.md` (usage dominant, point focal, hiérarchie). Chaque écran comporte un ID, un titre, un badge, une note, « Depuis / Ensuite », ses maquettes dans les formats de la cible (pour un site responsive : une maquette desktop et une maquette mobile repensée) et 3 à 6 annotations. Écrire l'en-tête et le premier écran, construire, vérifier, puis écrire la suite.
+Contenu : suivre `tailwind.md` et `tokens.md` (tokens uniquement, catalogue de composants, annotations) et `qualite-ui.md` (usage dominant, point focal, hiérarchie). Chaque écran comporte un ID, un titre, un badge, une note, « Depuis / Ensuite », ses maquettes dans les formats de la cible (pour un site responsive : une maquette desktop et une maquette mobile repensée) et 3 à 6 annotations. Les éléments du parcours principal et les retours portent leur cible (`data-goto="e2"`, `tailwind.md` §5), qui fait le parcours cliquable. Écrire l'en-tête et le premier écran, construire, vérifier, puis écrire la suite.
 
 ## Étape 4 · Vérifier, puis publier
 
