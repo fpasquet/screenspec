@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.1.0 · 25/12/2026
+
+- **Règles citables** : le site affiche l'identifiant de chaque règle (`RF-DEMA-01`, tiré de sa place, ou de `data-rf` après un regroupement), et les tickets le reprennent devant chaque règle. **Traçabilité** : `trace.mjs <projet>/ui` donne, par fonctionnalité, les règles testées, seulement référencées ou non couvertes par le code ; il signale les identifiants inconnus ou retirés et, avec le statut d'implémentation, les règles livrées sans test (`--strict` pour la CI). Specs dans l'application : tout son dépôt est tracé ; depuis un dépôt de specs, `--code` (`developpements.md` §4).
+
 ## 7.0.0 · 25/12/2026
 
 - Retrait de ui-prototype : le parcours cliquable (`parcours.html`, 6.4.0) le remplace, sans troisième rendu des écrans à tenir à jour. `stage.mjs` n'assemble plus `prototype/` ; les références communes, `developpements.md`, `regroupement.md` et `SKILL.md` ne le citent plus, et la description reprend ses déclencheurs (prototype ou maquette cliquable, démo, test utilisateur).

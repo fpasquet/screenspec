@@ -77,8 +77,9 @@
  *
  * Règles, points ouverts, journal : le titre de la section dans le frontmatter (title: Règles fonctionnelles), puis :
  *   - règles : une liste à puces sans ligne vide, une règle par puce, son point clé en gras ; une ligne de suite
- *     s'indente de deux espaces. L'identifiant d'une règle (data-rf, repris par le cahier des charges) ouvre la puce
- *     entre accents graves : « - `DEMA-01` **Une demande a un seul statut** : … » ;
+ *     s'indente de deux espaces. Chaque règle est numérotée par sa place (ruleIds : RF-DEMA-01) ; une règle qui a
+ *     changé de fonctionnalité garde son identifiant d'origine, qui ouvre la puce entre accents graves (data-rf, posé
+ *     par regroup.mjs) : « - `DEMA-01` **Une demande a un seul statut** : … » ;
  *   - points ouverts : un tableau aux colonnes Question, Recommandé, À trancher par, Écrans, dans cet ordre ; une
  *     barre verticale dans une cellule s'écrit \| ;
  *   - journal : une entrée par titre de niveau 2 (« ## Itération 2 · 3 nov. 2026 »), suivi d'un ou plusieurs paragraphes.
@@ -342,6 +343,31 @@ function parseBrief(blocks, { fail, checkText, paragraph, end }) {
 
 // Identifiant d'une règle (data-rf) : « DEMA-01 », « CONN-12 »
 const RULE_ID = /^`([A-Z0-9][A-Z0-9-]*-\d+)` (.+)$/;
+
+/**
+ * Identifiants des règles d'une fonctionnalité, dans l'ordre (« RF-DEMA-01 ») : ceux que le site affiche, que citent le
+ * code, les tests et les tickets. Une règle marquée (`DEMA-03`, data-rf, posé par regroup.mjs du skill ui-specs quand
+ * elle change de fonctionnalité) garde le sien ; les autres sont numérotées avec le préfixe de la fonctionnalité (les
+ * 4 premières lettres de son dossier), en sautant les numéros déjà pris. Sans marque, c'est la numérotation d'origine.
+ */
+export function ruleIds(marks, feature) {
+  const prefix = feature.toUpperCase().slice(0, 4);
+  const taken = new Set(marks.filter(Boolean));
+  let n = 0;
+  return marks.map((mark) => {
+    if (mark) return `RF-${mark}`;
+    let id;
+    do id = `${prefix}-${String(++n).padStart(2, '0')}`;
+    while (taken.has(id));
+    return `RF-${id}`;
+  });
+}
+
+/** Règles d'un bloc de règles, chacune avec son identifiant affiché (ref : « RF-DEMA-01 »). */
+export const withRuleIds = (rules, feature) => {
+  const refs = ruleIds(rules.map((r) => r.id), feature);
+  return rules.map((r, i) => ({ ...r, ref: refs[i] }));
+};
 function parseRules(blocks, { fail, checkText, end }) {
   if (!blocks.length) fail(end + 2, 'no rule: one bullet per rule ("- **Key point** : detail.").');
   if (blocks.length > 1) fail(blocks[1].line, 'the rules are one bullet list, with no blank line between them and nothing else.');
@@ -547,7 +573,7 @@ function renderRules({ data, rules }) {
     '<section id="regles" class="mt-6 max-w-[100ch] rounded-xl border border-doc-line border-l-4 border-l-doc-accent bg-doc-card px-5 py-4">',
     `  <h2 class="text-base font-semibold">${inline(data.title)}</h2>`,
     '  <ul class="mt-2 list-disc space-y-1 pl-5 text-[15px]">',
-    ...rules.map((r) => `    <li${r.id ? ` data-rf="${r.id}"` : ''}>${inline(r.text, { bold: '' })}</li>`),
+    ...rules.map((r) => `    <li${r.id ? ` data-rf="${r.id}"` : ''}>${r.ref ? `<code class="mr-1.5 rounded border border-doc-line px-1 font-mono text-[12px] text-doc-muted">${r.ref}</code>` : ''}${inline(r.text, { bold: '' })}</li>`),
     '  </ul>',
     '</section>',
   ].join('\n');

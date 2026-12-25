@@ -44,21 +44,5 @@ export const criteriaHead = (feature, note = '') =>
 export const criteriaTemplate = (feature) =>
   `${criteriaHead(feature)}{{Par état d'écran : 2 à 5 critères **CA-${feature.name.toUpperCase().slice(0, 4)}-xx**, « Étant donné … quand … alors … ».}}\n`;
 
-/**
- * Identifiants des règles d'une fonctionnalité, dans l'ordre : une règle marquée data-rf="CONN-03" (posé par
- * regroup.mjs du skill ui-specs quand elle change de fonctionnalité) garde le sien ; les autres sont numérotées avec
- * le préfixe de la fonctionnalité (4 premières lettres du dossier), en sautant les numéros déjà pris. Sans marque,
- * c'est la numérotation d'origine.
- */
-export function ruleIds(marks, groupName) {
-  const prefix = groupName.toUpperCase().slice(0, 4);
-  const taken = new Set(marks.filter(Boolean));
-  let n = 0;
-  return marks.map((mark) => {
-    if (mark) return `RF-${mark}`;
-    let id;
-    do id = `${prefix}-${String(++n).padStart(2, '0')}`;
-    while (taken.has(id));
-    return `RF-${id}`;
-  });
-}
+/** Identifiants des règles d'une fonctionnalité, ceux qu'affichent les specs (mdx.mjs). */
+export { ruleIds } from './mdx.mjs';
