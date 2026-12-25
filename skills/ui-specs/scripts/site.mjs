@@ -368,6 +368,29 @@ export function compileSite(root, options = {}) {
         else if (target !== feature) feature.flowExternal[id] = relativeTo(`${feature.name}/parcours.html`, target.flowPath);
       }
   }
+  // Écrans qu'aucun clic n'atteint depuis le premier écran de leur fonctionnalité : le parcours ne les montre jamais.
+  // Le contrôle porte sur les écrans, pas les états : un état vide ou d'erreur s'atteint par les données, pas d'un clic.
+  // Seules les fonctionnalités qui emploient data-goto sont contrôlées.
+  const screenOf = (id) => id.match(/^e\d+/i)?.[0].toLowerCase();
+  const flowFeatures = features.filter((f) => f.flowPath);
+  const linksOf = new Map(); // écran → écrans qu'il ouvre (maquettes de ses états et coquilles qu'elles emploient)
+  const usesGoto = new Set();
+  for (const feature of flowFeatures)
+    for (const s of feature.sections.filter((x) => x.frames?.length && x.screen)) {
+      const html = s.frames.map((f) => [f.html, ...usedTemplates(f.html, feature.allTemplates).map((t) => t.html)].join('\n')).join('\n');
+      const targets = [...html.matchAll(/\bdata-goto="([^"]*)"/g)].map((m) => screenOf(m[1])).filter((id) => id && flowTarget.get(id)?.flowPath);
+      if (targets.length) usesGoto.add(feature);
+      linksOf.set(s.screen, [...(linksOf.get(s.screen) ?? []), ...targets]);
+    }
+  const reached = new Set();
+  const queue = flowFeatures.map((f) => f.sections.find((x) => x.frames?.length && x.screen)?.screen).filter(Boolean);
+  while (queue.length) {
+    const screen = queue.shift();
+    if (reached.has(screen)) continue;
+    reached.add(screen);
+    queue.push(...(linksOf.get(screen) ?? []));
+  }
+  const unreachableScreens = [...usesGoto].flatMap((f) => [...new Set(f.sections.filter((x) => x.frames?.length && x.screen).map((x) => x.screen))].filter((id) => !reached.has(id)).map((id) => `${f.name}/${id}`));
 
   // Ancre d'écran ou d'état (« #e13 », « #e13b ») : un lien vers un écran qui n'existe pas (retiré, renuméroté) est signalé
   const screenAnchor = (anchor) => /^#e\d+[a-z]?$/i.test(anchor ?? '');
@@ -633,7 +656,7 @@ ${brief ? `${rewriteLinks(renderMdx(brief), 'index.html')}
     root, site, tracking, theme, brief, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
     budgets: checkBudgets(features, budgets),
-    warnings: { unresolved, unknownGoto, unbalanced, duplicates, invalidStatuses, orphanStatuses, invalidBudgets, contrast: contrastWarnings(reference.contrast) },
+    warnings: { unresolved, unknownGoto, unreachableScreens, unbalanced, duplicates, invalidStatuses, orphanStatuses, invalidBudgets, contrast: contrastWarnings(reference.contrast) },
   };
 }
 
