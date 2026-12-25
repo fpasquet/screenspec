@@ -475,33 +475,45 @@ function checkFrames() {
  * élément data-goto="e2b" affiche cet état, dans le même format quand il existe (desktop, mobile) ; une cible d'une autre
  * fonctionnalité ouvre sa page de parcours (data-external). L'adresse #e2-mobile ou #e2 choisit le premier cadre ; sans
  * adresse, le premier état, dans le format du produit (data-size : mobile pour une application mobile, sinon desktop).
- * ?step=e2-mobile n'affiche que ce cadre, en taille réelle, comme l'application : l'audit des maquettes (ui-audit).
+ * ?step=e2-mobile n'affiche que ce cadre, en taille réelle, comme l'application : l'audit des maquettes et le
+ * parcours à blanc (ui-audit). Il suit les clics comme le parcours, d'adresse en adresse (?step=, ?goto= pour une cible
+ * d'une autre fonctionnalité), sans rien d'autre à l'écran.
  */
 function flow(root) {
   const steps = [...root.querySelectorAll('[data-step]')];
-  const isolated = steps.find((s) => s.dataset.step === params.get('step'))?.querySelector('[data-flow-frame]');
-  if (isolated) {
-    const wrapper = document.createElement('div');
-    wrapper.dataset.flowIsolated = '';
-    wrapper.append(isolated);
-    document.body.replaceChildren(wrapper);
-    document.body.dataset.frameIsolated = params.get('step');
-    return;
-  }
-  const stage = root.querySelector('[data-flow-stage]');
-  const back = root.querySelector('[data-flow-back]');
-  const zones = root.querySelector('[data-flow-zones]');
-  const spec = root.querySelector('[data-flow-spec]');
   const external = JSON.parse(root.dataset.external || '{}');
-  const trail = [];
-  let current = null;
-  let hintTimer;
   // Cadre d'un état, ou du premier état d'un écran, dans le format voulu s'il existe (la variante principale d'abord)
   const find = (id, size) => {
     const own = steps.filter((s) => s.dataset.state === id);
     const list = own.length ? own : steps.filter((s) => s.dataset.screen === id);
     return list.find((s) => s.dataset.size === size && !s.dataset.variant) ?? list.find((s) => s.dataset.size === size) ?? list[0];
   };
+  const alone = steps.find((s) => s.dataset.step === params.get('step')) ?? (params.get('goto') ? find(params.get('goto'), params.get('size')) : null);
+  const isolated = alone?.querySelector('[data-flow-frame]');
+  if (isolated) {
+    const wrapper = document.createElement('div');
+    wrapper.dataset.flowIsolated = '';
+    wrapper.append(isolated);
+    document.body.replaceChildren(wrapper);
+    document.body.dataset.frameIsolated = alone.dataset.step;
+    wrapper.addEventListener('click', (event) => {
+      const link = event.target.closest('[data-goto]');
+      if (!link) return;
+      event.preventDefault();
+      const id = link.dataset.goto;
+      const next = find(id, alone.dataset.size);
+      if (next) location.search = `?step=${encodeURIComponent(next.dataset.step)}`;
+      else if (external[id]) location.href = `${external[id]}?goto=${encodeURIComponent(id)}&size=${alone.dataset.size}`;
+    });
+    return;
+  }
+  const stage = root.querySelector('[data-flow-stage]');
+  const back = root.querySelector('[data-flow-back]');
+  const zones = root.querySelector('[data-flow-zones]');
+  const spec = root.querySelector('[data-flow-spec]');
+  const trail = [];
+  let current = null;
+  let hintTimer;
   // Un lien cliqué plutôt qu'une adresse affectée : la version autonome (bundle.mjs) intercepte les liens
   const open = (href) => {
     const link = Object.assign(document.createElement('a'), { href });

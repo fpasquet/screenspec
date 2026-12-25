@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.5.0 · 25/12/2026
+
+- Le cadre seul du parcours (`parcours.html?step=e2-mobile`) suit les clics, d'adresse en adresse (`?goto=e3` pour une cible d'une autre fonctionnalité) : le parcours à blanc d'`ui-audit` s'y joue sans rien d'autre à l'écran.
+
 ## 7.4.0 · 25/12/2026
 
 - Le build signale les écrans qu'aucun clic n'atteint depuis le premier écran de leur fonctionnalité (`WARNING: screens no click reaches …`) : le parcours cliquable ne les montrerait jamais. Le contrôle porte sur les écrans, pas sur les états, et seulement dans les fonctionnalités qui emploient `data-goto`.
