@@ -42,6 +42,7 @@ specs/                        dépôt de specs partagé : <projet> vaut orbe, at
 
 - **Les scripts se lancent depuis la racine du dépôt**, avec le dossier du livrable : `build.mjs specs/ui` dans l'application, `build.mjs ui` dans un dépôt dédié, `build.mjs orbe/ui` dans un dépôt partagé.
 - **Les skills** s'installent dans ce dépôt (portée projet, avec `skills-lock.json`) ou globalement.
+- **Les tickets** vivent dans l'outil de l'équipe. Leur lot (`ui/site/_tickets/`) se reconstruit et ne se versionne pas ; leurs références vont dans `feature.json`. Les conventions de l'outil se notent dans `ui/CONTEXTE.md`, ou dans `TICKETS.md` à la racine d'un dépôt sans specs ([Travailler par tickets](/docs/equipe/travailler-par-tickets)).
 
 Le `.gitignore` exclut tout ce qui se reconstruit (avec le préfixe `specs/` dans l'application, `**/` dans un dépôt de specs) :
 

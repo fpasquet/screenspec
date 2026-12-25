@@ -1,6 +1,6 @@
 ---
 title: "Premier projet"
-description: "D'un brief à une première fonctionnalité spécifiée et publiée, puis à un prototype, sur l'exemple Orbe."
+description: "D'un brief à une première fonctionnalité spécifiée et publiée, puis à un prototype et à ses tickets, sur l'exemple Orbe."
 ---
 
 Ce parcours suit l'exemple de la [galerie](/docs/galerie) : Orbe, un outil de traitement des demandes clients pour une équipe de support. Les phrases citées sont des demandes adressées à l'agent ; les skills se déclenchent d'eux-mêmes.
@@ -46,6 +46,16 @@ Les relecteurs commentent l'artifact ou la PR de specs, ou envoient leurs retour
 
 `ui-prototype` reprend les écrans des specs, une page par écran, puis câble les parcours : navigation, formulaires, états, données simulées conservées dans le navigateur. Il rédige aussi des scénarios de test guidés, qui servent les objectifs du brief et que le panneau « Scénarios » déroule pendant un test utilisateur ou une démo. L'accueil du prototype reprend le brief, replié, pour qui anime la séance. Par la suite, `drift.mjs` indique quels écrans des specs ont changé depuis leur reprise.
 
-## 6. Pendant les développements
+## 6. Créer les tickets
+
+> « Crée les tickets GitHub de la fonctionnalité Demandes, avec les captures. »
+
+`tickets.mjs` tire des specs un lot : un ticket parent pour « Demandes », un ticket par écran avec ses captures et ses critères à cocher, et un ticket des composants partagés en tête, puisque l'application reste à construire (`--components`). Le skill `tickets` résume le lot (parents, dépendances, vagues, tickets pas encore prêts), puis, après votre accord, crée les tickets dans l'outil de l'équipe et inscrit leur référence dans `feature.json`. Ici, E2 n'est pas prêt : un point ouvert bloquant le vise, à trancher dans les specs ([Travailler par tickets](/docs/equipe/travailler-par-tickets)).
+
+## 7. Pendant les développements
+
+> « Je prends le ticket de E1. »
+
+Le skill vérifie que le ticket est prêt, se l'assigne, crée la branche et fait de ses critères la liste de travail. Le travail fini, il vérifie chaque critère, lance les contrôles du dépôt et ouvre la PR en brouillon qui cite le ticket. Les tickets d'une même vague se prennent en parallèle. Un bug ou une tâche technique s'ouvre de la même façon (« ouvre un ticket : … »), au format des modèles de l'équipe.
 
 Les specs restent la référence. Chaque écran porte un statut d'implémentation (« En cours », « Livré », « À faire évoluer » ou « Écart ») ; un écart constaté dans le code est tranché, puis reporté dans les specs, jamais dans la PR de code ([Relire et publier](/docs/equipe/relire-et-publier)). L'accueil des specs résume les **changements à venir** (écrans et états pas encore livrés, écarts, tickets, dernière itération) ; la vue « À développer et écarts » (`build.mjs ui --status`) en montre les maquettes.

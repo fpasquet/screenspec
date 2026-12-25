@@ -15,6 +15,9 @@ npx skills add fpasquet/specfirst --skill ui-directions ui-specs ui-prototype re
 # Globalement, pour tous vos projets
 npx skills add fpasquet/specfirst --skill ui-directions ui-specs ui-prototype -g
 
+# Les tickets, dans tous vos dépôts (GitHub, GitLab, Jira, Linear, Trello…)
+npx skills add fpasquet/specfirst --skill tickets -g
+
 # Dans l'application : le design system, tiré des tokens des specs
 npx skills add fpasquet/specfirst --skill design-system
 
@@ -58,10 +61,10 @@ Les skills s'utilisent aussi depuis le chat claude.ai, sans Claude Code. Chaque 
 
 ```bash
 git clone https://github.com/fpasquet/specfirst && cd specfirst/skills
-for s in ui-directions ui-specs ui-prototype; do zip -rq "../$s.zip" "$s"; done
+for s in ui-directions ui-specs ui-prototype requirements-doc tickets; do zip -rq "../$s.zip" "$s"; done
 ```
 
-Dans le chat, le projet est conservé dans une archive `specs.zip`, à télécharger en fin de conversation et à joindre à la suivante ; chaque livrable y est un fichier HTML autonome.
+Dans le chat, le projet est conservé dans une archive `specs.zip`, à télécharger en fin de conversation et à joindre à la suivante ; chaque livrable y est un fichier HTML autonome. `tickets` y passe par les connecteurs de claude.ai (GitHub, Jira, Linear…) ; sans connecteur, le lot de tickets reste le livrable, à reporter à la main.
 
 ## Pour un agent
 

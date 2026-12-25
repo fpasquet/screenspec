@@ -1,0 +1,102 @@
+---
+title: "Travailler par tickets"
+description: "Du lot tiré des specs aux PR : envoyer les tickets dans l'outil de l'équipe, les prendre par vagues, les livrer, et ouvrir aussi les bugs et les tâches techniques."
+---
+
+Le skill [`tickets`](/docs/skills/tickets) prend en charge les gestes répétés autour des tickets, dans l'outil de suivi de l'équipe : GitHub, GitLab, Jira, Linear, Trello, ou des fichiers Markdown du dépôt. Il passe par le connecteur de l'outil, sinon sa CLI (`gh`, `glab`…), sinon son API avec un jeton déjà configuré.
+
+- **Les conventions viennent de l'outil et du dépôt**, jamais du skill : modèles, types, étiquettes, statuts, noms de branche, modèle de PR. Il les lit une fois et les note dans la mémoire du projet (section « Tickets » de `ui/CONTEXTE.md`, sinon `TICKETS.md` à la racine du dépôt).
+- **Chaque écriture attend l'accord** de la personne : créer ou modifier un ticket, pousser une branche, ouvrir une PR. Une PR s'ouvre en brouillon ; le skill ne la fusionne jamais.
+
+| Demande | Mode |
+|---|---|
+| « Crée les tickets Jira de la fonctionnalité Demandes, avec les captures. » | [Envoyer les tickets des specs](#des-specs-aux-tickets) |
+| « Je prends ACME-12. » | [Prendre un ticket](#prendre-un-ticket) |
+| « J'ai fini ACME-12, prépare la PR. » | [Finir un ticket](#finir-un-ticket) |
+| « Ouvre un ticket : l'export CSV est vide quand un filtre est actif. » | [Créer un ticket](#les-tickets-hors-des-specs) |
+| « Trie les tickets qui n'ont pas d'étiquette. » | [Trier](#trier) |
+
+## Des specs aux tickets
+
+`tickets.mjs` d'`ui-specs` tire des specs un **lot** de tickets, qui ne dépend d'aucun outil. Il se range dans `ui/site/_tickets/`, sans être versionné :
+
+- un **ticket parent** par fonctionnalité : objectif, écrans dans l'ordre, règles ;
+- un **ticket par écran**, sous-ticket du parent : captures, annotations en critères d'acceptation, chemin pour atteindre l'écran et le tester ; il dépend des écrans qui y mènent ;
+- pour une application à construire (`--components`), un **ticket des composants partagés** en tête, dont dépendent les écrans ;
+- pour une évolution (`--changes`), seulement ce qui change : textes et maquettes avant et après.
+
+Le cahier des charges donne un lot du même format avec `tickets.mjs` de `requirements-doc` : ses critères **CA** font foi une fois le document validé. Format, options et exemples : page [Tickets](/docs/reference/tickets).
+
+`lot.mjs` résume le lot avant l'envoi : parent et dépendances de chaque ticket, points ouverts qui le bloquent, puis les **vagues**. La première n'attend aucun ticket du lot, chacune des suivantes attend celles d'avant :
+
+```text
+Orbe · new specs · commit 60c6b26 · 4 ticket(s)
+  composants · components · Composants · 5 composants partagés · composants.md · 3 image(s) · to send
+  demandes · new · Demandes · Traitement des demandes clients · demandes.md · to send
+  demandes-e1 · new · Demandes · E1 Liste des demandes · demandes-e1.md · parent: demandes · after: composants · 2 image(s) · to send
+  demandes-e2 · new · Demandes · E2 Détail d'une demande · demandes-e2.md · parent: demandes · after: composants, demandes-e1 · 2 image(s) · not ready: 1 blocking open point(s) · to send
+  wave 1: composants
+  wave 2: demandes-e1
+  wave 3: demandes-e2 (not ready)
+```
+
+Après accord, le skill crée les tickets dans cet ordre : chaque sous-ticket sous son parent, chaque ticket bloqué par ceux dont il dépend, avec ses captures quand l'outil accepte les pièces jointes. Il inscrit la référence de chaque ticket dans les specs (`feature.json` → `tickets`), qui se commite avec elles. Un envoi interrompu reprend donc sans doublon, et une spec modifiée plus tard complète son ticket encore ouvert, ou en crée un nouveau, lié au premier, s'il est terminé. Sans accès à l'outil, le lot est le livrable : la personne colle chaque corps et donne la référence à inscrire.
+
+Un ticket visé par un **point ouvert bloquant** n'est pas prêt : son corps le rappelle en tête, et il reste au statut d'entrée jusqu'à ce que le point soit tranché dans les specs.
+
+## Prendre un ticket
+
+Le skill vérifie d'abord que le ticket peut être pris :
+
+- il a des critères d'acceptation, et personne d'autre n'y est assigné ;
+- son statut est « prêt », si l'outil en a un ;
+- aucun point ouvert bloquant ne vise ses écrans : les specs font foi, et le skill ne tranche jamais un tel point lui-même ;
+- aucun préalable n'est ouvert, comme le ticket des composants pour un écran.
+
+Il s'assigne ensuite le ticket et le passe en cours. Il crée la branche selon les règles du dépôt, sinon celles de l'outil (Jira et Linear relient une branche qui porte la clé du ticket), sinon `<type>/<sujet>`. Les critères deviennent sa liste de travail. Un bug commence par un test qui le reproduit et échoue.
+
+Un ticket tiré des specs renvoie à ses écrans : les specs restent la référence. Un écart avec elles se tranche dans les specs, jamais dans la PR de code ([Relire et publier](/docs/equipe/relire-et-publier)).
+
+### Plusieurs personnes ou agents
+
+Les tickets d'une même vague se prennent en parallèle : chacun part de la première vague qui reste et y prend un ticket. Plusieurs tickets menés de front par une même personne ou un même agent ont chacun leur worktree (`git worktree add ../<dépôt>-<sujet> -b <branche>`).
+
+Un agent lancé par une plateforme, sans personne au clavier, s'arrête aux commits et au compte rendu : la plateforme pousse, ouvre la PR et fait avancer le ticket.
+
+## Finir un ticket
+
+1. **Critère par critère**, le skill indique où il est rempli (fichier, test), et signale celui qui ne l'est pas.
+2. **Il lance les contrôles du dépôt**, ceux qu'il demande avant une PR (`check`, liste de `CONTRIBUTING.md`, commitlint), et la relecture qu'il déclare.
+3. **Il rédige la PR** à partir du modèle du dépôt, en citant le ticket de façon à le fermer à la fusion s'il est entièrement traité.
+4. **Avec l'accord de la personne**, il pousse, ouvre la PR en brouillon et passe le ticket en revue.
+
+Le statut de l'écran dans les specs (`doing`, `done`) suit par une PR de specs, et non par la PR de code ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants#statuts-dimplémentation)).
+
+## Les tickets hors des specs
+
+Bugs, tâches techniques, dette, évolutions demandées hors des specs : le skill crée tout type de ticket.
+
+1. Il cherche un doublon dans les tickets **et les PR**, ouverts ou fermés, et dit ce qu'il a cherché.
+2. Il rédige au format du modèle de l'équipe. Sans modèle pour ce type, il suit une structure de repli : étapes pour reproduire, attendu, obtenu et environnement pour un bug ; contexte, proposition, impact, risques et vérification pour une tâche technique.
+3. Il propose le type, les étiquettes et la priorité, montre le ticket, puis le crée après accord.
+
+<Callout title="Faille de sécurité" type="warn">
+  Une faille ne va jamais dans un ticket, une PR, un commit ou un nom de branche lisibles au-delà de ceux qui la
+  traitent. Le skill suit la procédure de l'équipe (`SECURITY.md`), sinon le canal privé de l'outil : signalement privé
+  ou avis de sécurité sur GitHub, ticket confidentiel sur GitLab, niveau de sécurité sur Jira, équipe privée sur Linear.
+  Sans canal privé, il rédige le signalement hors du dépôt pour que la personne le transmette. Un secret exposé se
+  révoque d'abord : le retirer du ticket ne suffit pas.
+</Callout>
+
+## Trier
+
+Le skill propose, dans un tableau, le type, les étiquettes et la priorité des tickets qui en manquent. Il signale aussi :
+
+- les doublons probables ;
+- les tickets sans critères, et les bugs sans étapes pour reproduire ;
+- les tickets marqués comme prêts alors qu'un ticket ouvert ou un point ouvert bloquant des specs les bloque ;
+- les tickets lisibles de tous qui décrivent une faille ou contiennent un secret.
+
+Il n'applique les changements qu'après validation, ticket par ticket.
+
+Le détail outil par outil (accès, statuts, liens, pièces jointes, lien avec la PR, canal privé) est dans [`outils.md`](https://github.com/fpasquet/specfirst/blob/main/skills/tickets/references/outils.md).

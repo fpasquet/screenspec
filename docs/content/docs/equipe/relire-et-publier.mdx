@@ -8,7 +8,7 @@ description: "Une PR de specs relue avec sa preview et la vue de ses changements
 Une PR qui mêle specs et code se relit mal : le HTML des maquettes noie le code, et le métier ne relit pas de code. Quand les specs vivent dans l'application (`specs/`), elles passent donc par **deux PR**.
 
 1. **PR de specs** (`docs/specs-<sujet>`, titre `docs(specs): …`) : elle ne touche que `specs/`. Un écran ajouté ou retouché prend le statut `todo` ou `change`. Les relecteurs lisent sa **vue des changements** et commentent les lignes des sources.
-2. **PR de code** (`feat/<sujet>`) : branche créée depuis la branche de specs, PR qui la vise ; elle ne touche pas `specs/`. Elle contient le code, ses tests (qui citent les critères du cahier des charges) et, si l'identité change, la copie des tokens.
+2. **PR de code** (`feat/<sujet>`) : branche créée depuis la branche de specs, PR qui la vise ; elle ne touche pas `specs/`. Elle contient le code, ses tests (qui citent les critères du cahier des charges) et, si l'identité change, la copie des tokens. Le skill `tickets` la prépare depuis le ticket de l'écran : critères vérifiés, contrôles lancés, PR en brouillon qui cite le ticket ([Travailler par tickets](/docs/equipe/travailler-par-tickets)).
 3. La PR de specs est fusionnée en premier. Après une fusion squash, rebaser la branche de code : `git rebase --onto origin/main docs/specs-<sujet> feat/<sujet>`.
 
 Un écart ou un statut ne passe jamais par la PR de code :
