@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.5.1 · 24/12/2026
+
+- README : le lot commence par le ticket des composants pour une application à construire et se range en vagues ; prendre un ticket part de la première vague qui reste ; le tri signale les failles et les secrets ; lien vers la page « Travailler par tickets » de la documentation.
+
 ## 2.5.0 · 24/12/2026
 
 - **Sans modèle de l'équipe** : `references/modeles.md` donne une structure de repli pour un bug (étapes pour reproduire, attendu, obtenu, environnement, traces nettoyées), une tâche technique (contexte, proposition, impact, risques et retour arrière, vérification) et une fonctionnalité. Elle ne se lit que si l'outil et le dépôt n'ont aucun modèle pour ce type. **Faille de sécurité** : elle ne s'écrit dans aucun ticket, PR, commit ou nom de branche lisible au-delà de ceux qui la traitent. La procédure de l'équipe passe d'abord, sinon le canal privé de l'outil (`outils.md` : signalement privé ou avis de sécurité GitHub, ticket confidentiel GitLab, niveau de sécurité Jira, équipe privée Linear), sinon un signalement rédigé hors du dépôt que la personne transmet ; un secret exposé se révoque d'abord. Le tri signale les bugs sans étapes pour reproduire et les tickets lisibles de tous qui décrivent une faille ou contiennent un secret.

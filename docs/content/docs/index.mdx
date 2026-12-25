@@ -21,13 +21,15 @@ specfirst réunit des skills d'agents qui produisent les documents d'un projet *
 | 2. Maquetter et spécifier | [`ui-specs`](/docs/skills/ui-specs) | un site de specs : brief du projet et changements à venir sur l'accueil, écrans annotés (desktop et mobile d'un site responsive, téléphone d'une application mobile, fenêtre d'une application desktop), parcours, règles, points ouverts, journal ; puis le statut d'implémentation pendant les développements |
 | 3. Prototyper | [`ui-prototype`](/docs/skills/ui-prototype) | un prototype en HTML, Tailwind et Alpine.js, avec données simulées et scénarios de test guidés |
 | 4. Rédiger le cahier des charges | [`requirements-doc`](/docs/skills/requirements-doc) | le document de l'équipe de développement, en Markdown et en page HTML : critères d'acceptation, exigences non fonctionnelles, architecture et stack validées |
-| 5. Créer et suivre les tickets | [`tickets`](/docs/skills/tickets) | les tickets des specs dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), avec captures et critères d'acceptation ; puis leur prise, leur livraison et leur tri, selon les conventions de l'outil |
+| 5. Créer et suivre les tickets | [`tickets`](/docs/skills/tickets) | les tickets des specs dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), avec captures, critères d'acceptation et dépendances, rangés en vagues ; puis leur prise, leur livraison en PR et leur tri, ainsi que les bugs et les tâches techniques, selon les conventions de l'outil |
 
 Chaque étape lit ce que la précédente a écrit : les specs partent de `tokens.css`, le prototype part des écrans des specs, et `drift.mjs` signale les specs modifiées depuis ; le cahier des charges extrait les règles et les écrans des specs, sans les réécrire ; les tickets partent d'un lot tiré des specs, et leur référence y revient, si bien qu'une spec modifiée complète son ticket au lieu d'en créer un autre. On peut s'arrêter après n'importe quelle étape : des specs sans prototype forment un livrable complet, et `ui-specs` peut aussi partir d'une charte fournie ou d'un site existant.
 
 Les specs servent un site ou une application web responsive, une application mobile (iOS, Android) ou une application desktop (macOS, Windows, Linux) : la cible se décide au cadrage et fixe les formats de maquette et les conventions à suivre.
 
 ## Passer au code
+
+Le développement avance par tickets ([Travailler par tickets](/docs/equipe/travailler-par-tickets)) : le skill `tickets` vérifie qu'un ticket est prêt (aucun point ouvert bloquant, aucun préalable ouvert), crée sa branche et fait de ses critères la liste de travail, puis vérifie chaque critère et ouvre la PR en brouillon qui cite le ticket. Les tickets d'une même vague se prennent en parallèle, par plusieurs personnes ou agents.
 
 [`design-system`](/docs/skills/design-system) travaille dans l'application React : il y copie les tokens des specs, avec leur provenance, et en tire les classes sémantiques, les composants (shadcn/ui ou daisyUI) et Storybook. Une identité modifiée dans les specs ne change le code qu'à la copie suivante ([Des specs au code](/docs/methode/des-specs-au-code)). Il fonctionne aussi sans specs, à partir de l'application existante. Une application native (SwiftUI, Jetpack Compose, Flutter…) reprend les tokens par le fichier `tokens.json`, au format DTCG, de la référence design que les specs publient.
 
@@ -38,6 +40,7 @@ Les specs servent un site ou une application web responsive, une application mob
 ## Des fichiers, pas une plateforme
 
 - **Tout vit dans un dossier du dépôt** : `specs/` dans l'application, ou un dépôt de specs à part ([Où vivent les specs](/docs/equipe/emplacement)). Le texte de chaque écran s'écrit en MDX et ses maquettes en HTML et Tailwind, relus dans des PR comme du code.
+- **Les tickets restent dans l'outil de l'équipe** : les specs gardent seulement leur référence (`feature.json`), pour qu'une spec modifiée complète son ticket au lieu d'en créer un autre.
 - **Les sites se reconstruisent** en quelques secondes avec des scripts Node sans dépendance ; ils ne sont pas versionnés.
 - **Ils se lisent** dans un artifact claude.ai, sur un site statique déployé par la CI, ou les deux ([Relire et publier](/docs/equipe/relire-et-publier)). Chaque PR de specs a sa preview, ainsi qu'une vue limitée à ses changements.
 - **Une mémoire courte** par livrable (`CONTEXTE.md`, `PROTOTYPE.md`, `REQUIREMENTS.md`, `AUDIT.md`…) évite à l'agent de relire l'ensemble du projet à chaque demande ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants)).
@@ -48,6 +51,7 @@ Les specs servent un site ou une application web responsive, une application mob
 <Cards>
   <Card title="Installer les skills" href="/docs/demarrage/installation" />
   <Card title="Premier projet" description="D'un brief à une première fonctionnalité publiée" href="/docs/demarrage/premier-projet" />
+  <Card title="Travailler par tickets" description="Des specs aux PR, par vagues" href="/docs/equipe/travailler-par-tickets" />
   <Card title="Galerie" description="L'exemple Orbe, construit par la CI" href="/docs/galerie" />
   <Card title="Format des projets" description="Le contrat que lisent les autres outils" href="/docs/reference/format-projet" />
 </Cards>

@@ -32,6 +32,7 @@ On cite les specs partout : dans une demande à l'agent (« sur E4, ajoute un é
 - **Écran** : `E` suivi d'un numéro, unique dans tout le projet (`E1`, `E12`), en minuscules dans les fichiers et les ancres (`020-e1.mdx`, `demandes/e1.html#e1`). Un nouvel écran prend le numéro libre suivant ; l'ordre d'affichage vient du nom du fichier. Le numéro d'un écran retiré n'est jamais réattribué.
 - **État** : une lettre après le numéro (`E2b`, `E2c`) ; le premier état porte l'identifiant de l'écran.
 - **Règle** : un identifiant stable (`DEMA-03`) en tête de sa puce dans la source MDX, repris par le cahier des charges et conservé quand les écrans changent de fonctionnalité (`regroup.mjs`). Une nouvelle règle s'ajoute en fin de liste ; une règle abandonnée reste, marquée « Retirée ».
+- **Ticket** : la référence que donne l'outil de suivi (`ACME-12`, `owner/app#42`), inscrite dans `feature.json` → `tickets` à l'envoi. Un ticket d'écran cite ses écrans, et une spec modifiée complète son ticket au lieu d'en créer un autre.
 
 ## Statuts d'implémentation
 

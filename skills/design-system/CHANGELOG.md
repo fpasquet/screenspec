@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.0.1 · 24/12/2026
+
+- `scripts/design-reference.mjs` (copie de `shared/`) : l'extension DTCG des tokens de la référence design s'appelle `com.github.fpasquet.specfirst` (et non plus `com.github.fpasquet.screenspec`).
+
 ## 2.0.0 · 24/12/2026
 
 - Plus de lecture de la disposition 3.0 à 3.6 de `specs-ui`, où la feuille d'entrée importait directement `specs/ui/tokens.css` : `scaffold.mjs` ne la reprend plus et `tokens.mjs` ne bascule plus cet import. La copie posée par `tokens.mjs --from` reste la seule voie ; une entrée qui n'importe pas encore la copie est signalée.

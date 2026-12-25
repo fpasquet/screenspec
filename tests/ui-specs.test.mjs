@@ -514,7 +514,7 @@ test('build : référence design dans site/design-system, liée depuis identite.
   const count = Object.entries(tokens).filter(([k]) => !k.startsWith('$')).reduce((n, [, group]) => n + Object.keys(group).length, 0);
   assert.equal(count, 34);
   assert.deepEqual(tokens.color.primary.$value, { colorSpace: 'srgb', components: [0.1451, 0.3294, 0.7804], hex: '#2554c7' });
-  assert.equal(tokens.color.primary.$extensions['com.github.fpasquet.screenspec'].variable, '--color-primary');
+  assert.equal(tokens.color.primary.$extensions['com.github.fpasquet.specfirst'].variable, '--color-primary');
   assert.equal(tokens.color.overlay.$value.alpha, 0.502, 'couleur #rrggbbaa : alpha');
   assert.deepEqual(tokens.radius.control.$value, { value: 0.375, unit: 'rem' });
   assert.equal(tokens.font.display.$type, 'fontFamily');

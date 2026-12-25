@@ -38,7 +38,7 @@ import { contrastRows, parseColor } from './contrast.mjs';
 export const FORMAT = 1;
 // Clé d'extension DTCG : un identifiant stable, gardé tel quel depuis le renommage du dépôt en specfirst, car les outils
 // qui lisent les références déjà écrites s'y fient.
-const EXTENSION = 'com.github.fpasquet.screenspec';
+const EXTENSION = 'com.github.fpasquet.specfirst';
 
 /**
  * Tokens du bloc @theme, par groupe. Un commentaire seul sur sa ligne ouvre un groupe (« Surfaces », ou « Polices :

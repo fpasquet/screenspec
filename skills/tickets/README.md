@@ -7,10 +7,10 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui prend en charge les **t
 | Mode | Ce qu'il fait |
 |---|---|
 | **Créer** | Cherche un doublon, rédige le ticket au format du modèle de l'équipe, ou à défaut d'une structure de repli (bug, tâche technique, fonctionnalité), propose type, étiquettes et priorité, puis le crée après accord. |
-| **Envoyer les specs** | Envoie le lot tiré des specs ([`ui-specs`](../ui-specs/README.md)) ou du cahier des charges ([`requirements-doc`](../requirements-doc/README.md)) : un parent par fonctionnalité, un ticket par écran, avec dépendances et captures. La référence de chaque ticket est gardée dans les specs ; une spec modifiée complète son ticket au lieu d'en créer un autre. |
-| **Prendre** | Vérifie que le ticket peut être pris, l'assigne, le passe en cours, crée la branche et fait de ses critères la liste de travail. |
+| **Envoyer les specs** | Envoie le lot tiré des specs ([`ui-specs`](../ui-specs/README.md)) ou du cahier des charges ([`requirements-doc`](../requirements-doc/README.md)) : un parent par fonctionnalité, un ticket par écran, avec dépendances et captures, et pour une application à construire un ticket des composants partagés en tête ; le résumé du lot les range en vagues. La référence de chaque ticket est gardée dans les specs ; une spec modifiée complète son ticket au lieu d'en créer un autre. |
+| **Prendre** | Part de la première vague qui reste, vérifie que le ticket peut être pris (aucun point ouvert bloquant, aucun préalable ouvert), l'assigne, le passe en cours, crée la branche et fait de ses critères la liste de travail. |
 | **Finir** | Vérifie chaque critère, lance les contrôles, rédige la PR depuis le modèle du dépôt, l'ouvre en brouillon après accord. |
-| **Trier** | Propose type, étiquettes et priorité, signale doublons et blocages, et applique après validation. |
+| **Trier** | Propose type, étiquettes et priorité, signale doublons, blocages, et failles ou secrets dans un ticket lisible de tous, puis applique après validation. |
 
 Chaque écriture dans l'outil attend l'accord de la personne ; le skill ne fusionne jamais une PR. Une faille de sécurité ne va jamais dans un ticket public : elle suit la procédure du dépôt, sinon le canal privé de l'outil (avis de sécurité GitHub, ticket confidentiel GitLab…). Il passe par le connecteur de l'outil, sinon sa CLI (`gh`, `glab`…), sinon son API avec un jeton déjà configuré ; sans accès, les tickets restent des fichiers Markdown. Les conventions de l'équipe se notent une fois, dans `CONTEXTE.md` ou `TICKETS.md`.
 
@@ -29,4 +29,4 @@ npx skills add fpasquet/specfirst --skill tickets
 npx skills add fpasquet/specfirst --skill ui-specs tickets   # avec les tickets tirés des specs
 ```
 
-Il demande Node.js 18+, git et un accès à l'outil de suivi. Pour GitHub, `github.mjs` règle les champs d'un projet avec [GitHub CLI](https://cli.github.com) connecté, portée `project` comprise. Usage des scripts et exemples de lots : [Scripts](https://specfirst.pages.dev/docs/reference/scripts#tickets) et [Tickets](https://specfirst.pages.dev/docs/reference/tickets).
+Il demande Node.js 18+, git et un accès à l'outil de suivi. Pour GitHub, `github.mjs` règle les champs d'un projet avec [GitHub CLI](https://cli.github.com) connecté, portée `project` comprise. Usage des scripts et exemples de lots : [Scripts](https://specfirst.pages.dev/docs/reference/scripts#tickets) et [Tickets](https://specfirst.pages.dev/docs/reference/tickets) ; des specs aux PR : [Travailler par tickets](https://specfirst.pages.dev/docs/equipe/travailler-par-tickets).
