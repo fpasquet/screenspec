@@ -25,6 +25,8 @@ Les dépendances rangent les tickets en vagues : ceux d'une même vague se prenn
 
 Le skill [`tickets`](/docs/skills/tickets) l'envoie dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello ou fichiers Markdown), puis inscrit la référence de chaque ticket dans les specs. Une spec modifiée complète alors son ticket au lieu d'en créer un autre ([exemples](/docs/reference/tickets)). Il prend ensuite chaque ticket, le livre en PR et trie ceux qui arrivent ([Travailler par tickets](/docs/equipe/travailler-par-tickets)).
 
+`status.mjs` d'`ui-specs` dit où en est le projet, fonctionnalité par fonctionnalité : écrans et statuts, points ouverts bloquants, tickets inscrits, règles testées. Il donne ensuite la prochaine étape. `status.mjs --set e2=done` écrit le statut d'un écran livré.
+
 Un ticket visé par un point ouvert bloquant n'est pas prêt : il le rappelle en tête, et personne ne le prend, agent compris, avant que le point soit tranché dans les specs. Un point ne bloque pas quand sa réponse recommandée finit par « (non bloquant) » : elle peut se développer telle quelle.
 
 ## Le design system

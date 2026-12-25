@@ -1,7 +1,7 @@
 // Scripts du skill ui-specs sur une copie de l'exemple : build et vues de revue, regroupement, publication, assemblage.
 import assert from 'node:assert/strict';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { test } from 'node:test';
 import { EXAMPLE, copyExample, git, readJson, run, schema, tempDir, validate } from './helpers.mjs';
 import { diffFrame } from '../skills/ui-specs/scripts/frame-diff.mjs';
@@ -1318,4 +1318,96 @@ test('trace : règles citées par les tests et le code, identifiants inconnus, r
   assert.equal(report.scanned, 2, 'specs/ écarté');
   assert.deepEqual(report.untestedDelivered.map((r) => r.id), ['RF-DEMA-02', 'RF-DEMA-03']);
   assert.equal(run(script('trace'), [join(app, 'specs', 'ui'), '--strict']).code, 1);
+});
+
+/** Application d'essai avec les specs de l'exemple dans specs/ et un test qui cite RF-DEMA-01. */
+function appWithSpecs(t) {
+  const app = join(tempDir(t), 'orbe-app');
+  mkdirSync(join(app, 'tests'), { recursive: true });
+  git(app, 'init', '-q');
+  cpSync(join(copyExample(t), 'ui'), join(app, 'specs', 'ui'), { recursive: true });
+  writeFileSync(join(app, 'tests', 'demandes.test.js'), "test('RF-DEMA-01 · rouvre une demande résolue', () => {});\n");
+  return { app, ui: join(app, 'specs', 'ui'), feature: join(app, 'specs', 'ui', 'sources', 'demandes', 'feature.json') };
+}
+
+test("trace --screen : les règles du ticket d'un écran, chacune avec sa couverture", (t) => {
+  const { app, ui } = appWithSpecs(t);
+  // La deuxième règle cite E2 : elle se livre avec cet écran
+  const rules = join(ui, 'sources', 'demandes', '010-regles.mdx');
+  writeFileSync(rules, readFileSync(rules, 'utf8').replace("n'est visible que de l'équipe.", "n'est visible que de l'équipe ([E2](#e2))."));
+  const screen = run(script('trace'), [ui, '--screen', 'e2', '--strict']);
+  assert.equal(screen.code, 1, 'une règle de E2 sans test');
+  assert.match(screen.output, /Traced 1 rule\(s\) of E2 against 1 code file\(s\)/);
+  assert.match(screen.output, /RF-DEMA-02 · uncovered · Une réponse part par e-mail/);
+  assert.match(screen.output, /rules of E2 without a test \(1\): RF-DEMA-02/);
+  assert.equal(run(script('trace'), [ui, '--screen', 'e1']).output.includes('No rule cites E1'), true);
+
+  writeFileSync(join(app, 'tests', 'reply.test.js'), "test('RF-DEMA-02 · la note interne reste interne', () => {});\n");
+  const tested = run(script('trace'), [ui, '--screen', 'e2', '--strict', '--json']);
+  assert.equal(tested.code, 0, tested.output);
+  const report = JSON.parse(tested.output);
+  assert.equal(report.code.length, 1, "specs dans l'application : tout son dépôt");
+  assert.deepEqual(report.rules.map((r) => [r.id, r.coverage, r.where]), [['RF-DEMA-02', 'tested', [`${relative(process.cwd(), join(app, 'tests', 'reply.test.js'))}:1`]]]);
+  assert.equal(run(script('trace'), [ui, '--screen', 'e9']).code, 2, 'écran inconnu');
+});
+
+test('status : écrans, points ouverts bloquants, tickets, couverture, puis la prochaine étape', (t) => {
+  const { ui, feature } = appWithSpecs(t);
+  const status = run(script('status'), [ui]);
+  assert.equal(status.code, 0, status.output);
+  assert.match(status.output, /^Orbe · 1 feature · implementation tracking on · 1\/3 rule\(s\) tested$/m);
+  assert.match(status.output, /^Demandes \(demandes\) · 1\/2 screen\(s\) done · rules 1\/3 tested · no ticket recorded$/m);
+  assert.match(status.output, /^ {2}E2 Détail d'une demande · gap: L'historique n'affiche pas encore les notes internes\. · 1 blocking open point$/m);
+  const next = status.output.split('Next:\n')[1].trim().split('\n');
+  assert.equal(next.length, 3);
+  assert.match(next[0], /demandes · E2: settle 1 blocking open point\(s\) in the specs \(sources\/demandes\/040-ouverts\.mdx\) before it is taken: « Faut-il confirmer avant de résoudre une demande\s\? » \(Support\)\./);
+  assert.match(next[1], /demandes: no ticket recorded for E2: node tickets\.mjs .* --feature demandes/);
+  assert.match(next[2], /demandes · E2: the application differs from the specs/);
+
+  // Ticket inscrit, écran livré : il reste les règles livrées sans test
+  const data = readJson(feature);
+  data.tickets = [{ ref: 'ENG-9' }];
+  data.status.e2 = 'done';
+  writeFileSync(feature, JSON.stringify(data, null, 2));
+  const report = JSON.parse(run(script('status'), [ui, '--json']).output);
+  assert.equal(report.tracking, true);
+  assert.deepEqual(report.features[0].tickets, ['ENG-9']);
+  assert.deepEqual(report.features[0].rules, { tested: 1, referenced: 0, uncovered: 2, total: 3 });
+  assert.deepEqual(report.next.map((n) => [n.kind, n.rule]), [['untested', 'RF-DEMA-02'], ['untested', 'RF-DEMA-03']]);
+});
+
+test('status --set écrit le statut dans feature.json, sans toucher aux sources', (t) => {
+  const { ui, feature } = appWithSpecs(t);
+  const sources = join(ui, 'sources', 'demandes');
+  // Un état ajouté à E2 : 031-e2b.mdx
+  writeFileSync(join(sources, '031-e2b.mdx'), readFileSync(join(sources, '030-e2.mdx'), 'utf8'));
+  const set = (...a) => run(script('status'), [ui, ...a]);
+
+  const change = set('--set', 'e2=change', '--note', 'E2b : réponse avec modèle.');
+  assert.equal(change.code, 0, change.output);
+  assert.match(change.output, /^demandes · E2: gap → change \(E2b : réponse avec modèle\.\)$/m);
+  assert.match(change.output, /on the specs branch, or in a small specs PR that cites the code PR, never in the code PR/);
+  const state = set('--set', 'e2b=todo');
+  assert.equal(state.code, 0, state.output);
+  assert.deepEqual(readJson(feature).status, { e1: 'done', e2: { status: 'change', note: 'E2b : réponse avec modèle.' }, e2b: 'todo' });
+
+  const done = set('--set', 'demandes/e2=done', '--set', 'e1=todo');
+  assert.equal(done.code, 0, done.output);
+  assert.match(done.output, /E2: change → done; state statuses removed: e2b/);
+  assert.equal(readJson(feature).status.e2, 'done');
+  assert.equal(readJson(feature).status.e1, undefined, 'todo, statut par défaut d’un écran, retire la clé');
+  assert.deepEqual(validate(schema('feature'), readJson(feature)), []);
+
+  assert.equal(set('--set', 'e2=gap').code, 2, 'un écart demande une note');
+  assert.equal(set('--set', 'e2=shipped').code, 2, 'statut inconnu');
+  assert.equal(set('--set', 'e9=done').code, 1, 'écran inconnu');
+  assert.equal(set('--set', 'e1=done', '--set', 'e2=done', '--note', 'x').code, 2, 'une note pour un seul --set');
+  assert.match(set('--set', 'e2b=doing').output, /NOTE: E2 is "done": a state status only counts in a screen that is "change"/);
+
+  const site = join(ui, 'sources', 'site.json');
+  writeFileSync(site, readFileSync(site, 'utf8').replace('"implementation": true', '"implementation": false'));
+  const off = set('--set', 'e2=done');
+  assert.equal(off.code, 1);
+  assert.match(off.output, /Implementation tracking is off/);
+  assert.match(run(script('status'), [ui]).output, /implementation tracking off[\s\S]*E2 Détail d'une demande · 1 blocking open point/);
 });

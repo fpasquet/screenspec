@@ -19,7 +19,7 @@ compatibility: >-
   Markdown.
 metadata:
   author: fpasquet
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # Tickets
@@ -149,15 +149,16 @@ Le cahier des charges (skill `requirements-doc`) ne donne pas de tickets : ses e
 4. **Faire des critères la liste de travail** (outil de tâches de l'agent s'il existe), un critère par tâche.
 5. **Lire ce que les étiquettes désignent** : la description d'une étiquette de domaine ou de partie du code indique souvent quel dossier de documentation ou de code lire ; s'en tenir à celui-là.
 6. Un **bug** commence par un test ou une commande qui le reproduit et échoue.
-7. Un **ticket tiré des specs** renvoie à ses écrans : les specs restent la référence. Un écart avec elles se tranche dans les specs, jamais dans la PR de code (skill `ui-specs`).
+7. Un **ticket tiré des specs** renvoie à ses écrans : les specs restent la référence. Un écart avec elles se tranche dans les specs, jamais dans la PR de code (skill `ui-specs`). Si les specs suivent l'implémentation, proposer le statut `doing` de ses écrans (`status.mjs <projet>/ui --set e2=doing`, skill `ui-specs`), commité côté specs.
 
 ## Finir un ticket
 
 1. **Critère par critère**, indiquer où il est rempli (fichier, test) ; un critère non rempli se signale, avec la raison.
 2. **Lancer les contrôles du dépôt** : la commande qu'il désigne avant une PR (cible `check` d'un Makefile, script `check`, ou la liste de `CONTRIBUTING.md`), ou une version limitée aux changements pendant le travail si elle existe. Vérifier les messages de commit si le dépôt a commitlint (`npx commitlint --from origin/<branche par défaut> --to HEAD`). Dans un worktree sans `node_modules`, appeler les binaires du dépôt principal plutôt que de réinstaller.
-3. **Relecture du dépôt** : si ses consignes déclarent un sous-agent de relecture pour la fin d'un travail, le lancer.
-4. **Rédiger la PR** à partir du modèle du dépôt : chaque section remplie, cases cochées seulement pour ce qui a été fait, ticket cité comme l'outil le relie (`outils.md`) : de façon à le fermer s'il est entièrement traité, en simple référence sinon. Titre selon les conventions du dépôt.
-5. **Avec l'accord de la personne** : pousser, ouvrir la PR en brouillon, puis passer le ticket en revue.
+3. **Ticket tiré des specs** : `trace.mjs <projet>/ui --screen <écrans du ticket> --strict` (skill `ui-specs`) vérifie que chaque règle de ses écrans a un test qui la cite ; une règle sans test se signale comme un critère non rempli. Une fois la PR de code ouverte, proposer le statut `done` de ses écrans (`status.mjs <projet>/ui --set e2=done`), commité sur la branche de specs ou dans une petite PR de specs qui cite la PR de code, jamais dans la PR de code.
+4. **Relecture du dépôt** : si ses consignes déclarent un sous-agent de relecture pour la fin d'un travail, le lancer.
+5. **Rédiger la PR** à partir du modèle du dépôt : chaque section remplie, cases cochées seulement pour ce qui a été fait, ticket cité comme l'outil le relie (`outils.md`) : de façon à le fermer s'il est entièrement traité, en simple référence sinon. Titre selon les conventions du dépôt.
+6. **Avec l'accord de la personne** : pousser, ouvrir la PR en brouillon, puis passer le ticket en revue.
 
 ## Trier les tickets
 
