@@ -107,7 +107,7 @@ Les templates incluent un petit script d'assemblage. Il évite de recopier la co
 - Un écran qu'aucun clic n'atteint depuis le premier écran de sa fonctionnalité est signalé aussi (`WARNING: screens no click reaches …`) : le parcours ne le montrerait jamais. Le contrôle porte sur les écrans : un état vide ou d'erreur s'atteint par les données, pas d'un clic. Il ne vaut que pour une fonctionnalité qui emploie `data-goto`.
 - Câbler le parcours principal et les retours (flèche, « Annuler », entrée de navigation), pas chaque élément : un clic à côté montre les zones cliquables. Un état que rien ne relie reste joignable par ses boutons de format et par le lien « Parcourir » de sa page.
 - Sur une icône Lucide, poser `data-goto` sur un élément qui l'entoure (`<span data-goto="e1" class="inline-flex"><i data-lucide="arrow-left"></i></span>`).
-- `parcours.html?step=e2-mobile` montre ce cadre seul, en taille réelle : c'est ce que le skill `ui-audit` contrôle, état par état, quand on lui donne le site des specs.
+- `parcours.html?step=e2-mobile` montre ce cadre seul, en taille réelle : c'est ce que le skill `ui-audit` contrôle, état par état, quand on lui donne le site des specs. Ce cadre seul suit aussi les clics, d'adresse en adresse (`?goto=e3` pour une cible d'une autre fonctionnalité) : le parcours à blanc d'`ui-audit` s'y joue sans rien d'autre à l'écran.
 
 ## 6. Catalogue de composants
 

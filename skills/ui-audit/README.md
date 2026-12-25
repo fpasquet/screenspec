@@ -10,6 +10,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui **audite l'UX et l'acce
 4. **Écrit le rapport** : synthèse, cinq priorités au plus, constats `AUD-NN` avec gravité, effort, preuve et recommandation.
 5. **Refait l'audit** après corrections, en indiquant ce qui est corrigé et ce qui est nouveau.
 6. **Compare chaque écran livré à sa maquette** quand l'application suit des specs (`conform.mjs`) : planche côte à côte avec les différences, libellés absents de part et d'autre. Chaque écart se corrige dans le code, ou s'inscrit dans les specs comme écart.
+7. **Fait essayer un parcours à un agent qui n'a pas lu les specs** (`walk.mjs`), avant un test utilisateur : sur le parcours cliquable des specs ou une application de recette, jamais la production. Ses détours et ses abandons sont des pistes, à vérifier avec des utilisateurs.
 
 Les écrans à repenser passent ensuite par [`ui-specs`](../ui-specs/README.md), une identité à revoir par [`ui-directions`](../ui-directions/README.md).
 
@@ -19,6 +20,7 @@ Les écrans à repenser passent ensuite par [`ui-specs`](../ui-specs/README.md),
 - « Avant la mise en ligne, vérifie l'accessibilité de l'appli qui tourne sur localhost:3000. »
 - « On a corrigé les points du dernier audit : refais-le et dis-moi ce qui reste. »
 - « Les écrans E1 et E2 sont livrés sur localhost:3000 : sont-ils conformes aux maquettes ? »
+- « Avant le test utilisateur de jeudi, vérifie qu'on comprend comment répondre à une demande sans aide. »
 
 ## Installation
 

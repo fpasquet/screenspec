@@ -45,6 +45,8 @@ Un ticket visé par un point ouvert bloquant n'est pas prêt : il le rappelle en
 - Les libellés de la maquette absents de l'application sont listés : titres, boutons, étiquettes, colonnes, navigation. Ceux qu'elle ajoute le sont aussi.
 - Une application qui montre les données du fil rouge des specs se compare mieux. Un écart confirmé se corrige dans le code, ou s'inscrit dans les specs : `status.mjs --set e2=gap --note "…"`.
 
+Le parcours à blanc s'y ajoute sur l'application de recette, avec un compte de test : un agent qui n'a pas lu les specs essaie les tâches principales (`walk.mjs`). Ce qu'il ne trouve pas, une personne risque de ne pas le trouver non plus : c'est à vérifier avec des utilisateurs.
+
 ## En CI
 
 Les modèles de CI de l'application, dans [`templates/ci/`](https://github.com/fpasquet/specfirst/tree/main/skills/ui-specs/templates/ci) du skill `ui-specs`, se copient tels quels, pour GitHub Actions (`app.github.yml`) ou GitLab (`app.gitlab-ci.yml`). À chaque PR, ils refusent :

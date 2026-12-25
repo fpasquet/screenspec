@@ -2,20 +2,20 @@
 name: ui-audit
 description: >-
   Audite l'UX et l'accessibilité d'une interface existante (site en ligne, application en local,
-  maquettes des specs construites) : contrôles automatiques dans Chrome, aux formats de sa cible
-  (desktop et mobile, téléphone ou tablette, fenêtre d'application desktop) : contraste WCAG AA,
-  noms accessibles, clavier, cibles tactiles, débordements ; captures relues avec une grille de
-  qualité (usage, composition, mobile, états, contenu), puis un rapport priorisé de constats
-  illustrés (gravité, effort, recommandation), publiable comme page. Refait l'audit après
-  corrections et dit ce qui a changé. Compare aussi chaque écran livré à sa maquette des specs
-  (recette de conformité). Utiliser dès que la personne demande un audit, une revue UX ou
-  ergonomique, un avis sur une interface existante, un contrôle d'accessibilité ou de contrastes, ce
-  qui ne va pas sur son site ou son application, une recette visuelle avant mise en ligne, ou si
-  l'application est conforme aux maquettes, même sans prononcer le mot « audit ».
+  maquettes des specs construites) : contrôles automatiques dans Chrome aux formats de sa cible
+  (desktop, mobile, tablette, fenêtre desktop) : contraste WCAG AA, noms accessibles, clavier, cibles
+  tactiles, débordements ; captures relues avec une grille de qualité, puis un rapport priorisé de
+  constats illustrés, publiable comme page. Refait l'audit après corrections et dit ce qui a changé.
+  Compare aussi chaque écran livré à sa maquette (recette de conformité) et fait essayer une tâche à
+  un agent qui ignore les specs (parcours à blanc). Utiliser dès que la personne demande un audit,
+  une revue UX ou ergonomique, un avis sur une interface existante, un contrôle d'accessibilité ou de
+  contrastes, ce qui ne va pas sur son site ou son application, une recette visuelle avant mise en
+  ligne, si l'application est conforme aux maquettes ou si un parcours se comprend sans aide, même
+  sans prononcer le mot « audit ».
 license: MIT
 metadata:
   author: fpasquet
-  version: "0.5.0"
+  version: "0.6.0"
 ---
 
 # Audit d'interface : UX et accessibilité
@@ -26,7 +26,7 @@ Ce skill évalue une interface **qui existe déjà** et livre un rapport qu'une 
 - **la relecture des captures** avec une grille (`grille-audit.md`), pour ce qui se juge : point focal, hiérarchie, usage dominant, version mobile, états ;
 - **des tests à la main** courts, quand c'est possible, pour ce qui ne se voit ni dans le code ni sur une capture.
 
-Quand l'application suit des specs (skill `ui-specs`), il fait aussi la **recette de conformité** : chaque écran livré face à sa maquette, au même format (voir « Recette de conformité »).
+Quand l'application suit des specs (skill `ui-specs`), il fait aussi la **recette de conformité** : chaque écran livré face à sa maquette, au même format (voir « Recette de conformité »). Avant un test avec des utilisateurs, le **parcours à blanc** fait essayer les tâches principales à un agent qui n'a pas lu les specs (voir « Parcours à blanc »).
 
 Il audite le produit de la personne ou de son organisation : site en production ou de recette, application lancée en local, maquettes des specs construites par `ui-specs`. Pour un site tiers, il se limite à quelques pages publiques, à titre d'inspiration.
 
@@ -61,6 +61,8 @@ Un audit produit beaucoup de matière : deux tailles par page pour un site, plus
 ├── checks.md       résumé des contrôles automatiques (réécrit à chaque passage)
 ├── audit.json      détail des contrôles, comparé au passage suivant
 ├── captures/       <page>-desktop.png, <page>-mobile.png (ou -tablet), puis -2, -3 en descendant
+├── conformite/     recette de conformité : conformite.md, conformite.json, planches
+├── parcours/       parcours à blanc : un dossier par essai (captures step-N.png, walk.json)
 └── site/           page HTML du rapport (render.mjs), non versionnée
 ```
 
@@ -72,6 +74,7 @@ Versionner `AUDIT.md`, `rapport.md`, `checks.md`, `audit.json` et les captures c
 |---|---|
 | `scripts/audit.mjs` | Contrôles dans Chrome aux formats de la cible (`--platform`, `--sizes`) : desktop 1440 × 900, tablette 820 × 1180, mobile 390 × 844 ; document, noms accessibles, contraste, clavier, cibles tactiles, débordement, texte coupé ; captures ; comparaison avec le passage précédent ; `--strict` pour la CI |
 | `scripts/conform.mjs` | Recette de conformité : chaque écran livré face à sa maquette, au même format ; planche côte à côte (maquette, application, différences), part de l'écran qui diffère, libellés absents de part et d'autre |
+| `scripts/walk.mjs` | Parcours à blanc : rejoue des clics sur le parcours cliquable des specs ou une application de recette, montre l'écran atteint (capture, éléments numérotés), dit si un clic n'a rien changé ; journal des pas à part |
 | `scripts/render.mjs` | Page HTML du rapport, `checks.md` en annexe ; `--inline` pour un seul fichier, captures incluses |
 | `scripts/extract-identity.mjs` | Couleurs, polices, rayons et navigation réellement employés par un site ou un dossier de code |
 | `templates/rapport.md`, `templates/audit.md` | Rapport d'audit, mémoire de l'audit |
@@ -87,7 +90,7 @@ Certains fichiers sont partagés avec d'autres skills de specfirst et portent en
    - **l'accès** : pages publiques, compte de test, ou cookie de session ;
    - **les utilisateurs et l'usage dominant** : qui vient faire quoi, sur quel appareil ;
    - **la cible du produit** : site ou application web (desktop et mobile), application mobile, application desktop. Elle fixe les formats audités (`--platform`) ; pour des specs, c'est celle de `sources/site.json` → `platform`. Une application native (iOS, Android, macOS, Windows) ne s'ouvre pas dans Chrome : l'auditer sur des captures prises par la personne (simulateur, téléphone, fenêtre), ou sur sa version web s'il y en a une (Electron, Tauri, React Native Web : adresse du serveur local) ;
-   - **l'objectif** : refonte à préparer, recette avant mise en ligne, accessibilité, comparaison avant / après, conformité aux maquettes des specs (« Recette de conformité ») ;
+   - **l'objectif** : refonte à préparer, recette avant mise en ligne, accessibilité, comparaison avant / après, conformité aux maquettes des specs (« Recette de conformité »), parcours compréhensible sans aide (« Parcours à blanc ») ;
    - **les pages** : une par gabarit, avec le parcours principal.
 3. S'il manque des informations, les demander **toutes dans un seul message**, avec des options recommandées (outil de questions interactives s'il existe). Si la demande suffit, ne rien demander : choisir les pages, écrire les hypothèses dans `AUDIT.md` et avancer.
 
@@ -169,6 +172,25 @@ node <skill>/scripts/conform.mjs <projet>/ui/site --map <projet>/audit/conformit
 
 Les écarts entrent dans le rapport comme les autres constats (`AUD-NN`, famille « Conformité aux specs »), la planche en preuve.
 
+## Parcours à blanc
+
+Avant de montrer un parcours à de vrais utilisateurs, un agent qui n'a pas lu les specs essaie les tâches principales : il trouve les libellés ambigus, les détours et les impasses. C'est un essai à blanc, pas un test utilisateur : celui qui essaie reste un modèle, qui lit tout, ne se lasse pas et ne connaît pas le métier. Ses constats sont des pistes, à vérifier avec des utilisateurs.
+
+1. **La cible** : le parcours cliquable des specs (`<projet>/ui/site/<fonctionnalité>/parcours.html`, skill `ui-specs`), ou l'application en local ou en recette avec un compte de test. Jamais la production : les clics y agissent pour de vrai.
+2. **Les tâches** : 3 à 5, tirées des parcours des specs ou de l'usage dominant, dites comme un utilisateur les dirait, sans les mots de l'interface (« Retrouvez la demande de Camille Roux et répondez-lui », pas « Cliquez sur la ligne #4821 »). Pour chacune, l'auditeur garde pour lui le critère de réussite et l'écran où elle se termine.
+3. **Un agent par tâche**, sans les specs ni ce critère : il ne reçoit que la tâche, le point de départ, et la consigne de dire à chaque pas ce qu'il cherche, ce qu'il s'attend à trouver derrière l'élément qu'il choisit, puis s'il a réussi ou renonce. Sans sous-agent, l'essai se fait dans un nouveau fil. L'agent emploie le navigateur dont il dispose (Claude in Chrome, navigateur intégré) ou `walk.mjs`, qui rejoue ses actions depuis le départ et montre l'écran atteint : la capture, les éléments numérotés, et si la dernière action n'a rien changé.
+
+   ```bash
+   node <skill>/scripts/walk.mjs <projet>/ui/site/demandes/parcours.html --out <projet>/audit/parcours/t1-a
+   node <skill>/scripts/walk.mjs <projet>/ui/site/demandes/parcours.html --out <projet>/audit/parcours/t1-a --click 10 --at 500,680
+   ```
+
+   Dans une application, il s'arrête avant toute action irréversible (envoi, paiement, suppression) : l'atteindre termine la tâche.
+4. **Deux ou trois essais par tâche** : un modèle ne se trompe pas toujours au même endroit, et une hésitation qui revient compte plus qu'une seule.
+5. **Lire les essais** : la suite des pas (`walk.json` : action, adresse, cadre des specs atteint, effet) face au chemin attendu. Relever les détours, retours, clics sans effet et abandons, et ce que l'agent s'attendait à trouver. Dans les maquettes, seuls les liens `data-goto` et les vrais champs réagissent : un clic sans effet sur un élément dessiné, ou une impasse sur un état pas encore maquetté (`WARNING: data-goto …` au build), dit un manque des maquettes, pas un défaut de l'interface.
+
+Les constats entrent dans le rapport (`AUD-NN`, famille « Parcours »), avec la tâche, le pas où l'essai s'égare et sa capture, et la mention « à vérifier avec des utilisateurs ». À eux seuls, ils ne justifient pas de refaire un écran.
+
 ## Suite
 
 - **Refonte d'écrans** : un constat qui demande de repenser un écran se spécifie avec le skill `ui-specs` (maquettes, états), en partant de la capture.
@@ -180,5 +202,5 @@ Les écarts entrent dans le rapport comme les autres constats (`AUD-NN`, famille
 
 - Il ne certifie pas la conformité (RGAA, WCAG) : il faut pour cela un test au lecteur d'écran et l'examen de tous les critères. Il le précise quand la demande s'en approche.
 - Il ne mesure ni la performance ni le référencement : Lighthouse et les outils du navigateur le font mieux.
-- Il ne remplace pas un test avec des utilisateurs : le parcours cliquable des specs (`parcours.html`, skill `ui-specs`) sert à le mener.
+- Il ne remplace pas un test avec des utilisateurs : le parcours à blanc le prépare, et le parcours cliquable des specs (`parcours.html`, skill `ui-specs`) sert à le mener.
 - Il ne corrige pas le code de lui-même : il recommande, et la correction se fait dans le code ou dans les specs, à la demande de la personne.

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.6.0 · 25/12/2026
+
+- Parcours à blanc : `walk.mjs` fait essayer une tâche à un agent qui n'a pas lu les specs, un clic à la fois, sur le parcours cliquable des specs ou une application de recette (jamais la production). Il montre l'écran atteint (capture, éléments numérotés), dit si une action n'a rien changé et garde à part le journal des pas. Les constats vont dans le rapport, famille « Parcours », à vérifier avec des utilisateurs.
+
 ## 0.5.0 · 25/12/2026
 
 - Recette de conformité, `conform.mjs` : chaque écran livré face à sa maquette des specs, au même format (cible de `sources/site.json`) ; planche côte à côte (maquette, application, différences en couleur), part de l'écran qui diffère, libellés de la maquette absents de l'application et inversement, nombres ignorés. Correspondances état → adresse en arguments ou dans `conformite.json`. Le client Chrome, commun à `audit.mjs` et `conform.mjs`, passe dans `chrome.mjs`.
