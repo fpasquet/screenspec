@@ -4,14 +4,15 @@ description: >-
   Crée, envoie, prend, termine et trie les tickets d'un projet dans n'importe quel outil de suivi
   (GitHub, GitLab, Jira, Linear, Trello, ou fichiers Markdown du dépôt), selon les conventions de
   l'outil et du dépôt : modèles, types, champs obligatoires, étiquettes, statuts, liens entre tickets.
-  Envoie aussi les tickets tirés des specs ou du cahier des charges (corps en Markdown, captures des
-  écrans, critères d'acceptation), sans doublon, et garde leur référence dans les specs pour les
+  Envoie aussi les tickets tirés des specs ou du cahier des charges (captures et critères
+  d'acceptation compris), sans doublon, et garde leur référence dans les specs pour les
   évolutions suivantes.
   Prendre : ticket assigné, passé en cours, branche, critères en liste de travail. Finir : critères
   vérifiés, contrôles du dépôt, PR en brouillon qui cite le ticket, ticket passé en revue. Trier :
   type, étiquettes et priorité proposés. Utiliser dès que la personne parle de créer, ouvrir, rédiger,
   envoyer, prendre, commencer, terminer, livrer ou trier un ticket, une issue, une carte, une story,
-  un bug à signaler, une tâche du backlog ou du tableau, même sans dire « ticket ».
+  un bug ou une faille de sécurité à signaler, une tâche technique ou du backlog, même sans dire
+  « ticket ».
 license: MIT
 compatibility: >-
   Node 18+ et git pour les scripts. Accès à l'outil de suivi par son connecteur, sa CLI connectée
@@ -19,7 +20,7 @@ compatibility: >-
   Markdown.
 metadata:
   author: fpasquet
-  version: "2.4.0"
+  version: "2.5.0"
 ---
 
 # Tickets
@@ -38,7 +39,7 @@ Ce skill prend en charge les gestes répétés autour des tickets, dans l'outil 
 
 | Mode | À lire |
 |---|---|
-| Créer | la mémoire, le modèle de ticket choisi, les étiquettes avec leur description, la section de `CONTRIBUTING.md` sur les tickets |
+| Créer | la mémoire, le modèle de ticket choisi (à défaut, la section du type dans `modeles.md`), les étiquettes avec leur description, la section de `CONTRIBUTING.md` sur les tickets |
 | Envoyer des specs | le résumé du lot, la mémoire, puis le corps de chaque ticket au moment de l'envoyer |
 | Prendre | le ticket, la section de `CONTRIBUTING.md` sur la prise d'un ticket, les règles de branche d'`AGENTS.md` ou `CLAUDE.md` |
 | Finir | le ticket, le modèle de PR, les contrôles demandés avant une PR (`AGENTS.md`, `CONTRIBUTING.md`, cible `check` d'un Makefile, scripts du `package.json`) |
@@ -68,17 +69,29 @@ Créer ou modifier un ticket, pousser une branche ou ouvrir une PR, c'est écrir
 
 **Agent lancé par une plateforme, sans personne au clavier** (les consignes du dépôt ou la demande l'indiquent) : la plateforme publie et fait avancer le ticket. Ne rien pousser, n'ouvrir aucune PR, ne changer ni statut ni assigné : s'arrêter aux commits et au compte rendu.
 
-Aucun secret dans un ticket : au plus les 4 derniers caractères d'un jeton ou d'une clé. Une faille de sécurité suit la procédure du dépôt (`SECURITY.md`) avant tout ticket public.
+Aucun secret dans un ticket : au plus les 4 derniers caractères d'un jeton ou d'une clé. Une faille de sécurité ne va jamais dans un ticket public (section « Faille de sécurité »).
 
 ## Créer un ticket
 
+Une faille de sécurité ne suit pas ce mode : section « Faille de sécurité ».
+
 1. **Comprendre la demande** : le constat ou le besoin, où il se voit, ce qui permettra de dire que c'est fait. Ce qui manque se demande en une seule fois ; ce qui se déduit (projet, version, partie du code) se cherche au lieu d'être demandé.
 2. **Chercher un doublon**, dans les tickets **et les PR** (un besoin peut avoir été livré sans ticket), ouverts ou fermés. Une recherche ne ramène souvent ni le pluriel au singulier ni une langue à l'autre : varier les formulations (singulier et pluriel, synonymes), dans chaque langue de l'équipe, et ajouter les mots du code concerné (composant, route, fichier). **Dire à la personne ce qui a été cherché** et les tickets ou PR proches trouvés, même s'il n'y en a aucun. Un ticket proche se propose à la place, ou en lien.
-3. **Choisir le modèle** de l'outil ou du dépôt (`outils.md`) : son nom et sa description disent quand le choisir. Ne lire que ce modèle.
+3. **Choisir le modèle** de l'outil ou du dépôt (`outils.md`) : son nom et sa description disent quand le choisir. Ne lire que ce modèle. Sans modèle pour ce type, prendre la structure de repli de `modeles.md` (bug, tâche technique, fonctionnalité), et noter dans la mémoire que l'équipe n'en a pas.
 4. **Rédiger au format du modèle**, section par section. Les **critères d'acceptation**, s'il y en a, se rédigent un par ligne (`- [ ] …`), vérifiables par quelqu'un qui n'a pas suivi la conversation.
 5. **Classer** : le type et les étiquettes du modèle, puis les étiquettes dont la description correspond (domaine, partie touchée), et une priorité selon les règles de l'équipe.
 6. **Préalable** : si le modèle ou `CONTRIBUTING.md` demandent un travail avant celui-ci (specs, documentation, décision) et le suivent dans un ticket à part, le rédiger aussi, avec ses propres critères ; ce qui relève du préalable sort des critères du ticket principal. Sans convention, le proposer sans l'imposer.
 7. **Montrer le ticket**, et son préalable s'il y en a un (titre, type, étiquettes, priorité, corps), attendre l'accord, puis le créer avec l'accès disponible. Régler ensuite le statut d'entrée (le premier du flux, souvent « Backlog », sauf règle de l'équipe), la priorité et les liens : préalable lié comme l'équipe le fait (sous-ticket qui bloque, ou seulement ticket bloquant).
+
+## Faille de sécurité
+
+Une faille exploitable (autorisation contournée, injection, fuite de données, secret exposé…) ne s'écrit dans rien de lisible au-delà des personnes qui la traitent : ni ticket, ni PR, ni commit, ni nom de branche.
+
+1. **La procédure de l'équipe** passe d'abord : `SECURITY.md`, la politique de sécurité de l'outil, ou la section de `CONTRIBUTING.md` sur la sécurité.
+2. **Sans procédure**, le canal privé de l'outil (`outils.md`, « Faille de sécurité ») : signalement privé ou avis de sécurité sur GitHub, ticket confidentiel sur GitLab, niveau de sécurité sur Jira, équipe privée sur Linear. Le corps suit `modeles.md`, « Signalement de faille ». Montrer le signalement et attendre l'accord, comme pour toute écriture.
+3. **Sans canal privé**, ou si le seul ticket possible serait lisible au-delà de ceux qui traitent la faille, ne rien créer : rédiger le signalement dans un fichier hors du dépôt, et dire à la personne de le transmettre aux responsables de la sécurité.
+4. **Un secret exposé** se révoque d'abord : le retirer d'un ticket, d'un journal ou d'un commit ne suffit pas, l'historique et les notifications l'ont gardé. Ne jamais le recopier, même pour le citer.
+5. **Le correctif**, dans un dépôt public, garde une branche, des commits et une PR au nom neutre jusqu'à la publication de la faille, ou se prépare dans l'espace privé que l'outil offre (fork privée d'un avis de sécurité GitHub). Un ticket public de suivi, s'il en faut un, a un titre neutre (« Renforcer la validation des pièces jointes ») et ne décrit pas la faille.
 
 ## Envoyer les tickets tirés des specs
 
@@ -154,17 +167,20 @@ Le cahier des charges (skill `requirements-doc`) donne un lot du même format, s
 1. **Repérer les tickets à trier** : ouverts sans type, sans étiquette de domaine, sans priorité ou sans statut, et les tickets bloqués dont le statut dit qu'on peut les prendre. Lister quelques champs seulement, puis lire les seuls candidats.
 2. **Proposer un tableau** : référence, titre, type, étiquettes, priorité, et la raison en quelques mots. Signaler aussi :
    - les doublons probables ;
-   - les tickets sans critères ;
+   - les tickets sans critères, et les bugs sans étapes pour reproduire ;
    - ceux qui attendent un préalable que l'équipe demande sans qu'il existe ;
    - ceux marqués comme prêts alors qu'un ticket ouvert les bloque ;
    - ceux marqués comme prêts alors qu'un point ouvert bloquant des specs vise leurs écrans ; et ceux dont l'encadré « Point ouvert bloquant » cite un point déjà tranché dans les specs.
+
+   Un ticket qui décrit une faille ou contient un secret, lisible d'autres personnes que celles qui traitent la sécurité, se signale à part, sans recopier son contenu dans le tableau. La suite est celle de « Faille de sécurité » : rendre le ticket confidentiel si l'outil le permet, révoquer le secret.
 3. **Appliquer après validation**, ticket par ticket. Un doublon se ferme comme tel (« not planned », « Duplicate »…), avec un lien vers l'autre ticket.
 
 ## Ressources
 
 | Fichier | Rôle |
 |---|---|
-| `references/outils.md` | Outil par outil (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown, autre) : accès, conventions, statuts, liens, corps et pièces jointes, lien avec la PR |
+| `references/outils.md` | Outil par outil (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown, autre) : accès, conventions, statuts, liens, corps et pièces jointes, lien avec la PR, canal privé d'une faille |
+| `references/modeles.md` | Structures de repli quand l'équipe n'a aucun modèle : bug, tâche technique, fonctionnalité, signalement privé d'une faille |
 | `scripts/lot.mjs` | Résumé d'un lot de tickets ; `--record` inscrit le ticket créé dans les specs et le note envoyé dans le lot |
 | `scripts/ticket-lot.mjs` | Lecture, résumé et inscription d'un lot, partagés avec `ui-specs` et `requirements-doc` |
 | `scripts/github.mjs` | GitHub seulement : `show` (type, étiquettes, champs, parent, sous-tickets, blocages, statut dans le projet) et `set` (type, champs du projet et de l'organisation) |
