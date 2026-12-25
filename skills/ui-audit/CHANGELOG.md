@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.5.0 · 25/12/2026
+
+- Recette de conformité, `conform.mjs` : chaque écran livré face à sa maquette des specs, au même format (cible de `sources/site.json`) ; planche côte à côte (maquette, application, différences en couleur), part de l'écran qui diffère, libellés de la maquette absents de l'application et inversement, nombres ignorés. Correspondances état → adresse en arguments ou dans `conformite.json`. Le client Chrome, commun à `audit.mjs` et `conform.mjs`, passe dans `chrome.mjs`.
+
 ## 0.4.0 · 25/12/2026
 
 - Un site de specs (ui-specs) s'audite par ses maquettes : `audit.mjs <projet>/ui/site` prend chaque état de chaque `parcours.html`, seul et à son format (`?step=`), une page par état (`demandes-e2`, `demandes-e2-android`), et non plus les pages de documentation. Les contrôles du document et du clavier portent sur le premier format de l'état. Le prototype (ui-prototype, retiré) n'est plus cité ; l'exemple Orbe audite ses maquettes.
