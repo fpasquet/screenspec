@@ -6,17 +6,18 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui prend en charge les **t
 
 | Mode | Ce qu'il fait |
 |---|---|
-| **Créer** | Cherche un doublon, rédige le ticket (critères d'acceptation compris), propose type, étiquettes et priorité, puis le crée après accord. |
+| **Créer** | Cherche un doublon, rédige le ticket au format du modèle de l'équipe, ou à défaut d'une structure de repli (bug, tâche technique, fonctionnalité), propose type, étiquettes et priorité, puis le crée après accord. |
 | **Envoyer les specs** | Envoie le lot tiré des specs ([`ui-specs`](../ui-specs/README.md)) ou du cahier des charges ([`requirements-doc`](../requirements-doc/README.md)) : un parent par fonctionnalité, un ticket par écran, avec dépendances et captures. La référence de chaque ticket est gardée dans les specs ; une spec modifiée complète son ticket au lieu d'en créer un autre. |
 | **Prendre** | Vérifie que le ticket peut être pris, l'assigne, le passe en cours, crée la branche et fait de ses critères la liste de travail. |
 | **Finir** | Vérifie chaque critère, lance les contrôles, rédige la PR depuis le modèle du dépôt, l'ouvre en brouillon après accord. |
 | **Trier** | Propose type, étiquettes et priorité, signale doublons et blocages, et applique après validation. |
 
-Chaque écriture dans l'outil attend l'accord de la personne ; le skill ne fusionne jamais une PR. Il passe par le connecteur de l'outil, sinon sa CLI (`gh`, `glab`…), sinon son API avec un jeton déjà configuré ; sans accès, les tickets restent des fichiers Markdown. Les conventions de l'équipe se notent une fois, dans `CONTEXTE.md` ou `TICKETS.md`.
+Chaque écriture dans l'outil attend l'accord de la personne ; le skill ne fusionne jamais une PR. Une faille de sécurité ne va jamais dans un ticket public : elle suit la procédure du dépôt, sinon le canal privé de l'outil (avis de sécurité GitHub, ticket confidentiel GitLab…). Il passe par le connecteur de l'outil, sinon sa CLI (`gh`, `glab`…), sinon son API avec un jeton déjà configuré ; sans accès, les tickets restent des fichiers Markdown. Les conventions de l'équipe se notent une fois, dans `CONTEXTE.md` ou `TICKETS.md`.
 
 ## Exemples de demandes
 
 - « Ouvre un ticket : le bouton d'export ne fait rien sur mobile. »
+- « Ouvre une tâche technique pour passer le projet à Node 22. »
 - « Crée les tickets Jira des écrans modifiés sur cette branche, avec les captures. »
 - « Je prends le #42. » · « J'ai fini le #42, prépare la PR. »
 - « Trie les cartes du tableau qui n'ont pas d'étiquette. »

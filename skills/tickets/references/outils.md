@@ -1,6 +1,6 @@
 # Outils de suivi
 
-Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champs, les liens entre tickets, le corps et les pièces jointes, et le lien entre un ticket et sa PR. Ne lire que la section de l'outil de l'équipe. Les noms de commandes et de champs changent d'une version à l'autre : en cas de doute, l'aide de la CLI (`--help`) ou les outils du connecteur font foi.
+Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champs, les liens entre tickets, le corps et les pièces jointes, le lien entre un ticket et sa PR, et le canal privé d'une faille de sécurité (section « Faille de sécurité » de `SKILL.md`). Ne lire que la section de l'outil de l'équipe. Les noms de commandes et de champs changent d'une version à l'autre : en cas de doute, l'aide de la CLI (`--help`) ou les outils du connecteur font foi.
 
 ## Sommaire
 
@@ -49,6 +49,11 @@ Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champ
   - laisser la personne glisser les fichiers dans le ticket : lui donner leur chemin, ticket par ticket.
 - **PR** : `gh pr create --draft`, corps tiré de `.github/pull_request_template.md`. `Fixes #<n>` ferme le ticket à la fusion ; `Refs #<n>` le cite seulement.
 - **Fermer un doublon** : `gh issue close <n> --reason "not planned"`, avec un commentaire qui renvoie à l'autre ticket.
+- **Faille de sécurité** : une issue est lisible de tous ceux qui voient le dépôt, historique des modifications compris ; jamais d'issue pour une faille. Le canal privé est l'avis de sécurité (onglet Security), si le dépôt l'a activé :
+  - signalement privé d'une vulnérabilité : `gh api -X POST repos/<propriétaire>/<dépôt>/security-advisories/reports` ;
+  - brouillon d'avis, pour un administrateur ou un responsable de la sécurité du dépôt : `gh api -X POST repos/<propriétaire>/<dépôt>/security-advisories`. Il offre une fork privée temporaire pour préparer le correctif.
+
+  Les champs attendus sont ceux de la documentation de l'API REST ; si l'API refuse, laisser la personne passer par l'onglet Security.
 
 ## 2. GitLab
 
@@ -59,6 +64,7 @@ Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champ
 - **Liens** : tickets liés (« relates to ») ; « blocks » et « is blocked by » selon l'offre de l'instance. Un parent : tâche (« task ») ou élément enfant du ticket selon l'offre, sinon ticket lié et « Parent : #<n> » en tête du corps.
 - **Pièces jointes** : oui, par le téléversement de fichiers dans le projet (API `uploads`). Il rend un lien Markdown, qui remplace le lien `images/…` du corps.
 - **PR** (merge request) : `glab mr create --draft`. Avec `Closes #<n>` dans la description, le ticket se ferme à la fusion.
+- **Faille de sécurité** : un ticket confidentiel (`glab issue create --confidential …`), lisible des seuls membres du projet qui ont un rôle suffisant, de son auteur et de ses assignés. Un ticket existant se rend confidentiel par `glab issue update <n> --confidential`.
 
 ## 3. Jira
 
@@ -75,6 +81,7 @@ Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champ
 - **Corps** : la plupart des connecteurs acceptent le Markdown. Sinon, l'API v3 attend le format ADF et l'API v2 le balisage wiki : convertir au moment de l'envoi, sans changer le texte.
 - **Pièces jointes** : oui (API des pièces jointes du ticket, avec l'en-tête `X-Atlassian-Token: no-check`). L'image se cite ensuite dans la description par le nom du fichier joint.
 - **PR** : la clé du ticket (`ACME-12`) dans le nom de la branche, les commits ou le titre de la PR relie le code au ticket quand l'intégration de développement est active.
+- **Faille de sécurité** : le niveau de sécurité du ticket (champ Security Level), si le projet a un schéma de sécurité : il réserve la lecture à un groupe. Sans schéma, le ticket est lisible de tous ceux qui voient le projet.
 
 ## 4. Linear
 
@@ -89,6 +96,7 @@ Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champ
 - **Corps** : Markdown, tel quel.
 - **Pièces jointes** : oui. Téléverser le fichier (le connecteur ou l'API donne son adresse), puis citer l'image dans la description par cette adresse.
 - **PR** : une branche nommée d'après le ticket (Linear propose un nom qui porte son identifiant, `ENG-123`), ou l'identifiant dans le titre ou la description de la PR, relie la PR au ticket et fait avancer son statut. `Fixes ENG-123` le ferme à la fusion ; `Refs ENG-123` le cite seulement.
+- **Faille de sécurité** : un ticket n'a pas de visibilité propre, seulement celle de son équipe. Seule une équipe privée, réservée à la sécurité, convient.
 
 ## 5. Trello
 
@@ -99,6 +107,7 @@ Pour chaque outil : l'accès, où lire ses conventions, les statuts et les champ
 - **Liens** : pas de blocage natif. Joindre le lien de l'autre carte, ou le citer dans la description (« Dépend de : … »). Un parent : une checklist « Écrans » sur sa carte, un élément par carte enfant, avec son lien.
 - **Pièces jointes** : oui (pièces jointes de la carte). La première capture peut servir de couverture.
 - **PR** : par le power-up GitHub ou GitLab du tableau s'il est actif, sinon le lien de la PR en pièce jointe de la carte.
+- **Faille de sécurité** : une carte est lisible de tous ceux qui voient le tableau, sans réglage par carte. Seul un tableau privé, réservé à la sécurité, convient.
 
 ## 6. Fichiers Markdown du dépôt
 
@@ -108,6 +117,7 @@ Des tickets tenus comme fichiers dans le dépôt (`backlog/`, `docs/tickets/`…
 - **Sans convention** : `<dossier>/<id>.md`, le titre en `#`, puis le corps du lot. Les images vont dans `<dossier>/images/<id>/`, avec les liens du corps réécrits en conséquence, pour que deux tickets n'écrasent pas leurs captures.
 - **Référence** : le chemin du fichier. **Statut** : le champ de l'en-tête, ou le dossier si l'équipe range les tickets par statut. **Parent et dépendances** : les champs `parent` et `dépend de` de l'en-tête, avec les chemins des tickets.
 - **PR** : citer le chemin du ticket dans la description, et mettre à jour son statut dans la même PR.
+- **Faille de sécurité** : jamais dans le dépôt, même sur une branche : un commit poussé se partage et reste dans l'historique.
 
 ## 7. Autre outil
 
@@ -118,6 +128,7 @@ Azure DevOps, YouTrack, ClickUp, Asana, Notion… La même grille s'applique :
 - les statuts et la priorité ;
 - les liens ;
 - le format du corps et les pièces jointes ;
-- le lien avec la PR.
+- le lien avec la PR ;
+- la visibilité d'un ticket (confidentiel, privé, réservé à un groupe), pour une faille de sécurité.
 
 Les lire une fois par le connecteur ou la documentation de l'outil, puis les noter dans la mémoire.

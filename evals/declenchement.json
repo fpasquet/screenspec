@@ -53,6 +53,8 @@
     { "prompt": "Relis le prototype avant les tests utilisateurs : boutons trop petits, textes illisibles, ce genre de choses.", "expected": "ui-audit", "note": "proche de ui-prototype : relecture d'un prototype existant, pas câblage" },
 
     { "prompt": "Ouvre un ticket : l'export CSV plante quand la liste est vide.", "expected": "tickets" },
+    { "prompt": "Ouvre une tâche technique pour passer le projet à Node 22, avec les risques et comment vérifier.", "expected": "tickets" },
+    { "prompt": "En changeant l'identifiant dans l'URL, je vois les demandes d'un autre client : signale-le.", "expected": "tickets", "note": "faille de sécurité : canal privé de l'outil, jamais d'issue publique" },
     { "prompt": "Crée les tickets Jira des écrans modifiés sur cette branche, avec les captures.", "expected": "tickets", "note": "proche de ui-specs : le lot vient des specs, l'envoi revient à tickets" },
     { "prompt": "Le cahier des charges est validé : crée les tickets Linear, un par fonctionnalité avec ses critères d'acceptation.", "expected": "tickets", "note": "proche de requirements-doc : le lot vient du cahier des charges, l'envoi revient à tickets" },
     { "prompt": "Ajoute au ticket de la fonctionnalité Demandes ce qui a changé dans la spec d'E2.", "expected": "tickets", "note": "proche de ui-specs : compléter un ticket existant, pas modifier la spec" },
