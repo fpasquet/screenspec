@@ -6,7 +6,8 @@
  * Usage : node audit.mjs <url | dossier | page.html> [<url> …] [--out <projet>/audit] [options]
  *
  *   <url>              une ou plusieurs pages (https://…, http://localhost:3000/…, file://…)
- *   <dossier>          les pages .html d'un site construit (specs, prototype, export statique), index d'abord
+ *   <dossier>          les pages .html d'un site construit (export statique), index d'abord ; pour un site de specs
+ *                      (ui-specs), les maquettes : chaque état de chaque parcours.html, seul et à son format
  *   --out <dossier>    où écrire audit.json, checks.md et captures/ (défaut : ./audit)
  *   --max-pages 20     au plus ce nombre de pages d'un dossier
  *   --platform web     cible du produit, qui fixe les formats audités : web (desktop et mobile, par défaut), mobile
@@ -91,6 +92,28 @@ for (const input of inputs) {
   else if (existsSync(input) && statSync(input).isDirectory()) {
     const isIndex = (f) => (f.endsWith('index.html') ? 0 : 1);
     const files = listHtml(resolve(input)).sort((a, b) => depth(a) - depth(b) || isIndex(a) - isIndex(b) || a.localeCompare(b));
+    // Site de specs : ses pages sont des documents de travail ; l'interface, ce sont les maquettes, que parcours.html
+    // affiche une à une (?step=e2-mobile : le cadre seul, en taille réelle, sans pastilles). Chaque état à son format.
+    const flows = files.filter((f) => f.endsWith('parcours.html') && /<div data-flow\b/.test(readFileSync(f, 'utf8')));
+    if (flows.length) {
+      // Une page par état (et par variante : Android, Jira…), une adresse par format : <fonctionnalité>-<état>[-<variante>]
+      const states = new Map();
+      for (const f of flows) {
+        const feature = relative(resolve(input), f).split(/[\\/]/)[0];
+        for (const [tag] of readFileSync(f, 'utf8').matchAll(/<div data-step="[^>]*>/g)) {
+          const attr = (name) => tag.match(new RegExp(`\\bdata-${name}="([^"]*)"`))?.[1];
+          if (!sizes.some((size) => size.name === attr('size'))) continue;
+          const name = slug([feature, attr('state'), attr('variant')].filter(Boolean).join('-'));
+          if (!states.has(name)) states.set(name, { name, urls: {} });
+          states.get(name).urls[attr('size')] = `${pathToFileURL(f).href}?step=${attr('step')}`;
+        }
+      }
+      const found = [...states.values()].map((p) => ({ ...p, url: Object.values(p.urls)[0], sizes: Object.keys(p.urls) }));
+      if (found.length > maxPages) console.log(`NOTE: ${found.length} mocked-up states in ${input}, auditing the first ${maxPages} (--max-pages).`);
+      console.log(`Specs site: auditing its mockups, each state alone at its formats (${Math.min(found.length, maxPages)} state(s)).`);
+      pages.push(...found.slice(0, maxPages));
+      continue;
+    }
     if (files.length > maxPages) console.log(`NOTE: ${files.length} pages in ${input}, auditing the first ${maxPages} (--max-pages).`);
     for (const f of files.slice(0, maxPages)) pages.push({ name: slug(relative(resolve(input), f)), url: pathToFileURL(f).href });
   } else if (existsSync(input)) pages.push({ name: slug(input.split(/[\\/]/).pop()), url: pathToFileURL(resolve(input)).href });
@@ -431,10 +454,13 @@ mkdirSync(screens ? join(outDir, 'captures') : outDir, { recursive: true });
 const cookies = (process.env.AUDIT_COOKIE ?? '').split(';').map((c) => c.trim()).filter((c) => c.includes('=')).map((c) => ({ name: c.slice(0, c.indexOf('=')), value: c.slice(c.indexOf('=') + 1) }));
 
 const results = [];
+// Format où se font les contrôles du document et du clavier : le premier audité, celui de la maquette pour un état des specs
+const primaryOf = new Map();
 for (const page of pages) {
+  primaryOf.set(page.name, page.sizes ? sizes.find((s) => page.sizes.includes(s.name)).name : primary);
   const local = page.url.startsWith('file:') ? relative(process.cwd(), fileURLToPath(page.url)) : null;
   const entry = { name: page.name, ...(local ? { file: local } : { url: page.url }), sizes: {} };
-  for (const size of sizes) {
+  for (const size of sizes.filter((s) => !page.sizes || page.sizes.includes(s.name))) {
     const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
     const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
     const r = {};
@@ -446,7 +472,7 @@ for (const page of pages) {
       if (size.userAgent) await send('Emulation.setUserAgentOverride', { userAgent: size.userAgent }, sessionId);
       if (cookies.length && /^https?:/.test(page.url)) await send('Network.setCookies', { cookies: cookies.map((c) => ({ ...c, url: page.url })) }, sessionId);
       const loaded = waitFor('Page.loadEventFired', sessionId, 30000);
-      const nav = await send('Page.navigate', { url: page.url }, sessionId);
+      const nav = await send('Page.navigate', { url: page.urls?.[size.name] ?? page.url }, sessionId);
       if (nav.errorText) throw new Error(nav.errorText);
       if (!(await loaded)) r.warning = 'load event not fired in 30 s';
       // Polices, scripts et animations d'entrée
@@ -469,7 +495,7 @@ for (const page of pages) {
         r.screens = { captured: count, total: Math.max(1, Math.ceil(height / viewport)) };
         await evaluate(sessionId, 'window.scrollTo(0, 0)');
       }
-      if (size.name === primary) r.keyboard = await keyboard(sessionId);
+      if (size.name === primaryOf.get(page.name)) r.keyboard = await keyboard(sessionId);
     } catch (e) {
       r.error = e.message;
     } finally {
@@ -492,7 +518,7 @@ for (const { name, sizes: bySize } of results) {
       add('blocking', 'error', name, size, `page non auditée : ${r.error}`);
       continue;
     }
-    if (size === primary) {
+    if (size === primaryOf.get(name)) {
       if (!r.doc.lang) add('blocking', 'lang', name, size, "pas d'attribut lang sur <html> (WCAG 3.1.1)");
       if (!r.doc.title) add('blocking', 'title', name, size, 'pas de <title> (WCAG 2.4.2)');
       if (r.doc.h1 !== 1) add('review', 'h1', name, size, `${r.doc.h1} h1 visible(s), un seul attendu`);

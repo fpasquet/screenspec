@@ -18,7 +18,7 @@ Projet d'exemple de specfirst (`examples/orbe/`) : sources seules, site construi
 
 - **Implémentation** : statut suivi dans `feature.json` → status (`site.json` → implementation) ; E1 livré, E2 en écart
 
-**Prochaine étape** : fonctionnalité « Réponses » (réponse au client et modèles de réponse), puis câblage du parcours « Traiter une demande » dans le prototype.
+**Prochaine étape** : fonctionnalité « Réponses » (réponse au client et modèles de réponse), puis test du parcours cliquable « Traiter une demande » avec deux conseillères.
 
 ## Décisions
 

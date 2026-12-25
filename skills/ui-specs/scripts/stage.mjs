@@ -5,7 +5,7 @@
  *
  * Usage : node stage.mjs <projet> <out> [--url <adresse du site déployé>] [--changes [<ref>]]
  *
- *   <projet>   dossier du projet : ui/ (specs), prototype/ et requirements/ (cahier des charges, skill requirements-doc)
+ *   <projet>   dossier du projet : ui/ (specs) et requirements/ (cahier des charges, skill requirements-doc)
  *              s'ils existent, déjà construits (build.mjs de chaque skill ; --changes et --status pour les vues de revue), dossiers/ et
  *              calculateurs/ s'ils existent (pages HTML autonomes, copiées telles quelles)
  *   <out>      dossier produit, vidé à chaque fois (refusé s'il contient autre chose qu'un précédent assemblage)
@@ -18,7 +18,6 @@
  *   <out>/ui/                         site des specs (site/ sans ses fichiers de suivi ni le lot de tickets _tickets/),
  *                                     avec _changes/ et _status/
  *   <out>/ui/propositions.html        propositions seules (ui-directions), tant que les specs ne sont pas construites
- *   <out>/prototype/                  prototype (prototype/site/), s'il est construit
  *   <out>/requirements/index.html     cahier des charges (page locale, diagrammes rendus), et changes.html s'il existe
  *   <out>/dossiers/, <out>/calculateurs/  une page par sujet, avec un bandeau (retour à l'accueil, date, code lu)
  *   <out>/changes.md                  résumé des changements (specs et cahier des charges), s'il y en a
@@ -135,7 +134,7 @@ if (existsSync(join(project, 'ui', 'sources', 'site.json'))) {
   if (!existsSync(join(uiSite, 'index.html'))) warnings.push('specs not built: run build.mjs <projet>/ui first');
   else {
     copyTree(uiSite, join(out, 'ui'), ['_tickets']); // lot de tickets (tickets.mjs) : pour l'outil de suivi, pas pour le site
-    deliverables.push({ href: 'ui/index.html', label: 'Specs UI', text: 'Écrans desktop et mobile annotés, règles, parcours, points ouverts.' });
+    deliverables.push({ href: 'ui/index.html', label: 'Specs UI', text: 'Écrans desktop et mobile annotés, parcours cliquables, règles, points ouverts.' });
     if (existsSync(join(uiSite, '_changes', 'index.html'))) views.push({ href: 'ui/_changes/index.html', label: 'Changements des specs', text: 'Seuls les états d\'écran ajoutés, modifiés ou retirés, avec leur version d\'avant.' });
     if (existsSync(join(uiSite, '_status', 'index.html'))) views.push({ href: 'ui/_status/index.html', label: 'À développer et écarts', text: 'Les états d\'écran qui ne sont pas encore livrés, et les écarts.' });
   }
@@ -148,15 +147,6 @@ if (!existsSync(join(uiSite, 'index.html')) && existsSync(propositions)) {
   copyFileSync(propositions, join(out, 'ui', 'propositions.html'));
   copied++;
   deliverables.push({ href: 'ui/propositions.html', label: "Propositions d'interface", text: 'Trois propositions qui diffèrent par la disposition et le thème, et la décision retenue.' });
-}
-// Prototype
-const prototypeSite = join(project, 'prototype', 'site');
-if (existsSync(join(project, 'prototype'))) {
-  if (!existsSync(join(prototypeSite, 'index.html'))) warnings.push('prototype not built: run build.mjs of ui-prototype first');
-  else {
-    copyTree(prototypeSite, join(out, 'prototype'));
-    deliverables.push({ href: 'prototype/index.html', label: 'Prototype', text: 'Prototype cliquable, données simulées, scénarios de test.' });
-  }
 }
 // Cahier des charges
 const requirementsDir = join(project, 'requirements');
@@ -229,7 +219,7 @@ for (const collection of COLLECTIONS) {
 }
 
 if (!deliverables.length && !collections.length) {
-  console.error(`Nothing to stage in ${rel(project)}${warnings.length ? `: ${warnings.join('; ')}` : ' (no ui/, prototype/ or requirements/ built)'}.`);
+  console.error(`Nothing to stage in ${rel(project)}${warnings.length ? `: ${warnings.join('; ')}` : ' (no ui/ or requirements/ built)'}.`);
   rmSync(out, { recursive: true, force: true });
   process.exit(1);
 }
@@ -308,7 +298,7 @@ const html = `<!doctype html>
 <main>
   <p class="kicker">${escape(title)}</p>
   <h1>${escape(site.heading ?? title)}</h1>
-  <p>Specs, prototype et cahier des charges du projet, construits depuis leurs sources.</p>
+  <p>Specs et cahier des charges du projet, construits depuis leurs sources.</p>
 ${deliverables.length ? `  <h2>Livrables</h2>\n  <ul>${deliverables.map(card).join('')}</ul>\n` : ''}${collections.map((c) => `  <h2>${escape(c.label)}</h2>\n  <ul>${c.pages.map((p) => card({ ...p, text: [p.text, p.updated && `mis à jour le ${formatDate(p.updated)}`].filter(Boolean).join(' · ') })).join('')}</ul>\n`).join('')}${views.length ? `  <h2>Revue</h2>\n  <ul>${views.map(card).join('')}</ul>\n` : ''}</main>
 </body>
 </html>

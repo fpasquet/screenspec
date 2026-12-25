@@ -1,6 +1,6 @@
 # Publier : artifact claude.ai ou site statique
 
-Consignes communes aux skills de specfirst. Les livrables construits (propositions, specs, prototype, et le cahier des charges du skill `requirements-doc` s'il y en a un) sont des fichiers HTML statiques : ils se lisent dans un **artifact** claude.ai, sur un **site statique** déployé par la CI, ou les deux. Rien dans les sources ne dépend de l'un ou de l'autre.
+Consignes communes aux skills de specfirst. Les livrables construits (propositions, specs avec leurs parcours cliquables, et le cahier des charges du skill `requirements-doc` s'il y en a un) sont des fichiers HTML statiques : ils se lisent dans un **artifact** claude.ai, sur un **site statique** déployé par la CI, ou les deux. Rien dans les sources ne dépend de l'un ou de l'autre.
 
 ## 1. Choisir
 
@@ -14,8 +14,8 @@ Consignes communes aux skills de specfirst. Les livrables construits (propositio
 
 Les deux peuvent se cumuler : un artifact pour le client, le site pour l'équipe. Le choix se note dans la mémoire du projet (`CONTEXTE.md` → « Publication »), et les adresses dans les fichiers de configuration :
 
-- **artifact** : `sources/site.json` → `artifact`, `prototype.json` → `artifact`, `requirements.json` → `artifacts.requirements` ;
-- **site statique** : `sources/site.json` → `url` (adresse du site des specs, par exemple `https://specs.orbe.dev/main/ui/`), `prototype.json` → `url`, `requirements.json` → `url`. Le cahier des charges et son export renvoient alors chaque écran à sa page sur le site, au lieu de l'artifact.
+- **artifact** : `sources/site.json` → `artifact`, `requirements.json` → `artifacts.requirements` ;
+- **site statique** : `sources/site.json` → `url` (adresse du site des specs, par exemple `https://specs.orbe.dev/main/ui/`), `requirements.json` → `url`. Le cahier des charges et son export renvoient alors chaque écran à sa page sur le site, au lieu de l'artifact.
 
 Sans outil Artifact (autre agent que Claude, CI), le site statique est la seule publication : l'agent construit, et la CI déploie au push.
 
@@ -23,14 +23,14 @@ Sans outil Artifact (autre agent que Claude, CI), le site statique est la seule 
 
 | Usage | Commandes (depuis la racine du dépôt, `<projet>` = `specs` dans l'application) |
 |---|---|
-| Site principal (branche par défaut) | `build.mjs <projet>/ui --status`, `build.mjs <projet>/prototype` et `build.mjs <projet>/requirements` s'ils existent, puis `stage.mjs` |
+| Site principal (branche par défaut) | `build.mjs <projet>/ui --status`, `build.mjs <projet>/requirements` s'il existe, puis `stage.mjs` |
 | Preview d'une PR de specs | `build.mjs <projet>/ui --changes origin/<base> --status`, `build.mjs <projet>/requirements --changes origin/<base>` s'il existe, puis `stage.mjs … --url <adresse de la preview> --changes origin/<base>` |
 | Ce qui reste à développer | `build.mjs <projet>/ui --status` (défaut `gap,change,doing,todo` ; `--status gap` pour les seuls écarts) |
 
 - **Vues de revue** (skill `ui-specs`, `build.mjs`) : `site/_changes/` montre seulement les états d'écran ajoutés, modifiés (maquette, composant partagé, statut), déplacés ou retirés, chacun avec sa version d'avant et la liste des textes retirés et ajoutés, puis les sections modifiées des index des fonctionnalités (règles, points ouverts, journal). Une maquette modifiée s'y montre avant et après, côte à côte, les zones changées encadrées. `site/_status/` montre les états non livrés, par statut. Ces vues renvoient au site complet, publié à côté d'elles, et ne sont jamais publiées dans l'artifact.
 - **Changements du cahier des charges** (skill `requirements-doc`, `build.mjs --changes`) : `changes.html` et `changes.md`, identifiant par identifiant (RF, CA, NF, DT, RQ : ajouté, modifié avec avant et après, retiré), et le texte modifié hors identifiants.
 - La comparaison part du point de départ de la branche (merge-base), comme le diff d'une PR, et inclut les modifications qui ne sont pas encore dans un commit : la vue se construit donc aussi en local, avant d'ouvrir la PR. La CI récupère tout l'historique (`fetch-depth: 0`).
-- **`stage.mjs <projet> <out> [--url <adresse>] [--changes [<ref>]]`** (skill `ui-specs`) assemble ce qui est construit : `index.html` (livrables, dossiers, calculateurs et vues de revue), `ui/` (ou `ui/propositions.html` seul, tant que les specs ne sont pas construites), `prototype/`, `requirements/index.html` et `requirements/changes.html`, `dossiers/` et `calculateurs/` (pages copiées avec un bandeau commun), et `changes.md`, résumé pour le commentaire de PR (liens absolus avec `--url` ; avec `--changes`, les dossiers et calculateurs ajoutés, modifiés ou retirés depuis le point de départ de la branche). Les fichiers de suivi (`.published.json`) n'y sont pas copiés.
+- **`stage.mjs <projet> <out> [--url <adresse>] [--changes [<ref>]]`** (skill `ui-specs`) assemble ce qui est construit : `index.html` (livrables, dossiers, calculateurs et vues de revue), `ui/` (ou `ui/propositions.html` seul, tant que les specs ne sont pas construites), `requirements/index.html` et `requirements/changes.html`, `dossiers/` et `calculateurs/` (pages copiées avec un bandeau commun), et `changes.md`, résumé pour le commentaire de PR (liens absolus avec `--url` ; avec `--changes`, les dossiers et calculateurs ajoutés, modifiés ou retirés depuis le point de départ de la branche). Les fichiers de suivi (`.published.json`) n'y sont pas copiés.
 - Les pages chargent Tailwind, les polices et les icônes depuis un CDN (jsdelivr, Google Fonts) : le navigateur du lecteur doit y accéder. Pour une lecture hors ligne, la version autonome (`bundle.mjs`) reste disponible.
 
 ## 3. CI : déployer le site et les previews
@@ -122,7 +122,6 @@ jobs:
           CHANGES=""
           [ "${{ github.event_name }}" = pull_request ] && CHANGES="--changes origin/${{ github.base_ref }}"
           node $SKILLS/ui-specs/scripts/build.mjs specs/ui $CHANGES --status
-          [ -d specs/prototype ] && node $SKILLS/ui-prototype/scripts/build.mjs specs/prototype
           [ -d specs/requirements ] && node $SKILLS/requirements-doc/scripts/build.mjs specs/requirements $CHANGES
           node $SKILLS/ui-specs/scripts/stage.mjs specs "$RUNNER_TEMP/site" --url "${{ steps.dest.outputs.url }}/" $CHANGES
       - if: steps.build.outcome == 'success' && steps.cf.outputs.ready == 'true'

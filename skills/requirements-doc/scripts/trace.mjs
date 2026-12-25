@@ -17,7 +17,7 @@
  * requirements.json → code (chemins depuis le dossier du cahier des charges), sinon le dépôt git de l'export
  * (requirements.json → export.to, même avant le premier export, ou le dossier d'export lui-même) ; quand les specs
  * sont dans l'application (specs/requirements dans son dépôt), la racine de ce dépôt, avec ou sans export.
- * Sinon rien n'est analysé, et le script le dit. Les dossiers des specs, du prototype et du cahier des charges,
+ * Sinon rien n'est analysé, et le script le dit. Les dossiers des specs et du cahier des charges,
  * ainsi que node_modules, dist, build… et les fichiers ignorés par git sont écartés.
  *
  * Signale :
@@ -52,7 +52,6 @@ const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : 
 const config = exported ? {} : loadConfig(root);
 const manifest = exported ? JSON.parse(readFileSync(join(root, 'export.json'), 'utf8')) : null;
 const specsDir = exported ? null : specsDirOf(root, config);
-const prototypeDir = config.prototype ? resolve(root, config.prototype) : null;
 // Racine du dépôt git qui contient un dossier (ou son plus proche parent existant)
 const repoOf = (dir) => {
   for (let d = dir; ; d = dirname(d)) {
@@ -118,7 +117,7 @@ for (const file of listFiles(definitionsDir, (p, dir) => dir || p.endsWith('.md'
 // ---------- Citations dans le code ----------
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'out', 'coverage', '.next', '.turbo', '.cache', '.agents', '.claude', 'vendor']);
 const EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts', '.vue', '.svelte', '.py', '.go', '.rb', '.php', '.java', '.kt', '.cs', '.rs', '.feature', '.sql', '.prisma', '.graphql', '.yml', '.yaml']);
-const excluded = [root, specsDir, prototypeDir].filter(Boolean).map((d) => d + sep);
+const excluded = [root, specsDir].filter(Boolean).map((d) => d + sep);
 const isTest = (path) => /(?:^|[\\/])(?:__tests__|tests?|e2e|cypress|playwright)[\\/]|[.\-_](?:test|spec|e2e)\.[a-z]+$/i.test(path);
 // Fichiers ignorés par git (tests générés depuis les scénarios, sorties de build) : ils répètent les citations de leur
 // source, et un identifiant retiré y survit jusqu'à la génération suivante. Hors d'un dépôt git, rien n'est écarté.

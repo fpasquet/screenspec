@@ -2,7 +2,7 @@
 name: ui-audit
 description: >-
   Audite l'UX et l'accessibilité d'une interface existante (site en ligne, application en local,
-  prototype ou specs construites) : contrôles automatiques dans Chrome, aux formats de sa cible
+  maquettes des specs construites) : contrôles automatiques dans Chrome, aux formats de sa cible
   (desktop et mobile pour un site, téléphone ou tablette pour une application mobile, fenêtre pour
   une application desktop) : contraste WCAG AA, noms accessibles, clavier, cibles tactiles,
   débordements ; captures relues avec une grille de qualité (usage, composition, mobile, états,
@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "0.3.0"
+  version: "0.4.0"
 ---
 
 # Audit d'interface : UX et accessibilité
@@ -26,7 +26,7 @@ Ce skill évalue une interface **qui existe déjà** et livre un rapport qu'une 
 - **la relecture des captures** avec une grille (`grille-audit.md`), pour ce qui se juge : point focal, hiérarchie, usage dominant, version mobile, états ;
 - **des tests à la main** courts, quand c'est possible, pour ce qui ne se voit ni dans le code ni sur une capture.
 
-Il audite le produit de la personne ou de son organisation : site en production ou de recette, application lancée en local, prototype ou specs construites par `ui-prototype` et `ui-specs`. Pour un site tiers, il se limite à quelques pages publiques, à titre d'inspiration.
+Il audite le produit de la personne ou de son organisation : site en production ou de recette, application lancée en local, maquettes des specs construites par `ui-specs`. Pour un site tiers, il se limite à quelques pages publiques, à titre d'inspiration.
 
 Documents, libellés et échanges sont en français. Le code (scripts, options, noms de fichiers) est en anglais.
 
@@ -83,7 +83,7 @@ Certains fichiers sont partagés avec d'autres skills de specfirst et portent en
    - **l'interface** : URL, ou application à lancer en local (commande, port), ou dossier d'un site construit ;
    - **l'accès** : pages publiques, compte de test, ou cookie de session ;
    - **les utilisateurs et l'usage dominant** : qui vient faire quoi, sur quel appareil ;
-   - **la cible du produit** : site ou application web (desktop et mobile), application mobile, application desktop. Elle fixe les formats audités (`--platform`) ; pour un prototype ou des specs, c'est celle de `sources/site.json` → `platform` des specs. Une application native (iOS, Android, macOS, Windows) ne s'ouvre pas dans Chrome : l'auditer sur des captures prises par la personne (simulateur, téléphone, fenêtre), ou sur sa version web s'il y en a une (Electron, Tauri, React Native Web : adresse du serveur local) ;
+   - **la cible du produit** : site ou application web (desktop et mobile), application mobile, application desktop. Elle fixe les formats audités (`--platform`) ; pour des specs, c'est celle de `sources/site.json` → `platform`. Une application native (iOS, Android, macOS, Windows) ne s'ouvre pas dans Chrome : l'auditer sur des captures prises par la personne (simulateur, téléphone, fenêtre), ou sur sa version web s'il y en a une (Electron, Tauri, React Native Web : adresse du serveur local) ;
    - **l'objectif** : refonte à préparer, recette avant mise en ligne, accessibilité, comparaison avant / après ;
    - **les pages** : une par gabarit, avec le parcours principal.
 3. S'il manque des informations, les demander **toutes dans un seul message**, avec des options recommandées (outil de questions interactives s'il existe). Si la demande suffit, ne rien demander : choisir les pages, écrire les hypothèses dans `AUDIT.md` et avancer.
@@ -95,12 +95,14 @@ Certains fichiers sont partagés avec d'autres skills de specfirst et portent en
 ```bash
 node <skill>/scripts/audit.mjs https://exemple.fr/ https://exemple.fr/compte https://exemple.fr/panier --out <projet>/audit
 node <skill>/scripts/audit.mjs http://localhost:3000/ http://localhost:3000/commandes --out <projet>/audit   # application en local
-node <skill>/scripts/audit.mjs <projet>/prototype/site --out <projet>/audit                                  # site construit
-node <skill>/scripts/audit.mjs <projet>/prototype/site --out <projet>/audit --platform mobile                # application mobile
+node <skill>/scripts/audit.mjs <projet>/ui/site --out <projet>/audit                                         # maquettes des specs
+node <skill>/scripts/audit.mjs <projet>/ui/site --out <projet>/audit --platform mobile                       # specs d'une application mobile
 node <skill>/scripts/audit.mjs http://localhost:1420/ --out <projet>/audit --platform desktop                 # application desktop (Tauri)
 ```
 
 `--platform` fixe les formats : `web` (desktop et mobile, par défaut), `mobile` (mobile), `desktop` (desktop). `--sizes tablet,mobile` les choisit un par un, tablette comprise. Le premier format porte les contrôles du document, des noms accessibles et du clavier.
+
+Un site de specs n'est pas audité page par page : ses pages sont des documents de travail. `audit.mjs` y prend les maquettes, chaque état de chaque `parcours.html`, seul et à son format, et les nomme `<fonctionnalité>-<état>-<format>` (`demandes-e2-mobile`). La langue, le titre et le viewport sont ceux de la page du parcours, pas de l'écran : ils ne font pas de constat ; un `h1` absent de la maquette, si.
 
 Lire `checks.md`. Pour chaque bloquant, vérifier sur la capture qu'il n'est pas un faux positif (texte masqué, élément hors écran) ; un faux positif se note dans `AUDIT.md` et ne devient pas un constat. Plusieurs alertes d'une même cause (une couleur de texte grise employée partout) font un seul constat.
 
@@ -152,12 +154,12 @@ Terminer par le lien, les trois priorités et la suite proposée.
 
 - **Refonte d'écrans** : un constat qui demande de repenser un écran se spécifie avec le skill `ui-specs` (maquettes, états), en partant de la capture.
 - **Identité à revoir** (contrastes systémiques, palette incohérente) : skill `ui-directions`, reprise de l'identité puis corrections dans `tokens.css`.
-- **Prototype ou specs audités** : les corrections vont dans leurs sources ; reconstruire, puis relancer l'audit.
+- **Specs auditées** : les corrections vont dans les sources des maquettes ; reconstruire, puis relancer l'audit.
 - **CI** : `audit.mjs <site> --no-screenshots --strict` échoue s'il reste un bloquant.
 
 ## Ce que ce skill ne fait pas
 
 - Il ne certifie pas la conformité (RGAA, WCAG) : il faut pour cela un test au lecteur d'écran et l'examen de tous les critères. Il le précise quand la demande s'en approche.
 - Il ne mesure ni la performance ni le référencement : Lighthouse et les outils du navigateur le font mieux.
-- Il ne remplace pas un test avec des utilisateurs : le skill `ui-prototype` prépare les scénarios pour cela.
+- Il ne remplace pas un test avec des utilisateurs : le parcours cliquable des specs (`parcours.html`, skill `ui-specs`) sert à le mener.
 - Il ne corrige pas le code de lui-même : il recommande, et la correction se fait dans le code ou dans les specs, à la demande de la personne.

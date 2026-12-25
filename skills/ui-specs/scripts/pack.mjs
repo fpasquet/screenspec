@@ -109,8 +109,8 @@ if (!folder || !archive || !existsSync(folder) || !statSync(folder).isDirectory(
 const root = resolve(folder);
 const top = basename(root);
 const SKIPPED_DIRS = new Set(['node_modules', '.build-tmp', '.check', '.git']);
-// Site construit : dossier site/ à côté des sources (specs) ou de src/ (prototype) ; seul .published.json est gardé
-const isBuiltSite = (dir) => basename(dir) === 'site' && (existsSync(join(dirname(dir), 'sources')) || existsSync(join(dirname(dir), 'src')));
+// Site construit : dossier site/ à côté des sources (specs) ; seul .published.json est gardé
+const isBuiltSite = (dir) => basename(dir) === 'site' && existsSync(join(dirname(dir), 'sources'));
 const isPublishCopy = (dir) => basename(dir) === 'publish';
 const skipped = [];
 function collect(dir) {

@@ -2,10 +2,10 @@
 /**
  * Prépare le dossier du cahier des charges à partir d'un projet de specs (skill ui-specs).
  *
- * Usage : node init.mjs --specs <projet>/ui --out <projet>/requirements [--prototype <projet>/prototype]
+ * Usage : node init.mjs --specs <projet>/ui --out <projet>/requirements
  *
  * Crée, sans écraser un fichier existant :
- *   <projet>/requirements/requirements.json                 titre, chemins, liens des artifacts (specs, prototype, cahier des charges)
+ *   <projet>/requirements/requirements.json                 titre, chemins, liens des artifacts (specs, cahier des charges)
  *   <projet>/requirements/REQUIREMENTS.md                   mémoire du cahier des charges
  *   <projet>/requirements/sources/NN-*.md          une source par partie, avec les valeurs connues déjà remplies et des
  *                                gabarits {{…}} à rédiger (check.mjs les signale tant qu'il en reste)
@@ -27,14 +27,12 @@ const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
 const specsDir = valueOf('--specs') && resolve(valueOf('--specs'));
 const outDir = valueOf('--out') && resolve(valueOf('--out'));
-const prototypeDir = valueOf('--prototype') && resolve(valueOf('--prototype'));
 if (!specsDir || !outDir || !existsSync(join(specsDir, 'sources', 'site.json'))) {
-  console.error('Usage: node init.mjs --specs <projet>/ui --out <projet>/requirements [--prototype <projet>/prototype]   (the specs folder must contain sources/site.json)');
+  console.error('Usage: node init.mjs --specs <projet>/ui --out <projet>/requirements   (the specs folder must contain sources/site.json)');
   process.exit(2);
 }
 const skillDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 const site = JSON.parse(readFileSync(join(specsDir, 'sources', 'site.json'), 'utf8'));
-const prototypeConfig = prototypeDir && existsSync(join(prototypeDir, 'src', 'prototype.json')) ? JSON.parse(readFileSync(join(prototypeDir, 'src', 'prototype.json'), 'utf8')) : null;
 const product = site.title ?? 'Produit';
 const date = new Date().toLocaleDateString('fr-FR');
 const written = [];
@@ -54,12 +52,11 @@ const states = features.reduce((n, f) => n + readdirSync(join(specsDir, 'sources
 
 const links = {
   specs: site.artifact ?? '',
-  prototype: prototypeConfig?.artifact ?? '',
   requirements: '',
 };
 writeIfMissing(
   'requirements.json',
-  JSON.stringify({ title: `${product} · Cahier des charges`, output: 'requirements.md', specs: relative(outDir, specsDir), prototype: prototypeDir ? relative(outDir, prototypeDir) : null, artifacts: links }, null, 2) + '\n',
+  JSON.stringify({ title: `${product} · Cahier des charges`, output: 'requirements.md', specs: relative(outDir, specsDir), artifacts: links }, null, 2) + '\n',
 );
 
 // Sources : gabarits du skill, valeurs connues remplies
@@ -69,7 +66,6 @@ const fill = (text) =>
     .replaceAll('{{DATE}}', date)
     // Adresse de lecture : site statique (url) s'il est déployé, sinon artifact
     .replaceAll('{{SPECS_LINK}}', site.url ? `[site des specs](${site.url})` : links.specs ? `[artifact des specs](${links.specs})` : 'dossier `ui/` du projet')
-    .replaceAll('{{PROTOTYPE_LINK}}', prototypeConfig?.url ? `[site du prototype](${prototypeConfig.url})` : links.prototype ? `[artifact du prototype](${links.prototype})` : 'aucun')
     .replaceAll('{{GROUPS}}', `${features.length} ${features.length > 1 ? 'fonctionnalités' : 'fonctionnalité'}`)
     .replaceAll('{{SCREENS}}', String(screens))
     .replaceAll('{{STATES}}', String(states));

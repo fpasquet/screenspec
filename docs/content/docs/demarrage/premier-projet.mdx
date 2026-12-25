@@ -1,6 +1,6 @@
 ---
 title: "Premier projet"
-description: "D'un brief à une première fonctionnalité spécifiée et publiée, puis à un prototype et à ses tickets, sur l'exemple Orbe."
+description: "D'un brief à une première fonctionnalité spécifiée et publiée, puis à son test utilisateur et à ses tickets, sur l'exemple Orbe."
 ---
 
 Ce parcours suit l'exemple de la [galerie](/docs/galerie) : Orbe, un outil de traitement des demandes clients pour une équipe de support. Les phrases citées sont des demandes adressées à l'agent ; les skills se déclenchent d'eux-mêmes.
@@ -40,11 +40,11 @@ Chaque écran a ses maquettes desktop et mobile, une note, sa place dans le parc
 
 Les relecteurs commentent l'artifact ou la PR de specs, ou envoient leurs retours par écrit, en citant l'écran (E3, E3b) ou la règle. L'agent ne relit que les sources concernées et corrige sans toucher aux écrans déjà validés.
 
-## 5. Prototyper
+## 5. Faire tester le parcours
 
-> « Fais un prototype cliquable du parcours "traiter une demande" pour la démo de jeudi. »
+> « Rends le parcours "traiter une demande" cliquable pour le test utilisateur de jeudi. »
 
-`ui-prototype` reprend les écrans des specs, une page par écran, puis câble les parcours : navigation, formulaires, états, données simulées conservées dans le navigateur. Il rédige aussi des scénarios de test guidés, qui servent les objectifs du brief et que le panneau « Scénarios » déroule pendant un test utilisateur ou une démo. L'accueil du prototype reprend le brief, replié, pour qui anime la séance. Par la suite, `drift.mjs` indique quels écrans des specs ont changé depuis leur reprise.
+Le parcours cliquable fait partie des specs : `ui-specs` marque, dans les maquettes, l'élément qui mène à l'écran suivant (`data-goto="e2"` sur la ligne de la demande, `data-goto="e1"` sur « Résoudre »), et le build en tire `demandes/parcours.html`. Les maquettes s'y enchaînent en plein écran, sans annotations, au format choisi (desktop ou mobile) ; un clic à côté montre les zones cliquables, et chaque écran renvoie à sa spec. Il n'y a rien d'autre à tenir à jour : une maquette modifiée change le parcours au build suivant. La séance elle-même (consignes, tâches, observations) se prépare à côté, à partir des objectifs du brief.
 
 ## 6. Créer les tickets
 

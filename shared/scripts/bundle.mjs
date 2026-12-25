@@ -2,10 +2,10 @@
 /**
  * Version autonome d'un livrable : un seul fichier HTML, sans réseau au chargement, à télécharger, à joindre à un
  * message, ou à afficher là où un artifact ne contient qu'un fichier (chat claude.ai, voir references/claude-ai.md).
- * Sert aux specs, au prototype et à toute page autonome du projet (propositions, cahier des charges…).
+ * Sert aux specs (parcours cliquables compris) et à toute page autonome du projet (propositions, cahier des charges…).
  *
  * Usage :
- *   node bundle.mjs <site-dir> <out.html> [--start index.html]   site de plusieurs pages (specs, prototype)
+ *   node bundle.mjs <site-dir> <out.html> [--start index.html]   site de plusieurs pages (specs)
  *   node bundle.mjs <page.html> <out.html>                        page seule (page autonome)
  *
  * Intégrés au fichier : scripts (locaux ou CDN), feuilles de style (locales, ou du CDN jsdelivr ou unpkg : daisyUI) et images. Un script CDN est téléchargé

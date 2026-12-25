@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="specs-ui-template" content="4.3.0">
+<meta name="specs-ui-template" content="4.4.0">
 <!-- artifact : (URL claude.ai à reporter ici après la première publication) -->
 <title>Orbe · Specs UI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,9 +91,9 @@
     [data-diff="before"] { --diff: var(--doc-gap); }
     /* Parcours cliquable (parcours.html) : un cadre à la fois, réduit à la fenêtre (--flow-scale), sans pastilles ni
        anneau d'action suivante. Les éléments data-goto s'encadrent à la demande, ou un instant après un clic à côté */
-    [data-flow] .anno { display: none; }
-    [data-flow] .next-step { --tw-ring-shadow: 0 0 #0000 !important; --tw-ring-offset-shadow: 0 0 #0000 !important; }
-    [data-flow] [data-goto] { cursor: pointer; }
+    :is([data-flow], [data-flow-isolated]) .anno { display: none; }
+    :is([data-flow], [data-flow-isolated]) .next-step { --tw-ring-shadow: 0 0 #0000 !important; --tw-ring-offset-shadow: 0 0 #0000 !important; }
+    :is([data-flow], [data-flow-isolated]) [data-goto] { cursor: pointer; }
     [data-flow][data-zones] [data-goto], [data-flow][data-hint] [data-goto] { outline: calc(2px / var(--flow-scale, 1)) solid var(--doc-accent) !important; outline-offset: calc(2px / var(--flow-scale, 1)) !important; box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--doc-accent) 14%, transparent) !important; }
     [data-step] > [data-flow-frame] { transform: scale(var(--flow-scale, 1)); transform-origin: top left; }
   }
@@ -475,9 +475,19 @@ function checkFrames() {
  * élément data-goto="e2b" affiche cet état, dans le même format quand il existe (desktop, mobile) ; une cible d'une autre
  * fonctionnalité ouvre sa page de parcours (data-external). L'adresse #e2-mobile ou #e2 choisit le premier cadre ; sans
  * adresse, le premier état, dans le format du produit (data-size : mobile pour une application mobile, sinon desktop).
+ * ?step=e2-mobile n'affiche que ce cadre, en taille réelle, comme l'application : l'audit des maquettes (ui-audit).
  */
 function flow(root) {
   const steps = [...root.querySelectorAll('[data-step]')];
+  const isolated = steps.find((s) => s.dataset.step === params.get('step'))?.querySelector('[data-flow-frame]');
+  if (isolated) {
+    const wrapper = document.createElement('div');
+    wrapper.dataset.flowIsolated = '';
+    wrapper.append(isolated);
+    document.body.replaceChildren(wrapper);
+    document.body.dataset.frameIsolated = params.get('step');
+    return;
+  }
   const stage = root.querySelector('[data-flow-stage]');
   const back = root.querySelector('[data-flow-back]');
   const zones = root.querySelector('[data-flow-zones]');

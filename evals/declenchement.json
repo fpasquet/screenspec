@@ -1,6 +1,6 @@
 {
   "description": "Demandes de personnes et skill qui doit se déclencher (null : aucun skill de specfirst). Les cas proches vérifient qu'une description ne prend pas la demande d'un voisin.",
-  "skills": ["ui-directions", "ui-specs", "ui-prototype", "requirements-doc", "tickets", "design-system", "ui-audit"],
+  "skills": ["ui-directions", "ui-specs", "requirements-doc", "tickets", "design-system", "ui-audit"],
   "cases": [
     { "prompt": "Propose-moi trois directions graphiques pour notre outil de gestion des stocks avant de maquetter.", "expected": "ui-directions" },
     { "prompt": "On n'a pas encore de charte : quelles couleurs et quelle typo pour l'appli de réservation ?", "expected": "ui-directions" },
@@ -20,13 +20,10 @@
     { "prompt": "Les retours de la réunion sont dans cet export JSON, intègre-les aux maquettes.", "expected": "ui-specs" },
     { "prompt": "Reprends nos anciennes specs découpées en lots et réorganise-les par fonctionnalités.", "expected": "ui-specs" },
 
-    { "prompt": "Fais un prototype cliquable du parcours de commande à partir des specs.", "expected": "ui-prototype" },
-    { "prompt": "Je voudrais une maquette cliquable pour la démo client de jeudi.", "expected": "ui-prototype", "note": "proche de ui-specs : « maquette », mais cliquable" },
-    { "prompt": "Prépare un scénario de test utilisateur sur la prise de rendez-vous, qu'on puisse faire passer à cinq personnes.", "expected": "ui-prototype" },
-    { "prompt": "Les maquettes sont validées : on peut avoir une version qu'on peut cliquer ?", "expected": "ui-prototype" },
-    { "prompt": "Les specs de l'écran E3 ont changé, mets le prototype à jour.", "expected": "ui-prototype" },
-    { "prompt": "Câble le formulaire de création de demande dans le prototype, avec les erreurs de saisie.", "expected": "ui-prototype" },
-    { "prompt": "Une démo interactive de l'onboarding, avec des données fictives qu'on peut réinitialiser.", "expected": "ui-prototype" },
+    { "prompt": "Fais un prototype cliquable du parcours de commande à partir des specs.", "expected": "ui-specs", "note": "le parcours cliquable des specs remplace le prototype" },
+    { "prompt": "Je voudrais une maquette cliquable pour la démo client de jeudi.", "expected": "ui-specs" },
+    { "prompt": "Rends le parcours de prise de rendez-vous cliquable pour le test utilisateur avec cinq personnes.", "expected": "ui-specs" },
+    { "prompt": "Les maquettes sont validées : on peut avoir une version qu'on peut cliquer ?", "expected": "ui-specs" },
 
     { "prompt": "Rédige le cahier des charges pour l'équipe de développement à partir des specs.", "expected": "requirements-doc" },
     { "prompt": "Les specs sont validées : propose l'architecture et la stack technique, et rédige le document pour les devs.", "expected": "requirements-doc" },
@@ -50,7 +47,7 @@
     { "prompt": "Avant la mise en ligne, passe en revue l'accessibilité de l'appli qui tourne sur localhost:3000.", "expected": "ui-audit" },
     { "prompt": "Qu'est-ce qui ne va pas dans l'ergonomie de notre back-office sur mobile ?", "expected": "ui-audit" },
     { "prompt": "On a corrigé les points du dernier audit : refais-le et dis-moi ce qui reste.", "expected": "ui-audit" },
-    { "prompt": "Relis le prototype avant les tests utilisateurs : boutons trop petits, textes illisibles, ce genre de choses.", "expected": "ui-audit", "note": "proche de ui-prototype : relecture d'un prototype existant, pas câblage" },
+    { "prompt": "Relis les maquettes avant les tests utilisateurs : boutons trop petits, textes illisibles, ce genre de choses.", "expected": "ui-audit", "note": "proche de ui-specs : relecture de maquettes existantes, pas leur rédaction" },
 
     { "prompt": "Ouvre un ticket : l'export CSV plante quand la liste est vide.", "expected": "tickets" },
     { "prompt": "Ouvre une tâche technique pour passer le projet à Node 22, avec les risques et comment vérifier.", "expected": "tickets" },

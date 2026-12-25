@@ -214,7 +214,7 @@ const values = {
   docs: fromRepo(project.docs),
   app: fromRepo(project.root),
   darkTokens,
-  // Thème daisyUI relié aux tokens : DAISYUI_THEME de daisyui-theme.mjs, commun aux maquettes et au prototype
+  // Thème daisyUI relié aux tokens : DAISYUI_THEME de daisyui-theme.mjs, commun aux maquettes et à l'application
   daisyuiTheme: DAISYUI_THEME.map(([name, value, usage]) => (usage ? `${`  ${name}: ${value};`.padEnd(52)}/* ${usage} */` : `  ${name}: ${value};`)).join('\n'),
   daisyuiVersion: `daisyUI ${project.daisyui?.version ?? versions.classes.daisyui.daisyui}`,
   classesLibrary: withDaisyui

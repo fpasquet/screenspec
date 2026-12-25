@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.0.2 · 25/12/2026
+
+- Commentaires : la correspondance daisyUI est commune aux maquettes et à l'application (ui-prototype est retiré).
+
 ## 2.0.1 · 24/12/2026
 
 - `scripts/design-reference.mjs` (copie de `shared/`) : l'extension DTCG des tokens de la référence design s'appelle `com.github.fpasquet.specfirst` (et non plus `com.github.fpasquet.screenspec`).

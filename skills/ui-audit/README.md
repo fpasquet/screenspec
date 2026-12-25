@@ -1,6 +1,6 @@
 # ui-audit
 
-Skill pour agents IA (Claude Code, Cursor, Codex…) qui **audite l'UX et l'accessibilité d'une interface existante** : site en ligne, application en local, prototype ou specs construites. Il livre un rapport priorisé qu'une équipe peut reprendre tel quel.
+Skill pour agents IA (Claude Code, Cursor, Codex…) qui **audite l'UX et l'accessibilité d'une interface existante** : site en ligne, application en local, maquettes des specs construites. Il livre un rapport priorisé qu'une équipe peut reprendre tel quel.
 
 ## Ce que fait ce skill
 

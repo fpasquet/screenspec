@@ -27,16 +27,15 @@ orbe-app/                     specs dans l'application : <projet> vaut specs
 └── specs/
     ├── README.md             livrables, adresses de lecture, commandes
     ├── ui/                   propositions et specs (ui-directions, ui-specs) : sources, CONTEXTE.md, site/.published.json
-    ├── prototype/            prototype (ui-prototype), facultatif
     ├── audit/                audit UX et accessibilité (ui-audit), facultatif
     └── requirements/         cahier des charges (requirements-doc), facultatif
 
 orbe-specs/                   dépôt de specs dédié : <projet> vaut .
-├── README.md, ui/, prototype/, requirements/
+├── README.md, ui/, requirements/
 
 specs/                        dépôt de specs partagé : <projet> vaut orbe, atlas…
 ├── README.md                 index : projets, adresses de lecture, dépôts des applications
-├── orbe/                     ui/, prototype/, requirements/
+├── orbe/                     ui/, requirements/
 └── atlas/…
 ```
 
@@ -49,9 +48,6 @@ Le `.gitignore` exclut tout ce qui se reconstruit (avec le préfixe `specs/` dan
 ```gitignore
 specs/ui/site/*
 !specs/ui/site/.published.json
-specs/prototype/site/*
-!specs/prototype/site/.published.json
-specs/prototype/node_modules/
 specs/audit/site/
 specs/requirements/requirements.html
 specs/requirements/publish/
@@ -61,7 +57,7 @@ specs/requirements/changes.*
 ## Dans un dépôt de specs
 
 - **Clones côte à côte** (`~/www/orbe-specs` et `~/www/orbe-app`) : les chemins relatifs vers l'application en dépendent (export du cahier des charges, images du produit).
-- **Depuis l'application**, un agent trouve les specs grâce à une ligne de son `AGENTS.md` : « Specs, prototype et cahier des charges : dépôt de specs `<dépôt>`, dossier `<projet>` ; exigences exportées dans `docs/requirements/` (voir son README), à ne pas modifier ici. »
+- **Depuis l'application**, un agent trouve les specs grâce à une ligne de son `AGENTS.md` : « Specs et cahier des charges : dépôt de specs `<dépôt>`, dossier `<projet>` ; exigences exportées dans `docs/requirements/` (voir son README), à ne pas modifier ici. »
 - **Images du produit** : `site.json` → `assets` peut pointer vers le clone de l'application, mais le build en dépend alors. Pour qu'un dépôt de specs se construise seul, copier les images citées dans `<projet>/ui/assets/`.
 - **Version figée** : poser un tag à chaque validation (`v1.0`, `specs/v1.0` dans l'application, `orbe/v1.0` dans un dépôt partagé).
 
