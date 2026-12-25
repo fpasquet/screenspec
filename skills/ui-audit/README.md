@@ -11,6 +11,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui **audite l'UX et l'acce
 5. **Refait l'audit** après corrections, en indiquant ce qui est corrigé et ce qui est nouveau.
 6. **Compare chaque écran livré à sa maquette** quand l'application suit des specs (`conform.mjs`) : planche côte à côte avec les différences, libellés absents de part et d'autre. Chaque écart se corrige dans le code, ou s'inscrit dans les specs comme écart.
 7. **Fait essayer un parcours à un agent qui n'a pas lu les specs** (`walk.mjs`), avant un test utilisateur : sur le parcours cliquable des specs ou une application de recette, jamais la production. Ses détours et ses abandons sont des pistes, à vérifier avec des utilisateurs.
+8. **Prépare et dépouille un test avec des utilisateurs** : protocole (objectifs, tâches, accueil, questionnaire SUS), grille de notes, puis `results.mjs` (réussite par tâche, écrans où l'on bloque, score SUS) et une synthèse qui revient dans les specs. La séance, une personne la mène avec de vrais utilisateurs.
 
 Les écrans à repenser passent ensuite par [`ui-specs`](../ui-specs/README.md), une identité à revoir par [`ui-directions`](../ui-directions/README.md).
 
@@ -21,6 +22,7 @@ Les écrans à repenser passent ensuite par [`ui-specs`](../ui-specs/README.md),
 - « On a corrigé les points du dernier audit : refais-le et dis-moi ce qui reste. »
 - « Les écrans E1 et E2 sont livrés sur localhost:3000 : sont-ils conformes aux maquettes ? »
 - « Avant le test utilisateur de jeudi, vérifie qu'on comprend comment répondre à une demande sans aide. »
+- « Voici les notes des cinq séances de test : fais-en la synthèse et dis ce qu'il faut changer dans les specs. »
 
 ## Installation
 

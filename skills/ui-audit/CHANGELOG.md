@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.7.0 · 25/12/2026
+
+- Tests avec des utilisateurs : le skill prépare la séance et en dépouille les notes. Il fournit la référence `tests-utilisateurs.md` (supports, participants sous pseudonyme et consentement, tâches, animation, notes, SUS, synthèse, retour aux specs) et des modèles (protocole avec questionnaire SUS, grille `observations.csv`, `sus.csv`, synthèse `UT-NN`). `results.mjs` en tire la réussite par tâche (« 3/5 »), les temps et la facilité médians, les écrans où l'on bloque et le score SUS.
+
 ## 0.6.0 · 25/12/2026
 
 - Parcours à blanc : `walk.mjs` fait essayer une tâche à un agent qui n'a pas lu les specs, un clic à la fois, sur le parcours cliquable des specs ou une application de recette (jamais la production). Il montre l'écran atteint (capture, éléments numérotés), dit si une action n'a rien changé et garde à part le journal des pas. Les constats vont dans le rapport, famille « Parcours », à vérifier avec des utilisateurs.

@@ -232,3 +232,37 @@ test("parcours à blanc : un clic à la fois, l'écran tel qu'un utilisateur le 
   assert.equal(run(script('walk'), [flow, '--from', 'e9'], { env }).code, 2, 'état inconnu');
   assert.equal(run(script('walk'), [fixture('propre.html')], { env }).code, 2, "ni un parcours ni une adresse");
 });
+
+test('test utilisateur : results.mjs dépouille les notes (réussite par tâche, écrans, SUS) et refuse une note illisible', (t) => {
+  const out = tempDir(t);
+  const { code, output } = run(script('results'), [fixture('seance'), '--out', out]);
+  assert.equal(code, 0, output);
+  assert.doesNotMatch(output, /WARNING/, output);
+  const r = readJson(join(out, 'resultats.json'));
+  assert.deepEqual(r.participants, ['P1', 'P2', 'P3', 'P4', 'P5']);
+  // Une ligne sans résultat ajoute une observation sans recompter la tâche ; le temps médian ne compte que les réussites
+  assert.deepEqual(r.tasks.map((x) => [x.id, x.tested, x.success, x.partial, x.failure, x.medianTime, x.medianEase]), [['T1', 5, 3, 1, 1, 55, 5], ['T2', 3, 2, 0, 1, 35, 6]]);
+  assert.deepEqual(r.screens.map((s) => [s.screen, s.participants, s.tasks]), [['e2', ['P1', 'P2', 'P4'], ['T1', 'T2']], ['e1', ['P2', 'P3'], ['T1']]]);
+  assert.deepEqual(r.sus, { scores: { P1: 75, P2: 100, P3: 50 }, mean: 75, median: 75 });
+  const md = readFileSync(join(out, 'resultats.md'), 'utf8');
+  assert.match(md, /\| T1 \| 3\/5 \| 1\/5 \| 1\/5 \| 55 s \| 5 \|/);
+  assert.match(md, /\| E2 \| 3\/5 \(P1, P2, P4\) \| T1, T2 \|/);
+  assert.match(md, /- P4 · T1 · E2 : Ne trouve pas le champ de réponse sous le fil « Où est-ce que je réponds \? »/, 'une cellule sur deux lignes tient sur une');
+  assert.match(md, /Moyenne 75, médiane 75 sur 100/);
+  assert.doesNotMatch(md, /\d %/, 'des tendances, pas des pourcentages');
+  // Le modèle de notes a les colonnes que le script lit
+  assert.equal(readFileSync(join(ROOT, 'skills', 'ui-audit', 'templates', 'observations.csv'), 'utf8').trim(), 'participant,tache,resultat,temps,facilite,ecran,observation,citation');
+
+  // Un nom au lieu d'un pseudonyme est signalé ; un résultat illisible arrête, avec sa ligne
+  const session = tempDir(t);
+  const notes = readFileSync(join(fixture('seance'), 'observations.csv'), 'utf8');
+  writeFileSync(join(session, 'observations.csv'), notes.replace('P5;T1', 'Camille;T1'));
+  const named = run(script('results'), [session]);
+  assert.equal(named.code, 0, named.output);
+  assert.match(named.output, /WARNING: .*observations\.csv:\d+: participant "Camille" is not a pseudonym/);
+  writeFileSync(join(session, 'observations.csv'), notes.replace('P3;T1;Partielle', 'P3;T1;Bof'));
+  const bad = run(script('results'), [session]);
+  assert.equal(bad.code, 2, bad.output);
+  assert.match(bad.output, /observations\.csv:4: resultat "Bof" not understood/);
+  assert.equal(run(script('results'), [tempDir(t)]).code, 2, 'sans observations.csv');
+});
