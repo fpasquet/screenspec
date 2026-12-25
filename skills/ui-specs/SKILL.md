@@ -7,15 +7,15 @@ description: >-
   (artifact ou site statique), pour valider le fonctionnement et le rendu avant de développer. Part
   d'une identité choisie avec le skill ui-directions, d'une charte fournie ou d'un site existant.
   Utiliser dès que la personne parle de maquettes, wireframes, specs UI, spécifications fonctionnelles
-  avec écrans, brief du projet, écrans ou parcours à maquetter, prototype ou maquette cliquable, démo
-  ou test utilisateur, ou nouvelle fonctionnalité à spécifier sur un produit existant, même sans
+  avec écrans, écrans ou parcours à maquetter, prototype ou maquette cliquable, démo ou test
+  utilisateur, ou nouvelle fonctionnalité à spécifier sur un produit existant, même sans
   prononcer le mot « specs ». Aussi pendant les développements : changements à venir, statut des
-  écrans, écarts avec l'implémentation, PR de specs relue par la vue de ses changements, preview par
-  PR, lot de tickets d'une spec nouvelle ou modifiée.
+  écrans, écarts avec l'implémentation, PR de specs relue par ses changements, preview par PR,
+  tickets d'une spec nouvelle ou modifiée, règles couvertes par les tests.
 license: MIT
 metadata:
   author: fpasquet
-  version: "7.0.0"
+  version: "7.1.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -226,7 +226,7 @@ Pour faire tester les parcours ou les montrer avant de développer, chaque fonct
 
 ## Étape 7 · Maintenir pendant les développements
 
-Une fois les développements lancés, les specs restent **la référence** et suivent l'implémentation (`developpements.md`) : statut par écran et par état (§1), que l'accueil du site résume en « Changements à venir » ; écart tranché puis reporté dans les specs, jamais dans la PR de code (§2) ; specs dans l'application, une PR de specs puis une PR de code (§3) ; tickets complétés quand une spec change (`tickets.md` §5).
+Une fois les développements lancés, les specs restent **la référence** et suivent l'implémentation (`developpements.md`) : statut par écran et par état (§1), que l'accueil du site résume en « Changements à venir » ; écart tranché puis reporté dans les specs, jamais dans la PR de code (§2) ; specs dans l'application, une PR de specs puis une PR de code (§3) ; tickets complétés quand une spec change (`tickets.md` §5). Les tests citent la règle qu'ils vérifient (`RF-DEMA-01`, affiché par le site) : `trace.mjs` en mesure la couverture et signale les règles livrées sans test (§4).
 
 ## Ce que ce skill ne fait pas
 

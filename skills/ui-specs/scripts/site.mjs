@@ -19,7 +19,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { daisyuiComponents, daisyuiHead, daisyuiTheme, daisyuiThemeOverrides, daisyuiVersion } from './daisyui.mjs';
-import { PLATFORMS, loadFrames, mdxKind, parseMdx, partsOf, renderMdx } from './mdx.mjs';
+import { PLATFORMS, loadFrames, mdxKind, parseMdx, partsOf, renderMdx, withRuleIds } from './mdx.mjs';
 import { contrastWarnings, designReference, parseTokens, recipes, themeCss } from './design-reference.mjs';
 import { budgetsOf, checkBudgets } from './budgets.mjs';
 
@@ -273,6 +273,8 @@ export function compileSite(root, options = {}) {
       // d'écran, texte dans la source et maquettes dans <id>/desktop.html et <id>/mobile.html
       if (f.endsWith('.mdx')) {
         const doc = parseMdx(read(join(dir, f)), `${name}/${f}`);
+        // Chaque règle affiche son identifiant (RF-DEMA-01), que citent le code, les tests et les tickets
+        if (doc.kind === 'regles') doc.rules = withRuleIds(doc.rules, name);
         if (doc.kind !== 'state') return { file: f, id: doc.kind, screen: null, html: withSource(renderMdx(doc), `${name}/${f}`), mdx: partsOf(doc), doc };
         if (f.replace(/^\d+-|\.mdx$/g, '') !== doc.data.id) throw new Error(`${name}/${f}: id "${doc.data.id}" differs from the file name (expected NNN-${doc.data.id}.mdx).`);
         const frames = loadFrames(doc, dir, `${name}/${f}`);

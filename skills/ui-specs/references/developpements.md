@@ -41,7 +41,7 @@ Puis, dans l'ordre :
 
 Le code ne modifie jamais les specs : l'ordre est specs, cahier des charges, publication, puis code, export et tokens.
 
-**Numérotation stable.** Une règle fonctionnelle garde son numéro : une nouvelle règle va à la fin de la liste, une règle abandonnée reste avec la mention « Retirée ». Un écran ou un état retiré garde son identifiant réservé. Les identifiants des règles (`data-rf`) en découlent, et le cahier des charges les reprend.
+**Numérotation stable.** Une règle fonctionnelle garde son numéro : une nouvelle règle va à la fin de la liste, une règle abandonnée reste avec la mention « Retirée ». Un écran ou un état retiré garde son identifiant réservé. Le site affiche l'identifiant de chaque règle (`RF-DEMA-01`, tiré de sa place ; `data-rf` après un regroupement), que citent le code, les tests, les tickets et le cahier des charges.
 
 ## 3. Specs dans l'application : une PR de specs, puis une PR de code
 
@@ -57,7 +57,7 @@ Une PR qui mélange specs et code se relit mal : des centaines de lignes de HTML
 **PR de code** : ne touche pas `specs/`.
 
 1. Créer la branche **depuis la branche de specs** (`git switch -c feat/<sujet> docs/specs-<sujet>`), et ouvrir la PR **vers la branche de specs** : son diff ne montre que le code. `pr-scope.mjs specs --base docs/specs-<sujet>` répond `code`.
-2. Elle contient le code, les tests (qui citent les critères CA), la copie des tokens si l'identité change (`tokens.mjs` du skill `design-system`) et, s'il y en a un, l'export du cahier des charges (§4).
+2. Elle contient le code, les tests (qui citent les règles qu'ils vérifient, §4), la copie des tokens si l'identité change (`tokens.mjs` du skill `design-system`) et, s'il y en a un, l'export du cahier des charges (§4).
 3. La PR de specs est fusionnée en premier. Si la branche de specs est supprimée à la fusion (réglage « Automatically delete head branches »), GitHub redirige la PR de code vers la branche principale ; sinon, changer sa base à la main. Après une fusion **squash** de la PR de specs, rebaser la branche de code pour en retirer les commits de specs qu'elle contient encore : `git rebase --onto origin/main docs/specs-<sujet> feat/<sujet>` (avec la branche de specs locale, d'avant sa suppression), puis `git push --force-with-lease`, avec l'accord de la personne.
 
 **Statuts et écarts pendant l'implémentation** : jamais dans la PR de code.
@@ -81,6 +81,7 @@ L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : 
 - **Specs dans l'application** : le code, les agents et `trace.mjs specs/requirements` lisent le cahier des charges sur place (`specs/requirements/sources/features/<feature>-criteres.md`, `sources/generated/feature-<feature>.md`), sans export. Un export reste possible pour donner aux agents un dossier court (`export.mjs specs/requirements --to docs/requirements`), dans la PR de code. La copie des tokens reste une copie : l'identité modifiée dans la PR de specs ne change l'application qu'avec la PR de code.
 - Des specs qui déclarent daisyUI (`sources/site.json` → `daisyui`) ne donnent rien de plus à copier : `scaffold.mjs --specs` du skill `design-system` en déduit les classes et la version de daisyUI.
 - Rien d'autre : pas de maquettes dans le code. L'export et la copie sont générés et ne se modifient jamais à la main : `trace.mjs --strict` (sur l'export) et l'audit du design system (sur les tokens) le signalent.
+- **Traçabilité** : un test cite la règle qu'il vérifie dans son nom (« RF-DEMA-01 · rouvre une demande résolue »). `node <skill>/scripts/trace.mjs <projet>/ui` donne, par fonctionnalité, les règles testées, seulement référencées dans le code, ou non couvertes ; il signale les identifiants cités mais définis nulle part ou retirés et, avec le statut d'implémentation, les règles livrées sans test (une règle qui cite des écrans est livrée avec eux, les autres avec toute leur fonctionnalité). Specs dans l'application : tout son dépôt est tracé, hors `specs/`. Depuis un dépôt de specs : `--code` vers un clone de l'application, ou, dans la CI de l'application, le script lancé sur un clone du dépôt de specs avec `--code .`. `--strict` sert à la CI.
 - Les ADR que l'équipe écrit pendant les développements restent dans le code, hors du dossier de l'export. Un ADR qui remplace une décision DT du cahier des charges s'y reporte (`requirements-doc`, « Maintenir pendant les développements »).
 
 ## 5. Préparer les développements

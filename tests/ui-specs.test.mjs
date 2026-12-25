@@ -476,7 +476,8 @@ test("source MDX : l'en-tête, les règles, les points ouverts et le journal ren
   assert.match(index, /<span class="rounded-full border border-doc-line bg-doc-card px-2\.5 py-0\.5">Interface[^<]*<a href="\.\.\/identite\.html" class="text-doc-accent hover:underline">voir l'identité<\/a><\/span>/, "pastille avec lien vers la page d'identité");
   assert.match(index, /<a href="e2\.html#e2" class="rounded-full [^"]*">E2 Détail<\/a><span class="text-doc-muted">→<\/span>/, "parcours : liens réécrits vers la page de l'écran");
   assert.match(index, /<section data-source="demandes\/010-regles\.mdx" id="regles" class="mt-6 /);
-  assert.match(index, /<li><b>Une demande a un seul statut<\/b>/, 'point clé en gras sans classe, comme dans le gabarit');
+  assert.match(index, /<li><code class="[^"]*">RF-DEMA-01<\/code><b>Une demande a un seul statut<\/b>/, 'identifiant affiché, point clé en gras sans classe, comme dans le gabarit');
+  assert.match(index, /<li><code class="[^"]*">RF-DEMA-03<\/code><b>Toute modification est tracée<\/b>/, 'règles numérotées par leur place');
   assert.match(index, /<section data-source="demandes\/040-ouverts\.mdx" id="ouverts" /);
   assert.match(index, /<td class="px-4 py-2\.5 text-doc-muted">Support<\/td><td class="px-4 py-2\.5"><a href="e2\.html#e2" /, '« À trancher par » en retrait');
   assert.match(index, /<b class="font-semibold">Itération 1<\/b> <span class="text-doc-muted">· [^<]*<\/span><p class="mt-1 text-doc-muted">Première version/);
@@ -1095,7 +1096,7 @@ test('tickets : un parent par fonctionnalité et un ticket court par écran, ave
   const parent = readFileSync(join(lot(ui), 'demandes.md'), 'utf8');
   assert.match(parent, /^\*\*Specs\*\* : \[Demandes\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/index\.html\) · source `orbe\/ui\/sources\/demandes`, hors d'un dépôt git\./);
   assert.match(parent, /## Écrans\n\nUn ticket par écran, à prendre dans cet ordre :\n\n- E1 · Liste des demandes\n- E2 · Détail d'une demande \(après E1\)\n/);
-  assert.match(parent, /## Règles fonctionnelles\n\n- \[ \] \*\*Une demande a un seul statut\*\*/);
+  assert.match(parent, /## Règles fonctionnelles\n\n- \[ \] `RF-DEMA-01` \*\*Une demande a un seul statut\*\*/, 'règles avec leur identifiant, que citent les tests');
   assert.doesNotMatch(parent, /Critères d'acceptation|Parcours|Faut-il confirmer/);
   // Écran : sa source, son objectif, comment l'atteindre pour le tester, ses critères, ses points ouverts
   const e2 = readFileSync(join(lot(ui), 'demandes-e2.md'), 'utf8');
@@ -1287,4 +1288,34 @@ test('tickets sans site construit : le lot sort sans captures, et le dit', (t) =
   assert.equal(index.images, false);
   assert.deepEqual(index.tickets.flatMap((x) => x.attachments), []);
   assert.doesNotMatch(readFileSync(join(lot(join(project, 'ui')), 'demandes-e1.md'), 'utf8'), /!\[/);
+});
+
+test('trace : règles citées par les tests et le code, identifiants inconnus, règles livrées sans test', (t) => {
+  const project = copyExample(t);
+  const app = join(tempDir(t), 'orbe-app');
+  mkdirSync(join(app, 'tests'), { recursive: true });
+  mkdirSync(join(app, 'src'), { recursive: true });
+  git(app, 'init', '-q');
+  writeFileSync(join(app, 'tests', 'demandes.test.js'), "test('RF-DEMA-01 · rouvre une demande résolue', () => {});\ntest('RF-DEMA-09 · inconnue', () => {});\n");
+  writeFileSync(join(app, 'src', 'reply.js'), "// RF-DEMA-02 : une note interne ne part jamais par e-mail\n");
+  const trace = run(script('trace'), [join(project, 'ui'), '--code', app, '--strict']);
+  assert.equal(trace.code, 1, trace.output);
+  assert.match(trace.output, /Traced 3 rule\(s\) against 2 code file\(s\)/);
+  assert.match(trace.output, /demandes\s+1\s+1\s+1\s+3\s+33 %/);
+  assert.match(trace.output, /defined nowhere \(1\): RF-DEMA-09/);
+  assert.doesNotMatch(trace.output, /delivered without a test/, 'E2 a un écart : la fonctionnalité n\'est pas livrée');
+
+  // Specs dans l'application : tout son dépôt est tracé, hors specs/ ; une fonctionnalité livrée exige ses tests
+  cpSync(join(project, 'ui'), join(app, 'specs', 'ui'), { recursive: true });
+  writeFileSync(join(app, 'tests', 'demandes.test.js'), "test('RF-DEMA-01 · rouvre une demande résolue', () => {});\n");
+  const feature = join(app, 'specs', 'ui', 'sources', 'demandes', 'feature.json');
+  const data = readJson(feature);
+  data.status.e2 = 'done';
+  writeFileSync(feature, JSON.stringify(data, null, 2));
+  const inApp = run(script('trace'), [join(app, 'specs', 'ui'), '--json']);
+  assert.equal(inApp.code, 0, inApp.output);
+  const report = JSON.parse(inApp.output);
+  assert.equal(report.scanned, 2, 'specs/ écarté');
+  assert.deepEqual(report.untestedDelivered.map((r) => r.id), ['RF-DEMA-02', 'RF-DEMA-03']);
+  assert.equal(run(script('trace'), [join(app, 'specs', 'ui'), '--strict']).code, 1);
 });

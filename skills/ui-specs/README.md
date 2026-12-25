@@ -11,7 +11,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécific
 5. **Itère** sur les retours (commentaires de l'artifact ou de la PR, ou conversation) sans toucher aux écrans déjà validés.
 6. **Publie** le site comme artifact claude.ai ou sur un site statique, avec une preview par PR et une **vue des changements** qui ne montre que les états d'écran ajoutés, modifiés ou retirés. Le build signale aussi un écran ou une fonctionnalité trop longs pour se valider d'un coup.
 7. **Prépare les tickets** pour n'importe quel outil de suivi : un parent par fonctionnalité, un ticket court par écran, avec captures et critères d'acceptation. Le skill [`tickets`](../tickets/README.md) les envoie.
-8. **Suit l'implémentation** : chaque écran porte son statut (À développer, En cours, À faire évoluer, Livré, Écart), et l'accueil du site résume les **changements à venir** : écrans et états pas encore livrés, écarts, tickets, dernière itération des specs.
+8. **Suit l'implémentation** : chaque écran porte son statut (À développer, En cours, À faire évoluer, Livré, Écart), et l'accueil du site résume les **changements à venir** : écrans et états pas encore livrés, écarts, tickets, dernière itération des specs. Les tests citent les règles qu'ils vérifient (`RF-DEMA-01`, affiché par le site), et `trace.mjs` mesure leur couverture.
 
 Avec le site, il livre une **référence design** (`site/design-system/`) : l'identité et les composants en fichiers ouverts, tokens au format DTCG compris. La mémoire du projet, `ui/CONTEXTE.md`, permet de reprendre le travail sans relire les specs.
 

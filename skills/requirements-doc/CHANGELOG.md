@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.0.1 · 25/12/2026
+
+- `mdx.mjs` (copie commune) numérote les règles comme le site des specs (`ruleIds`), que `specs.mjs` reprend : un seul calcul des identifiants RF.
+
 ## 7.0.0 · 25/12/2026
 
 - Retrait de ui-prototype : `init.mjs` n'a plus d'option `--prototype`, `requirements.json` plus de clé `prototype` (une clé restante est ignorée), la page de titre et le README de l'export plus de ligne « Prototype », et `trace.mjs` n'écarte plus son dossier. Références communes à jour.
