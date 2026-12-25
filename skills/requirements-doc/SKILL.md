@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "8.0.0"
+  version: "8.0.1"
 ---
 
 # Cahier des charges à partir des specs
@@ -139,7 +139,7 @@ node <skill>/scripts/export.mjs <projet>/requirements --check                   
 - **Parties exportées** : `requirements.json` → `export.parts`, par défaut 10 à 80 (présentation, rôles, specs par fonctionnalité, interface, exigences non fonctionnelles, architecture, stack, infrastructure). Le titre, les risques et les annexes restent internes.
 - **Rester interne dans une partie exportée** : encadrer le passage de `<!-- export:skip -->` et `<!-- /export:skip -->` (les coûts de 8.10, déjà encadrés dans le gabarit). Le script signale ce qui ressemble encore à un coût : lire ses notes avant le premier export (`--check` les affiche sans rien écrire), et quand une partie exportée change.
 - **Produit** : un `README.md`, un fichier par partie, `features/<feature>.md` par fonctionnalité (règles, écrans, statut) et `export.json` (empreintes) ; l'en-tête d'`export.mjs` détaille les liens réécrits.
-- **Dans l'application**, ces fichiers se versionnent dans le même changement que le code qu'ils concernent, et ne s'y modifient jamais : dans sa CI, `export.mjs --verify docs/requirements` signale un fichier modifié à la main ou supprimé (code de sortie 1).
+- **Dans l'application**, ces fichiers se versionnent dans le même changement que le code qu'ils concernent, et ne s'y modifient jamais : dans sa CI, `export.mjs --verify docs/requirements` signale un fichier modifié à la main ou supprimé (code de sortie 1). Les modèles de CI de l'application (`templates/ci/` du skill `ui-specs`) le lancent.
 - **Chemins** : le chemin relatif d'`export.to` suppose le clone de l'application à côté du dépôt de specs ; sinon, passer `--to`. Une destination hors d'un dépôt git, ou un dossier qui ne vient pas d'un export, est refusée sauf `--force`.
 
 ## Specs modifiées

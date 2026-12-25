@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 8.0.1 · 25/12/2026
+
+- Les modèles de CI de l'application (`templates/ci/` du skill `ui-specs`) lancent `export.mjs --verify`. Copie commune à jour : `publication.md` (lot de tickets d'évolution joint à chaque PR de specs).
+
 ## 8.0.0 · 25/12/2026
 
 - Partie technique seulement : les specs restent la référence fonctionnelle. Plus de critères d'acceptation **CA** : ni `sources/features/<feature>-criteres.md`, ni rédacteur (`references/redacteur.md`). La partie 3 inclut seulement l'extraction des specs (règles, écrans, statuts).

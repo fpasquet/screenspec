@@ -177,4 +177,4 @@ Après le lint et les tests :
 - run: pnpm --filter <app> test:stories   # chaque histoire rendue, accessibilité comprise
 ```
 
-Une fois la migration terminée, on peut ajouter `node <chemin du skill>/scripts/audit.mjs <app> --strict`, et `reference.mjs <app> --check --strict`, qui échoue quand la référence design commitée est en retard sur le code. Le skill doit alors être installé en CI : `skills-lock.json` et un script d'installation, comme pour les autres skills du catalogue.
+La copie des tokens se contrôle avec les modèles de CI de l'application (`templates/ci/` du skill `ui-specs`), qui lancent `tokens.mjs <app> --check --strict` avec les contrôles des specs. Une fois la migration terminée, on peut ajouter `node <chemin du skill>/scripts/audit.mjs <app> --strict`, et `reference.mjs <app> --check --strict`, qui échoue quand la référence design commitée est en retard sur le code. Le skill doit alors être installé en CI : `skills-lock.json` et un script d'installation, comme pour les autres skills du catalogue.

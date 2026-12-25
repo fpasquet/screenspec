@@ -1,0 +1,26 @@
+# Modèle du skill ui-specs (templates/ci/app.gitlab-ci.yml), à reprendre dans .gitlab-ci.yml de l'application.
+# Contrôle l'application contre ses specs, à chaque merge request et sur la branche par défaut :
+#   - règles et tests : identifiants de règles cités mais inconnus ou retirés, règles livrées sans test (trace.mjs) ;
+#   - export du cahier des charges modifié à la main ou supprimé (export.mjs du skill requirements-doc), s'il y en a un ;
+#   - copie des tokens modifiée à la main (tokens.mjs du skill design-system), si ce skill est installé.
+# Les skills s'installent aux versions de skills-lock.json (scripts/install-skills.mjs, page Installation de specfirst) :
+# ui-specs, et requirements-doc ou design-system pour leur contrôle.
+# Specs dans l'application (specs/ui) : rien à changer. Specs dans un projet GitLab à part : renseigner SPECS_REPO
+# (groupe/projet) et autoriser ce projet-ci dans la portée du jeton de job du projet de specs.
+specs-check:
+  image: node:22
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  variables:
+    SKILLS: .claude/skills           # dossier où install-skills.mjs installe les skills
+    SPECS_REPO: ""                   # projet de specs à part ; vide quand les specs sont dans l'application
+    REQUIREMENTS: docs/requirements  # export du cahier des charges, s'il y en a un
+    APP: .                           # dossier de l'application dans le dépôt (celui de sa feuille de styles)
+  script:
+    - node scripts/install-skills.mjs
+    - ui=specs/ui
+    - if [ -n "$SPECS_REPO" ]; then git clone --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${SPECS_REPO}.git" .specs; ui=.specs/ui; fi
+    - node "$SKILLS/ui-specs/scripts/trace.mjs" "$ui" --code . --strict
+    - if [ -f "$REQUIREMENTS/export.json" ]; then node "$SKILLS/requirements-doc/scripts/export.mjs" --verify "$REQUIREMENTS"; fi
+    - if [ -d "$SKILLS/design-system" ]; then node "$SKILLS/design-system/scripts/tokens.mjs" "$APP" --check --strict; fi

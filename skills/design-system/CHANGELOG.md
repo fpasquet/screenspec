@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.0.3 · 25/12/2026
+
+- `setup.md` : la copie des tokens se contrôle avec les modèles de CI de l'application (`templates/ci/` du skill `ui-specs`).
+
 ## 2.0.2 · 25/12/2026
 
 - Commentaires : la correspondance daisyUI est commune aux maquettes et à l'application (ui-prototype est retiré).
