@@ -87,7 +87,7 @@ le greffon est déclaré, les deux styles se mêlent sur chaque classe homonyme.
 
 1. Installer daisyUI, puis `scaffold.mjs <app> --mode migrate --classes daisyui` : le greffon s'ajoute à la feuille
    d'entrée. Un `theme.css` existant est gardé : y reporter le thème daisyUI du gabarit (`DAISYUI_THEME` de
-   `scripts/daisyui-theme.mjs`, la correspondance commune aux maquettes et au prototype), retirer `--border` de
+   `scripts/daisyui-theme.mjs`, la correspondance commune aux maquettes et à l'application), retirer `--border` de
    `:root` et écrire `--color-border: var(--color-line)` dans `@theme inline` (`daisyui-border`).
 2. `audit.mjs <app> --rule daisyui-layer --limit 0` liste chaque règle du projet sur un nom de daisyUI. Trois cas :
    - **même composant** (`btn`, `badge`, `card`, `alert`, `checkbox`) : le composant passe sur les classes de daisyUI

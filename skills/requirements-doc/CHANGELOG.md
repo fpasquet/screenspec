@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.0.0 · 25/12/2026
+
+- Retrait de ui-prototype : `init.mjs` n'a plus d'option `--prototype`, `requirements.json` plus de clé `prototype` (une clé restante est ignorée), la page de titre et le README de l'export plus de ligne « Prototype », et `trace.mjs` n'écarte plus son dossier. Références communes à jour.
+
 ## 6.1.1 · 24/12/2026
 
 - `scripts/ticket-lot.mjs` (copie de `shared/`) : le résumé du lot donne les vagues ; le lot de ce skill ne change pas.

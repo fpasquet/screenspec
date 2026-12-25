@@ -3,12 +3,11 @@ title: "La méthode"
 description: "Concevoir un projet à partir de ses specs, avec des skills qui se passent la main par des fichiers, puis le suivre pendant les développements."
 ---
 
-specfirst réunit des skills d'agents qui produisent les documents d'un projet **à partir de ses specs** : l'interface se conçoit avant d'être développée, puis le cahier des charges, les tickets et le design system en sont tirés, et suivent les specs pendant les développements. Ils suivent la [spécification Agent Skills](https://agentskills.io) : Claude Code, Cursor, Codex et les autres agents de code les chargent d'eux-mêmes quand une demande les concerne (« maquette-moi l'écran de connexion », « fais un prototype cliquable du parcours de commande »).
+specfirst réunit des skills d'agents qui produisent les documents d'un projet **à partir de ses specs** : l'interface se conçoit avant d'être développée, puis le cahier des charges, les tickets et le design system en sont tirés, et suivent les specs pendant les développements. Ils suivent la [spécification Agent Skills](https://agentskills.io) : Claude Code, Cursor, Codex et les autres agents de code les chargent d'eux-mêmes quand une demande les concerne (« maquette-moi l'écran de connexion », « rends le parcours de commande cliquable pour la démo »).
 
 <Callout title="Tailwind CSS v4">
-  `ui-directions`, `ui-specs`, `ui-prototype` et `design-system` reposent sur Tailwind CSS v4. Les tokens sont un bloc
-  `@theme`, et les maquettes comme le prototype sont écrits avec ses classes, sans rien installer : Tailwind est chargé
-  depuis un CDN. L'application doit être en Tailwind CSS v4 pour reprendre ces tokens et ces classes tels quels ;
+  `ui-directions`, `ui-specs` et `design-system` reposent sur Tailwind CSS v4. Les tokens sont un bloc `@theme`, et
+  les maquettes sont écrites avec ses classes, sans rien installer : Tailwind est chargé depuis un CDN. L'application doit être en Tailwind CSS v4 pour reprendre ces tokens et ces classes tels quels ;
   `design-system` y migre au besoin des styles en Tailwind v3 ou en CSS modules. Seul `ui-audit` fonctionne sur
   n'importe quelle interface.
 </Callout>
@@ -18,12 +17,11 @@ specfirst réunit des skills d'agents qui produisent les documents d'un projet *
 | Étape | Skill | Produit |
 |---|---|---|
 | 1. Choisir l'identité et la disposition | [`ui-directions`](/docs/skills/ui-directions) | le brief du projet, `propositions.html` (trois propositions à comparer ou à combiner), puis `tokens.css` et la décision écrite |
-| 2. Maquetter et spécifier | [`ui-specs`](/docs/skills/ui-specs) | un site de specs : brief du projet et changements à venir sur l'accueil, écrans annotés (desktop et mobile d'un site responsive, téléphone d'une application mobile, fenêtre d'une application desktop), parcours, règles, points ouverts, journal ; puis le statut d'implémentation pendant les développements |
-| 3. Prototyper | [`ui-prototype`](/docs/skills/ui-prototype) | un prototype en HTML, Tailwind et Alpine.js, avec données simulées et scénarios de test guidés |
-| 4. Rédiger le cahier des charges | [`requirements-doc`](/docs/skills/requirements-doc) | le document de l'équipe de développement, en Markdown et en page HTML : critères d'acceptation, exigences non fonctionnelles, architecture et stack validées |
-| 5. Créer et suivre les tickets | [`tickets`](/docs/skills/tickets) | les tickets des specs dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), avec captures, critères d'acceptation et dépendances, rangés en vagues ; puis leur prise, leur livraison en PR et leur tri, ainsi que les bugs et les tâches techniques, selon les conventions de l'outil |
+| 2. Maquetter et spécifier | [`ui-specs`](/docs/skills/ui-specs) | un site de specs : brief du projet et changements à venir sur l'accueil, écrans annotés (desktop et mobile d'un site responsive, téléphone d'une application mobile, fenêtre d'une application desktop), parcours cliquables pour les tests utilisateurs et les démos, règles, points ouverts, journal ; puis le statut d'implémentation pendant les développements |
+| 3. Rédiger le cahier des charges | [`requirements-doc`](/docs/skills/requirements-doc) | le document de l'équipe de développement, en Markdown et en page HTML : critères d'acceptation, exigences non fonctionnelles, architecture et stack validées |
+| 4. Créer et suivre les tickets | [`tickets`](/docs/skills/tickets) | les tickets des specs dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), avec captures, critères d'acceptation et dépendances, rangés en vagues ; puis leur prise, leur livraison en PR et leur tri, ainsi que les bugs et les tâches techniques, selon les conventions de l'outil |
 
-Chaque étape lit ce que la précédente a écrit : les specs partent de `tokens.css`, le prototype part des écrans des specs, et `drift.mjs` signale les specs modifiées depuis ; le cahier des charges extrait les règles et les écrans des specs, sans les réécrire ; les tickets partent d'un lot tiré des specs, et leur référence y revient, si bien qu'une spec modifiée complète son ticket au lieu d'en créer un autre. On peut s'arrêter après n'importe quelle étape : des specs sans prototype forment un livrable complet, et `ui-specs` peut aussi partir d'une charte fournie ou d'un site existant.
+Chaque étape lit ce que la précédente a écrit : les specs partent de `tokens.css`, et leur parcours cliquable enchaîne leurs propres maquettes, sans autre rendu à tenir à jour ; le cahier des charges extrait les règles et les écrans des specs, sans les réécrire ; les tickets partent d'un lot tiré des specs, et leur référence y revient, si bien qu'une spec modifiée complète son ticket au lieu d'en créer un autre. On peut s'arrêter après n'importe quelle étape : des specs seules forment un livrable complet, et `ui-specs` peut aussi partir d'une charte fournie ou d'un site existant.
 
 Les specs servent un site ou une application web responsive, une application mobile (iOS, Android) ou une application desktop (macOS, Windows, Linux) : la cible se décide au cadrage et fixe les formats de maquette et les conventions à suivre.
 
@@ -35,7 +33,7 @@ Le développement avance par tickets ([Travailler par tickets](/docs/equipe/trav
 
 ## Auditer une interface existante
 
-[`ui-audit`](/docs/skills/ui-audit) travaille à part, sur une interface qui existe déjà : site en ligne, application lancée en local, prototype ou specs construites. Il mesure dans Chrome tout ce qui peut l'être (contrastes, noms accessibles, clavier, cibles tactiles, débordements), aux formats de la cible du produit, relit les captures à l'aide d'une grille et livre un rapport priorisé dans `<projet>/audit/`. Les écrans à repenser sont confiés à `ui-specs`, une identité à revoir à `ui-directions` ; un nouveau passage après corrections indique ce qui a changé.
+[`ui-audit`](/docs/skills/ui-audit) travaille à part, sur une interface qui existe déjà : site en ligne, application lancée en local, maquettes des specs construites (chaque état seul, à son format). Il mesure dans Chrome tout ce qui peut l'être (contrastes, noms accessibles, clavier, cibles tactiles, débordements), aux formats de la cible du produit, relit les captures à l'aide d'une grille et livre un rapport priorisé dans `<projet>/audit/`. Les écrans à repenser sont confiés à `ui-specs`, une identité à revoir à `ui-directions` ; un nouveau passage après corrections indique ce qui a changé.
 
 ## Des fichiers, pas une plateforme
 
@@ -43,7 +41,7 @@ Le développement avance par tickets ([Travailler par tickets](/docs/equipe/trav
 - **Les tickets restent dans l'outil de l'équipe** : les specs gardent seulement leur référence (`feature.json`), pour qu'une spec modifiée complète son ticket au lieu d'en créer un autre.
 - **Les sites se reconstruisent** en quelques secondes avec des scripts Node sans dépendance ; ils ne sont pas versionnés.
 - **Ils se lisent** dans un artifact claude.ai, sur un site statique déployé par la CI, ou les deux ([Relire et publier](/docs/equipe/relire-et-publier)). Chaque PR de specs a sa preview, ainsi qu'une vue limitée à ses changements.
-- **Une mémoire courte** par livrable (`CONTEXTE.md`, `PROTOTYPE.md`, `REQUIREMENTS.md`, `AUDIT.md`…) évite à l'agent de relire l'ensemble du projet à chaque demande ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants)).
+- **Une mémoire courte** par livrable (`CONTEXTE.md`, `REQUIREMENTS.md`, `AUDIT.md`…) évite à l'agent de relire l'ensemble du projet à chaque demande ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants)).
 - **Des identifiants stables** pour les écrans, les états et les règles, que citent le code, les tests et le cahier des charges ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants#des-identifiants-qui-ne-changent-jamais)).
 
 ## Pour aller plus loin

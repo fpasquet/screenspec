@@ -15,12 +15,12 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "6.1.1"
+  version: "7.0.0"
 ---
 
 # Cahier des charges à partir des specs
 
-Ce skill part d'un projet de specs (skill `ui-specs`, et le prototype du skill `ui-prototype` s'il existe) et produit le **cahier des charges** de l'équipe de développement. Les sources sont en Markdown, une par partie. Le build les assemble en deux formats :
+Ce skill part d'un projet de specs (skill `ui-specs`) et produit le **cahier des charges** de l'équipe de développement. Les sources sont en Markdown, une par partie. Le build les assemble en deux formats :
 
 - un document **Markdown**, pour un outil de documentation, et dont la partie utile au code s'**exporte** vers le dépôt de l'application (étape 6) ;
 - une **page HTML**, publiée comme artifact ou sur un site statique : sommaire qui suit la lecture, recherche par identifiant, pastilles RF / CA / NF / DT / RQ, diagrammes, thème clair et sombre, boutons « Copier le Markdown », pour le document entier ou une partie. La partie fonctionnelle et UI vient des specs **par extraction** (aucune réécriture), la partie technique (architecture, stack, infrastructure) est **proposée puis validée** avec la personne. Le cahier des charges ne découpe pas en lots, ne chiffre pas et ne planifie pas les développements : ces décisions se prennent ailleurs, avec l'équipe.
@@ -58,12 +58,12 @@ Les specs construites d'un produit pèsent souvent plus d'1 Mo ; le cahier des c
 
 ## Étape 0 · Prérequis et préparation
 
-Les livrables de la chaîne vivent dans le dossier du projet, dans l'application (`specs/`) ou dans un dépôt de specs : `<projet>/ui` (specs), `<projet>/prototype` (prototype), `<projet>/requirements` (ce cahier des charges). Un projet qui suit l'ancienne disposition (`specs-ui/`, `cdc/` à la racine, `cdc.json`, `CDC.md`) se réorganise d'abord avec `migrate-layout.mjs` de `specs-ui` 3.15.0, dans l'historique du dépôt `fpasquet/skills` (voir son README) : les scripts ne lisent que `requirements.json`.
+Les livrables de la chaîne vivent dans le dossier du projet, dans l'application (`specs/`) ou dans un dépôt de specs : `<projet>/ui` (specs), `<projet>/requirements` (ce cahier des charges). Un projet qui suit l'ancienne disposition (`specs-ui/`, `cdc/` à la racine, `cdc.json`, `CDC.md`) se réorganise d'abord avec `migrate-layout.mjs` de `specs-ui` 3.15.0, dans l'historique du dépôt `fpasquet/skills` (voir son README) : les scripts ne lisent que `requirements.json`.
 
 Il faut un projet de specs `ui-specs` (avec `sources/site.json`). Sinon, proposer d'abord les specs (skill `ui-specs`, du même dépôt). Le **brief** des specs (`sources/brief.mdx`), s'il existe, donne le contexte, les objectifs, le périmètre et les contraintes : la présentation l'inclut tel quel. D'autres documents fournis par la personne (notes, ancien cahier des charges) se lisent au cadrage et se citent en documents de référence.
 
 ```sh
-node <skill>/scripts/init.mjs --specs <projet>/ui --out <projet>/requirements [--prototype <projet>/prototype]
+node <skill>/scripts/init.mjs --specs <projet>/ui --out <projet>/requirements
 ```
 
 Le script crée `<projet>/requirements/` (`requirements.json`, `REQUIREMENTS.md`, une source par partie avec les valeurs connues déjà remplies), un chapitre par fonctionnalité des specs dans `30-specs.md`, et lance l'extraction. Un dossier existant n'est pas écrasé : c'est une reprise.
@@ -207,7 +207,7 @@ node <skill>/scripts/trace.mjs docs/requirements [--strict]                     
 
 `trace.mjs` donne, par fonctionnalité, les critères **testés**, seulement **référencés** dans le code, ou **non couverts**. Il signale les identifiants cités dans le code mais définis nulle part (critère retiré, faute de frappe) et les écrans « Livré » dans les specs dont des critères ne sont pas testés.
 
-- **Code analysé** : `--code`, sinon `requirements.json` → `code`, sinon, pour des specs dans l'application (`specs/requirements`), tout le dépôt qui les contient, avec ou sans export ; sinon tout le dépôt git de l'export (`export.to`, même avant le premier export). Les dossiers des specs, du prototype et du cahier des charges sont exclus. Depuis un dépôt de specs sans `export.to`, rien n'est analysé, et le script le signale.
+- **Code analysé** : `--code`, sinon `requirements.json` → `code`, sinon, pour des specs dans l'application (`specs/requirements`), tout le dépôt qui les contient, avec ou sans export ; sinon tout le dépôt git de l'export (`export.to`, même avant le premier export). Les dossiers des specs et du cahier des charges sont exclus. Depuis un dépôt de specs sans `export.to`, rien n'est analysé, et le script le signale.
 - **Sur l'export**, il lit les définitions et les statuts des écrans dans l'export lui-même : la CI de l'application n'a pas besoin du dépôt de specs, seulement de ce skill installé. Il signale aussi un fichier de l'export modifié à la main ; `--strict` sert à la CI.
 - `--write` (sur les sources seulement, pas sur l'export) produit `sources/generated/couverture.md`, à inclure dans une annexe (`<!-- include: generated/couverture.md -->`) quand on veut publier l'avancement.
 

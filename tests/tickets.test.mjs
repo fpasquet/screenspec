@@ -84,7 +84,7 @@ test('github.mjs : usage et ticket illisible, sans appeler GitHub', () => {
 test('lot.mjs lit aussi le lot du cahier des charges et inscrit son ticket dans les specs', (t) => {
   const project = copyExample(t);
   const out = join(project, 'requirements');
-  assert.equal(run('skills/requirements-doc/scripts/init.mjs', ['--specs', join(project, 'ui'), '--out', out, '--prototype', join(project, 'prototype')]).code, 0);
+  assert.equal(run('skills/requirements-doc/scripts/init.mjs', ['--specs', join(project, 'ui'), '--out', out]).code, 0);
   const lot = run('skills/requirements-doc/scripts/tickets.mjs', [out]);
   assert.equal(lot.code, 0, lot.output);
   const summary = run(script('lot'), [out]);

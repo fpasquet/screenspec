@@ -2,8 +2,8 @@
 /**
  * Correspondance entre le thème daisyUI et les tokens, seule source pour les skills qui en ont besoin :
  *
- *   DAISYUI_THEME   thème daisyUI relié aux tokens : maquettes (ui-specs), prototype (ui-prototype) et application
- *                   (theme.css posé par design-system) rendent ainsi les mêmes composants
+ *   DAISYUI_THEME   thème daisyUI relié aux tokens : maquettes (ui-specs) et application (theme.css posé par
+ *                   design-system) rendent ainsi les mêmes composants
  *   DAISYUI_TOKENS  lecture inverse, pour reprendre l'identité d'un site sous daisyUI (extract-identity.mjs de
  *                   ui-directions et ui-audit) : variable du thème → token qui reçoit sa valeur
  *

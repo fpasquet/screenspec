@@ -51,21 +51,15 @@ Le suivi de l'implémentation est activé : E1 est livré, E2 présente un écar
 
 <GaleriePreview path="ui/_status/index.html" title="ui-specs · vue « À développer et écarts »" height={480} />
 
-## Prototype
-
-La file est câblée (la ligne de la demande #4821 ouvre son détail), alors que le détail reste la maquette des specs : c'est un prototype en cours de câblage. Le scénario « Traiter une demande de remboursement » se lance depuis l'accueil du prototype ou depuis le panneau « Scénarios ».
-
-<GaleriePreview path="prototype/index.html" title="ui-prototype · accueil et scénarios" height={640} />
-
 ## Audit
 
-L'audit du prototype avant ses tests utilisateurs : contrôles automatiques en desktop et en mobile, captures relues avec la grille, quatre constats dont deux majeurs (une demande ne s'ouvre pas au clavier, la priorité n'a pas de nom en desktop). Les constats sont laissés ouverts, pour montrer l'audit tel qu'il se présente avant les corrections.
+L'audit des maquettes avant le test du parcours : chaque état contrôlé seul et à son format, en desktop et en mobile, captures relues avec la grille, six constats dont deux majeurs (une demande ne s'ouvre pas au clavier, la priorité n'a pas de nom en desktop). Les constats sont laissés ouverts, pour montrer l'audit tel qu'il se présente avant les corrections.
 
 <GaleriePreview path="audit/index.html" title="ui-audit · rapport" height={720} />
 
 ## Application mobile
 
-**Orbe mobile** reprend le même produit en application mobile (iOS, Android), avec la même identité, pour les astreintes et les déplacements. La cible est déclarée dans `sources/site.json` (`"platform": "mobile"`) : les maquettes sont celles d'un téléphone et d'une tablette, avec la barre d'état et l'indicateur d'accueil, et le prototype s'affiche dans un téléphone. Sources : [`examples/orbe-mobile/`](https://github.com/fpasquet/specfirst/tree/main/examples/orbe-mobile) (clé `platform` du [format des projets](/docs/reference/format-projet)).
+**Orbe mobile** reprend le même produit en application mobile (iOS, Android), avec la même identité, pour les astreintes et les déplacements. La cible est déclarée dans `sources/site.json` (`"platform": "mobile"`) : les maquettes sont celles d'un téléphone et d'une tablette, avec la barre d'état et l'indicateur d'accueil, et le parcours cliquable commence sur le téléphone. Sources : [`examples/orbe-mobile/`](https://github.com/fpasquet/specfirst/tree/main/examples/orbe-mobile) (clé `platform` du [format des projets](/docs/reference/format-projet)).
 
 La liste des demandes, sur tablette (la liste et la demande choisie côte à côte), puis sur téléphone (puces de statut, geste « Prendre », bouton « + » de la barre du haut) :
 
@@ -75,12 +69,12 @@ Le détail d'une demande, en écran poussé : un seul design, et une variante An
 
 <GaleriePreview path="mobile/ui/demandes/e2.html" title="ui-specs · E2 · iOS et Android" height={720} />
 
-Sur un écran large, chaque écran du prototype s'affiche dans un téléphone ; sur un téléphone, en plein écran. Le scénario « Résoudre une demande depuis le téléphone » se lance depuis l'accueil du prototype ou depuis le panneau « Scénarios ».
+Le parcours cliquable passe d'un format à l'autre (tablette, téléphone) et d'une variante à l'autre (iOS, Android) par les boutons de sa barre ; sur le téléphone, la carte de la demande ouvre son détail.
 
-<GaleriePreview path="mobile/prototype/e1.html" title="ui-prototype · E1 dans un téléphone" height={920} />
+<GaleriePreview path="mobile/ui/demandes/parcours.html" title="ui-specs · parcours cliquable sur téléphone" height={920} />
 
 ## Tout parcourir
 
 - <GalerieLink path="index.html">Accueil de l'exemple</GalerieLink> : les livrables et les vues de revue, tels que `stage.mjs` les assemble pour un site statique ; <GalerieLink path="mobile/index.html">celui d'Orbe mobile</GalerieLink>.
-- Mémoires du projet : [`CONTEXTE.md`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe/ui/CONTEXTE.md), [`PROTOTYPE.md`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe/prototype/PROTOTYPE.md), [`AUDIT.md`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe/audit/AUDIT.md) ; pour Orbe mobile, [`CONTEXTE.md`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe-mobile/ui/CONTEXTE.md) et [`PROTOTYPE.md`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe-mobile/prototype/PROTOTYPE.md).
-- Source d'un écran : [`020-e1.mdx`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe/ui/sources/demandes/020-e1.mdx) et sa maquette [`e1/desktop.html`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe/ui/sources/demandes/e1/desktop.html) ([format des sources](/docs/reference/sources-mdx)), et la page câblée correspondante dans le prototype : [`e1.html`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe/prototype/src/pages/e1.html).
+- Mémoires du projet : [`CONTEXTE.md`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe/ui/CONTEXTE.md) et [`AUDIT.md`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe/audit/AUDIT.md) ; pour Orbe mobile, [`CONTEXTE.md`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe-mobile/ui/CONTEXTE.md).
+- Source d'un écran : [`020-e1.mdx`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe/ui/sources/demandes/020-e1.mdx) et sa maquette [`e1/desktop.html`](https://github.com/fpasquet/specfirst/blob/main/examples/orbe/ui/sources/demandes/e1/desktop.html) ([format des sources](/docs/reference/sources-mdx)), où `data-goto="e2"` fait de la ligne de la demande un lien du parcours cliquable.

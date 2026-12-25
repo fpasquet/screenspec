@@ -136,7 +136,7 @@ function schemaTables(schema, root, path = '') {
 function formatPage() {
   // Le frontmatter des sources MDX a sa page, avec le reste du format des sources
   const files = readdirSync(join(ROOT, 'schemas')).filter((f) => f.endsWith('.schema.json') && f !== 'mdx.schema.json').sort();
-  const order = ['site', 'feature', 'prototype', 'published', 'design-system', 'tickets'];
+  const order = ['site', 'feature', 'published', 'design-system', 'tickets'];
   files.sort((a, b) => order.indexOf(a.split('.')[0]) - order.indexOf(b.split('.')[0]));
   let body =
     "Le format des projets est un contrat : les skills de conception de specfirst l'écrivent, `design-system` le lit pour l'application, et `requirements-doc` en tire le cahier des charges. Les schémas JSON de [`schemas/`](" +

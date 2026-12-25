@@ -22,7 +22,6 @@ test('les exemples respectent les schémas', () => {
     const site = readJson(join(example, 'ui', 'sources', 'site.json'));
     valid('site', site);
     for (const feature of site.features) valid('feature', readJson(join(example, 'ui', 'sources', feature, 'feature.json')));
-    valid('prototype', readJson(join(example, 'prototype', 'src', 'prototype.json')));
   }
 });
 
@@ -48,15 +47,6 @@ test('feature.json : statuts et identifiants', () => {
   invalid('feature', { status: { e1: { note: 'sans statut' } } });
   invalid('feature', { screens: { E1: 'Majuscule' } });
   invalid('feature', { screens: { e1a: 'Un état, pas un écran' } });
-});
-
-test('prototype.json : pages et scénarios', () => {
-  const scenario = { id: 's', title: 'T', goal: 'G', start: 'e1.html', steps: [{ text: 'Étape' }] };
-  valid('prototype', { title: 'P', pages: [{ screen: 'e1' }], scenarios: [scenario] });
-  invalid('prototype', { title: 'P', pages: [{ title: 'Sans écran' }] });
-  invalid('prototype', { title: 'P', pages: [], scenarios: [{ ...scenario, steps: [] }] });
-  invalid('prototype', { title: 'P', pages: [], scenarios: [{ ...scenario, steps: [{ text: 'x', wait: 2 }] }] });
-  invalid('prototype', { title: 'P', pages: [], scenarios: [{ id: 's', title: 'T' }] });
 });
 
 test('.published.json : chemins et empreintes SHA-1', () => {
@@ -100,19 +90,6 @@ test('sources MDX : frontmatters refusés', () => {
   invalid('mdx', { kicker: 'Orbe', title: 'Pastilles vides', pills: [] });
   invalid('mdx', { title: 'Clé inconnue', status: 'done' });
   invalid('mdx', { title: '' });
-});
-
-test('scaffold.mjs écrit un prototype.json valide', (t) => {
-  const project = join(tempDir(t), 'orbe');
-  const ui = join(project, 'ui');
-  run('skills/ui-specs/scripts/split.mjs', ['--new', 'connexion', '--root', ui]);
-  const out = join(project, 'prototype');
-  const { code, output } = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', out]);
-  assert.equal(code, 0, output);
-  assert.ok(existsSync(join(out, 'src', 'pages')), output);
-  const prototype = readJson(join(out, 'src', 'prototype.json'));
-  valid('prototype', prototype);
-  assert.ok(prototype.pages.length && prototype.pages.every((p) => p.feature && !('lot' in p)), 'pages[].feature, plus de lot');
 });
 
 test('design-system.json : index de la référence design', () => {

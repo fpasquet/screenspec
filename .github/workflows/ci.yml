@@ -84,7 +84,7 @@ jobs:
         run: npm run lint:md
 
   # Schémas, scripts des skills sur l'exemple examples/orbe (build, vues de revue, regroupement, publication,
-  # assemblage, prototype contrôlé dans Chrome) et fichier des évaluations de déclenchement. Aucune dépendance.
+  # assemblage, parcours cliquable, audit dans Chrome) et fichier des évaluations de déclenchement. Aucune dépendance.
   test:
     name: Tests
     runs-on: ubuntu-latest

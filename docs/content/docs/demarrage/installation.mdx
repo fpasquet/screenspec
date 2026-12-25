@@ -10,10 +10,10 @@ Les skills s'installent avec le CLI [`skills`](https://github.com/vercel-labs/sk
 npx skills add fpasquet/specfirst --list
 
 # Dans le dépôt qui contient les specs (l'application ou le dépôt de specs)
-npx skills add fpasquet/specfirst --skill ui-directions ui-specs ui-prototype requirements-doc tickets
+npx skills add fpasquet/specfirst --skill ui-directions ui-specs requirements-doc tickets
 
 # Globalement, pour tous vos projets
-npx skills add fpasquet/specfirst --skill ui-directions ui-specs ui-prototype -g
+npx skills add fpasquet/specfirst --skill ui-directions ui-specs -g
 
 # Les tickets, dans tous vos dépôts (GitHub, GitLab, Jira, Linear, Trello…)
 npx skills add fpasquet/specfirst --skill tickets -g
@@ -30,8 +30,10 @@ npx skills update
 Installés pour un projet, les skills sont inscrits dans un `skills-lock.json` à sa racine. C'est ce fichier que l'on versionne, et non les copies (`.claude/skills/` et `.agents/` sont à exclure de git) : toute l'équipe et la CI réinstallent ainsi les mêmes versions. Pour figer une version, indiquer un tag ou un commit dans la source ; le fichier de verrouillage garde alors une `ref` par skill :
 
 ```bash
-npx skills add fpasquet/specfirst#v1.0.0 --skill ui-directions ui-specs ui-prototype -a claude-code -y --copy
+npx skills add fpasquet/specfirst#v1.0.0 --skill ui-directions ui-specs -a claude-code -y --copy
 ```
+
+Un skill retiré s'installe de la même façon, à son dernier commit : `ui-prototype`, que le parcours cliquable de `ui-specs` remplace, avec `npx skills add fpasquet/specfirst#958467e --skill ui-prototype`.
 
 Pour réinstaller à partir du fichier de verrouillage (nouveau clone, CI), `npx skills experimental_install` ne remplit que `.agents/skills/`. Pour un agent qui lit son propre dossier, comme Claude Code (`.claude/skills/`), un petit script du projet relance `add` pour chaque source épinglée :
 
@@ -61,7 +63,7 @@ Les skills s'utilisent aussi depuis le chat claude.ai, sans Claude Code. Chaque 
 
 ```bash
 git clone https://github.com/fpasquet/specfirst && cd specfirst/skills
-for s in ui-directions ui-specs ui-prototype requirements-doc tickets; do zip -rq "../$s.zip" "$s"; done
+for s in ui-directions ui-specs requirements-doc tickets; do zip -rq "../$s.zip" "$s"; done
 ```
 
 Dans le chat, le projet est conservé dans une archive `specs.zip`, à télécharger en fin de conversation et à joindre à la suivante ; chaque livrable y est un fichier HTML autonome. `tickets` y passe par les connecteurs de claude.ai (GitHub, Jira, Linear…) ; sans connecteur, le lot de tickets reste le livrable, à reporter à la main.

@@ -21,7 +21,7 @@ const CRITERIA = `<!-- Critères d'acceptation de la fonctionnalité Demandes. -
 function requirements(t) {
   const project = copyExample(t);
   const out = join(project, 'requirements');
-  const init = run(script('init'), ['--specs', join(project, 'ui'), '--out', out, '--prototype', join(project, 'prototype')]);
+  const init = run(script('init'), ['--specs', join(project, 'ui'), '--out', out]);
   assert.equal(init.code, 0, init.output);
   writeFileSync(join(out, 'sources', 'features', 'demandes-criteres.md'), CRITERIA);
   const build = run(script('build'), [out]);

@@ -32,5 +32,5 @@ Un ticket visé par un point ouvert bloquant n'est pas prêt : il le rappelle en
 [`design-system`](/docs/skills/design-system) copie `ui/tokens.css` dans l'application, avec sa provenance, et en tire les classes, les composants (shadcn/ui ou daisyUI) et Storybook.
 
 - `tokens.mjs --check` signale en CI une copie en retard sur les specs : une identité modifiée ne change le code qu'à la copie suivante.
-- Rien d'autre ne passe des specs au code, ni les maquettes ni le prototype.
+- Rien d'autre ne passe des specs au code, pas même les maquettes.
 - Une application native (SwiftUI, Jetpack Compose, Flutter…) reprend les tokens par le fichier `tokens.json` (format DTCG) de la référence design publiée avec les specs.

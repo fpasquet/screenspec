@@ -21,7 +21,7 @@ L'activer dans `sources/site.json` (`"implementation": true`), puis le tenir à 
 - Valeurs : `todo` (À développer, par défaut), `doing` (En cours), `done` (Livré), `change` (À faire évoluer : l'écran est livré, mais des états ajoutés ou retouchés restent à développer ; la note précise lesquels), `gap` (Écart : l'application diffère des specs ; la note précise en quoi). Un statut change dès qu'on l'apprend, par exemple `doing` quand une demande cite un écran en développement.
 - Un état peut porter son propre statut, sous son identifiant (`"e4d": "todo"`) : un écran livré auquel on ajoute un état passe en `change` ; l'état ajouté est marqué `todo`, un état retouché `change`, et les autres restent « Livré ». Une fois tout développé, l'écran repasse en `done` et les statuts d'état sont retirés. Un écran `change` dont aucun état n'a son statut est signalé par `build.mjs` : tous ses états s'afficheraient « Livré ». Sa note s'affiche après « À faire évoluer » : elle commence par les états qui évoluent et ce qui change (« E5b : … »), puis, s'il le faut, « Déjà livré : … » sans liste d'états, pour qu'un état inchangé n'y apparaisse pas comme à faire évoluer.
 - Le build remplace le badge « Nouveau » de chaque état par le statut (celui de l'état s'il en a un, sinon celui de l'écran), met une pastille dans la navigation et affiche l'avancement sur l'index des fonctionnalités et l'accueil. L'accueil résume les **changements à venir** : par fonctionnalité, les écrans non livrés avec leur statut et leur note, les états à développer d'un écran qui évolue, le ticket de chaque écran (`feature.json` → `tickets`) et la dernière entrée du journal. Sans statut d'implémentation, il les tire des badges « Nouveau » et « Modifié » des états : les poser avec soin sur un produit existant (« Existant » pour un état inchangé). Le cahier des charges reprend les statuts à l'extraction.
-- Le statut vit dans `feature.json`, pas dans le frontmatter des sources MDX (`build.mjs` y refuse `status` et `note`) : il suit le code, pas la conception. Le mettre à jour ne touche aucune source d'écran : le diff des specs reste celui de la conception, et les empreintes du prototype (`drift.mjs`) ne bougent pas. Une variante a sa propre clé (`"e5-a": "todo"`). Un état renommé ou retiré laisse la sienne : `build.mjs` signale un statut qui ne nomme plus aucun écran ni état.
+- Le statut vit dans `feature.json`, pas dans le frontmatter des sources MDX (`build.mjs` y refuse `status` et `note`) : il suit le code, pas la conception. Le mettre à jour ne touche aucune source d'écran : le diff des specs reste celui de la conception. Une variante a sa propre clé (`"e5-a": "todo"`). Un état renommé ou retiré laisse la sienne : `build.mjs` signale un statut qui ne nomme plus aucun écran ni état.
 
 ## 2. Écarts constatés pendant le développement
 
@@ -34,13 +34,12 @@ L'activer dans `sources/site.json` (`"implementation": true`), puis le tenir à 
 Puis, dans l'ordre :
 
 - reconstruire les specs ;
-- reporter l'écart dans le prototype s'il a l'écran (skill `ui-prototype`, « Maintenir pendant les développements » : l'écart se reporte à la main sur une page câblée, une page non câblée se régénère) ;
 - réextraire le cahier des charges et ajuster les critères touchés, s'il y en a un (skill `requirements-doc`, « Maintenir ») ;
 - publier les artifacts concernés (`prepare-publish.mjs … --check` indique lesquels sont en retard), s'il y en a ;
 - versionner les sources et les `.published.json` dans le même commit (un livrable pas encore publié n'en a pas) ;
 - dans le code, régénérer l'export du cahier des charges s'il y en a un (`export.mjs`) et, si l'identité a changé, la copie des tokens (`tokens.mjs`), dans la PR de code si elle est encore ouverte (la demander si elle n'est pas connue), sinon dans une PR suivante.
 
-Le code ne modifie jamais les specs : l'ordre est specs, prototype, cahier des charges, publication, puis code, export et tokens.
+Le code ne modifie jamais les specs : l'ordre est specs, cahier des charges, publication, puis code, export et tokens.
 
 **Numérotation stable.** Une règle fonctionnelle garde son numéro : une nouvelle règle va à la fin de la liste, une règle abandonnée reste avec la mention « Retirée ». Un écran ou un état retiré garde son identifiant réservé. Les identifiants des règles (`data-rf`) en découlent, et le cahier des charges les reprend.
 
@@ -70,7 +69,7 @@ Une PR qui mélange specs et code se relit mal : des centaines de lignes de HTML
 
 **Dans la CI de l'application** : `pr-scope.mjs specs --base origin/<base de la PR> --strict` refuse une PR mélangée, et sa sortie (`scope=specs`) décide du déploiement de la preview (`publication.md` §3).
 
-L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : « Specs, prototype et cahier des charges : `specs/` (voir `specs/README.md`), la référence fonctionnelle. Une PR de specs ne touche que `specs/`. Le code se développe sur une branche créée depuis la branche de specs, dans sa propre PR qui vise cette branche, et ne touche jamais `specs/`. Un écart ou un statut se reporte sur la branche de specs, ou dans une PR de specs ultérieure. »
+L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : « Specs et cahier des charges : `specs/` (voir `specs/README.md`), la référence fonctionnelle. Une PR de specs ne touche que `specs/`. Le code se développe sur une branche créée depuis la branche de specs, dans sa propre PR qui vise cette branche, et ne touche jamais `specs/`. Un écart ou un statut se reporte sur la branche de specs, ou dans une PR de specs ultérieure. »
 
 ## 4. Ce que reçoit le code
 
@@ -81,7 +80,7 @@ L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : 
 
 - **Specs dans l'application** : le code, les agents et `trace.mjs specs/requirements` lisent le cahier des charges sur place (`specs/requirements/sources/features/<feature>-criteres.md`, `sources/generated/feature-<feature>.md`), sans export. Un export reste possible pour donner aux agents un dossier court (`export.mjs specs/requirements --to docs/requirements`), dans la PR de code. La copie des tokens reste une copie : l'identité modifiée dans la PR de specs ne change l'application qu'avec la PR de code.
 - Des specs qui déclarent daisyUI (`sources/site.json` → `daisyui`) ne donnent rien de plus à copier : `scaffold.mjs --specs` du skill `design-system` en déduit les classes et la version de daisyUI.
-- Rien d'autre : ni maquettes ni prototype dans le code. L'export et la copie sont générés et ne se modifient jamais à la main : `trace.mjs --strict` (sur l'export) et l'audit du design system (sur les tokens) le signalent.
+- Rien d'autre : pas de maquettes dans le code. L'export et la copie sont générés et ne se modifient jamais à la main : `trace.mjs --strict` (sur l'export) et l'audit du design system (sur les tokens) le signalent.
 - Les ADR que l'équipe écrit pendant les développements restent dans le code, hors du dossier de l'export. Un ADR qui remplace une décision DT du cahier des charges s'y reporte (`requirements-doc`, « Maintenir pendant les développements »).
 
 ## 5. Préparer les développements

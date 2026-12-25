@@ -28,7 +28,7 @@ Les livrables se déploient sur n'importe quel hébergement de fichiers (Cloudfl
 
 | Usage | Commandes, depuis la racine du dépôt |
 |---|---|
-| Site principal | `build.mjs <projet>/ui --status`, `build.mjs <projet>/prototype` s'il existe, puis `stage.mjs <projet> <sortie>` |
+| Site principal | `build.mjs <projet>/ui --status`, `build.mjs <projet>/requirements` s'il existe, puis `stage.mjs <projet> <sortie>` |
 | Preview d'une PR | `build.mjs <projet>/ui --changes origin/<base> --status`, puis `stage.mjs <projet> <sortie> --url <adresse> --changes origin/<base>` |
 
 - **La vue des changements** ne montre que les états d'écran ajoutés, modifiés, déplacés ou retirés, chacun avec sa version d'avant, et une maquette modifiée côte à côte, zones changées encadrées. Elle compare au point de départ de la branche, comme le diff d'une PR : la CI récupère tout l'historique (`fetch-depth: 0`).

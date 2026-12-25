@@ -1,6 +1,6 @@
 # requirements-doc
 
-Skill qui produit le **cahier des charges** d'une équipe de développement à partir des specs ([`ui-specs`](../ui-specs/README.md), et du prototype [`ui-prototype`](../ui-prototype/README.md) s'il existe). Il est livré en Markdown et en page HTML lisible (sommaire, recherche par identifiant, diagrammes, copie du Markdown), publiée comme artifact ou sur un site statique. Il couvre :
+Skill qui produit le **cahier des charges** d'une équipe de développement à partir des specs ([`ui-specs`](../ui-specs/README.md)). Il est livré en Markdown et en page HTML lisible (sommaire, recherche par identifiant, diagrammes, copie du Markdown), publiée comme artifact ou sur un site statique. Il couvre :
 
 - spécifications fonctionnelles et UI par fonctionnalité, avec critères d'acceptation ;
 - identité visuelle et exigences non fonctionnelles ;

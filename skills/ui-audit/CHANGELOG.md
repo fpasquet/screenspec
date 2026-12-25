@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.4.0 · 25/12/2026
+
+- Un site de specs (ui-specs) s'audite par ses maquettes : `audit.mjs <projet>/ui/site` prend chaque état de chaque `parcours.html`, seul et à son format (`?step=`), une page par état (`demandes-e2`, `demandes-e2-android`), et non plus les pages de documentation. Les contrôles du document et du clavier portent sur le premier format de l'état. Le prototype (ui-prototype, retiré) n'est plus cité ; l'exemple Orbe audite ses maquettes.
+
 ## 0.3.0 · 24/12/2026
 
 - Un passage d'avant `--sizes` (`audit.json` sans `sizes`) n'est plus comparé au suivant : `checks.md` ne donne les corrections et les nouveautés que depuis un passage qui note ses formats.

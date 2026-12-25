@@ -23,7 +23,7 @@
 
 ### 1.6 Documents de référence
 
-{{Specs UI, prototype, Design System, décisions (lien et date).}}
+{{Specs UI, Design System, décisions (lien et date).}}
 
 ### 1.7 Glossaire
 

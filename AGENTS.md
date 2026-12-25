@@ -4,28 +4,27 @@ Instructions pour les agents qui modifient ce dépôt. La documentation destiné
 
 ## Nature du dépôt
 
-Skills d'agents qui produisent les documents d'un projet à partir de ses specs (identité, specs UI, prototype, cahier des charges, tickets, design system, audit), installés avec le CLI [`skills`](https://github.com/vercel-labs/skills) (`npx skills add`). Les skills suivent la [spécification Agent Skills](https://agentskills.io/specification) et ne dépendent d'aucun agent en particulier.
+Skills d'agents qui produisent les documents d'un projet à partir de ses specs (identité, specs UI, cahier des charges, tickets, design system, audit), installés avec le CLI [`skills`](https://github.com/vercel-labs/skills) (`npx skills add`). Les skills suivent la [spécification Agent Skills](https://agentskills.io/specification) et ne dépendent d'aucun agent en particulier.
 
 | Skill | Rôle |
 |---|---|
 | `ui-directions` | Trois propositions (disposition et thème), ou identité reprise d'un site existant ; produit `tokens.css` |
-| `ui-specs` | Specs maquettées : écrans desktop et mobile annotés, parcours, règles, site de specs |
-| `ui-prototype` | Prototype cliquable tiré des specs, avec scénarios de test |
+| `ui-specs` | Specs maquettées : écrans desktop et mobile annotés, parcours cliquables, règles, site de specs |
 | `requirements-doc` | Cahier des charges tiré des specs : critères d'acceptation, exigences non fonctionnelles, architecture et stack, export vers l'application, traçabilité |
 | `tickets` | Tickets dans tout outil de suivi, selon ses conventions : créer, envoyer le lot tiré des specs, prendre, finir, trier ; garde sa mémoire dans `CONTEXTE.md` ou `TICKETS.md` |
 | `design-system` | Design system de l'application (tokens copiés des specs, classes sémantiques, shadcn/ui ou daisyUI, Storybook) ; travaille dans le code de l'application, avec ou sans specs |
 | `ui-audit` | Audit UX et accessibilité d'une interface existante |
 
-Les livrables d'un projet vivent dans `<projet>/` : le dossier `specs/` d'une application, ou un dépôt de specs. On y trouve `ui/` (directions et specs), `prototype/`, `requirements/` et `audit/`. Ils se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI : aucun des deux ne doit devenir obligatoire. `design-system`, lui, écrit dans le code de l'application (styles, composants, Storybook) et garde sa mémoire dans `DESIGN-SYSTEM.md`.
+Les livrables d'un projet vivent dans `<projet>/` : le dossier `specs/` d'une application, ou un dépôt de specs. On y trouve `ui/` (directions et specs), `requirements/` et `audit/`. Ils se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI : aucun des deux ne doit devenir obligatoire. `design-system`, lui, écrit dans le code de l'application (styles, composants, Storybook) et garde sa mémoire dans `DESIGN-SYSTEM.md`.
 
 **Le format des projets est un contrat.** `design-system`, `requirements-doc` et `tickets` le lisent (`tokens.css`, `sources/site.json` → `daisyui`, sources MDX, lot de tickets et `feature.json` → `tickets`, que les lots de `ui-specs` et de `requirements-doc` partagent), et les projets déjà produits en dépendent. Ne jamais renommer ni changer le sens de :
 
-- les chemins `<projet>/ui/`, `<projet>/prototype/`, `sources/site.json`, `sources/<feature>/feature.json`, `tokens.css`, `site/.published.json` (les noms du format 1, `site.json` → `lots` et `lot.json`, restent lus) ;
+- les chemins `<projet>/ui/`, `sources/site.json`, `sources/<feature>/feature.json`, `tokens.css`, `site/.published.json` (les noms du format 1, `site.json` → `lots` et `lot.json`, sont refusés avec un renvoi à ui-specs 4.x) ;
 - l'attribut `data-rf` des règles (en MDX, l'identifiant entre accents graves en tête de la puce) et les statuts d'implémentation (`todo`, `doing`, `done`, `change`, `gap`) ;
-- le format des sources MDX, défini par `shared/scripts/mdx.mjs`, que `ui-specs`, `ui-prototype` et `requirements-doc` reçoivent en copie ;
+- le format des sources MDX, défini par `shared/scripts/mdx.mjs`, que `ui-specs` et `requirements-doc` reçoivent en copie ;
 - l'identifiant technique `<meta name="specs-ui-template">`, version du gabarit que lit `capture.mjs`.
 
-Les schémas JSON de `schemas/` (format 2) décrivent ce contrat ; `examples/orbe/` le montre sur un projet complet. Une évolution du format passe par `schemas/` et une nouvelle version du format. Un script qui écrit `site.json`, `feature.json`, `prototype.json` ou `.published.json` doit produire un fichier valide : `tests/schemas.test.mjs` le vérifie.
+Les schémas JSON de `schemas/` (format 2) décrivent ce contrat ; `examples/orbe/` le montre sur un projet complet. Une évolution du format passe par `schemas/` et une nouvelle version du format. Un script qui écrit `site.json`, `feature.json` ou `.published.json` doit produire un fichier valide : `tests/schemas.test.mjs` le vérifie.
 
 ## Invariants
 
@@ -43,7 +42,7 @@ Les schémas JSON de `schemas/` (format 2) décrivent ce contrat ; `examples/orb
    - documentation, instructions, gabarits et textes produits en français, avec guillemets « » ;
    - code des scripts en anglais (identifiants, options, noms de fichiers générés), commentaires en français.
 7. **Aucune dépendance pour les scripts des skills** : Node 18+ suffit. Les dépendances éventuelles (Tailwind, Alpine…) s'installent dans le projet de la personne, jamais dans ce dépôt. Le site de documentation a les siennes, dans `docs/package.json`.
-8. **Économie de tokens** : chaque skill commence par sa section « Économiser… », garde une mémoire de projet courte (`CONTEXTE.md`, `PROTOTYPE.md`, `REQUIREMENTS.md`, `AUDIT.md`, `DESIGN-SYSTEM.md`, `TICKETS.md`), fournit des résumés avant lecture et publie de façon incrémentale. Tout ajout doit respecter ces règles.
+8. **Économie de tokens** : chaque skill commence par sa section « Économiser… », garde une mémoire de projet courte (`CONTEXTE.md`, `REQUIREMENTS.md`, `AUDIT.md`, `DESIGN-SYSTEM.md`, `TICKETS.md`), fournit des résumés avant lecture et publie de façon incrémentale. Tout ajout doit respecter ces règles.
 9. **Code partagé** : `shared/` est la seule source du code, des références et des gabarits communs à plusieurs skills. `npx skills add` ne copie que le dossier d'un skill : `scripts/sync-shared.mjs` recopie chaque fichier de `shared/` dans les skills que désigne `shared/manifest.json`, au même chemin relatif. Ne jamais modifier une copie : modifier `shared/`, lancer `npm run sync`, puis monter la version de chaque skill qui la reçoit.
 
 ## Piège YAML
@@ -54,7 +53,7 @@ Le CLI parse le frontmatter en YAML et, en cas d'erreur, **ignore le skill sans 
 
 Les projets produits par les skills vivent hors de ce dépôt, **jamais dans ce dépôt**, sauf les exemples de `examples/`. Pour tester un skill, travailler dans un dossier à part. Le `.gitignore` exclut `*-workspace/` par sécurité.
 
-`examples/orbe/` est un projet produit avec les skills, dont seules les sources sont versionnées (les `site/` construits sont ignorés) : `npm run example` le construit et l'assemble pour la galerie de la documentation, et les tests travaillent sur une copie. `examples/orbe-mobile/` est la même application en version mobile (`"platform": "mobile"`), specs et prototype, assemblée dans `mobile/` de la galerie. Toute évolution d'un gabarit ou d'un script qui change les fichiers écrits dans un projet se reporte dans les deux exemples (reconstruire, puis `drift.mjs --mark` côté prototype).
+`examples/orbe/` est un projet produit avec les skills, dont seules les sources sont versionnées (les `site/` construits sont ignorés) : `npm run example` le construit et l'assemble pour la galerie de la documentation, et les tests travaillent sur une copie. `examples/orbe-mobile/` est la même application en version mobile (`"platform": "mobile"`), assemblée dans `mobile/` de la galerie. Toute évolution d'un gabarit ou d'un script qui change les fichiers écrits dans un projet se reporte dans les deux exemples (reconstruire, et l'audit de l'exemple s'il en dépend).
 
 Ne jamais supprimer ni déplacer un espace de travail existant sans accord : ses fichiers `.published.json` et les URL d'artifacts de sa mémoire de projet permettent de mettre à jour les artifacts déjà publiés.
 
@@ -92,17 +91,17 @@ cd docs && npm ci && npm run build   # site de documentation (pages générées,
 
 Après toute modification d'une règle du validateur, la vérifier par un échec provoqué.
 
-Les tests (`tests/*.test.mjs`, `node --test`, sans dépendance) lancent les scripts des skills sur une copie temporaire de `examples/orbe/`. Tout changement de comportement ou de message d'un script se reporte dans son test, dans le même commit. Le contrôle du prototype dans Chrome est ignoré si Chrome est absent (`CHROME_PATH` indique son chemin) ; la CI en dispose.
+Les tests (`tests/*.test.mjs`, `node --test`, sans dépendance) lancent les scripts des skills sur une copie temporaire de `examples/orbe/`. Tout changement de comportement ou de message d'un script se reporte dans son test, dans le même commit. L'audit de l'exemple dans Chrome est ignoré si Chrome est absent (`CHROME_PATH` indique son chemin) ; la CI en dispose.
 
 `evals/declenchement.json` associe des demandes au skill qui doit se déclencher (`null` : aucun). Il s'utilise à la main, avec un agent qui ne voit que les descriptions des skills, après toute modification d'une `description` : un cas qui change de skill est une régression. Un nouveau skill y entre avec au moins cinq cas, dont certains proches des skills voisins.
 
 ## Commits, branches et PR
 
 - **[Conventional Commits](https://www.conventionalcommits.org/)**, en anglais : `type(portée): sujet`, sujet en minuscules, à l'impératif, sans point final. Types de `@commitlint/config-conventional` : `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `style`, `revert`.
-- **Portée** : le skill concerné (`feat(ui-specs): …`, `fix(ui-prototype): …`), `shared` pour `shared/`, `deps` pour les dépendances de l'outillage ; aucune portée pour un changement transverse (`ci: …`, `docs: …` pour le site de documentation). `commitlint.config.mjs` lit les skills dans `skills/` : une portée inconnue est refusée.
+- **Portée** : le skill concerné (`feat(ui-specs): …`, `fix(ui-audit): …`), `shared` pour `shared/`, `deps` pour les dépendances de l'outillage ; aucune portée pour un changement transverse (`ci: …`, `docs: …` pour le site de documentation). `commitlint.config.mjs` lit les skills dans `skills/` : une portée inconnue est refusée.
 - **Commits atomiques** : un commit, un changement logique, qui passe `npm run check` à lui seul. Ne pas mêler un refactor et une fonctionnalité, ni deux skills sans lien. La modification d'un skill monte sa version et ajoute l'entrée du CHANGELOG dans le même commit (invariant 5).
 - **Contrôles** : le hook `commit-msg` (husky, posé par `npm ci`) lance commitlint à chaque commit ; `npm run lint:commits` vérifie ceux de la branche ; la CI (workflow `Commits`) vérifie chaque commit de la PR et son titre.
-- **Branches** : `<type>/<sujet-court>`, créées depuis `main` (`feat/phase-2-ui-prototype`, `fix/capture-timeout`). Aucun commit direct sur `main`.
+- **Branches** : `<type>/<sujet-court>`, créées depuis `main` (`feat/clickable-flows`, `fix/capture-timeout`). Aucun commit direct sur `main`.
 - **PR** : le titre suit Conventional Commits, car il devient le message du commit de squash sur `main` (suivi de « (#<numéro>) »), et les messages des commits de la PR en forment le corps. Fusion en squash uniquement ; GitHub supprime la branche après la fusion.
 - **`main` est protégée** par le ruleset `.github/rulesets/main.json` (appliqué par un administrateur : `gh api -X POST repos/fpasquet/specfirst/rulesets --input .github/rulesets/main.json`, ou `PUT …/rulesets/<id>` pour le mettre à jour) : PR obligatoire, conversations résolues, contrôles requis à jour avec `main` (Structure, Découverte par le CLI, Lint Markdown, Tests, Conventional Commits), historique linéaire, ni force-push ni suppression. Un job renommé doit l'être aussi dans ce fichier, sinon la PR attend un contrôle qui n'arrive jamais.
 - **Identité git** : `fpasquet <fab.pasquet@gmail.com>`, sans ligne `Co-Authored-By`.

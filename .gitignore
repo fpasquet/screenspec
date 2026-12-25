@@ -11,7 +11,7 @@ skills-lock.json
 .claude/skills/
 .agents/skills/
 
-# Espaces de travail produits par les skills (specs, prototype, audit) ou par leurs évaluations :
+# Espaces de travail produits par les skills (specs, cahier des charges, audit) ou par leurs évaluations :
 # ils vivent dans le dossier du projet concerné, jamais dans ce dépôt (sauf examples/)
 *-workspace/
 /specs/

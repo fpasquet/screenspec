@@ -738,4 +738,4 @@ rmSync(staging, { recursive: true, force: true });
 for (const [f, rewritten] of sharedOutput) if (rewritten !== read(join(sharedDir, f))) writeFileSync(join(sharedDir, f), rewritten);
 writeFileSync(join(sourcesDir, 'site.json'), JSON.stringify(newSite, null, 2) + '\n');
 console.log(`Done. Next: node build.mjs ${args[0]} (it reports links left to fix), check with capture.mjs, update CONTEXTE.md (features table, screen inventory), then delete regroup.json.`);
-console.log('Then update what reads these specs. A prototype: drift.mjs of ui-prototype, then --mark once checked. A requirements document: regroup.mjs of requirements-doc.');
+console.log('Then update what reads these specs. A requirements document: regroup.mjs of requirements-doc.');

@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 7.0.0 · 25/12/2026
+
+- Retrait de ui-prototype : le parcours cliquable (`parcours.html`, 6.4.0) le remplace, sans troisième rendu des écrans à tenir à jour. `stage.mjs` n'assemble plus `prototype/` ; les références communes, `developpements.md`, `regroupement.md` et `SKILL.md` ne le citent plus, et la description reprend ses déclencheurs (prototype ou maquette cliquable, démo, test utilisateur).
+- Gabarit 4.4.0 : `parcours.html?step=e2-mobile` montre ce cadre seul, en taille réelle, sans pastilles : la vue que le skill `ui-audit` contrôle, état par état (`tailwind.md` §5).
+
 ## 6.4.0 · 25/12/2026
 
 - **Parcours cliquable** : `build.mjs` construit pour chaque fonctionnalité `site/<fonctionnalité>/parcours.html`, qui montre ses maquettes une à une en plein écran, sans pastilles ni anneau, pour un test utilisateur ou une démo. Un élément de maquette porte la cible de son clic (`data-goto="e2"` ou `"e2b"`, aussi dans une coquille) ; le clic garde le format (desktop, mobile), et un clic à côté montre les zones cliquables. Le parcours s'ouvre depuis la navigation de la fonctionnalité, le bout de chaque parcours de l'en-tête et le titre de chaque état (« ▶ Parcourir »). Le build signale un `data-goto` sans maquette. Gabarit 4.3.0 ; exemples Orbe et Orbe mobile câblés (`tailwind.md` §5).

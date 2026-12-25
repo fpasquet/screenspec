@@ -1,4 +1,4 @@
-// Scripts du skill ui-audit : contrôles dans Chrome sur des pages de test et sur le prototype de l'exemple, rendu du rapport.
+// Scripts du skill ui-audit : contrôles dans Chrome sur des pages de test et sur les maquettes de l'exemple, rendu du rapport.
 import assert from 'node:assert/strict';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -58,20 +58,32 @@ test('un nouveau passage dit ce qui est corrigé depuis le précédent', { timeo
   assert.match(readFileSync(join(out, 'checks.md'), 'utf8'), new RegExp(`- Corrigés \\(${before}\\) :`));
 });
 
-test("audit du prototype de l'exemple : aucun défaut bloquant, captures desktop et mobile", { timeout: 180_000 }, (t) => {
+test("audit des maquettes de l'exemple : chaque état seul et à son format, aucun défaut bloquant", { timeout: 180_000 }, (t) => {
   const project = copyExample(t);
-  const prototype = join(project, 'prototype');
-  const build = run('skills/ui-prototype/scripts/build.mjs', [prototype, '--cdn']);
+  const build = run('skills/ui-specs/scripts/build.mjs', [join(project, 'ui')]);
   assert.equal(build.code, 0, build.output);
   const out = join(project, 'audit');
-  const { code, output } = run(script('audit'), [join(prototype, 'site'), '--out', out, '--strict'], { env });
+  const { code, output } = run(script('audit'), [join(project, 'ui', 'site'), '--out', out, '--strict', '--no-baseline'], { env });
   if (noChrome(output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
   assert.equal(code, 0, output);
-  assert.match(output, /Audited 3 page\(s\)/);
+  // Les pages du site des specs sont des documents de travail : l'audit prend les maquettes de parcours.html
+  assert.match(output, /Specs site: auditing its mockups/);
+  assert.match(output, /Audited 2 page\(s\)/);
   assert.match(output, /Blocking: 0/);
-  for (const name of ['index', 'e1', 'e2']) {
+  for (const name of ['demandes-e1', 'demandes-e2']) {
     for (const size of ['desktop', 'mobile']) assert.ok(existsSync(join(out, 'captures', `${name}-${size}.png`)), `${name}-${size}.png`);
   }
+  const audit = JSON.parse(readFileSync(join(out, 'audit.json'), 'utf8'));
+  assert.match(audit.pages[0].file, /demandes[\\/]parcours\.html$/);
+  // La ligne qui ouvre le détail (data-goto) n'est pas atteinte au clavier : le constat AUD-01 de l'exemple
+  assert.ok(audit.issues.some((i) => i.check === 'mouse-only' && i.page === 'demandes-e1' && /tr\.h-row/.test(i.text)), JSON.stringify(audit.issues));
+  // Le format de chaque état : rien en tablette pour Orbe mobile, dont E1 a pourtant une maquette tablette, sans --sizes
+  const mobile = copyExample(t, 'orbe-mobile');
+  assert.equal(run('skills/ui-specs/scripts/build.mjs', [join(mobile, 'ui')]).code, 0);
+  const phone = run(script('audit'), [join(mobile, 'ui', 'site'), '--out', join(mobile, 'audit'), '--platform', 'mobile', '--no-screenshots'], { env });
+  assert.equal(phone.code, 0, phone.output);
+  assert.match(phone.output, /Audited 3 page\(s\) in mobile/);
+  assert.deepEqual(JSON.parse(readFileSync(join(mobile, 'audit', 'audit.json'), 'utf8')).pages.map((p) => p.name), ['demandes-e1', 'demandes-e2', 'demandes-e2-android']);
 });
 
 test('render met le rapport en page : badges, annexe des contrôles, captures copiées ou incluses', (t) => {

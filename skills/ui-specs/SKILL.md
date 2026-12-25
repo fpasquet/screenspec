@@ -3,19 +3,19 @@ name: ui-specs
 description: >-
   Crée et fait évoluer des spécifications UI maquettées en HTML + Tailwind CSS pour un site
   responsive, une application mobile (iOS, Android) ou desktop : brief du projet, écrans annotés,
-  parcours, règles fonctionnelles, points ouverts et journal des itérations, publiés comme un petit
-  site (artifact ou site statique), pour valider le fonctionnement et le rendu avant de développer.
-  Part d'une identité choisie avec le skill ui-directions, d'une charte fournie ou d'un site existant.
+  parcours cliquables, règles fonctionnelles, points ouverts et journal, publiés comme un petit site
+  (artifact ou site statique), pour valider le fonctionnement et le rendu avant de développer. Part
+  d'une identité choisie avec le skill ui-directions, d'une charte fournie ou d'un site existant.
   Utiliser dès que la personne parle de maquettes, wireframes, specs UI, spécifications fonctionnelles
-  avec écrans, brief ou résumé du projet, écrans ou parcours à maquetter, ou nouvelle fonctionnalité à
-  spécifier sur un produit existant, même sans prononcer le mot « specs ». Aussi pendant les
-  développements : changements à venir, statut des écrans, écarts avec l'implémentation, PR de specs
-  relue par la vue de ses seuls changements, preview par PR, lot de tickets tiré d'une spec nouvelle
-  ou modifiée, captures comprises.
+  avec écrans, brief du projet, écrans ou parcours à maquetter, prototype ou maquette cliquable, démo
+  ou test utilisateur, ou nouvelle fonctionnalité à spécifier sur un produit existant, même sans
+  prononcer le mot « specs ». Aussi pendant les développements : changements à venir, statut des
+  écrans, écarts avec l'implémentation, PR de specs relue par la vue de ses changements, preview par
+  PR, lot de tickets d'une spec nouvelle ou modifiée.
 license: MIT
 metadata:
   author: fpasquet
-  version: "6.4.0"
+  version: "7.0.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -69,7 +69,6 @@ Les skills de specfirst rangent les livrables d'un projet dans un seul dossier, 
 ```
 <projet>/
 ├── ui/              ce skill : specs maquettées (et propositions du skill ui-directions)
-├── prototype/       skill ui-prototype (facultatif)
 └── …                livrables d'autres outils qui lisent les specs : cahier des charges (requirements/)…
 ```
 
@@ -194,7 +193,7 @@ node <skill>/scripts/prepare-publish.mjs <projet>/ui/site <tmp>/publish    # pag
 ```
 
 - Passer à l'outil Artifact la page principale préparée (`file_path`) et la table `files` affichée par le script : chemin publié → fichier de `<projet>/ui/site/`. Les pages secondaires sont des documents complets ; les liens relatifs entre pages fonctionnent tels quels.
-- Première publication : toutes les pages (`--all`). Ensuite, seules les pages modifiées depuis la dernière publication ; les autres restent en ligne. Un artifact introuvable (supprimé, ou publié depuis un autre compte claude.ai) se remplace par un nouveau : publier avec `--all`, puis remplacer l'URL partout (`site.json`, `CONTEXTE.md`, configurations du prototype et du cahier des charges, README du projet) en notant l'ancienne comme remplacée. Avec `url`, l'outil peut exiger d'avoir vu la liste des fichiers : demander la liste (`scope: "files"`) plutôt que de relire les pages.
+- Première publication : toutes les pages (`--all`). Ensuite, seules les pages modifiées depuis la dernière publication ; les autres restent en ligne. Un artifact introuvable (supprimé, ou publié depuis un autre compte claude.ai) se remplace par un nouveau : publier avec `--all`, puis remplacer l'URL partout (`site.json`, `CONTEXTE.md`, configuration du cahier des charges, README du projet) en notant l'ancienne comme remplacée. Avec `url`, l'outil peut exiger d'avoir vu la liste des fichiers : demander la liste (`scope: "files"`) plutôt que de relire les pages.
 - Après une publication réussie : `prepare-publish.mjs <projet>/ui/site --confirm`. Noter l'URL dans `sources/site.json` (`artifact`) et dans `CONTEXTE.md`.
 - Respecter les règles de l'outil Artifact pour la publication ; donner un titre de deux à quatre mots.
 
@@ -223,7 +222,7 @@ Selon le type de changement :
 
 Suivre `developpements.md` §5 : vérifier qu'aucun point ouvert ne bloque (un point non bloquant finit sa réponse recommandée par « (non bloquant) »), activer le statut d'implémentation (`developpements.md` §1), proposer l'inventaire des composants récurrents, et rappeler que `tokens.css` se copie tel quel dans l'application, après `@import "tailwindcss";` (`tokens.mjs` du skill `design-system` pose cette copie et la tient à jour, avec sa provenance). Sur demande, préparer les tickets avec `tickets.mjs` (`--components` pour une application à construire : le ticket des composants en tête) et les envoyer dans l'outil de l'équipe, quel qu'il soit (`tickets.md`).
 
-Pour faire tester les parcours ou les montrer avant de développer, le skill `ui-prototype` transforme ces specs en prototype cliquable (mêmes écrans, données simulées, scénarios de test). Le skill `requirements-doc` en tire le cahier des charges de l'équipe.
+Pour faire tester les parcours ou les montrer avant de développer, chaque fonctionnalité a son parcours cliquable (`parcours.html`, `tailwind.md` §5) : les maquettes elles-mêmes, sans autre rendu à tenir à jour. Le skill `requirements-doc` en tire le cahier des charges de l'équipe.
 
 ## Étape 7 · Maintenir pendant les développements
 

@@ -1,12 +1,11 @@
 // Correspondance daisyUI ↔ tokens (shared/scripts/daisyui-theme.mjs) : les deux tables s'accordent, et les maquettes,
-// le prototype et le theme.css de l'application en tirent le même thème.
+// et le theme.css de l'application en tirent le même thème.
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { DAISYUI_THEME, DAISYUI_TOKENS, daisyuiTokenVariable } from '../shared/scripts/daisyui-theme.mjs';
 import { daisyuiTheme } from '../skills/ui-specs/scripts/daisyui.mjs';
-import { daisyuiTheme as prototypeTheme } from '../skills/ui-prototype/scripts/daisyui.mjs';
 import { EXAMPLE, run, tempDir } from './helpers.mjs';
 
 const forward = new Map(DAISYUI_THEME.map(([name, value]) => [name, value]));
@@ -21,11 +20,10 @@ test('la lecture inverse désigne les tokens vers lesquels pointe le thème', ()
   }
 });
 
-test('maquettes et prototype déclarent chaque variable du thème', () => {
+test('les maquettes déclarent chaque variable du thème', () => {
   const tokens = readFileSync(join(EXAMPLE, 'ui', 'tokens.css'), 'utf8');
-  for (const css of [daisyuiTheme(tokens), prototypeTheme(tokens)]) {
-    for (const [name, value] of DAISYUI_THEME) assert.ok(css.includes(`  ${name}: ${value};`), `${name}: ${value}`);
-  }
+  const css = daisyuiTheme(tokens);
+  for (const [name, value] of DAISYUI_THEME) assert.ok(css.includes(`  ${name}: ${value};`), `${name}: ${value}`);
 });
 
 test("le theme.css de l'application déclare le même thème", (t) => {

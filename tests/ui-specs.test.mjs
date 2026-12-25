@@ -254,9 +254,6 @@ test('build refuse une source HTML d\'état, d\'en-tête ou de section d\'index,
   const regroup = run(script('regroup'), [ui, '--plan']);
   assert.equal(regroup.code, 1, regroup.output);
   assert.match(regroup.output, /HTML sources no longer read since ui-specs 4\.0\.0: demandes\/000-header\.html/);
-  const scaffold = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', join(project, 'proto')]);
-  assert.equal(scaffold.code, 1, scaffold.output);
-  assert.match(scaffold.output, /Screen states in HTML, no longer read since ui-specs 4\.0\.0: demandes\/020-e1\.html, demandes\/030-e2\.html/);
 });
 
 test("build et regroup refusent un projet d'avant la 3.0.0 (lots), et renvoient à ui-specs 4.x", (t) => {
@@ -357,7 +354,7 @@ test('source MDX : un écart au format arrête le build, avec le fichier et la l
   assert.match(run(script('build'), [join(project, 'ui')]).output, /data-frame="e3-mobile" on the root element, expected "e2-mobile"/);
 });
 
-test('source MDX : variantes (cadres Jira, disposition E2-A) construites, un état chacune dans le prototype', async (t) => {
+test('source MDX : variantes (cadres Jira, disposition E2-A) construites, un pas chacune dans le parcours', async (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');
   const dir = join(ui, 'sources', 'demandes');
@@ -374,11 +371,10 @@ test('source MDX : variantes (cadres Jira, disposition E2-A) construites, un ét
   assert.match(page, /Desktop · Messagerie · 1280 × 820<\/p>[\s\S]*Desktop · Jira · 1280 × 820<\/p>\n\s*<div class="w-fit[^"]*">\n\s*<div data-frame="e2-jira-desktop"/);
   assert.match(page, /text-doc-accent">E2-A<\/span>Détail, conversation pleine largeur/, 'variante de disposition en capitales');
 
-  const proto = join(project, 'proto');
-  const scaffold = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', proto]);
-  assert.equal(scaffold.code, 0, scaffold.output);
-  const states = [...readFileSync(join(proto, 'src', 'pages', 'e2.html'), 'utf8').matchAll(/data-state="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(states, ['e2', 'e2-jira', 'e2-a']);
+  const flow = readFileSync(join(ui, 'site', 'demandes', 'parcours.html'), 'utf8');
+  const steps = [...flow.matchAll(/<div data-step="(e2[^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(steps, ['e2-desktop', 'e2-jira-desktop', 'e2-mobile', 'e2-a-desktop']);
+  assert.match(flow, /<div data-step="e2-jira-desktop" data-state="e2" data-screen="e2" data-size="desktop" data-variant="jira" data-label="Desktop · Jira"/);
 });
 
 test('source MDX : un cadre tablette se place entre desktop et mobile ; un ordre inversé arrête le build', async (t) => {
@@ -394,11 +390,8 @@ test('source MDX : un cadre tablette se place entre desktop et mobile ; un ordre
   assert.equal(build.code, 0, build.output);
   const page = readFileSync(join(ui, 'site', 'demandes', 'e2.html'), 'utf8');
   assert.match(page, /Desktop · 1280 × 820<\/p>[\s\S]*Tablette · 820 × 1180<\/p>\n\s*<div class="w-fit[^"]*">\n\s*<div data-frame="e2-tablet"[\s\S]*Mobile · 390 × 844/);
-  // Le prototype ne prend pas le cadre tablette pour un état
-  const proto = join(project, 'proto');
-  const scaffold = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', proto]);
-  assert.equal(scaffold.code, 0, scaffold.output);
-  assert.deepEqual([...readFileSync(join(proto, 'src', 'pages', 'e2.html'), 'utf8').matchAll(/data-state="([^"]+)"/g)].map((m) => m[1]), ['e2']);
+  // Le parcours garde le cadre tablette, à son format
+  assert.match(readFileSync(join(ui, 'site', 'demandes', 'parcours.html'), 'utf8'), /<div data-step="e2-tablet" data-state="e2" data-screen="e2" data-size="tablet"/);
 
   writeFileSync(e2, source.replace('<Frame src="e2/mobile.html" />', '<Frame src="e2/mobile.html" />\n\n<Frame src="e2/tablet.html" />'));
   const refused = run(script('build'), [ui]);
@@ -963,15 +956,8 @@ test('split --new --platform : une application mobile ou desktop ne reprend que 
     const build = run(script('build'), [ui]);
     assert.equal(build.code, 0, build.output);
     assert.doesNotMatch(build.output, /WARNING/, build.output);
-    // Prototype d'une application mobile : sans maquette desktop, l'écran mobile reste visible à toutes les tailles
-    if (platform === 'mobile') {
-      const proto = join(ui, '..', 'proto');
-      const scaffold = run('skills/ui-prototype/scripts/scaffold.mjs', ['--specs', ui, '--out', proto]);
-      assert.equal(scaffold.code, 0, scaffold.output);
-      const page = readFileSync(join(proto, 'src', 'pages', 'e1.html'), 'utf8');
-      assert.match(page, /class="block h-dvh w-full[^"]*"/);
-      assert.doesNotMatch(page, /lg:hidden/);
-    }
+    // Le parcours commence dans le format du produit : le téléphone pour une application mobile
+    assert.match(readFileSync(join(ui, 'site', 'demandes', 'parcours.html'), 'utf8'), new RegExp(`<div data-flow data-size="${platform}"`));
   }
   // Une cible déjà inscrite ne change pas avec --platform
   const ui = join(tempDir(t), 'ui');

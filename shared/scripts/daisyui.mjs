@@ -1,5 +1,5 @@
 /**
- * daisyUI dans les maquettes et le prototype, quand le produit l'emploie (specs : `sources/site.json` → `"daisyui": "<version>"`).
+ * daisyUI dans les maquettes, quand le produit l'emploie (specs : `sources/site.json` → `"daisyui": "<version>"`).
  *
  * Les pages intègrent les seules feuilles de daisyUI utiles : ses propriétés de base et les composants
  * dont une classe apparaît dans la page. Jamais `daisyui.css` : il contient les thèmes intégrés, rangés dans la couche
@@ -7,8 +7,7 @@
  * que le skill design-system pose dans l'application (DAISYUI_THEME de daisyui-theme.mjs) : les maquettes rendent ce
  * que l'application rendra.
  *
- * Module partagé par build.mjs des specs (ui-specs) et du prototype (ui-prototype). La déclaration vient toujours du
- * projet de specs (`<projet>/ui/sources/site.json`).
+ * Module de build.mjs des specs (ui-specs). La déclaration vient du projet de specs (`<projet>/ui/sources/site.json`).
  */
 
 import { execFileSync } from 'node:child_process';

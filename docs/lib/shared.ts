@@ -1,6 +1,6 @@
 export const appName = 'specfirst';
 export const appDescription =
-  "Skills d'agents qui produisent les documents d'un projet à partir de ses specs : directions, specs UI maquettées, prototype cliquable, cahier des charges et tickets, puis design system de l'application.";
+  "Skills d'agents qui produisent les documents d'un projet à partir de ses specs : directions, specs UI maquettées et cliquables, cahier des charges et tickets, puis design system de l'application.";
 export const docsRoute = '/docs';
 
 export const gitConfig = {

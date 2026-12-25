@@ -1,7 +1,7 @@
 /**
  * Configuration du dossier du cahier des charges, partagée par les scripts du skill.
  *
- * requirements.json : { "title", "output", "specs", "prototype", "code", "artifacts": { "specs", "prototype", "requirements" } }
+ * requirements.json : { "title", "output", "specs", "code", "artifacts": { "specs", "requirements" } }
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';

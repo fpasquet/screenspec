@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.1.1 · 25/12/2026
+
+- Références communes et commentaires des scripts partagés : ui-prototype, retiré, n'y est plus cité ; `pack.mjs` ne reconnaît plus un site construit à côté de `src/`.
+
 ## 2.1.0 · 24/12/2026
 
 - **Brief du projet** au cadrage (étape 0, point 5) : le besoin se résume dans `<projet>/ui/sources/brief.mdx`, depuis `templates/brief.mdx` (modèle partagé avec ui-specs) ; les propositions servent ses utilisateurs et ses contraintes, et ce qu'il suppose devient une question de « À valider ». ui-specs le reprend et l'affiche sur l'accueil des specs.
