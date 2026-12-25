@@ -35,7 +35,7 @@ Sans outil Artifact (autre agent que Claude, CI), le site statique est la seule 
 
 ## 3. CI : déployer le site et les previews
 
-La CI construit les livrables et assemble le site à chaque push sur la branche principale (dossier `main`) et pour chaque PR de specs (preview `pr-<n>`), puis publie le résumé `changes.md` en commentaire de la PR. Elle récupère tout l'historique (`fetch-depth: 0`) : les vues de revue comparent avec la branche de base. Les sites construits ne sont jamais versionnés : la CI les reconstruit en quelques secondes.
+La CI construit les livrables et assemble le site à chaque push sur la branche principale (dossier `main`) et pour chaque PR de specs (preview `pr-<n>`), puis publie le résumé `changes.md` en commentaire de la PR. Elle y joint le lot de tickets d'évolution (`tickets.mjs --changes` du skill `ui-specs`), en artefact de la CI : le découpage en tickets se relit avec les specs, et le skill `tickets` l'envoie après la fusion. Elle récupère tout l'historique (`fetch-depth: 0`) : les vues de revue comparent avec la branche de base. Les sites construits ne sont jamais versionnés : la CI les reconstruit en quelques secondes.
 
 - **Skills** : la CI les installe aux versions de `skills-lock.json` (script `install-skills.mjs`, README de specfirst).
 - **Portée** (specs dans l'application) : `pr-scope.mjs` du skill `ui-specs` refuse une PR qui mêle specs et code, et seule une PR de specs a une preview (`developpements.md` §3 du skill `ui-specs`). Dans un dépôt de specs, retirer cette étape.
@@ -124,6 +124,14 @@ jobs:
           node $SKILLS/ui-specs/scripts/build.mjs specs/ui $CHANGES --status
           [ -d specs/requirements ] && node $SKILLS/requirements-doc/scripts/build.mjs specs/requirements $CHANGES
           node $SKILLS/ui-specs/scripts/stage.mjs specs "$RUNNER_TEMP/site" --url "${{ steps.dest.outputs.url }}/" $CHANGES
+      - id: tickets                # lot d'évolution de la PR, à relire avec les specs
+        if: steps.build.outcome == 'success' && github.event_name == 'pull_request'
+        run: >-
+          node $SKILLS/ui-specs/scripts/tickets.mjs specs/ui --changes origin/${{ github.base_ref }}
+          --out "$RUNNER_TEMP/tickets" --url "${{ steps.dest.outputs.url }}/"
+      - if: steps.tickets.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with: { name: tickets, path: '${{ runner.temp }}/tickets' }
       - if: steps.build.outcome == 'success' && steps.cf.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -136,8 +144,12 @@ jobs:
         run: |
           [ -f "$RUNNER_TEMP/site/changes.md" ] || exit 0
           { echo "Preview : ${{ steps.dest.outputs.url }}/"; echo; cat "$RUNNER_TEMP/site/changes.md"; } > "$RUNNER_TEMP/comment.md"
+          lot="$RUNNER_TEMP/tickets/tickets.json"
+          [ -f "$lot" ] && printf '\nTickets d’évolution : %s, dans l’artefact « tickets » de ce passage de la CI.\n' \
+            "$(node -p 'JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).tickets.length' "$lot")" >> "$RUNNER_TEMP/comment.md"
           gh pr comment ${{ github.event.number }} --body-file "$RUNNER_TEMP/comment.md" --edit-last --create-if-none
 ```
 
+- Le lot d'évolution renvoie chaque écran à la preview. Après la fusion, le skill `tickets` le tire à nouveau de la branche principale pour l'envoyer : l'artefact sert à la relecture, pas à l'envoi.
 - Sans les secrets (PR depuis un fork), l'étape « Cloudflare » émet un avertissement : le site se construit, sans déploiement ni commentaire, et la CI passe.
 - L'étape « Cloudflare » crée le projet Pages avant que « Destination » ne lise son sous-domaine, même au tout premier passage d'une PR ; ensuite, Cloudflare répond « already exists ».

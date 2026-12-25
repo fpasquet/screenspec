@@ -31,6 +31,16 @@ Un ticket visé par un point ouvert bloquant n'est pas prêt : il le rappelle en
 
 [`design-system`](/docs/skills/design-system) copie `ui/tokens.css` dans l'application, avec sa provenance, et en tire les classes, les composants (shadcn/ui ou daisyUI) et Storybook.
 
-- `tokens.mjs --check` signale en CI une copie en retard sur les specs : une identité modifiée ne change le code qu'à la copie suivante.
+- `tokens.mjs --check` signale une copie modifiée à la main et, avec `--from`, en retard sur les specs : une identité modifiée ne change le code qu'à la copie suivante.
 - Rien d'autre ne passe des specs au code, pas même les maquettes.
 - Une application native (SwiftUI, Jetpack Compose, Flutter…) reprend les tokens par le fichier `tokens.json` (format DTCG) de la référence design publiée avec les specs.
+
+## En CI
+
+Les modèles de CI de l'application, dans [`templates/ci/`](https://github.com/fpasquet/specfirst/tree/main/skills/ui-specs/templates/ci) du skill `ui-specs`, se copient tels quels, pour GitHub Actions (`app.github.yml`) ou GitLab (`app.gitlab-ci.yml`). À chaque PR, ils refusent :
+
+- un identifiant de règle cité dans le code mais inconnu ou retiré, et une règle livrée sans test (`trace.mjs --strict`) ;
+- un export du cahier des charges modifié à la main ou supprimé (`export.mjs --verify`), s'il y en a un ;
+- une copie des tokens retouchée (`tokens.mjs --check --strict`), si le skill `design-system` est installé.
+
+Specs dans un dépôt à part : renseigner ce dépôt et un jeton qui le lit, dans les variables du modèle. Côté specs, la CI qui déploie le site joint à chaque PR son lot de tickets d'évolution ([Relire et publier](/docs/equipe/relire-et-publier#la-ci)).

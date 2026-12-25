@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.2.0 · 25/12/2026
+
+- Modèles de CI de l'application, `templates/ci/app.github.yml` (GitHub Actions) et `templates/ci/app.gitlab-ci.yml` (GitLab) : `trace.mjs --strict`, puis `export.mjs --verify` s'il y a un export du cahier des charges et `tokens.mjs --check --strict` si le skill `design-system` est installé ; specs dans l'application ou dans un dépôt à part. La CI des specs (`publication.md`) joint à chaque PR son lot de tickets d'évolution, en artefact, et en donne le nombre dans son commentaire.
+
 ## 7.1.1 · 25/12/2026
 
 - `developpements.md` : l'export du cahier des charges se vérifie avec `export.mjs --verify` du skill `requirements-doc`, et le cahier des charges n'a plus de critères à ajuster. Copies communes à jour (`ticket-lot.mjs` sans lot du cahier des charges, `publication.md`).

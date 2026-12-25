@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.1.3 · 25/12/2026
+
+- Copie commune à jour : `publication.md` (lot de tickets d'évolution joint à chaque PR de specs).
+
 ## 2.1.2 · 25/12/2026
 
 - Copie commune à jour : `publication.md` (identifiants du cahier des charges sans CA).

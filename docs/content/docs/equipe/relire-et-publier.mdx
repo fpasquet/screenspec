@@ -37,7 +37,7 @@ Les livrables se déploient sur n'importe quel hébergement de fichiers (Cloudfl
 
 ## La CI
 
-À chaque push sur la branche principale, la CI déploie le site principal ; pour chaque PR de specs, une preview (`pr-<n>`) et le résumé des changements en commentaire. Les skills y sont installés aux versions de `skills-lock.json` ([Installation](/docs/demarrage/installation#versions-épinglées-et-ci)). Le workflow complet, avec Cloudflare Pages, est dans [`publication.md`](https://github.com/fpasquet/specfirst/blob/main/shared/references/publication.md#cloudflare-pages).
+À chaque push sur la branche principale, la CI déploie le site principal ; pour chaque PR de specs, une preview (`pr-<n>`) et le résumé des changements en commentaire, avec le lot de tickets d'évolution en artefact : le découpage en tickets se relit avec les specs, avant tout envoi. Les skills y sont installés aux versions de `skills-lock.json` ([Installation](/docs/demarrage/installation#versions-épinglées-et-ci)). Le workflow complet, avec Cloudflare Pages, est dans [`publication.md`](https://github.com/fpasquet/specfirst/blob/main/shared/references/publication.md#cloudflare-pages).
 
 Dans l'application, `pr-scope.mjs` refuse une PR qui mêle specs et code, et dit si la preview doit être déployée :
 

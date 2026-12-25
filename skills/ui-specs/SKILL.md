@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "7.1.1"
+  version: "7.2.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -101,7 +101,7 @@ Les captures de vérification vont dans un dossier temporaire (le scratchpad de 
 
 Les références sont dans la table ci-dessus. Chaque script décrit son usage et ses options dans son en-tête : le lire avant une option que ce document ne cite pas. Les étapes citent `build.mjs` (et ses modules), `split.mjs`, `capture.mjs`, `prepare-publish.mjs`, `stage.mjs`, `regroup.mjs`, `tickets.mjs` et `pr-scope.mjs` ; `check-contrast.mjs` contrôle les tokens (`tokens.md`), `bundle.mjs` et `pack.mjs` servent dans le chat claude.ai (`claude-ai.md`).
 
-`templates/specs.html` est le squelette d'un document de specs ; `templates/tokens.css` et `templates/contexte.md`, l'identité et la mémoire. Les templates contiennent un produit fictif (« Orbe », demandes clients) qui ne sert qu'à montrer le format : en remplacer tout le contenu. Les fichiers qui portent en tête « Copie de shared/… » sont partagés avec d'autres skills de specfirst : ne pas les modifier ici.
+`templates/specs.html` est le squelette d'un document de specs ; `templates/tokens.css` et `templates/contexte.md`, l'identité et la mémoire ; `templates/ci/`, les modèles de CI de l'application (`developpements.md` §4). Les templates contiennent un produit fictif (« Orbe », demandes clients) qui ne sert qu'à montrer le format : en remplacer tout le contenu. Les fichiers qui portent en tête « Copie de shared/… » sont partagés avec d'autres skills de specfirst : ne pas les modifier ici.
 
 **Où poser les questions.** Une question ne doit jamais exister seulement dans la conversation. Les choix fermés passent par l'outil de questions interactives s'il existe (AskUserQuestion), avec une option recommandée. Tout ce qui attend une réponse est aussi reporté dans le document publié (« À valider » des propositions, « Points ouverts » des specs) et dans `CONTEXTE.md`. Le message indique ce qui est attendu.
 
