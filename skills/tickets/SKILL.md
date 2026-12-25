@@ -4,8 +4,7 @@ description: >-
   Crée, envoie, prend, termine et trie les tickets d'un projet dans n'importe quel outil de suivi
   (GitHub, GitLab, Jira, Linear, Trello, ou fichiers Markdown du dépôt), selon les conventions de
   l'outil et du dépôt : modèles, types, champs obligatoires, étiquettes, statuts, liens entre tickets.
-  Envoie aussi les tickets tirés des specs ou du cahier des charges (captures et critères
-  d'acceptation compris), sans doublon, et garde leur référence dans les specs pour les
+  Envoie aussi les tickets tirés des specs (captures et critères d'acceptation compris), sans doublon, et garde leur référence dans les specs pour les
   évolutions suivantes.
   Prendre : ticket assigné, passé en cours, branche, critères en liste de travail. Finir : critères
   vérifiés, contrôles du dépôt, PR en brouillon qui cite le ticket, ticket passé en revue. Trier :
@@ -20,7 +19,7 @@ compatibility: >-
   Markdown.
 metadata:
   author: fpasquet
-  version: "2.5.1"
+  version: "3.0.0"
 ---
 
 # Tickets
@@ -99,7 +98,7 @@ Les specs d'un projet (skill `ui-specs`) donnent un **lot** de tickets : un corp
 
 Le lot découpe le travail en tickets courts, qui se lisent, se valident et se testent seuls : un **ticket parent** par fonctionnalité (objectif, écrans dans l'ordre, règles) et un **ticket par écran**, son sous-ticket (`parent`), qui dit comment atteindre l'écran pour le tester. Un ticket d'écran **dépend** (`depends`) des écrans qui y mènent : il est bloqué par eux. Une fonctionnalité d'un seul écran tient en un ticket.
 
-Le cahier des charges (skill `requirements-doc`) donne un lot du même format, sans captures : un parent par fonctionnalité, avec ses règles et les exigences qui la concernent, et un ticket par écran, avec ses critères d'acceptation **CA** à cocher. Avec un cahier des charges validé, partir de son lot : ses critères font foi. Les deux lots inscrivent leurs tickets au même endroit (`feature.json` → `tickets`) : le second rappelle ce que le premier a créé (`existing`), et on complète le ticket, par exemple en y joignant les captures.
+Le cahier des charges (skill `requirements-doc`) ne donne pas de tickets : ses exigences non fonctionnelles et ses décisions techniques sont des conditions de « terminé », à rappeler dans les tickets qu'elles concernent.
 
 1. **Produire le lot** avec les scripts du skill `ui-specs`, installé à côté de celui-ci (`<ui-specs>` : son dossier ; s'il manque, proposer de l'installer) :
 
@@ -110,9 +109,7 @@ Le cahier des charges (skill `requirements-doc`) donne un lot du même format, s
    ```
 
    Pour une application à construire, dont les composants n'existent pas encore, ajouter `--components` : un ticket des composants partagés vient en tête du lot, et les tickets des écrans en dépendent. Les autres options (`--feature`, `--by feature`, `--url`) sont dans `<ui-specs>/references/tickets.md`. Sans navigateur, le lot sort sans captures : le dire à la personne.
-
-   Depuis le cahier des charges : `node <requirements-doc>/scripts/tickets.mjs <projet>/requirements [--changes [<ref>]]`, lot dans `<projet>/requirements/publish/_tickets/`.
-2. **Lire le résumé** : `node <skill>/scripts/lot.mjs <projet>/ui` (ou `<projet>/requirements`, ou le dossier du lot). Il dit, ticket par ticket, son parent (`parent:`), les tickets qui le bloquent (`after:`), les points ouverts bloquants qui le visent (`not ready:`) et ce qui reste à envoyer. Puis les **vagues** (`wave 1:`…) : la première n'attend aucun ticket du lot, chacune des suivantes attend celles d'avant ; les tickets d'une même vague se prennent en parallèle, par plusieurs personnes ou agents.
+2. **Lire le résumé** : `node <skill>/scripts/lot.mjs <projet>/ui` (ou le dossier du lot). Il dit, ticket par ticket, son parent (`parent:`), les tickets qui le bloquent (`after:`), les points ouverts bloquants qui le visent (`not ready:`) et ce qui reste à envoyer. Puis les **vagues** (`wave 1:`…) : la première n'attend aucun ticket du lot, chacune des suivantes attend celles d'avant ; les tickets d'une même vague se prennent en parallèle, par plusieurs personnes ou agents.
 3. **Annoncer le lot** (titres, outil, projet ou tableau, parents et dépendances, vagues, tickets pas encore prêts) et attendre l'accord.
 4. **Pour chaque ticket à envoyer**, dans l'ordre du lot, qui met un parent avant ses sous-tickets et un ticket après ceux qui le bloquent :
    1. **déjà créé** (`existing`) : un ticket de même portée (avec `screens`, celui d'un écran ; sans, celui de la fonctionnalité) se complète plutôt que d'en créer un autre (ci-dessous, « Specs qui évoluent ») ;
@@ -182,13 +179,13 @@ Le cahier des charges (skill `requirements-doc`) donne un lot du même format, s
 | `references/outils.md` | Outil par outil (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown, autre) : accès, conventions, statuts, liens, corps et pièces jointes, lien avec la PR, canal privé d'une faille |
 | `references/modeles.md` | Structures de repli quand l'équipe n'a aucun modèle : bug, tâche technique, fonctionnalité, signalement privé d'une faille |
 | `scripts/lot.mjs` | Résumé d'un lot de tickets ; `--record` inscrit le ticket créé dans les specs et le note envoyé dans le lot |
-| `scripts/ticket-lot.mjs` | Lecture, résumé et inscription d'un lot, partagés avec `ui-specs` et `requirements-doc` |
+| `scripts/ticket-lot.mjs` | Lecture, résumé et inscription d'un lot, partagés avec `ui-specs` |
 | `scripts/github.mjs` | GitHub seulement : `show` (type, étiquettes, champs, parent, sous-tickets, blocages, statut dans le projet) et `set` (type, champs du projet et de l'organisation) |
 
 `scripts/ticket-lot.mjs` porte en tête « Copie de shared/… » : ne pas le modifier ici.
 
 ## Ce que ce skill ne fait pas
 
-- Il ne rédige ni les specs ni le cahier des charges : les tickets tirés des specs viennent du lot du skill `ui-specs`, ceux du cahier des charges du lot du skill `requirements-doc`.
+- Il ne rédige ni les specs ni le cahier des charges : les tickets tirés des specs viennent du lot du skill `ui-specs`.
 - Il n'invente aucune convention : une étiquette, un statut ou un champ absents se signalent.
 - Il ne marque jamais une PR comme prête pour la revue et ne la fusionne jamais.

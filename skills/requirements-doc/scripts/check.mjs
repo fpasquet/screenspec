@@ -12,7 +12,7 @@
  *   - les états d'écran de l'inventaire absents du document ;
  *   - les blocs de code non refermés, et les diagrammes mermaid de type inconnu ou dont la syntaxe empêche le rendu
  *     (libellé sans guillemets qui contient des parenthèses, état ou entité mal nommé… : diagrams.mjs) ;
- *   - les identifiants d'exigences ou de décisions en double (RF-, NF-, DT-, CA-).
+ *   - les identifiants d'exigences ou de décisions en double (RF-, NF-, DT-, RQ-).
  * Code de sortie 1 si un problème est trouvé.
  */
 import { readFileSync, existsSync } from 'node:fs';
@@ -74,13 +74,13 @@ if (/\*\*Fichier manquant\*\*/.test(doc)) problems.push('an included file is mis
 // Liens internes
 const anchors = new Set([...prose.matchAll(/<a id="([^"]+)"><\/a>/g)].map((m) => m[1]));
 for (const m of prose.matchAll(/^#{1,6} (.+)$/gm)) anchors.add(slug(m[1]));
-for (const m of prose.matchAll(/\*\*((?:RF|CA|NF|DT|RQ)-[A-Z0-9-]+?)(?:\*\*|\s+·)/g)) anchors.add(m[1].toLowerCase());
+for (const m of prose.matchAll(/\*\*((?:RF|NF|DT|RQ)-[A-Z0-9-]+?)(?:\*\*|\s+·)/g)) anchors.add(m[1].toLowerCase());
 const broken = [...new Set([...prose.matchAll(/\]\(#([^)]+)\)/g)].map((m) => m[1]).filter((a) => !anchors.has(a)))];
 if (broken.length) problems.push(`internal links to missing anchors (${broken.length}): ${broken.slice(0, 10).join(', ')}${broken.length > 10 ? ', …' : ''}`);
 
 // Identifiants cités sans définition (la définition est en gras : **NF-04** ou **DT-02 · …**)
-const defined = new Set([...prose.matchAll(/\*\*((?:RF|CA|NF|DT|RQ)-[A-Z0-9-]+?)(?:\*\*|\s+·)/g)].map((m) => m[1]));
-const cited = [...new Set([...prose.matchAll(/(?<![\w-])((?:RF|CA|NF|DT|RQ)-[A-Z]{0,4}-?\d{2})(?![\w-])/g)].map((m) => m[1]))];
+const defined = new Set([...prose.matchAll(/\*\*((?:RF|NF|DT|RQ)-[A-Z0-9-]+?)(?:\*\*|\s+·)/g)].map((m) => m[1]));
+const cited = [...new Set([...prose.matchAll(/(?<![\w-])((?:RF|NF|DT|RQ)-[A-Z]{0,4}-?\d{2})(?![\w-])/g)].map((m) => m[1]))];
 const undefinedIds = cited.filter((id) => !defined.has(id));
 if (undefinedIds.length) problems.push(`identifiers cited but never defined (${undefinedIds.length}): ${undefinedIds.slice(0, 12).join(', ')}`);
 
@@ -95,7 +95,7 @@ const uncovered = states.filter((id) => !anchors.has(id));
 if (uncovered.length) problems.push(`screen states of the inventory missing from the document (${uncovered.length}): ${uncovered.slice(0, 10).join(', ')}`);
 
 // Identifiants en double
-for (const prefix of ['RF', 'NF', 'DT', 'CA', 'RQ']) {
+for (const prefix of ['RF', 'NF', 'DT', 'RQ']) {
   const ids = [...prose.matchAll(new RegExp(`\\*\\*(${prefix}-[A-Z0-9-]+)\\*\\*`, 'g'))].map((m) => m[1]);
   const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
   if (dup.length) problems.push(`duplicate ${prefix} identifiers: ${[...new Set(dup)].join(', ')}`);

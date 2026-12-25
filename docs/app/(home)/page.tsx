@@ -18,7 +18,7 @@ const skills = [
     name: 'requirements-doc',
     step: '3.',
     title: 'Rédiger le cahier des charges',
-    text: "Critères d'acceptation tirés des règles des specs, exigences non fonctionnelles, architecture et stack validées, export vers l'application et traçabilité par les tests.",
+    text: "La partie technique, à partir des specs qui restent la référence : exigences non fonctionnelles, architecture et stack validées, infrastructure, risques, export vers l'application.",
   },
   {
     name: 'tickets',

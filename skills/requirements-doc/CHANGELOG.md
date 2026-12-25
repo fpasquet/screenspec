@@ -1,5 +1,13 @@
 # Journal des versions
 
+## 8.0.0 · 25/12/2026
+
+- Partie technique seulement : les specs restent la référence fonctionnelle. Plus de critères d'acceptation **CA** : ni `sources/features/<feature>-criteres.md`, ni rédacteur (`references/redacteur.md`). La partie 3 inclut seulement l'extraction des specs (règles, écrans, statuts).
+- `tickets.mjs` retiré : les tickets viennent des specs (`tickets.mjs` du skill `ui-specs`), et les exigences et décisions sont des conditions de « terminé ».
+- `trace.mjs` retiré : la couverture des règles se mesure sur les specs, avec `trace.mjs` du skill `ui-specs`. Dans la CI de l'application, `export.mjs --verify <dossier>` signale un fichier de l'export modifié à la main ou supprimé. `export.json` n'a plus de clé `screens`.
+- `check.mjs`, `changes.mjs`, la page HTML (pastilles, légende, recherche) et le README de l'export ne connaissent plus que RF, NF, DT et RQ.
+- `regroup.mjs` ne range plus que `30-specs.md` et le titre. Sur un cahier des charges 7.x, il retire de `30-specs.md` les inclusions des critères ; `sources/features/` peut ensuite se supprimer.
+
 ## 7.0.1 · 25/12/2026
 
 - `mdx.mjs` (copie commune) numérote les règles comme le site des specs (`ruleIds`), que `specs.mjs` reprend : un seul calcul des identifiants RF.

@@ -34,7 +34,7 @@ L'activer dans `sources/site.json` (`"implementation": true`), puis le tenir à 
 Puis, dans l'ordre :
 
 - reconstruire les specs ;
-- réextraire le cahier des charges et ajuster les critères touchés, s'il y en a un (skill `requirements-doc`, « Maintenir ») ;
+- réextraire le cahier des charges et ajuster les exigences touchées, s'il y en a un (skill `requirements-doc`, « Maintenir ») ;
 - publier les artifacts concernés (`prepare-publish.mjs … --check` indique lesquels sont en retard), s'il y en a ;
 - versionner les sources et les `.published.json` dans le même commit (un livrable pas encore publié n'en a pas) ;
 - dans le code, régénérer l'export du cahier des charges s'il y en a un (`export.mjs`) et, si l'identité a changé, la copie des tokens (`tokens.mjs`), dans la PR de code si elle est encore ouverte (la demander si elle n'est pas connue), sinon dans une PR suivante.
@@ -76,11 +76,11 @@ L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : 
 | Dans le code | D'où | Commande |
 |---|---|---|
 | `<styles>/tokens.css` : copie des tokens, avec sa provenance | `<projet>/ui/tokens.css` | `tokens.mjs` du skill `design-system`, dans la PR de code |
-| `docs/requirements/` : règles et critères par groupe, exigences non fonctionnelles, architecture, stack | cahier des charges | `export.mjs` du skill `requirements-doc` : nécessaire depuis un dépôt de specs, **facultatif** dans l'application |
+| `docs/requirements/` : règles par fonctionnalité, exigences non fonctionnelles, architecture, stack | cahier des charges | `export.mjs` du skill `requirements-doc` : nécessaire depuis un dépôt de specs, **facultatif** dans l'application |
 
-- **Specs dans l'application** : le code, les agents et `trace.mjs specs/requirements` lisent le cahier des charges sur place (`specs/requirements/sources/features/<feature>-criteres.md`, `sources/generated/feature-<feature>.md`), sans export. Un export reste possible pour donner aux agents un dossier court (`export.mjs specs/requirements --to docs/requirements`), dans la PR de code. La copie des tokens reste une copie : l'identité modifiée dans la PR de specs ne change l'application qu'avec la PR de code.
+- **Specs dans l'application** : le code et les agents lisent les specs et le cahier des charges sur place (`specs/ui/sources/`, `specs/requirements/sources/`), sans export. Un export reste possible pour donner aux agents un dossier court (`export.mjs specs/requirements --to docs/requirements`), dans la PR de code. La copie des tokens reste une copie : l'identité modifiée dans la PR de specs ne change l'application qu'avec la PR de code.
 - Des specs qui déclarent daisyUI (`sources/site.json` → `daisyui`) ne donnent rien de plus à copier : `scaffold.mjs --specs` du skill `design-system` en déduit les classes et la version de daisyUI.
-- Rien d'autre : pas de maquettes dans le code. L'export et la copie sont générés et ne se modifient jamais à la main : `trace.mjs --strict` (sur l'export) et l'audit du design system (sur les tokens) le signalent.
+- Rien d'autre : pas de maquettes dans le code. L'export et la copie sont générés et ne se modifient jamais à la main : `export.mjs --verify docs/requirements` (skill `requirements-doc`, dans la CI de l'application) et l'audit du design system (sur les tokens) le signalent.
 - **Traçabilité** : un test cite la règle qu'il vérifie dans son nom (« RF-DEMA-01 · rouvre une demande résolue »). `node <skill>/scripts/trace.mjs <projet>/ui` donne, par fonctionnalité, les règles testées, seulement référencées dans le code, ou non couvertes ; il signale les identifiants cités mais définis nulle part ou retirés et, avec le statut d'implémentation, les règles livrées sans test (une règle qui cite des écrans est livrée avec eux, les autres avec toute leur fonctionnalité). Specs dans l'application : tout son dépôt est tracé, hors `specs/`. Depuis un dépôt de specs : `--code` vers un clone de l'application, ou, dans la CI de l'application, le script lancé sur un clone du dépôt de specs avec `--code .`. `--strict` sert à la CI.
 - Les ADR que l'équipe écrit pendant les développements restent dans le code, hors du dossier de l'export. Un ADR qui remplace une décision DT du cahier des charges s'y reporte (`requirements-doc`, « Maintenir pendant les développements »).
 

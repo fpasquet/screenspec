@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.0.0 · 25/12/2026
+
+- Plus de lot du cahier des charges : requirements-doc ne produit plus de tickets. `lot.mjs` ne cherche plus de lot dans `<projet>/requirements/publish/_tickets/` (le dossier d'un lot reste accepté), et le lot n'a plus de clé `source` (schéma et copie commune `ticket-lot.mjs`). Les exigences non fonctionnelles et les décisions techniques restent des conditions de « terminé », à rappeler dans les tickets.
+
 ## 2.5.1 · 24/12/2026
 
 - README : le lot commence par le ticket des composants pour une application à construire et se range en vagues ; prendre un ticket part de la première vague qui reste ; le tri signale les failles et les secrets ; lien vers la page « Travailler par tickets » de la documentation.

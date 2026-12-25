@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.1.2 · 25/12/2026
+
+- Copie commune à jour : `publication.md` (identifiants du cahier des charges sans CA).
+
 ## 2.1.1 · 25/12/2026
 
 - Références communes et commentaires des scripts partagés : ui-prototype, retiré, n'y est plus cité ; `pack.mjs` ne reconnaît plus un site construit à côté de `src/`.

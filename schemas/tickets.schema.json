@@ -2,14 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/fpasquet/specfirst/blob/main/schemas/tickets.schema.json",
   "title": "Lot de tickets (tickets.json)",
-  "description": "Index d'un lot de tickets, pour n'importe quel outil de suivi, tiré des specs (tickets.mjs de ui-specs, dans ui/site/_tickets/) ou du cahier des charges (tickets.mjs de requirements-doc, dans requirements/publish/_tickets/) : chaque ticket a son corps en Markdown (<id>.md) et, pour les specs, ses captures (images/). Généré, ni commité ni publié. Le skill tickets l'envoie, puis inscrit chaque ticket créé là où record l'indique (feature.json → tickets, registre commun aux deux lots) et le note envoyé (sent) : lot.mjs --record, ou tickets.mjs --record.",
+  "description": "Index d'un lot de tickets, pour n'importe quel outil de suivi, tiré des specs (tickets.mjs de ui-specs, dans ui/site/_tickets/) : chaque ticket a son corps en Markdown (<id>.md) et ses captures (images/). Généré, ni commité ni publié. Le skill tickets l'envoie, puis inscrit chaque ticket créé là où record l'indique (feature.json → tickets) et le note envoyé (sent) : lot.mjs --record, ou tickets.mjs --record.",
   "type": "object",
   "required": ["format", "project", "kind", "commit", "images", "tickets", "notes"],
   "properties": {
     "format": { "enum": [1], "description": "Version du format du lot." },
     "project": { "type": "string", "description": "Titre du projet (site.json → title)." },
-    "source": { "enum": ["ui-specs", "requirements-doc"], "description": "Skill qui a produit le lot ; absent : ui-specs." },
-    "root": { "type": "string", "description": "Base des chemins record.file, relative au dossier du lot : dossier ui/ du projet pour ui-specs, dossier qui contient le cahier des charges et les specs pour requirements-doc." },
+    "root": { "type": "string", "description": "Base des chemins record.file, relative au dossier du lot : dossier ui/ du projet." },
     "kind": { "enum": ["new", "changes"], "description": "Nouvelles specs, ou évolution depuis une référence (--changes)." },
     "base": {
       "type": "object",
@@ -22,10 +21,10 @@
     },
     "commit": { "oneOf": [{ "type": "string" }, { "type": "null" }], "description": "Commit court des sources, null hors d'un dépôt git." },
     "dirty": { "type": "boolean", "description": "Les sources ont des modifications non commitées." },
-    "images": { "type": "boolean", "description": "Le lot a des captures (faux sans navigateur, avec --no-images, ou pour un lot de requirements-doc)." },
+    "images": { "type": "boolean", "description": "Le lot a des captures (faux sans navigateur ou avec --no-images)." },
     "tickets": {
       "type": "array",
-      "description": "Tickets du lot, dans l'ordre d'envoi : le ticket d'identité d'abord, puis les fonctionnalités dans l'ordre de site.json (de la partie 3 pour un lot de requirements-doc), chacune avec son parent puis ses tickets d'écran. Un ticket vient après son parent et ceux dont il dépend.",
+      "description": "Tickets du lot, dans l'ordre d'envoi : le ticket d'identité d'abord, puis les fonctionnalités dans l'ordre de site.json, chacune avec son parent puis ses tickets d'écran. Un ticket vient après son parent et ceux dont il dépend.",
       "items": {
         "type": "object",
         "required": ["id", "title", "kind", "feature", "scope", "screens", "file", "attachments", "spec", "existing"],
@@ -52,7 +51,7 @@
             "description": "Où inscrire le ticket créé : le tableau tickets d'un fichier JSON du projet, avec ces valeurs en plus de la référence, de l'adresse et du commit du lot.",
             "required": ["file"],
             "properties": {
-              "file": { "type": "string", "pattern": "\\.json$", "description": "Fichier relatif à root (sources/demandes/feature.json, sources/site.json pour l'identité et les composants ; ui/sources/demandes/feature.json pour requirements-doc)." },
+              "file": { "type": "string", "pattern": "\\.json$", "description": "Fichier relatif à root (sources/demandes/feature.json, sources/site.json pour l'identité et les composants)." },
               "item": {
                 "type": "object",
                 "properties": { "screens": { "type": "array", "items": { "type": "string", "pattern": "^e[0-9]+$" } }, "topic": { "$ref": "#/$defs/topic" } },

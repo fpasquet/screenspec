@@ -70,7 +70,7 @@ export function withSourcesAt(sourcesDir, sha, fn) {
 const assembleAt = (sourcesDir, sha) => withSourcesAt(sourcesDir, sha, (dir, exists) => ({ exists, markdown: assembleSources(dir) }));
 
 // ---------- Analyse du document assemblé ----------
-const ID = '(?:RF|CA|NF|DT|RQ)-(?:[A-Z]{2,5}-)?\\d{2,3}';
+const ID = '(?:RF|NF|DT|RQ)-(?:[A-Z]{2,5}-)?\\d{2,3}';
 // Élément de liste ou paragraphe : indentation, marqueur, ~~, **ID** ou **ID · titre**, ~~, suite de la ligne
 const ITEM_DEF = new RegExp(`^( *)(?:[-*+]|\\d+[.)]) +(~~)?\\*\\*(${ID})(?:\\s+·\\s+([^*]+?))?\\*\\*(~~)?(.*)$`);
 const PARA_DEF = new RegExp(`^()(~~)?\\*\\*(${ID})(?:\\s+·\\s+([^*]+?))?\\*\\*(~~)?(.*)$`);
@@ -109,7 +109,7 @@ function matchDefinition(line) {
 /**
  * Définitions (identifiant → { id, retired, lines, text, section }) et texte hors définitions par section
  * (clé → { part, group, lines }). Une section : la partie (titre de niveau 2) et le groupe (titre de niveau 3,
- * puis le titre le plus proche en dessous : écran, liste de critères).
+ * puis le titre le plus proche en dessous : écran, liste de règles).
  */
 export function parse(markdown) {
   const lines = markdown.replace(/<!--[\s\S]*?-->/g, '').split('\n');
@@ -334,7 +334,7 @@ function toMarkdown({ product, base, exists, changes, texts, order, output }) {
 // ---------- Page HTML ----------
 const STYLE = `<style>
   .kind { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 0.8em; font-weight: 500; line-height: 1.7; white-space: nowrap; vertical-align: 1px; }
-  .kind-added { color: var(--ca); background: var(--ca-soft); }
+  .kind-added { color: var(--added); background: var(--added-soft); }
   .kind-modified { color: var(--dt); background: var(--dt-soft); }
   .kind-retired { color: var(--muted); background: var(--surface-alt); }
   .kind-restored { color: var(--rf); background: var(--rf-soft); }

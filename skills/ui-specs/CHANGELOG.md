@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.1.1 · 25/12/2026
+
+- `developpements.md` : l'export du cahier des charges se vérifie avec `export.mjs --verify` du skill `requirements-doc`, et le cahier des charges n'a plus de critères à ajuster. Copies communes à jour (`ticket-lot.mjs` sans lot du cahier des charges, `publication.md`).
+
 ## 7.1.0 · 25/12/2026
 
 - **Règles citables** : le site affiche l'identifiant de chaque règle (`RF-DEMA-01`, tiré de sa place, ou de `data-rf` après un regroupement), et les tickets le reprennent devant chaque règle. **Traçabilité** : `trace.mjs <projet>/ui` donne, par fonctionnalité, les règles testées, seulement référencées ou non couvertes par le code ; il signale les identifiants inconnus ou retirés et, avec le statut d'implémentation, les règles livrées sans test (`--strict` pour la CI). Specs dans l'application : tout son dépôt est tracé ; depuis un dépôt de specs, `--code` (`developpements.md` §4).

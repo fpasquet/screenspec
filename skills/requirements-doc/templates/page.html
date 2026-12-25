@@ -8,7 +8,7 @@
   :root {
     --bg: #fafafb; --surface: #ffffff; --surface-alt: #f1f2f4; --line: #e3e4e8; --line-strong: #c9ccd3;
     --fg: #16181d; --muted: #5b616c; --primary: #23252b; --on-primary: #ffffff; --focus: #1f5fae;
-    --rf: #1f5fae; --rf-soft: #e6eefb; --ca: #18794a; --ca-soft: #e3f4ea; --nf: #6b4fa8; --nf-soft: #efeafb;
+    --rf: #1f5fae; --rf-soft: #e6eefb; --added: #18794a; --added-soft: #e3f4ea; --nf: #6b4fa8; --nf-soft: #efeafb;
     --dt: #8f5200; --dt-soft: #fdf0d9; --rq: #c0261c; --rq-soft: #fde9e7; --mark: #fdf0d9;
     --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -18,14 +18,14 @@
     :root:not([data-theme="light"]) {
       --bg: #111216; --surface: #17191e; --surface-alt: #1f2127; --line: #2a2d35; --line-strong: #3b3f49;
       --fg: #e7e8eb; --muted: #9ba1ab; --primary: #e7e8eb; --on-primary: #111216; --focus: #7aa7ea;
-      --rf: #8fb6f0; --rf-soft: #1a2638; --ca: #6fcf9b; --ca-soft: #15291f; --nf: #b9a3ea; --nf-soft: #241d36;
+      --rf: #8fb6f0; --rf-soft: #1a2638; --added: #6fcf9b; --added-soft: #15291f; --nf: #b9a3ea; --nf-soft: #241d36;
       --dt: #e8b25e; --dt-soft: #2e2413; --rq: #f08a80; --rq-soft: #351a18; --mark: #3a2f14; color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
     --bg: #111216; --surface: #17191e; --surface-alt: #1f2127; --line: #2a2d35; --line-strong: #3b3f49;
     --fg: #e7e8eb; --muted: #9ba1ab; --primary: #e7e8eb; --on-primary: #111216; --focus: #7aa7ea;
-    --rf: #8fb6f0; --rf-soft: #1a2638; --ca: #6fcf9b; --ca-soft: #15291f; --nf: #b9a3ea; --nf-soft: #241d36;
+    --rf: #8fb6f0; --rf-soft: #1a2638; --added: #6fcf9b; --added-soft: #15291f; --nf: #b9a3ea; --nf-soft: #241d36;
     --dt: #e8b25e; --dt-soft: #2e2413; --rq: #f08a80; --rq-soft: #351a18; --mark: #3a2f14; color-scheme: dark;
   }
   * { box-sizing: border-box; }
@@ -90,7 +90,6 @@
   /* Pastilles d'identifiants */
   .id { display: inline-block; padding: 0 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.82em; font-weight: 500; line-height: 1.7; white-space: nowrap; vertical-align: 1px; }
   .id-rf { color: var(--rf); background: var(--rf-soft); }
-  .id-ca { color: var(--ca); background: var(--ca-soft); }
   .id-nf { color: var(--nf); background: var(--nf-soft); }
   .id-dt { color: var(--dt); background: var(--dt-soft); }
   .id-rq { color: var(--rq); background: var(--rq-soft); }
@@ -137,7 +136,7 @@
 
 <div class="layout">
   <aside class="sidebar" aria-label="Sommaire">
-    <input class="search" id="search" type="search" placeholder="Aller à : CA-SESS-12, E13a, NF-04…" autocomplete="off">
+    <input class="search" id="search" type="search" placeholder="Aller à : RF-SESS-03, E13a, NF-04…" autocomplete="off">
     <p class="search-hint">Identifiant, écran ou mot d'un titre, puis Entrée.</p>
     <nav><ul class="toc">{{NAV}}</ul></nav>
   </aside>
@@ -209,7 +208,7 @@
     document.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    // Recherche : identifiant (RF-, CA-, NF-, DT-, RQ-), écran (E13a) ou mot d'un titre
+    // Recherche : identifiant (RF-, NF-, DT-, RQ-), écran (E13a) ou mot d'un titre
     const search = document.getElementById('search');
     search.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter') return;

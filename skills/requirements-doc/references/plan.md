@@ -9,7 +9,7 @@ Ce que contient chaque partie, d'où vient sa matière et comment l'écrire. Lec
 | `00-titre.md` | Titre, version, liens, sommaire | rempli par `init.mjs` ; version et statut à tenir à jour | modèle principal | non (remplacé par `README.md`) |
 | `10-presentation.md` | 1. Présentation | brief des specs (`generated/brief-*.md`, inclus en 1.2 à 1.5), introduction des specs (`site.json`), CONTEXTE.md (décisions) | modèle principal | oui |
 | `20-utilisateurs.md` | 2. Utilisateurs et rôles | personas et rôles de CONTEXTE.md ; matrice des permissions tirée des règles RF | modèle principal | oui |
-| `30-specs.md` | 3. Spécifications fonctionnelles et UI | **généré** (`generated/feature-*.md`) + critères d'acceptation (`features/*-criteres.md`) | extraction + rédacteurs | oui, un fichier par fonctionnalité |
+| `30-specs.md` | 3. Spécifications fonctionnelles et UI | **généré** (`generated/feature-*.md`) : règles, écrans et statuts des specs, qui restent la référence | extraction | oui, un fichier par fonctionnalité |
 | `40-interface.md` | 4. Interface et identité visuelle | décision d'identité (CONTEXTE.md), tokens (**généré**), composants partagés | modèle principal | oui |
 | `50-exigences-non-fonctionnelles.md` | 5. Exigences non fonctionnelles | règles des specs (délais, conservation, sécurité) + standards | modèle principal | oui |
 | `60-architecture.md` | 6. Architecture | `references/architecture.md` | modèle principal | oui |
@@ -24,8 +24,7 @@ Les fichiers de `sources/generated/` sont régénérés par `extract.mjs` : ne j
 
 ## Identifiants
 
-- **RF-FONC-nn** : règles fonctionnelles d'une fonctionnalité (générées depuis les specs) ; une règle qui a changé de fonctionnalité garde son identifiant (`data-rf` dans les specs).
-- **CA-FONC-nn** : critères d'acceptation (rédigés par fonctionnalité), qui gardent le leur quand leur écran change de fonctionnalité.
+- **RF-FONC-nn** : règles fonctionnelles d'une fonctionnalité, numérotées dans les specs et affichées par leur site ; une règle qui a changé de fonctionnalité garde son identifiant (`data-rf` dans les specs). Les tests du code les citent.
 - **NF-nn** : exigences non fonctionnelles.
 - **DT-nn** : décisions techniques (architecture, stack, infrastructure).
 - **RQ-nn** : risques.
@@ -49,10 +48,6 @@ Les écrire en gras là où ils sont définis (`**NF-03**`), en texte simple dan
 - **Tableaux plutôt que paragraphes** pour les listes de choix, d'exigences, d'environnements, de risques.
 - Langue : français ; noms techniques (produits, protocoles) tels quels à partir de la partie 6.
 
-## Critères d'acceptation (partie 3)
-
-Rédigés par fonctionnalité, depuis `generated/feature-<feature>.md` seulement, par un rédacteur (modèle intermédiaire ; consigne : `references/redacteur.md`). 2 à 5 par état d'écran, au format « Étant donné … quand … alors … », chacun rattaché à son état (`[E13a](#e13a)`) et, si possible, à une règle RF.
-
 ## Version et suivi
 
-`00-titre.md` porte la version (0.1, 0.2… puis 1.0 à la validation) et le statut (Brouillon, En relecture, Validé). Pour une nouvelle version après une évolution des specs, réextraire, relancer `check.mjs`, mettre à jour les parties touchées (critères, risques), puis noter le changement dans `REQUIREMENTS.md`.
+`00-titre.md` porte la version (0.1, 0.2… puis 1.0 à la validation) et le statut (Brouillon, En relecture, Validé). Pour une nouvelle version après une évolution des specs, réextraire, relancer `check.mjs`, mettre à jour les parties touchées (exigences, décisions, risques), puis noter le changement dans `REQUIREMENTS.md`.

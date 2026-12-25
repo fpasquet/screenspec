@@ -7,11 +7,10 @@ import { basePath } from '@/lib/shared';
 
 // Lots de tickets de l'exemple, que la galerie écrit dans public/galerie/ (scripts/example-tickets.mjs) : lus au build et
 // rendus comme un outil de suivi affiche un ticket, titre et corps Markdown, sans rien y changer d'autre que les titres
-// (descendus d'un niveau) et l'adresse des images. Le lot vient des specs (ui-specs) ou du cahier des charges
-// (requirements-doc : tickets.json → source)
+// (descendus d'un niveau) et l'adresse des images. Le lot vient des specs (tickets.mjs de ui-specs)
 
 type Ticket = { id: string; title: string; kind: string; scope: string; screens: string[]; file: string; attachments: string[]; parent?: string; depends?: string[]; blocking?: string[] };
-type Lot = { tickets: Ticket[]; source?: string };
+type Lot = { tickets: Ticket[] };
 
 const lotDir = (lot: string) => join(process.cwd(), 'public', 'galerie', lot);
 const readLot = (lot: string): Lot | null => {
@@ -29,10 +28,7 @@ const short = (tickets: Ticket[], id: string) => {
   return t?.scope === 'screen' ? t.screens[0].toUpperCase() : (t?.id ?? id);
 };
 
-const KINDS: Record<string, Record<string, string>> = {
-  'ui-specs': { new: 'Nouvelles specs', change: 'Évolution', identity: 'Identité', components: 'Composants' },
-  'requirements-doc': { new: 'Cahier des charges', change: 'Évolution du cahier des charges' },
-};
+const KINDS: Record<string, string> = { new: 'Nouvelles specs', change: 'Évolution', identity: 'Identité', components: 'Composants' };
 
 // Vague de chaque ticket à prendre, comme lotWaves (shared/scripts/ticket-lot.mjs) : la première n'attend aucun ticket
 // du lot, chacune des suivantes attend celles d'avant ; les parents, qui regroupent, n'en ont pas
@@ -63,7 +59,7 @@ export function TicketPreview({ lot, id, height = 640 }: { lot: string; id?: str
   const dir = lotDir(lot);
   const data = readLot(lot);
   if (!data) return <Missing />;
-  const { tickets, source = 'ui-specs' } = data;
+  const { tickets } = data;
   const ticket = tickets.find((t) => t.id === (id ?? tickets[0]?.id));
   if (!ticket) throw new Error(`TicketPreview: no ticket ${id ?? ''} in public/galerie/${lot}/tickets.json`);
   const files = `${basePath}/galerie/${lot}`;
@@ -73,7 +69,7 @@ export function TicketPreview({ lot, id, height = 640 }: { lot: string; id?: str
   const children = tickets.filter((t) => t.parent === ticket.id).length;
   const wave = wavesOf(tickets).get(ticket.id);
   const meta = [
-    KINDS[source]?.[ticket.kind] ?? ticket.kind,
+    KINDS[ticket.kind] ?? ticket.kind,
     wave ? `Vague ${wave}` : null,
     ticket.screens.length ? `${plural(ticket.screens.length, 'Écran')} ${ticket.screens.map((s) => s.toUpperCase()).join(', ')}` : null,
     children ? `Parent de ${children} ${plural(children, 'ticket')}` : null,
@@ -102,7 +98,7 @@ export function TicketPreview({ lot, id, height = 640 }: { lot: string; id?: str
       </div>
       <figcaption className="not-prose flex items-center justify-between gap-4 border-t px-4 py-2 text-sm text-fd-muted-foreground">
         <span>
-          {source} · tickets.mjs · <code>{ticket.file}</code>
+          ui-specs · tickets.mjs · <code>{ticket.file}</code>
         </span>
         <a href={`${files}/${ticket.file}`} target="_blank" rel="noreferrer" className="font-medium text-fd-primary">
           Fichier Markdown ↗
