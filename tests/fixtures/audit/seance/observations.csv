@@ -1,0 +1,11 @@
+Participant;Tâche;Résultat;Temps;Facilité;Écran;Observation;Citation
+P1;T1;Réussite;45;6;;;
+P2;T1;réussite;1:10;5;e1;Cherche la demande dans « Mes demandes » avant la liste;"Je m'attendais à la voir ici ; pas là"
+P3;T1;Partielle;2:30;3;E1;Ouvre la mauvaise demande, puis revient;
+P4;T1;Échec;;2;e2;"Ne trouve pas le champ de réponse
+sous le fil";Où est-ce que je réponds ?
+P5;T1;Réussite;55;6;;;
+P1;T2;Échec;;1;e2;Ne voit pas le bouton Résoudre;
+P2;T2;Réussite;30;7;;;
+P2;T2;;;;e2;Hésite entre Résoudre et les trois points;
+P3;T2;Réussite;40;6;;;

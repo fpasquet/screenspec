@@ -46,7 +46,11 @@ Les relecteurs commentent l'artifact ou la PR de specs, ou envoient leurs retour
 
 Le parcours cliquable fait partie des specs : `ui-specs` marque, dans les maquettes, l'élément qui mène à l'écran suivant (`data-goto="e2"` sur la ligne de la demande, `data-goto="e1"` sur « Résoudre »), et le build en tire `demandes/parcours.html`. Les maquettes s'y enchaînent en plein écran, sans annotations, au format choisi (desktop ou mobile) ; un clic à côté montre les zones cliquables, et chaque écran renvoie à sa spec. Il n'y a rien d'autre à tenir à jour : une maquette modifiée change le parcours au build suivant, et le build signale un écran qu'aucun clic n'atteint.
 
-Avant la séance, [`ui-audit`](/docs/skills/ui-audit) peut faire un parcours à blanc : un agent qui n'a pas lu les specs essaie chaque tâche, un clic à la fois, et dit ce qu'il cherche. Ses hésitations désignent les libellés et les écrans à observer de près ; elles ne remplacent pas la séance. La séance elle-même (consignes, tâches, observations) se prépare à côté, à partir des objectifs du brief.
+Avant la séance, [`ui-audit`](/docs/skills/ui-audit) peut faire un parcours à blanc : un agent qui n'a pas lu les specs essaie chaque tâche, un clic à la fois, et dit ce qu'il cherche. Ses hésitations désignent les libellés et les écrans à observer de près ; elles ne remplacent pas la séance.
+
+> « Prépare le test utilisateur de jeudi avec cinq conseillers. »
+
+`ui-audit` écrit le protocole à partir des objectifs du brief : participants sous pseudonyme, trois à cinq tâches avec leur critère de réussite, texte d'accueil, questionnaire SUS. Pendant la séance, l'observateur note dans une grille (`observations.csv`). Ensuite, `results.mjs` en tire la réussite par tâche (« 3/5 »), les écrans où l'on bloque et le score SUS. La synthèse revient dans les specs, avec votre accord : un point ouvert par décision à prendre, une évolution par correction décidée.
 
 ## 6. Créer les tickets
 
