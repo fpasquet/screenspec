@@ -67,10 +67,11 @@ Un agent lancé par une plateforme, sans personne au clavier, s'arrête aux comm
 
 1. **Critère par critère**, le skill indique où il est rempli (fichier, test), et signale celui qui ne l'est pas.
 2. **Il lance les contrôles du dépôt**, ceux qu'il demande avant une PR (`check`, liste de `CONTRIBUTING.md`, commitlint), et la relecture qu'il déclare.
-3. **Il rédige la PR** à partir du modèle du dépôt, en citant le ticket de façon à le fermer à la fusion s'il est entièrement traité.
-4. **Avec l'accord de la personne**, il pousse, ouvre la PR en brouillon et passe le ticket en revue.
+3. **Pour un ticket tiré des specs**, `trace.mjs --screen e2 --strict` d'`ui-specs` vérifie que chaque règle de ses écrans a un test qui la cite.
+4. **Il rédige la PR** à partir du modèle du dépôt, en citant le ticket de façon à le fermer à la fusion s'il est entièrement traité.
+5. **Avec l'accord de la personne**, il pousse, ouvre la PR en brouillon et passe le ticket en revue.
 
-Le statut de l'écran dans les specs (`doing`, `done`) suit par une PR de specs, et non par la PR de code ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants#statuts-dimplémentation)).
+Le statut de l'écran dans les specs (`doing`, `done`) s'écrit avec `status.mjs --set e2=done` d'`ui-specs`, et suit par une PR de specs, non par la PR de code ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants#statuts-dimplémentation)).
 
 ## Les tickets hors des specs
 

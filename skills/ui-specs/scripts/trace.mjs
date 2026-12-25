@@ -3,7 +3,7 @@
  * Traçabilité entre les specs et le code : quelles règles fonctionnelles (RF-DEMA-01, affichées par le site des specs
  * et reprises par les tickets) sont citées par les tests et par le code.
  *
- * Usage : node trace.mjs <projet>/ui [--code apps,packages] [--json] [--strict]
+ * Usage : node trace.mjs <projet>/ui [--code apps,packages] [--screen e2,e3] [--json] [--strict]
  *
  * Convention : un test cite la règle qu'il vérifie, dans son nom ou en commentaire
  * (« it('RF-DEMA-01 · rouvre une demande résolue', …) »). Une règle citée hors des tests compte comme « référencée »
@@ -21,7 +21,10 @@
  *   - avec le statut d'implémentation (site.json → implementation), les règles livrées sans test : une règle qui cite
  *     des écrans ([E2](#e2)) est livrée quand ils le sont tous ; une règle qui n'en cite aucun, quand toute sa
  *     fonctionnalité l'est.
- * --strict : code de sortie 1 s'il y a des identifiants inconnus ou retirés, ou des règles livrées sans test (CI).
+ * --screen : seulement les règles qui citent ces écrans (celles du ticket d'un écran), chacune avec sa couverture et où
+ * elle est citée. Une règle qui ne cite aucun écran se livre avec toute sa fonctionnalité (ticket parent).
+ * --strict : code de sortie 1 s'il y a des identifiants inconnus ou retirés, ou des règles livrées sans test (CI) ; avec
+ * --screen, aussi si une règle de ces écrans n'a pas de test.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -31,10 +34,12 @@ import { parseMdx, withRuleIds } from './mdx.mjs';
 const args = process.argv.slice(2);
 const root = args[0] && !args[0].startsWith('--') ? resolve(args[0]) : null;
 if (!root || !existsSync(join(root, 'sources', 'site.json'))) {
-  console.error('Usage: node trace.mjs <projet>/ui [--code apps,packages] [--json] [--strict]   (specs folder with sources/site.json)');
+  console.error('Usage: node trace.mjs <projet>/ui [--code apps,packages] [--screen e2,e3] [--json] [--strict]   (specs folder with sources/site.json)');
   process.exit(2);
 }
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
+// En JSON, les remarques vont sur la sortie d'erreur : la sortie standard reste un document JSON
+const note = args.includes('--json') ? console.error : console.log;
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const within = (path, parent) => path === parent || path.startsWith(parent + sep);
 // Racine du dépôt git qui contient un dossier
@@ -76,7 +81,7 @@ const specsRepo = repoOf(root);
 // Specs dans l'application : <dépôt>/specs/ui ; tout le dépôt est le code
 const specsInApp = project.split(sep).pop() === 'specs' && specsRepo === dirname(project);
 const codeRoots = valueOf('--code') ? valueOf('--code').split(',').map((p) => resolve(p.trim())) : specsInApp ? [specsRepo] : [];
-if (!codeRoots.length) console.log('NOTE: no code traced: the specs are not in the application (specs/ui at the root of its repository). Pass --code with a clone of the application.');
+if (!codeRoots.length) note('NOTE: no code traced: the specs are not in the application (specs/ui at the root of its repository). Pass --code with a clone of the application.');
 
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'out', 'coverage', '.next', '.turbo', '.cache', '.agents', '.claude', 'vendor']);
 const EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts', '.vue', '.svelte', '.py', '.go', '.rb', '.php', '.java', '.kt', '.swift', '.dart', '.cs', '.rs', '.feature', '.sql', '.prisma', '.graphql', '.yml', '.yaml']);
@@ -107,7 +112,7 @@ const citations = new Map(); // id → { tests: [fichier:ligne], code: [fichier:
 let scanned = 0;
 for (const codeRoot of codeRoots) {
   if (!existsSync(codeRoot)) {
-    console.log(`NOTE: code folder not found, skipped: ${relative(process.cwd(), codeRoot) || codeRoot}`);
+    note(`NOTE: code folder not found, skipped: ${relative(process.cwd(), codeRoot) || codeRoot}`);
     continue;
   }
   for (const file of statSync(codeRoot).isDirectory() ? listFiles(codeRoot) : [codeRoot]) {
@@ -127,12 +132,24 @@ for (const codeRoot of codeRoots) {
 
 // ---------- Rapport ----------
 const where = (c) => [...c.tests, ...c.code].slice(0, 3);
-const active = [...rules].filter(([, r]) => !r.retired);
+// --screen : les règles qui citent ces écrans
+const only = valueOf('--screen')?.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean) ?? null;
+const known = new Set([...screensOf.values()].flat());
+const unknownScreens = (only ?? []).filter((s) => !known.has(s));
+if (unknownScreens.length) {
+  console.error(`Unknown screen in --screen: ${unknownScreens.join(', ')} (project: ${[...known].join(', ') || 'no screen'}).`);
+  process.exit(2);
+}
+const active = [...rules].filter(([, r]) => !r.retired && (!only || r.screens.some((s) => only.includes(s))));
+const coverageOf = (id) => {
+  const c = citations.get(id);
+  return c?.tests.length ? 'tested' : c?.code.length ? 'referenced' : 'uncovered';
+};
+const selected = active.map(([id, r]) => ({ id, feature: r.feature, coverage: coverageOf(id), where: citations.has(id) ? where(citations.get(id)) : [], text: r.text }));
 const byFeature = new Map();
 for (const [id, r] of active) {
-  const c = citations.get(id);
   const counts = byFeature.get(r.feature) ?? { tested: 0, referenced: 0, uncovered: 0, total: 0 };
-  counts[c?.tests.length ? 'tested' : c?.code.length ? 'referenced' : 'uncovered']++;
+  counts[coverageOf(id)]++;
   counts.total++;
   byFeature.set(r.feature, counts);
 }
@@ -145,15 +162,22 @@ const delivered = (r) => {
 const untestedDelivered = tracking ? active.filter(([id, r]) => delivered(r) && !citations.get(id)?.tests.length).map(([id, r]) => ({ id, feature: r.feature, text: r.text })) : [];
 
 if (args.includes('--json')) {
-  console.log(JSON.stringify({ scanned, features: Object.fromEntries(byFeature), unknown, retiredCited, untestedDelivered }, null, 2));
+  const code = codeRoots.filter((r) => existsSync(r)).map((r) => relative(process.cwd(), r) || '.');
+  console.log(JSON.stringify({ scanned, code, features: Object.fromEntries(byFeature), ...(only ? { screens: only, rules: selected } : {}), unknown, retiredCited, untestedDelivered }, null, 2));
 } else {
   const pct = (n, total) => (total ? `${Math.round((100 * n) / total)} %` : '–');
-  const retired = rules.size - active.length;
-  console.log(`Traced ${active.length} rule(s)${retired ? ` (${retired} retired, not counted)` : ''} against ${scanned} code file(s) in ${codeRoots.map((r) => relative(process.cwd(), r) || '.').join(', ') || 'no folder'}.`);
-  console.log(`\n${'Feature'.padEnd(16)} tested  referenced  uncovered  total  tested %`);
+  const retired = [...rules.values()].filter((r) => r.retired && (!only || r.screens.some((s) => only.includes(s)))).length;
+  console.log(`Traced ${active.length} rule(s)${only ? ` of ${only.map((s) => s.toUpperCase()).join(', ')}` : ''}${retired ? ` (${retired} retired, not counted)` : ''} against ${scanned} code file(s) in ${codeRoots.map((r) => relative(process.cwd(), r) || '.').join(', ') || 'no folder'}.`);
+  if (byFeature.size) console.log(`\n${'Feature'.padEnd(16)} tested  referenced  uncovered  total  tested %`);
   for (const [feature, n] of byFeature) console.log(`${feature.padEnd(16)} ${String(n.tested).padStart(6)}  ${String(n.referenced).padStart(10)}  ${String(n.uncovered).padStart(9)}  ${String(n.total).padStart(5)}  ${pct(n.tested, n.total).padStart(8)}`);
+  if (only) {
+    for (const r of selected) console.log(`  ${r.id} · ${r.coverage} · ${r.where.length ? r.where.join(', ') : r.text}`);
+    if (!selected.length) console.log(`  No rule cites ${only.map((s) => s.toUpperCase()).join(', ')}: a rule that cites no screen is delivered with its whole feature (parent ticket).`);
+  }
   if (unknown.length) console.log(`\nWARNING: rule identifiers cited in the code but defined nowhere (${unknown.length}): ${unknown.map((u) => `${u.id} (${u.where.join(', ')})`).join('; ')}`);
   if (retiredCited.length) console.log(`\nWARNING: retired rules still cited in the code (${retiredCited.length}): ${retiredCited.map((u) => `${u.id} (${u.where.join(', ')})`).join('; ')}`);
   if (untestedDelivered.length) console.log(`\nWARNING: rules delivered without a test (${untestedDelivered.length}): ${untestedDelivered.map((u) => `${u.id} (${u.text})`).join('; ')}`);
 }
-process.exit(args.includes('--strict') && (unknown.length || retiredCited.length || untestedDelivered.length) ? 1 : 0);
+const untestedSelected = only ? selected.filter((r) => r.coverage !== 'tested') : [];
+if (untestedSelected.length && !args.includes('--json')) console.log(`\nWARNING: rules of ${only.map((s) => s.toUpperCase()).join(', ')} without a test (${untestedSelected.length}): ${untestedSelected.map((r) => r.id).join(', ')}`);
+process.exit(args.includes('--strict') && (unknown.length || retiredCited.length || untestedDelivered.length || untestedSelected.length) ? 1 : 0);

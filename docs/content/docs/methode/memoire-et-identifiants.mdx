@@ -49,6 +49,8 @@ Avec `"implementation": true` dans `sources/site.json`, chaque écran ou état p
 "status": { "e1": "done", "e2": { "status": "gap", "note": "L'historique n'affiche pas encore les notes internes." } }
 ```
 
+`status.mjs --set e2=done` d'`ui-specs` écrit le statut sans retoucher le fichier à la main. Il demande la note d'un écart, et retire les statuts des états d'un écran livré.
+
 L'accueil du site de specs en tire les **changements à venir** : par fonctionnalité, les écrans et les états pas encore livrés, avec leur note et leur ticket, et la dernière itération des specs. Sans statut, il s'appuie sur les états marqués « Nouveau » ou « Modifié ».
 
 Le détail des fichiers est dans le [format des projets](/docs/reference/format-projet).

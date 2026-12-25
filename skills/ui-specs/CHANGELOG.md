@@ -1,5 +1,10 @@
 # Journal des versions
 
+## 7.3.0 · 25/12/2026
+
+- `status.mjs` : où en est le projet, fonctionnalité par fonctionnalité (écrans et statuts, points ouverts bloquants, tickets, règles testées), puis la prochaine étape ; `--set e2=done` écrit le statut d'un écran ou d'un état dans `feature.json` (note exigée pour un écart, statuts des états retirés quand l'écran est livré).
+- `trace.mjs --screen e2` : les règles qui citent ces écrans, chacune avec sa couverture ; avec `--strict`, une règle de ces écrans sans test fait échouer la commande (fin de ticket). En `--json`, les remarques passent sur la sortie d'erreur et le rapport donne le code tracé (`code`).
+
 ## 7.2.0 · 25/12/2026
 
 - Modèles de CI de l'application, `templates/ci/app.github.yml` (GitHub Actions) et `templates/ci/app.gitlab-ci.yml` (GitLab) : `trace.mjs --strict`, puis `export.mjs --verify` s'il y a un export du cahier des charges et `tokens.mjs --check --strict` si le skill `design-system` est installé ; specs dans l'application ou dans un dépôt à part. La CI des specs (`publication.md`) joint à chaque PR son lot de tickets d'évolution, en artefact, et en donne le nombre dans son commentaire.

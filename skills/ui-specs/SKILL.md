@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "7.2.0"
+  version: "7.3.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -38,8 +38,9 @@ Un projet de specs grossit vite : une fonctionnalité d'une dizaine d'écrans en
 4. **Limiter au travail en cours** : `--ids` pour ne capturer que les écrans modifiés, références du skill lues selon la table ci-dessous.
 5. **Déléguer sobrement, au bon modèle** (voir « Répartir le travail entre modèles »). Un sous-agent reçoit le chemin de `CONTEXTE.md` et sa tâche, pas un résumé de tout le projet. Deux sous-agents en parallèle ne travaillent jamais sur les mêmes fichiers, et l'inventaire révisé (ID, titres, ancres) est écrit dans `CONTEXTE.md` avant de les lancer.
 6. **Publier seulement ce qui a changé.** Tout le projet est un seul artifact multi-pages : `prepare-publish.mjs` liste les pages modifiées depuis la dernière publication, et seules celles-là sont envoyées. Regrouper les retouches avant de publier. Sur un site statique, la CI déploie : rien à envoyer.
-7. **Relire une évolution par ses changements** : `build.mjs <projet>/ui --changes` écrit `site/_changes/summary.md`, la liste des états ajoutés, modifiés ou retirés depuis la branche de base. Le lire plutôt que les sources, pour une revue ou un compte rendu.
-8. **Tenir les budgets** : `build.mjs` signale (`BUDGET`) un état, un écran ou une fonctionnalité trop longs pour se relire, se valider et se tester d'un coup, et dit comment les découper (`redaction-specs.md` §6). Proposer le découpage à la personne.
+7. **Savoir où en est le projet sans lire les sources** : `status.mjs <projet>/ui` résume chaque fonctionnalité (écrans et statuts, points ouverts bloquants, tickets, règles testées) et donne la prochaine étape (`developpements.md` §5).
+8. **Relire une évolution par ses changements** : `build.mjs <projet>/ui --changes` écrit `site/_changes/summary.md`, la liste des états ajoutés, modifiés ou retirés depuis la branche de base. Le lire plutôt que les sources, pour une revue ou un compte rendu.
+9. **Tenir les budgets** : `build.mjs` signale (`BUDGET`) un état, un écran ou une fonctionnalité trop longs pour se relire, se valider et se tester d'un coup, et dit comment les découper (`redaction-specs.md` §6). Proposer le découpage à la personne.
 
 ### Répartir le travail entre modèles
 
@@ -99,7 +100,7 @@ Les captures de vérification vont dans un dossier temporaire (le scratchpad de 
 
 ## Ressources du skill
 
-Les références sont dans la table ci-dessus. Chaque script décrit son usage et ses options dans son en-tête : le lire avant une option que ce document ne cite pas. Les étapes citent `build.mjs` (et ses modules), `split.mjs`, `capture.mjs`, `prepare-publish.mjs`, `stage.mjs`, `regroup.mjs`, `tickets.mjs` et `pr-scope.mjs` ; `check-contrast.mjs` contrôle les tokens (`tokens.md`), `bundle.mjs` et `pack.mjs` servent dans le chat claude.ai (`claude-ai.md`).
+Les références sont dans la table ci-dessus. Chaque script décrit son usage et ses options dans son en-tête : le lire avant une option que ce document ne cite pas. Les étapes citent `build.mjs` (et ses modules), `split.mjs`, `capture.mjs`, `prepare-publish.mjs`, `stage.mjs`, `regroup.mjs`, `tickets.mjs` et `pr-scope.mjs` ; `status.mjs` et `trace.mjs` suivent les développements (`developpements.md`) ; `check-contrast.mjs` contrôle les tokens (`tokens.md`), `bundle.mjs` et `pack.mjs` servent dans le chat claude.ai (`claude-ai.md`).
 
 `templates/specs.html` est le squelette d'un document de specs ; `templates/tokens.css` et `templates/contexte.md`, l'identité et la mémoire ; `templates/ci/`, les modèles de CI de l'application (`developpements.md` §4). Les templates contiennent un produit fictif (« Orbe », demandes clients) qui ne sert qu'à montrer le format : en remplacer tout le contenu. Les fichiers qui portent en tête « Copie de shared/… » sont partagés avec d'autres skills de specfirst : ne pas les modifier ici.
 

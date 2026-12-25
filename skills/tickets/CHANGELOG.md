@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.1.0 · 25/12/2026
+
+- Finir un ticket tiré des specs : `trace.mjs --screen <écrans> --strict` vérifie que chaque règle de ses écrans a un test, puis le skill propose leur statut `done` (`status.mjs --set`), commité côté specs ; prendre le ticket propose `doing`.
+
 ## 3.0.0 · 25/12/2026
 
 - Plus de lot du cahier des charges : requirements-doc ne produit plus de tickets. `lot.mjs` ne cherche plus de lot dans `<projet>/requirements/publish/_tickets/` (le dossier d'un lot reste accepté), et le lot n'a plus de clé `source` (schéma et copie commune `ticket-lot.mjs`). Les exigences non fonctionnelles et les décisions techniques restent des conditions de « terminé », à rappeler dans les tickets.
