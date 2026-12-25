@@ -44,7 +44,9 @@ Les relecteurs commentent l'artifact ou la PR de specs, ou envoient leurs retour
 
 > « Rends le parcours "traiter une demande" cliquable pour le test utilisateur de jeudi. »
 
-Le parcours cliquable fait partie des specs : `ui-specs` marque, dans les maquettes, l'élément qui mène à l'écran suivant (`data-goto="e2"` sur la ligne de la demande, `data-goto="e1"` sur « Résoudre »), et le build en tire `demandes/parcours.html`. Les maquettes s'y enchaînent en plein écran, sans annotations, au format choisi (desktop ou mobile) ; un clic à côté montre les zones cliquables, et chaque écran renvoie à sa spec. Il n'y a rien d'autre à tenir à jour : une maquette modifiée change le parcours au build suivant. La séance elle-même (consignes, tâches, observations) se prépare à côté, à partir des objectifs du brief.
+Le parcours cliquable fait partie des specs : `ui-specs` marque, dans les maquettes, l'élément qui mène à l'écran suivant (`data-goto="e2"` sur la ligne de la demande, `data-goto="e1"` sur « Résoudre »), et le build en tire `demandes/parcours.html`. Les maquettes s'y enchaînent en plein écran, sans annotations, au format choisi (desktop ou mobile) ; un clic à côté montre les zones cliquables, et chaque écran renvoie à sa spec. Il n'y a rien d'autre à tenir à jour : une maquette modifiée change le parcours au build suivant, et le build signale un écran qu'aucun clic n'atteint.
+
+Avant la séance, [`ui-audit`](/docs/skills/ui-audit) peut faire un parcours à blanc : un agent qui n'a pas lu les specs essaie chaque tâche, un clic à la fois, et dit ce qu'il cherche. Ses hésitations désignent les libellés et les écrans à observer de près ; elles ne remplacent pas la séance. La séance elle-même (consignes, tâches, observations) se prépare à côté, à partir des objectifs du brief.
 
 ## 6. Créer les tickets
 

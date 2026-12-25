@@ -188,3 +188,47 @@ test("conformité d'une application mobile : le format de sa cible, sans les var
   assert.equal(code, 0, output);
   assert.deepEqual(readJson(join(project, 'conformite', 'conformite.json')).results.map((r) => [r.state, r.size, r.changed]), [['e2', 'mobile', 0]]);
 });
+
+test("parcours à blanc : un clic à la fois, l'écran tel qu'un utilisateur le voit, et à part le cadre des specs atteint", { timeout: 180_000 }, (t) => {
+  const project = copyExample(t);
+  assert.equal(run('skills/ui-specs/scripts/build.mjs', [join(project, 'ui')]).code, 0);
+  const flow = join(project, 'ui', 'site', 'demandes', 'parcours.html');
+  const out = join(project, 'audit', 'parcours', 't1');
+  const start = run(script('walk'), [flow, '--out', out], { env });
+  if (noChrome(start.output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
+  assert.equal(start.code, 0, start.output);
+  assert.match(start.output, /\[\d+\] button « Nouvelle demande »/);
+  assert.match(start.output, /\[\d+\] link « Accueil »/, 'un lien sans adresse reste un lien');
+  assert.doesNotMatch(start.output, /e1-desktop|data-goto|\bE1\b/, "rien des specs dans ce que lit l'agent");
+  const row = start.output.match(/\[(\d+)\] row « #4821 Remboursement non reçu après retour Camille Roux /)?.[1];
+  assert.ok(row, start.output);
+
+  // Un clic sur la ligne ouvre le détail ; le champ de réponse n'y est que dessiné : un clic dessus ne change rien
+  const opened = run(script('walk'), [flow, '--out', out, '--click', row], { env });
+  assert.equal(opened.code, 0, opened.output);
+  assert.match(opened.output, /^Step 1 · after click \d+ · desktop 1440 × 900/);
+  assert.match(opened.output, /button « Résoudre »/);
+  assert.doesNotMatch(opened.output, /Nothing changed/);
+  const drawn = run(script('walk'), [flow, '--out', out, '--click', row, '--at', '500,680'], { env });
+  assert.equal(drawn.code, 0, drawn.output);
+  assert.match(drawn.output, /Nothing changed on screen after this action/);
+  const journal = readJson(join(out, 'walk.json'));
+  assert.deepEqual(journal.steps.map((s) => [s.action, s.frame, s.changed]), [['start', 'e1-desktop', undefined], ['click', 'e2-desktop', true], ['at', 'e2-desktop', false]]);
+  assert.ok(existsSync(join(out, 'step-2.png')));
+  assert.equal(run(script('walk'), [flow, '--out', out, '--at', '2000,10'], { env }).code, 2, 'hors de la capture');
+
+  // Une vraie page : un champ se remplit
+  const page = pathToFileURL(fixture('propre.html')).href;
+  const typed = run(script('walk'), [page, '--out', join(out, 'page'), '--type', '1', 'ines@exemple.fr'], { env });
+  assert.equal(typed.code, 0, typed.output);
+  assert.match(typed.output, /\[1\] field « Adresse e-mail » = « ines@exemple\.fr »/);
+
+  // Un autre départ et un autre format
+  const phone = run(script('walk'), [flow, '--from', 'e2', '--size', 'mobile', '--out', out], { env });
+  assert.equal(phone.code, 0, phone.output);
+  assert.equal(readJson(join(out, 'walk.json')).steps[0].frame, 'e2-mobile');
+
+  assert.equal(run(script('walk'), [flow, '--out', out, '--click', '999'], { env }).code, 2, "pas d'élément 999");
+  assert.equal(run(script('walk'), [flow, '--from', 'e9'], { env }).code, 2, 'état inconnu');
+  assert.equal(run(script('walk'), [fixture('propre.html')], { env }).code, 2, "ni un parcours ni une adresse");
+});
