@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { ROOT, copyExample, readJson, run, tempDir } from './helpers.mjs';
 
 const script = (name) => `skills/ui-audit/scripts/${name}.mjs`;
@@ -139,4 +140,51 @@ test("cible du produit : une application mobile s'audite en mobile seul, documen
 
   assert.equal(run(script('audit'), [fixture('propre.html'), '--platform', 'tv'], { env }).code, 2);
   assert.equal(run(script('audit'), [fixture('propre.html'), '--sizes', 'watch'], { env }).code, 2);
+});
+
+test("conformité : chaque écran livré face à sa maquette, planche côte à côte et libellés absents", { timeout: 180_000 }, (t) => {
+  const project = copyExample(t);
+  assert.equal(run('skills/ui-specs/scripts/build.mjs', [join(project, 'ui')]).code, 0);
+  const site = join(project, 'ui', 'site');
+  const out = join(project, 'audit', 'conformite');
+  const app = `${pathToFileURL(join(ROOT, 'tests', 'fixtures', 'audit'))}/`;
+  const { code, output } = run(script('conform'), [site, '--app', app, 'e1=application.html', '--out', out], { env });
+  if (noChrome(output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
+  assert.equal(code, 0, output);
+  // Orbe est un site : desktop et mobile, d'après sources/site.json
+  assert.match(output, /Compared 2 screen\(s\) with their mockup/);
+  const report = readJson(join(out, 'conformite.json'));
+  const desktop = report.results.find((r) => r.size === 'desktop');
+  assert.ok(existsSync(join(out, desktop.sheet)), desktop.sheet);
+  assert.ok(desktop.changed > 0.02, `part qui diffère : ${desktop.changed}`);
+  assert.ok(desktop.missing.includes('Nouvelle demande'), JSON.stringify(desktop.missing));
+  assert.ok(desktop.missing.includes('Assignée'), JSON.stringify(desktop.missing));
+  assert.ok(!desktop.missing.some((l) => /^(Demandes|Accueil|Clients|Statut)\b/.test(l)), `les nombres ne comptent pas : ${JSON.stringify(desktop.missing)}`);
+  assert.deepEqual(desktop.extra, ['Exporter']);
+  const md = readFileSync(join(out, 'conformite.md'), 'utf8');
+  assert.match(md, /\| demandes · E1 \| desktop \| \d+ % \| \d+ \| \[captures\/demandes-e1-desktop\.png\]/);
+  assert.match(md, /status\.mjs <projet>\/ui --set e2=gap/);
+
+  // La maquette face à elle-même, par un fichier de correspondances : rien ne diffère
+  const frame = `${pathToFileURL(join(site, 'demandes', 'parcours.html'))}?step=e2-mobile`;
+  const map = join(project, 'audit', 'conformite.json');
+  writeFileSync(map, JSON.stringify({ states: { 'demandes/e2': frame } }));
+  const same = run(script('conform'), [site, '--map', map, '--sizes', 'mobile', '--out', out], { env });
+  assert.equal(same.code, 0, same.output);
+  const identical = readJson(join(out, 'conformite.json')).results;
+  assert.deepEqual(identical.map((r) => [r.state, r.size, r.changed, r.missing.length, r.extra.length]), [['e2', 'mobile', 0, 0, 0]]);
+
+  assert.equal(run(script('conform'), [site, '--app', app, 'e9=application.html'], { env }).code, 2, 'état inconnu');
+  assert.equal(run(script('conform'), [site, 'e1=application.html'], { env }).code, 2, 'adresse relative sans --app');
+});
+
+test("conformité d'une application mobile : le format de sa cible, sans les variantes", { timeout: 120_000 }, (t) => {
+  const project = copyExample(t, 'orbe-mobile');
+  assert.equal(run('skills/ui-specs/scripts/build.mjs', [join(project, 'ui')]).code, 0);
+  const site = join(project, 'ui', 'site');
+  const frame = `${pathToFileURL(join(site, 'demandes', 'parcours.html'))}?step=e2-mobile`;
+  const { code, output } = run(script('conform'), [site, `e2=${frame}`, '--out', join(project, 'conformite')], { env });
+  if (noChrome(output)) return t.skip('Chrome absent (CHROME_PATH pour en indiquer un)');
+  assert.equal(code, 0, output);
+  assert.deepEqual(readJson(join(project, 'conformite', 'conformite.json')).results.map((r) => [r.state, r.size, r.changed]), [['e2', 'mobile', 0]]);
 });

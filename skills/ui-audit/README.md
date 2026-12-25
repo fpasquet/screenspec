@@ -9,6 +9,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui **audite l'UX et l'acce
 3. **Relit les captures** avec une grille (usage, composition, accessibilité WCAG 2.2 AA, mobile, états, contenu). Chaque mesure sert de preuve, pas de verdict.
 4. **Écrit le rapport** : synthèse, cinq priorités au plus, constats `AUD-NN` avec gravité, effort, preuve et recommandation.
 5. **Refait l'audit** après corrections, en indiquant ce qui est corrigé et ce qui est nouveau.
+6. **Compare chaque écran livré à sa maquette** quand l'application suit des specs (`conform.mjs`) : planche côte à côte avec les différences, libellés absents de part et d'autre. Chaque écart se corrige dans le code, ou s'inscrit dans les specs comme écart.
 
 Les écrans à repenser passent ensuite par [`ui-specs`](../ui-specs/README.md), une identité à revoir par [`ui-directions`](../ui-directions/README.md).
 
@@ -17,6 +18,7 @@ Les écrans à repenser passent ensuite par [`ui-specs`](../ui-specs/README.md),
 - « Fais un audit UX de notre espace client <https://exemple.fr/compte>, surtout sur mobile. »
 - « Avant la mise en ligne, vérifie l'accessibilité de l'appli qui tourne sur localhost:3000. »
 - « On a corrigé les points du dernier audit : refais-le et dis-moi ce qui reste. »
+- « Les écrans E1 et E2 sont livrés sur localhost:3000 : sont-ils conformes aux maquettes ? »
 
 ## Installation
 

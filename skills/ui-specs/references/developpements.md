@@ -26,6 +26,8 @@ L'activer dans `sources/site.json` (`"implementation": true`), puis le tenir à 
 
 ## 2. Écarts constatés pendant le développement
 
+**Pour repérer les écarts**, la recette de conformité du skill `ui-audit` (`conform.mjs`) met chaque écran livré face à sa maquette, au même format, avec les libellés absents de part et d'autre.
+
 **Un écart constaté pendant le développement** est tranché, puis reporté dans les specs, jamais dans la PR de code : sur la branche de specs si sa PR est ouverte, sinon dans une PR de specs (specs dans l'application, §3), ou dans le dépôt de specs ; le commit cite la PR de code :
 
 1. **Le code a raison** (contrainte technique, meilleure idée validée) : modifier les sources de l'écran, incrémenter l'itération et noter au journal de la fonctionnalité « aligné sur l'implémentation », avec la raison. Garder les identifiants (écrans, états, numéros de règles) : le code et les tests les citent.

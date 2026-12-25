@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.3.1 · 25/12/2026
+
+- `developpements.md` §2 : la recette de conformité du skill `ui-audit` (`conform.mjs`) repère les écarts entre les écrans livrés et leurs maquettes.
+
 ## 7.3.0 · 25/12/2026
 
 - `status.mjs` : où en est le projet, fonctionnalité par fonctionnalité (écrans et statuts, points ouverts bloquants, tickets, règles testées), puis la prochaine étape ; `--set e2=done` écrit le statut d'un écran ou d'un état dans `feature.json` (note exigée pour un écart, statuts des états retirés quand l'écran est livré).

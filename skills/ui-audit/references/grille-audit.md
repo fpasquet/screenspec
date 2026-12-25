@@ -7,7 +7,7 @@ La grille de revue de `qualite-ui.md` §9, élargie à l'usage, à l'accessibili
 Un constat indique **ce qui gêne qui, où, et comment le corriger**. Il tient en un titre et quatre lignes :
 
 - **titre** : le problème vu de l'utilisateur, pas la règle (« On ne sait pas si la commande est passée », plutôt que « Absence de message de confirmation ») ;
-- **gravité** (§2), **famille** (usage, composition, accessibilité, mobile, états, contenu), **critère** (section de cette grille ou numéro WCAG), **pages et tailles**, **effort** (S : moins d'une journée, M : quelques jours, L : au-delà ou à concevoir) ;
+- **gravité** (§2), **famille** (usage, composition, accessibilité, mobile, états, contenu, conformité aux specs pour la recette de conformité), **critère** (section de cette grille ou numéro WCAG), **pages et tailles**, **effort** (S : moins d'une journée, M : quelques jours, L : au-delà ou à concevoir) ;
 - **preuve** : une capture (`captures/<page>-<taille>.png`), une mesure (contraste, taille de cible), ou le résultat d'un test (« le focus disparaît après le deuxième champ ») ;
 - **recommandation** : la correction, assez précise pour être estimée et reprise dans un ticket. Proposer une piste de conception, sans maquette, quand la correction n'est pas évidente.
 

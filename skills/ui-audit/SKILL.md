@@ -3,19 +3,19 @@ name: ui-audit
 description: >-
   Audite l'UX et l'accessibilité d'une interface existante (site en ligne, application en local,
   maquettes des specs construites) : contrôles automatiques dans Chrome, aux formats de sa cible
-  (desktop et mobile pour un site, téléphone ou tablette pour une application mobile, fenêtre pour
-  une application desktop) : contraste WCAG AA, noms accessibles, clavier, cibles tactiles,
-  débordements ; captures relues avec une grille de qualité (usage, composition, mobile, états,
-  contenu), puis un rapport priorisé avec des constats illustrés, leur gravité, leur effort et une
-  recommandation, publiable comme page. Refait l'audit après corrections et dit ce qui a changé.
-  Utiliser dès que la personne demande un audit, une revue UX ou ergonomique, un avis sur une
-  interface existante, un contrôle d'accessibilité ou de contrastes, ce qui ne va pas sur son site
-  ou son application, ou une recette visuelle avant mise en ligne, même sans prononcer le mot «
-  audit ».
+  (desktop et mobile, téléphone ou tablette, fenêtre d'application desktop) : contraste WCAG AA,
+  noms accessibles, clavier, cibles tactiles, débordements ; captures relues avec une grille de
+  qualité (usage, composition, mobile, états, contenu), puis un rapport priorisé de constats
+  illustrés (gravité, effort, recommandation), publiable comme page. Refait l'audit après
+  corrections et dit ce qui a changé. Compare aussi chaque écran livré à sa maquette des specs
+  (recette de conformité). Utiliser dès que la personne demande un audit, une revue UX ou
+  ergonomique, un avis sur une interface existante, un contrôle d'accessibilité ou de contrastes, ce
+  qui ne va pas sur son site ou son application, une recette visuelle avant mise en ligne, ou si
+  l'application est conforme aux maquettes, même sans prononcer le mot « audit ».
 license: MIT
 metadata:
   author: fpasquet
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Audit d'interface : UX et accessibilité
@@ -25,6 +25,8 @@ Ce skill évalue une interface **qui existe déjà** et livre un rapport qu'une 
 - **les contrôles automatiques** (`audit.mjs`), qui mesurent ce qui se mesure : contrastes, noms accessibles, parcours au clavier, cibles tactiles, débordements, aux formats de la cible (desktop et mobile pour un site) ;
 - **la relecture des captures** avec une grille (`grille-audit.md`), pour ce qui se juge : point focal, hiérarchie, usage dominant, version mobile, états ;
 - **des tests à la main** courts, quand c'est possible, pour ce qui ne se voit ni dans le code ni sur une capture.
+
+Quand l'application suit des specs (skill `ui-specs`), il fait aussi la **recette de conformité** : chaque écran livré face à sa maquette, au même format (voir « Recette de conformité »).
 
 Il audite le produit de la personne ou de son organisation : site en production ou de recette, application lancée en local, maquettes des specs construites par `ui-specs`. Pour un site tiers, il se limite à quelques pages publiques, à titre d'inspiration.
 
@@ -69,6 +71,7 @@ Versionner `AUDIT.md`, `rapport.md`, `checks.md`, `audit.json` et les captures c
 | Fichier | Rôle |
 |---|---|
 | `scripts/audit.mjs` | Contrôles dans Chrome aux formats de la cible (`--platform`, `--sizes`) : desktop 1440 × 900, tablette 820 × 1180, mobile 390 × 844 ; document, noms accessibles, contraste, clavier, cibles tactiles, débordement, texte coupé ; captures ; comparaison avec le passage précédent ; `--strict` pour la CI |
+| `scripts/conform.mjs` | Recette de conformité : chaque écran livré face à sa maquette, au même format ; planche côte à côte (maquette, application, différences), part de l'écran qui diffère, libellés absents de part et d'autre |
 | `scripts/render.mjs` | Page HTML du rapport, `checks.md` en annexe ; `--inline` pour un seul fichier, captures incluses |
 | `scripts/extract-identity.mjs` | Couleurs, polices, rayons et navigation réellement employés par un site ou un dossier de code |
 | `templates/rapport.md`, `templates/audit.md` | Rapport d'audit, mémoire de l'audit |
@@ -84,7 +87,7 @@ Certains fichiers sont partagés avec d'autres skills de specfirst et portent en
    - **l'accès** : pages publiques, compte de test, ou cookie de session ;
    - **les utilisateurs et l'usage dominant** : qui vient faire quoi, sur quel appareil ;
    - **la cible du produit** : site ou application web (desktop et mobile), application mobile, application desktop. Elle fixe les formats audités (`--platform`) ; pour des specs, c'est celle de `sources/site.json` → `platform`. Une application native (iOS, Android, macOS, Windows) ne s'ouvre pas dans Chrome : l'auditer sur des captures prises par la personne (simulateur, téléphone, fenêtre), ou sur sa version web s'il y en a une (Electron, Tauri, React Native Web : adresse du serveur local) ;
-   - **l'objectif** : refonte à préparer, recette avant mise en ligne, accessibilité, comparaison avant / après ;
+   - **l'objectif** : refonte à préparer, recette avant mise en ligne, accessibilité, comparaison avant / après, conformité aux maquettes des specs (« Recette de conformité ») ;
    - **les pages** : une par gabarit, avec le parcours principal.
 3. S'il manque des informations, les demander **toutes dans un seul message**, avec des options recommandées (outil de questions interactives s'il existe). Si la demande suffit, ne rien demander : choisir les pages, écrire les hypothèses dans `AUDIT.md` et avancer.
 
@@ -149,6 +152,22 @@ node <skill>/scripts/render.mjs <projet>/audit --inline    # un seul fichier, ca
 Terminer par le lien, les trois priorités et la suite proposée.
 
 **Après corrections**, relancer `audit.mjs` avec le même `--out` : `checks.md` indique ce qui est corrigé et ce qui est nouveau depuis le passage précédent, sur les pages auditées les deux fois. Mettre à jour les statuts des constats (corrigé, accepté, à corriger) sans renuméroter, compléter le rapport, republier.
+
+## Recette de conformité
+
+Quand l'application suit des specs, chaque écran livré se compare à sa maquette, avant la relecture d'une PR ou une mise en ligne. Les maquettes viennent du site des specs construit (`build.mjs` du skill `ui-specs`) ; l'application tourne en local ou en recette.
+
+```bash
+node <skill>/scripts/conform.mjs <projet>/ui/site --app http://localhost:3000 e1=/demandes e2=/demandes/1042 --out <projet>/audit/conformite
+node <skill>/scripts/conform.mjs <projet>/ui/site --map <projet>/audit/conformite.json --out <projet>/audit/conformite
+```
+
+1. **Les correspondances** : pour chaque écran livré, son état par défaut (`e2`) et l'adresse de l'application qui le montre ; un autre état (`e2b`) seulement si une adresse y mène directement. Les garder dans `<projet>/audit/conformite.json` (`{ "app": …, "states": { "e1": "/demandes" } }`) pour les passages suivants. Les formats sont ceux de la cible (`sources/site.json` → `platform`).
+2. **Les données** : une application qui montre les données du fil rouge des specs (`CONTEXTE.md`) se compare bien mieux. Sinon, les données diffèrent forcément : seuls la disposition et les libellés se jugent.
+3. **Lire `conformite.md`, puis chaque planche** (`captures/<fonctionnalité>-<état>-<format>.png`) : maquette, application et différences en couleur. La part qui diffère et les libellés absents orientent la lecture : ils ne tranchent pas. Un libellé de la maquette absent de l'application est un oubli ou un renommage ; un libellé en plus, un ajout à faire valider.
+4. **Chaque écart confirmé** se corrige dans le code, ou s'inscrit dans les specs : statut `gap` et sa note (`status.mjs <projet>/ui --set e2=gap --note "…"`, skill `ui-specs`), à trancher ensuite. Un écran conforme peut passer en `done` de la même façon. Le statut se commite côté specs, jamais dans la PR de code.
+
+Les écarts entrent dans le rapport comme les autres constats (`AUD-NN`, famille « Conformité aux specs »), la planche en preuve.
 
 ## Suite
 
