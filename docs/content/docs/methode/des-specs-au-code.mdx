@@ -3,23 +3,23 @@ title: "Des specs au code"
 description: "Ce que le cahier des charges, les tickets et le design system tirent des specs, et comment ils les suivent quand elles changent."
 ---
 
-Les specs sont la référence : tout ce qui sert au développement en est tiré, sans les réécrire. Un changement se fait d'abord dans les specs, puis se reporte en aval ; les identifiants ne bougeant pas ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants)), les critères, les tickets et les tests qui les citent restent valables.
+Les specs sont la référence : tout ce qui sert au développement en est tiré, sans les réécrire. Un changement se fait d'abord dans les specs, puis se reporte en aval ; les identifiants ne bougeant pas ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants)), les tickets et les tests qui les citent restent valables.
 
 ## Le cahier des charges
 
-[`requirements-doc`](/docs/skills/requirements-doc) extrait des specs leurs écrans, leurs règles et leurs points ouverts, puis rédige ce qu'elles ne disent pas : critères d'acceptation (`CA-DEMA-03`), exigences non fonctionnelles, architecture, stack, infrastructure, risques. Il ne chiffre pas et ne planifie pas.
+[`requirements-doc`](/docs/skills/requirements-doc) reprend des specs leurs écrans, leurs règles et leurs points ouverts, sans les réécrire, puis rédige la partie technique qu'elles ne disent pas : exigences non fonctionnelles (`NF-04`), architecture et décisions techniques (`DT-02`), stack, infrastructure, risques. Il ne chiffre pas et ne planifie pas.
 
-- Les tests du code citent les critères, et la CI mesure leur couverture (`trace.mjs`).
-- Depuis un dépôt de specs, l'application en reçoit un export (`docs/requirements/`).
+- Les tests du code citent les règles des specs (`RF-DEMA-03`) et les exigences qu'ils vérifient ; `trace.mjs` d'`ui-specs` mesure la couverture des règles.
+- Depuis un dépôt de specs, l'application en reçoit un export (`docs/requirements/`), que sa CI vérifie (`export.mjs --verify`).
 - Sur une branche, `build.mjs --changes` montre ce qui change, identifiant par identifiant.
 
 ## Les tickets
 
-`tickets.mjs` d'`ui-specs` ou de `requirements-doc` tire des specs un lot de tickets :
+`tickets.mjs` d'`ui-specs` tire des specs un lot de tickets :
 
 - un parent par fonctionnalité ;
 - un ticket court par écran, avec ses captures, ses critères à cocher et ses dépendances ;
-- pour une application à construire (`--components` d'`ui-specs`), un ticket des composants partagés en tête, dont les écrans dépendent.
+- pour une application à construire (`--components`), un ticket des composants partagés en tête, dont les écrans dépendent.
 
 Les dépendances rangent les tickets en vagues : ceux d'une même vague se prennent en parallèle, par plusieurs personnes ou agents.
 

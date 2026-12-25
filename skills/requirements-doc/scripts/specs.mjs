@@ -37,12 +37,5 @@ export function readSpecs(specsDir) {
   return { site, tracking: site.implementation === true, groups };
 }
 
-/** En-tête du fichier des critères d'acceptation d'une fonctionnalité (sources/features/<feature>-criteres.md). */
-export const criteriaHead = (feature, note = '') =>
-  `<!-- Critères d'acceptation de la fonctionnalité ${feature.label} : rédigés depuis generated/feature-${feature.name}.md (voir references/redacteur.md du skill).${note} -->\n\n#### Critères d'acceptation\n\n`;
-/** Fichier des critères d'une fonctionnalité, à rédiger. */
-export const criteriaTemplate = (feature) =>
-  `${criteriaHead(feature)}{{Par état d'écran : 2 à 5 critères **CA-${feature.name.toUpperCase().slice(0, 4)}-xx**, « Étant donné … quand … alors … ».}}\n`;
-
 /** Identifiants des règles d'une fonctionnalité, ceux qu'affichent les specs (mdx.mjs). */
 export { ruleIds } from './mdx.mjs';

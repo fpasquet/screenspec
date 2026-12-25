@@ -188,7 +188,7 @@ write('inventaire.md', inv);
 
 // Un fichier par fonctionnalité. Les RF portent le numéro de la règle dans les specs : une règle ne change jamais
 // de numéro (une nouvelle règle va à la fin, une règle supprimée reste « retirée »), car le code et les
-// tests citent ces identifiants (trace.mjs)
+// tests citent ces identifiants (trace.mjs du skill ui-specs)
 for (const feature of features) {
   let out = header(feature.name);
   if (feature.rules.length) {

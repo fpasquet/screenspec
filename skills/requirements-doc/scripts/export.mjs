@@ -1,16 +1,19 @@
 #!/usr/bin/env node
 /**
- * Exporte le cahier des charges vers le dépôt de l'application : la partie utile au code (règles et critères par
- * fonctionnalité, exigences non fonctionnelles, architecture, stack, infrastructure), en Markdown, un fichier par
+ * Exporte le cahier des charges vers le dépôt de l'application : la partie utile au code (règles par fonctionnalité,
+ * reprises des specs, exigences non fonctionnelles, architecture, stack, infrastructure), en Markdown, un fichier par
  * partie et par fonctionnalité. Les risques et les annexes restent dans le dépôt de specs.
  *
  * Usage : node export.mjs <projet>/requirements [--to <dossier>] [--check] [--force]
+ *         node export.mjs --verify <app>/docs/requirements     (CI de l'application)
  *
  *   --to     dossier de destination, par exemple ../orbe-app/docs/requirements (chemin depuis le dossier courant) ;
  *            noté dans requirements.json → export.to (chemin depuis le dossier du cahier des charges) pour les fois
  *            suivantes
  *   --check  n'écrit rien : dit si l'export de l'application est en retard sur le cahier des charges (code 1 si oui)
  *   --force  écrit dans un dossier existant qui ne vient pas d'un export (sans export.json)
+ *   --verify vérifie un export sans le cahier des charges : un fichier modifié à la main ou supprimé depuis l'export
+ *            (empreintes de export.json) donne le code de sortie 1
  *
  * requirements.json → export : { "to", "parts", "source" }
  *   parts   préfixes des sources à exporter (défaut : 10, 20, 30, 40, 50, 60, 70, 80) ; 00 (titre), 95 (risques) et
@@ -21,8 +24,8 @@
  * (coûts de 80-infrastructure.md par exemple). Une partie qui inclut des fonctionnalités (30-specs.md) donne un fichier
  * par fonctionnalité : features/<feature>.md. Les
  * liens internes sont réécrits vers le bon fichier, ou gardés en texte quand leur cible n'est pas exportée. Écrit aussi
- * README.md (index, version, liens des artifacts, identifiants) et export.json (manifeste : source, version, statut
- * des écrans pour trace.mjs, empreinte de chaque fichier). Rien n'est réécrit quand le contenu n'a pas changé ; un
+ * README.md (index, version, liens des artifacts, identifiants) et export.json (manifeste : source, version, empreinte
+ * de chaque fichier, que --verify contrôle). Rien n'est réécrit quand le contenu n'a pas changé ; un
  * fichier d'un export précédent qui n'est plus produit est supprimé, et seulement lui.
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
@@ -31,13 +34,34 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { loadConfig, configPath, specsDirOf } from './config.mjs';
 import { anchorHeadings, CODE_BLOCKS, featureChapters, include, sourceFiles } from './assemble.mjs';
-import { featureFile } from './specs.mjs';
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
+const sha = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
+
+// ---------- --verify : export modifié à la main ? ----------
+if (args.includes('--verify')) {
+  const dir = valueOf('--verify') && resolve(valueOf('--verify'));
+  if (!dir || !existsSync(join(dir, 'export.json'))) {
+    console.error('Usage: node export.mjs --verify <app>/docs/requirements   (the folder must contain export.json, written by export.mjs)');
+    process.exit(2);
+  }
+  const { files = {}, version } = JSON.parse(readFileSync(join(dir, 'export.json'), 'utf8'));
+  const edited = Object.entries(files).filter(([path, hash]) => !existsSync(join(dir, path)) || sha(readFileSync(join(dir, path), 'utf8')) !== hash);
+  const shown = relative(process.cwd(), dir).split(sep).join('/') || '.';
+  if (!edited.length) {
+    console.log(`Export ${shown} is intact: ${Object.keys(files).length} file(s) as exported (version ${version ?? '?'}).`);
+    process.exit(0);
+  }
+  console.log(`Export ${shown}: ${edited.length} file(s) edited or removed since the export:`);
+  for (const [path] of edited) console.log(`  - ${path}${existsSync(join(dir, path)) ? '' : ' (removed)'}`);
+  console.log('Change the requirements in their repository, then run export.mjs again: exported files are never edited by hand.');
+  process.exit(1);
+}
+
 const root = args[0] && !args[0].startsWith('--') && resolve(args[0]);
 if (!root || !existsSync(join(root, 'sources'))) {
-  console.error('Usage: node export.mjs <projet>/requirements [--to <app>/docs/requirements] [--check] [--force]   (the folder must contain sources/)');
+  console.error('Usage: node export.mjs <projet>/requirements [--to <app>/docs/requirements] [--check] [--force]   (the folder must contain sources/)\n       node export.mjs --verify <app>/docs/requirements');
   process.exit(2);
 }
 const config = loadConfig(root);
@@ -50,7 +74,6 @@ if (!dest) {
 const check = args.includes('--check');
 const sourcesDir = join(root, 'sources');
 const posix = (path) => path.split(sep).join('/');
-const sha = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 const git = (dir, ...gitArgs) => {
   try {
     return execFileSync('git', ['-C', dir, ...gitArgs], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -112,19 +135,8 @@ for (const doc of docs) {
   doc.title = headingText(doc.text) || doc.path;
 }
 
-// ---------- Statut des écrans (pour trace.mjs dans l'application) ----------
-const screens = {};
 const specsDir = specsDirOf(root, config);
 const site = existsSync(join(specsDir, 'sources', 'site.json')) ? JSON.parse(readFileSync(join(specsDir, 'sources', 'site.json'), 'utf8')) : {};
-for (const name of site.features ?? []) {
-  const file = featureFile(join(specsDir, 'sources', name));
-  if (!file) continue;
-  const feature = JSON.parse(readFileSync(file, 'utf8'));
-  for (const screen of new Set([...Object.keys(feature.screens ?? {}), ...Object.keys(feature.status ?? {})])) {
-    const raw = feature.status?.[screen] ?? 'todo';
-    screens[screen] = typeof raw === 'string' ? raw : raw.status;
-  }
-}
 
 // ---------- Index (README.md) ----------
 const titleSource = existsSync(join(sourcesDir, '00-titre.md')) ? readFileSync(join(sourcesDir, '00-titre.md'), 'utf8') : '';
@@ -161,7 +173,7 @@ const readAt = { ...artifacts, ...(site.url ? { specs: site.url } : {}), ...(con
 const link = (key, label) => (readAt[key] ? `| ${label} | [${/^https:\/\/claude\.ai\//.test(readAt[key]) ? 'artifact' : 'site'}](${readAt[key]}) |\n` : '');
 let readme = `<!-- Généré par export.mjs (skill requirements-doc) depuis le cahier des charges : ne pas modifier ici. -->\n\n`;
 readme += `# ${product} · exigences de développement\n\n`;
-readme += `Extrait du cahier des charges pour l'équipe de développement et ses agents : règles et critères d'acceptation par fonctionnalité, exigences non fonctionnelles, architecture et décisions techniques. Le document complet (risques, annexes) se lit ${config.url ? 'sur le site du cahier des charges' : "dans l'artifact du cahier des charges"}.\n\n`;
+readme += `Extrait du cahier des charges pour l'équipe de développement et ses agents : règles par fonctionnalité (reprises des specs, qui restent la référence), exigences non fonctionnelles, architecture et décisions techniques. Le document complet (risques, annexes) se lit ${config.url ? 'sur le site du cahier des charges' : "dans l'artifact du cahier des charges"}.\n\n`;
 readme += `| | |\n|---|---|\n`;
 if (version) readme += `| Version | ${version}${status ? ` (${status})` : ''} |\n`;
 readme += link('requirements', 'Cahier des charges') + link('specs', 'Specs UI');
@@ -171,11 +183,11 @@ for (const doc of docs) readme += `| [${doc.path}](${doc.path}) | ${doc.title} |
 const inventory = join(sourcesDir, 'generated', 'inventaire.md');
 if (existsSync(inventory)) readme += `\n## Écrans\n\n${readFileSync(inventory, 'utf8').replace(/^<!--[\s\S]*?-->\s*/, '').trim()}\n`;
 readme += `\n## Identifiants\n\n`;
-readme += `- **RF-…** règles fonctionnelles, **CA-…** critères d'acceptation, **NF-…** exigences non fonctionnelles, **DT-…** décisions techniques.\n`;
-readme += `- Un identifiant ne change jamais de sens et n'est jamais réutilisé : un critère abandonné reste, barré et marqué « Retiré ».\n`;
-readme += `- Un test cite le critère qu'il vérifie dans son nom (« CA-CONN-27 · refuse une clé d'API »). La couverture se mesure avec \`trace.mjs\` du skill \`requirements-doc\` : \`node <skill>/scripts/trace.mjs ${destFromApp}\`.\n`;
+readme += `- **RF-…** règles fonctionnelles (celles des specs), **NF-…** exigences non fonctionnelles, **DT-…** décisions techniques.\n`;
+readme += `- Un identifiant ne change jamais de sens et n'est jamais réutilisé : une règle ou une exigence abandonnée reste, barrée et marquée « Retirée ».\n`;
+readme += `- Un test cite la règle ou l'exigence qu'il vérifie dans son nom (« RF-CONN-03 · refuse une clé d'API »). La couverture des règles se mesure sur les specs, avec \`trace.mjs\` du skill \`ui-specs\`.\n`;
 readme += `- Les décisions **DT-…** viennent du cahier des charges. Une décision prise pendant les développements (ADR de l'équipe, hors de ce dossier) qui en remplace une se reporte dans le cahier des charges, qui marque la DT « Remplacée ».\n`;
-readme += `- Ces fichiers ne se modifient pas ici. Un écart entre le code et ces exigences se reporte dans les specs ou le cahier des charges, puis l'export suivant met ce dossier à jour.\n`;
+readme += `- Ces fichiers ne se modifient pas ici. Un écart entre le code et ces exigences se reporte dans les specs ou le cahier des charges, puis l'export suivant met ce dossier à jour. En CI : \`node <skill>/scripts/export.mjs --verify ${destFromApp}\` (skill \`requirements-doc\`).\n`;
 docs.unshift({ path: 'README.md', text: readme.trim() });
 
 // ---------- Liens internes : vers le bon fichier, sinon en texte ----------
@@ -219,7 +231,6 @@ const manifest = {
   version,
   source: { ...source, commit: null },
   artifacts,
-  screens,
   files,
 };
 const stable = (m) => JSON.stringify({ ...m, source: { ...m.source, commit: null } });
@@ -232,7 +243,7 @@ if (missing.length) warnings.push(`missing included files: ${[...new Set(missing
 if (check) {
   if (upToDate) console.log(`Export ${shown} is up to date with the requirements (version ${version ?? '?'}).`);
   else {
-    console.log(`Export ${shown} is behind the requirements: ${changed.length} file(s) to write, ${removed.length} to remove${previous && stable(previous) !== stable(manifest) && !changed.length ? ', manifest to update (screen status, links, version)' : ''}.`);
+    console.log(`Export ${shown} is behind the requirements: ${changed.length} file(s) to write, ${removed.length} to remove${previous && stable(previous) !== stable(manifest) && !changed.length ? ', manifest to update (links, version)' : ''}.`);
     for (const doc of changed) console.log(`  - ${doc.path}`);
     for (const path of removed) console.log(`  - ${path} (removed)`);
   }

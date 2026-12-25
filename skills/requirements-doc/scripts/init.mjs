@@ -12,8 +12,7 @@
  *                                La présentation inclut les parties du brief des specs (sources/brief.mdx), s'il existe :
  *                                <!-- include: generated/brief-contexte.md --> sous « 1.2 Contexte et enjeux »…
  *   <projet>/requirements/sources/30-specs.md      partie fonctionnelle et UI : un chapitre par fonctionnalité des
- *                                specs, qui inclut l'extraction
- *   <projet>/requirements/sources/features/<feature>-criteres.md   critères d'acceptation de la fonctionnalité, à rédiger
+ *                                specs, qui inclut l'extraction (règles, écrans, statuts : la référence reste les specs)
  * Puis lance extract.mjs (matière des specs en Markdown, dans <projet>/requirements/sources/generated/).
  */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
@@ -21,7 +20,7 @@ import { join, resolve, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { MdxError, parseMdx } from './mdx.mjs';
-import { BRIEF_PARTS, criteriaTemplate, readSpecs } from './specs.mjs';
+import { BRIEF_PARTS, readSpecs } from './specs.mjs';
 
 const args = process.argv.slice(2);
 const valueOf = (flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : null);
@@ -91,10 +90,11 @@ for (const f of readdirSync(templates)) {
 writeIfMissing('REQUIREMENTS.md', fill(readFileSync(join(skillDir, 'templates', 'memory.md'), 'utf8')));
 
 // Partie fonctionnelle et UI : un chapitre par fonctionnalité
-let specsPart = `## 3. Spécifications fonctionnelles et UI\n\nCette partie reprend les specs UI, fonctionnalité par fonctionnalité. Chaque écran renvoie à sa page dans les specs, où se trouvent les maquettes desktop et mobile. Les règles fonctionnelles de la fonctionnalité (**RF-…**) et les règles de chaque écran sont celles des specs. Les critères d'acceptation (**CA-…**) les traduisent en vérifications pour la recette.\n`;
+// Partie générée : les specs restent la référence fonctionnelle (règles, écrans, statuts) ; les tests citent leurs
+// règles (RF-…), dont trace.mjs du skill ui-specs mesure la couverture
+let specsPart = `## 3. Spécifications fonctionnelles et UI\n\nCette partie reprend les specs UI, fonctionnalité par fonctionnalité, sans les réécrire : les specs restent la référence. Chaque écran renvoie à sa page dans les specs, où se trouvent les maquettes. Les règles fonctionnelles de la fonctionnalité (**RF-…**) et les règles de chaque écran sont celles des specs, et les tests du code citent les règles qu'ils vérifient.\n`;
 features.forEach((feature, i) => {
-  specsPart += `\n### 3.${i + 1} ${feature.label}\n\n<!-- include: generated/feature-${feature.name}.md -->\n\n<!-- include: features/${feature.name}-criteres.md -->\n`;
-  writeIfMissing(join('sources', 'features', `${feature.name}-criteres.md`), criteriaTemplate(feature));
+  specsPart += `\n### 3.${i + 1} ${feature.label}\n\n<!-- include: generated/feature-${feature.name}.md -->\n`;
 });
 writeIfMissing(join('sources', '30-specs.md'), specsPart);
 

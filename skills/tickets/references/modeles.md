@@ -75,7 +75,7 @@ Selon la nature de la tâche :
 
 ## 3. Fonctionnalité
 
-Un besoin nouveau, ou l'évolution d'un comportement existant, hors des specs : les écrans spécifiés viennent du lot d'`ui-specs` ou de `requirements-doc`, pas de ce modèle. Titre : le besoin, du point de vue de l'utilisateur (« Filtrer les demandes par conseiller »).
+Un besoin nouveau, ou l'évolution d'un comportement existant, hors des specs : les écrans spécifiés viennent du lot d'`ui-specs`, pas de ce modèle. Titre : le besoin, du point de vue de l'utilisateur (« Filtrer les demandes par conseiller »).
 
 ```markdown
 ## Besoin
