@@ -303,6 +303,13 @@ test('parcours.html : les maquettes de la fonctionnalité au clic (data-goto), l
   const { code, output } = run(script('build'), [ui]);
   assert.equal(code, 0, output);
   assert.match(output, /WARNING: data-goto with no mocked-up screen or state, the clickable flow stops there \(1\): e9 \(demandes\/e1\/desktop\.html\)/);
+  assert.doesNotMatch(output, /no click reaches/, 'E2 reste atteinte depuis la maquette mobile de E1');
+  // Plus aucun clic ne mène à E2 : le parcours ne la montre jamais
+  const phone = join(ui, 'sources', 'demandes', 'e1', 'mobile.html');
+  writeFileSync(phone, readFileSync(phone, 'utf8').replaceAll('data-goto="e2"', 'data-goto="e1"'));
+  const unreachable = run(script('build'), [ui]);
+  assert.equal(unreachable.code, 0, unreachable.output);
+  assert.match(unreachable.output, /WARNING: screens no click reaches from the first screen of their feature, the clickable flow never shows them \(1\): demandes\/e2\. Add a data-goto/);
 });
 
 test('parcours.html : une application mobile commence sur le téléphone', (t) => {

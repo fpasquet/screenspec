@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "7.3.1"
+  version: "7.4.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -159,7 +159,7 @@ Les coquilles se modifient une seule fois dans `shells.html`, pour toutes les fo
 node <skill>/scripts/build.mjs <projet>/ui
 ```
 
-`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère `identite.html` depuis `tokens.css` (tokens, thèmes, contrastes : les liens `#identite` y mènent) et la **référence design** `site/design-system/` : `README.md` (règles d'usage, tokens, thèmes, contrastes, composants de `sources/shared/`), `tokens.json` au format DTCG, une fiche par composant. Un agent qui code un écran hors de ces specs part de ce `README.md`. Pour chaque fonctionnalité, `parcours.html` enchaîne ses maquettes en plein écran, au clic sur les éléments `data-goto="e2"` : le parcours cliquable d'un test utilisateur ou d'une démo (`tailwind.md` §5). Sur demande, `--claude-design-system <dossier>` en fait un système du type d'artifact « Design System » de claude.ai (`claude-design-system.md`). Les pages construites n'ont jamais besoin de mise à niveau. Le build signale les liens non résolus, les `data-goto` sans maquette, les paires sous le seuil WCAG et les budgets dépassés (`redaction-specs.md` §6), et liste les pages modifiées.
+`build.mjs` produit `<projet>/ui/site/` : il injecte `tokens.css`, les coquilles utiles à chaque page, l'habillage et le script du template à jour, ajoute la navigation entre écrans, réécrit les liens et applique la typographie française. Il génère `identite.html` depuis `tokens.css` (tokens, thèmes, contrastes : les liens `#identite` y mènent) et la **référence design** `site/design-system/` : `README.md` (règles d'usage, tokens, thèmes, contrastes, composants de `sources/shared/`), `tokens.json` au format DTCG, une fiche par composant. Un agent qui code un écran hors de ces specs part de ce `README.md`. Pour chaque fonctionnalité, `parcours.html` enchaîne ses maquettes en plein écran, au clic sur les éléments `data-goto="e2"` : le parcours cliquable d'un test utilisateur ou d'une démo (`tailwind.md` §5). Sur demande, `--claude-design-system <dossier>` en fait un système du type d'artifact « Design System » de claude.ai (`claude-design-system.md`). Les pages construites n'ont jamais besoin de mise à niveau. Le build signale les liens non résolus, les `data-goto` sans maquette, les écrans qu'aucun clic n'atteint, les paires sous le seuil WCAG et les budgets dépassés (`redaction-specs.md` §6), et liste les pages modifiées.
 
 **Vues de revue**, ajoutées au site complet dans un sous-dossier (jamais publiées dans l'artifact, supprimées par un build sans option) :
 
