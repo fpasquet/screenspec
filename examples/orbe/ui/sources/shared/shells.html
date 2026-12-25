@@ -5,7 +5,7 @@
       <div class="flex items-center gap-2 px-2 pb-5"><span class="grid size-7 place-items-center rounded-control bg-primary font-display text-sm font-bold text-on-primary">O</span><span class="font-display text-[15px] font-semibold text-nav-ink">Orbe</span><i data-lucide="chevrons-up-down" class="ml-auto size-4"></i></div>
       <nav class="flex flex-col gap-0.5">
         <a data-nav="accueil" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="house" class="size-4"></i>Accueil</a>
-        <a data-nav="demandes" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="inbox" class="size-4"></i>Demandes<span class="ml-auto font-mono text-xs">24</span></a>
+        <a data-nav="demandes" data-goto="e1" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="inbox" class="size-4"></i>Demandes<span class="ml-auto font-mono text-xs">24</span></a>
         <a data-nav="mes-demandes" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="user-round" class="size-4"></i>Mes demandes<span class="ml-auto font-mono text-xs">6</span></a>
         <a data-nav="clients" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="users" class="size-4"></i>Clients</a>
         <a data-nav="rapports" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="chart-column" class="size-4"></i>Rapports</a>
@@ -31,7 +31,7 @@
     <main data-slot="content" class="relative min-h-0 flex-1 overflow-hidden"></main>
     <nav class="grid h-16 shrink-0 grid-cols-4 border-t border-line bg-nav text-[11px] text-nav-muted">
       <a data-nav="accueil" class="flex flex-col items-center justify-center gap-1 aria-[current=page]:font-medium aria-[current=page]:text-primary"><i data-lucide="house" class="size-5"></i>Accueil</a>
-      <a data-nav="demandes" class="flex flex-col items-center justify-center gap-1 aria-[current=page]:font-medium aria-[current=page]:text-primary"><i data-lucide="inbox" class="size-5"></i>Demandes</a>
+      <a data-nav="demandes" data-goto="e1" class="flex flex-col items-center justify-center gap-1 aria-[current=page]:font-medium aria-[current=page]:text-primary"><i data-lucide="inbox" class="size-5"></i>Demandes</a>
       <a data-nav="clients" class="flex flex-col items-center justify-center gap-1 aria-[current=page]:font-medium aria-[current=page]:text-primary"><i data-lucide="users" class="size-5"></i>Clients</a>
       <a data-nav="reglages" class="flex flex-col items-center justify-center gap-1 aria-[current=page]:font-medium aria-[current=page]:text-primary"><i data-lucide="settings" class="size-5"></i>Réglages</a>
     </nav>

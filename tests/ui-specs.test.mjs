@@ -284,6 +284,41 @@ test('source MDX : texte et maquettes à part, rendus comme une source HTML', (t
   assert.match(e2, /<span><b class="font-semibold text-doc-fg">Depuis<\/b> <a href="e1\.html#e1" class="font-semibold text-doc-accent hover:underline">E1<\/a> au clic sur une ligne<\/span>/, "liens réécrits vers la page de l'écran");
 });
 
+test('parcours.html : les maquettes de la fonctionnalité au clic (data-goto), liées depuis l\'en-tête et chaque état ; une cible inconnue est signalée', (t) => {
+  const { ui, site } = builtExample(t);
+  const flow = readFileSync(join(site, 'demandes', 'parcours.html'), 'utf8');
+  const steps = [...flow.matchAll(/data-step="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(steps, ['e1-desktop', 'e1-mobile', 'e2-desktop', 'e2-mobile']);
+  assert.match(flow, /data-step="e2-mobile" data-state="e2" data-screen="e2" data-size="mobile" data-label="Mobile" data-title="E2 · Détail d'une demande" data-spec="e2.html#e2" data-w="390" data-h="844"/);
+  // Les cadres n'y sont pas des data-frame : capture.mjs ne les contrôle qu'une fois, dans leur page d'écran
+  assert.doesNotMatch(flow, /<div\b[^>]*\bdata-frame=/);
+  assert.match(flow, /data-flow-frame="e1-desktop"/);
+  assert.match(flow, /<tr data-goto="e2"/);
+  assert.match(flow, /<template id="tpl-shell-desktop">/, 'les coquilles des maquettes sont dans la page');
+  const index = readFileSync(join(site, 'demandes', 'index.html'), 'utf8');
+  assert.match(index, /<a href="parcours\.html#e1" class="ml-2 [^"]*">▶ Parcourir<\/a><\/div>/, 'au bout du parcours de l\'en-tête');
+  assert.match(index, /<a href="parcours\.html"[^>]*>▶ Parcours<\/a>/, 'dans la navigation');
+  const e2 = readFileSync(join(site, 'demandes', 'e2.html'), 'utf8');
+  assert.match(e2, /<a href="parcours\.html#e2-desktop" [^>]*>▶ Parcourir<\/a><\/h2>/);
+  // Une cible sans maquette : signalée, avec le fichier
+  const mockup = join(ui, 'sources', 'demandes', 'e1', 'desktop.html');
+  writeFileSync(mockup, readFileSync(mockup, 'utf8').replace('data-goto="e2"', 'data-goto="e9"'));
+  const { code, output } = run(script('build'), [ui]);
+  assert.equal(code, 0, output);
+  assert.match(output, /WARNING: data-goto with no mocked-up screen or state, the clickable flow stops there \(1\): e9 \(demandes\/e1\/desktop\.html\)/);
+});
+
+test('parcours.html : une application mobile commence sur le téléphone', (t) => {
+  const project = copyExample(t, 'orbe-mobile');
+  const ui = join(project, 'ui');
+  const result = run(script('build'), [ui]);
+  assert.equal(result.code, 0, result.output);
+  assert.doesNotMatch(result.output, /WARNING/, result.output);
+  const site = join(ui, 'site', 'demandes');
+  assert.match(readFileSync(join(site, 'parcours.html'), 'utf8'), /<div data-flow data-size="mobile"/);
+  assert.match(readFileSync(join(site, 'e1.html'), 'utf8'), /href="parcours\.html#e1-mobile"/, 'le lien d\'un état vise son cadre mobile, pas la tablette');
+});
+
 test('build signale le statut d\'un écran ou d\'un état qui n\'existe plus', (t) => {
   const project = copyExample(t);
   const ui = join(project, 'ui');

@@ -8,7 +8,7 @@ Les maquettes sont écrites en Tailwind CSS v4, chargé dans le navigateur. Le b
 2. Vocabulaire des tokens
 3. Cadres desktop, tablette et mobile
 4. Blocs réutilisables (`data-use`)
-5. Annotations et action suivante
+5. Annotations, action suivante et parcours cliquable
 6. Catalogue de composants
 7. Icônes et images
 8. Pièges connus
@@ -77,7 +77,7 @@ Les templates incluent un petit script d'assemblage. Il évite de recopier la co
 
 À réserver à ce qui se répète vraiment à l'identique (coquilles, en-têtes de page). Un écran qui s'écarte de la coquille (écran poussé sur mobile, plein écran, page de connexion) s'écrit en entier plutôt que d'ajouter des options au script.
 
-## 5. Annotations et action suivante
+## 5. Annotations, action suivante et parcours cliquable
 
 ```html
 <div class="relative …">            <!-- l'élément annoté (ou son parent) est relative -->
@@ -91,6 +91,21 @@ Les templates incluent un petit script d'assemblage. Il évite de recopier la co
 - Dans un tableau ou une liste qui coupe le débordement, poser la pastille sur l'intertitre ou l'en-tête de colonne plutôt que dans une cellule.
 - 3 à 6 pastilles par écran. Au-delà, l'écran fait sans doute deux choses : le découper.
 - `.next-step` (anneau jaune) signale l'action qui mène à l'écran suivant du parcours. Un seul élément par écran.
+
+### Parcours cliquable
+
+`build.mjs` construit pour chaque fonctionnalité `site/<fonctionnalité>/parcours.html` : ses maquettes une à une, réduites à la fenêtre, sans pastilles ni anneau, pour un test utilisateur ou une démo. L'élément qui mène à un autre écran porte sa cible : `data-goto="e2"` (un écran, donc son premier état) ou `data-goto="e2b"` (un état), dans la fonctionnalité ou une autre.
+
+```html
+<tr data-goto="e2" class="h-row">…</tr>                           <!-- la ligne ouvre le détail -->
+<button type="button" data-goto="e1" class="next-step …">Résoudre</button>
+<a data-nav="demandes" data-goto="e1" class="…">Demandes</a>        <!-- dans une coquille : vaut pour chaque écran -->
+```
+
+- Le clic garde le format : depuis une maquette mobile, la cible s'ouvre en mobile si elle en a une.
+- Une cible sans maquette est signalée au build (`WARNING: data-goto …`) : le parcours s'y arrêterait.
+- Câbler le parcours principal et les retours (flèche, « Annuler », entrée de navigation), pas chaque élément : un clic à côté montre les zones cliquables. Un état que rien ne relie reste joignable par ses boutons de format et par le lien « Parcourir » de sa page.
+- Sur une icône Lucide, poser `data-goto` sur un élément qui l'entoure (`<span data-goto="e1" class="inline-flex"><i data-lucide="arrow-left"></i></span>`).
 
 ## 6. Catalogue de composants
 

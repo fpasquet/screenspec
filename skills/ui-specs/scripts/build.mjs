@@ -289,3 +289,5 @@ if (ctx.warnings.invalidBudgets.length) console.log(`WARNING: unknown or invalid
 for (const b of ctx.budgets.slice(0, 15)) console.log(`BUDGET: ${b.message}`);
 if (ctx.budgets.length > 15) console.log(`BUDGET: ${ctx.budgets.length - 15} more (sources/site.json → budgets to change them).`);
 if (unresolved.size) console.log(`WARNING: unresolved links (${unresolved.size}): ${[...unresolved].slice(0, 15).join(', ')}${unresolved.size > 15 ? ', …' : ''}`);
+const { unknownGoto } = ctx.warnings;
+if (unknownGoto.size) console.log(`WARNING: data-goto with no mocked-up screen or state, the clickable flow stops there (${unknownGoto.size}): ${[...unknownGoto].slice(0, 15).join(', ')}${unknownGoto.size > 15 ? ', …' : ''}`);

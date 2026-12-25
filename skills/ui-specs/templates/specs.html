@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="specs-ui-template" content="4.2.0">
+<meta name="specs-ui-template" content="4.3.0">
 <!-- artifact : (URL claude.ai à reporter ici après la première publication) -->
 <title>Orbe · Specs UI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,6 +89,13 @@
        en vert dans la version courante ; trait de 2 px à l'écran quelle que soit la réduction du cadre (--diff-scale) */
     [data-diff] { --diff: var(--doc-new); outline: calc(2px / var(--diff-scale, 1)) solid var(--diff) !important; outline-offset: calc(2px / var(--diff-scale, 1)) !important; box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--diff) 14%, transparent) !important; }
     [data-diff="before"] { --diff: var(--doc-gap); }
+    /* Parcours cliquable (parcours.html) : un cadre à la fois, réduit à la fenêtre (--flow-scale), sans pastilles ni
+       anneau d'action suivante. Les éléments data-goto s'encadrent à la demande, ou un instant après un clic à côté */
+    [data-flow] .anno { display: none; }
+    [data-flow] .next-step { --tw-ring-shadow: 0 0 #0000 !important; --tw-ring-offset-shadow: 0 0 #0000 !important; }
+    [data-flow] [data-goto] { cursor: pointer; }
+    [data-flow][data-zones] [data-goto], [data-flow][data-hint] [data-goto] { outline: calc(2px / var(--flow-scale, 1)) solid var(--doc-accent) !important; outline-offset: calc(2px / var(--flow-scale, 1)) !important; box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--doc-accent) 14%, transparent) !important; }
+    [data-step] > [data-flow-frame] { transform: scale(var(--flow-scale, 1)); transform-origin: top left; }
   }
 </style>
 </head>
@@ -158,7 +165,7 @@
           <table class="w-full border-collapse text-left">
             <thead class="text-xs text-muted"><tr class="h-9 border-b border-line"><th class="w-11 pl-4 font-medium"></th><th class="w-20 font-medium">Réf.</th><th class="font-medium">Objet</th><th class="w-36 font-medium">Statut</th><th class="w-40 font-medium">Assignée</th><th class="w-28 pr-5 text-right font-medium">Mise à jour</th></tr></thead>
             <tbody class="divide-y divide-line">
-              <tr class="h-row bg-primary-soft/50"><td class="pl-4"><i data-lucide="arrow-up" class="size-4 text-danger"></i></td><td class="font-mono text-xs text-muted">#4821</td><td class="relative"><span class="font-medium">Remboursement non reçu après retour</span><span class="ml-2 text-muted">Camille Roux</span><span class="anno top-1/2 right-4 -translate-y-1/2">3</span></td><td><span class="relative inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning"><span class="size-1.5 rounded-full bg-warning"></span>À traiter<span class="anno -top-4 -right-5">2</span></span></td><td><span class="flex items-center gap-2 text-muted"><span class="size-6 rounded-full border border-dashed border-line-strong"></span>Non assignée</span></td><td class="pr-5 text-right text-muted tabular-nums">12 min</td></tr>
+              <tr data-goto="e2" class="h-row bg-primary-soft/50"><td class="pl-4"><i data-lucide="arrow-up" class="size-4 text-danger"></i></td><td class="font-mono text-xs text-muted">#4821</td><td class="relative"><span class="font-medium">Remboursement non reçu après retour</span><span class="ml-2 text-muted">Camille Roux</span><span class="anno top-1/2 right-4 -translate-y-1/2">3</span></td><td><span class="relative inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning"><span class="size-1.5 rounded-full bg-warning"></span>À traiter<span class="anno -top-4 -right-5">2</span></span></td><td><span class="flex items-center gap-2 text-muted"><span class="size-6 rounded-full border border-dashed border-line-strong"></span>Non assignée</span></td><td class="pr-5 text-right text-muted tabular-nums">12 min</td></tr>
               <tr class="h-row"><td class="pl-4"><i data-lucide="arrow-up" class="size-4 text-danger"></i></td><td class="font-mono text-xs text-muted">#4807</td><td><span class="font-medium">Colis indiqué livré mais jamais reçu</span><span class="ml-2 text-muted">Thomas Girard</span></td><td><span class="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning"><span class="size-1.5 rounded-full bg-warning"></span>À traiter</span></td><td><span class="flex items-center gap-2"><span class="grid size-6 place-items-center rounded-full bg-info-soft text-[10px] font-semibold text-info">IB</span>Inès B.</span></td><td class="pr-5 text-right text-muted tabular-nums">1 h</td></tr>
               <tr class="h-row"><td class="pl-4"><i data-lucide="arrow-up" class="size-4 text-danger"></i></td><td class="font-mono text-xs text-muted">#4790</td><td><span class="font-medium">Double prélèvement sur la carte bancaire</span><span class="ml-2 text-muted">Julie Perrin</span></td><td><span class="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning"><span class="size-1.5 rounded-full bg-warning"></span>À traiter</span></td><td><span class="flex items-center gap-2 text-muted"><span class="size-6 rounded-full border border-dashed border-line-strong"></span>Non assignée</span></td><td class="pr-5 text-right text-muted tabular-nums">2 h</td></tr>
               <tr class="h-row"><td class="pl-4"><i data-lucide="minus" class="size-4 text-muted"></i></td><td class="font-mono text-xs text-muted">#4819</td><td><span class="font-medium">Impossible de modifier l'adresse de livraison</span><span class="ml-2 text-muted">Hugo Martin</span></td><td><span class="inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning"><span class="size-1.5 rounded-full bg-warning"></span>À traiter</span></td><td><span class="flex items-center gap-2 text-muted"><span class="size-6 rounded-full border border-dashed border-line-strong"></span>Non assignée</span></td><td class="pr-5 text-right text-muted tabular-nums">40 min</td></tr>
@@ -187,7 +194,7 @@
               <span class="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-muted">En attente <span class="text-xs">9</span></span>
             </div>
             <div class="flex flex-col gap-2 px-4">
-              <div class="relative rounded-card border border-primary bg-surface p-3 shadow-card"><span class="anno -right-2 -bottom-2.5">3</span><div class="flex items-center justify-between text-xs text-muted"><span class="font-mono">#4821</span><span>il y a 12 min</span></div><b class="mt-1 block font-medium">Remboursement non reçu après retour</b><span class="text-xs text-muted">Camille Roux</span><div class="mt-2 flex gap-2"><span class="relative inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter<span class="anno top-1/2 -left-7 -translate-y-1/2">2</span></span><span class="inline-flex items-center gap-1.5 text-xs text-danger"><span class="size-1.5 rounded-full bg-danger"></span>Haute</span></div></div>
+              <div data-goto="e2" class="relative rounded-card border border-primary bg-surface p-3 shadow-card"><span class="anno -right-2 -bottom-2.5">3</span><div class="flex items-center justify-between text-xs text-muted"><span class="font-mono">#4821</span><span>il y a 12 min</span></div><b class="mt-1 block font-medium">Remboursement non reçu après retour</b><span class="text-xs text-muted">Camille Roux</span><div class="mt-2 flex gap-2"><span class="relative inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter<span class="anno top-1/2 -left-7 -translate-y-1/2">2</span></span><span class="inline-flex items-center gap-1.5 text-xs text-danger"><span class="size-1.5 rounded-full bg-danger"></span>Haute</span></div></div>
               <div class="rounded-card border border-line bg-surface p-3"><div class="flex items-center justify-between text-xs text-muted"><span class="font-mono">#4819</span><span>il y a 40 min</span></div><b class="mt-1 block font-medium">Impossible de modifier l'adresse de livraison</b><span class="text-xs text-muted">Hugo Martin</span><div class="mt-2 flex gap-2"><span class="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><span class="text-xs text-muted">Normale</span></div></div>
               <div class="rounded-card border border-line bg-surface p-3"><div class="flex items-center justify-between text-xs text-muted"><span class="font-mono">#4815</span><span>09:12</span></div><b class="mt-1 block font-medium">Facture de septembre reçue en double</b><span class="text-xs text-muted">Société Lavande · Karim D.</span><div class="mt-2 flex gap-2"><span class="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><span class="text-xs text-muted">Normale</span></div></div>
               <div class="rounded-card border border-line bg-surface p-3"><div class="flex items-center justify-between text-xs text-muted"><span class="font-mono">#4810</span><span>hier</span></div><b class="mt-1 block font-medium">Code promo refusé au paiement</b><span class="text-xs text-muted">Léa Fontaine</span><div class="mt-2 flex gap-2"><span class="inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><span class="text-xs text-muted">Basse</span></div></div>
@@ -222,11 +229,11 @@
         <div class="flex min-h-0 flex-col">
           <div class="flex items-start gap-4 border-b border-line bg-surface px-6 py-4">
             <div class="min-w-0 flex-1">
-              <p class="flex items-center gap-1 text-xs text-muted"><i data-lucide="arrow-left" class="size-3.5"></i>Demandes · <span class="font-mono">#4821</span></p>
+              <p data-goto="e1" class="flex items-center gap-1 text-xs text-muted"><i data-lucide="arrow-left" class="size-3.5"></i>Demandes · <span class="font-mono">#4821</span></p>
               <h3 class="mt-1 font-display text-lg font-semibold">Remboursement non reçu après retour</h3>
             </div>
             <button type="button" class="inline-flex h-control items-center gap-2 rounded-control border border-line-strong bg-surface px-4 font-medium"><i data-lucide="ellipsis" class="size-4"></i></button>
-            <button type="button" class="next-step relative inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary"><span class="anno -top-3 -right-3">3</span><i data-lucide="check" class="size-4"></i>Résoudre</button>
+            <button type="button" data-goto="e1" class="next-step relative inline-flex h-control items-center gap-2 rounded-control bg-primary px-4 font-medium text-on-primary"><span class="anno -top-3 -right-3">3</span><i data-lucide="check" class="size-4"></i>Résoudre</button>
           </div>
           <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden p-6">
             <div class="max-w-[620px] rounded-card border border-line bg-surface p-4">
@@ -277,7 +284,7 @@
       <div class="overflow-x-auto p-2">
         <!-- Écran poussé : en-tête avec retour, sans barre de navigation, donc pas de shell -->
         <div data-frame="e2-mobile" class="relative flex h-[844px] w-[390px] flex-col overflow-hidden rounded-[2rem] bg-canvas font-sans text-sm text-ink ring-8 ring-zinc-900">
-          <header class="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-4"><i data-lucide="arrow-left" class="size-5"></i><span class="font-mono text-xs text-muted">#4821</span><span class="ml-auto inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><i data-lucide="ellipsis-vertical" class="size-5 text-muted"></i></header>
+          <header class="flex h-14 shrink-0 items-center gap-3 border-b border-line bg-surface px-4"><span data-goto="e1" class="inline-flex"><i data-lucide="arrow-left" class="size-5"></i></span><span class="font-mono text-xs text-muted">#4821</span><span class="ml-auto inline-flex items-center rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">À traiter</span><i data-lucide="ellipsis-vertical" class="size-5 text-muted"></i></header>
           <div class="border-b border-line bg-surface px-4 pt-3 pb-3">
             <h3 class="font-display text-base font-semibold">Remboursement non reçu après retour</h3>
             <div class="relative mt-3 grid grid-cols-2 rounded-control bg-surface-alt p-1 text-center"><span class="anno -top-2 -right-2">1</span><span class="rounded-control bg-surface py-1.5 font-medium shadow-card">Conversation</span><span class="py-1.5 text-muted">Infos</span></div>
@@ -287,7 +294,7 @@
             <div class="rounded-card border border-warning/30 bg-warning-soft p-3"><p class="text-xs text-warning"><b class="font-medium">Note interne</b> · Karim D.</p><p class="mt-1.5 leading-relaxed">Retour bien réceptionné, remboursement bloqué : motif de retour non saisi.</p></div>
           </div>
           <div class="relative flex items-center gap-2 border-t border-line bg-surface p-3"><span class="anno -top-3 left-2">2</span><span class="flex h-control flex-1 items-center rounded-full border border-line-strong px-4 text-muted">Répondre…</span><span class="grid size-10 place-items-center rounded-full bg-primary text-on-primary"><i data-lucide="send" class="size-4"></i></span></div>
-          <div class="relative bg-surface px-3 pb-4"><span class="anno -top-1 right-2">3</span><button type="button" class="next-step flex h-control w-full items-center justify-center gap-2 rounded-control bg-primary font-medium text-on-primary"><i data-lucide="check" class="size-4"></i>Résoudre</button></div>
+          <div class="relative bg-surface px-3 pb-4"><span class="anno -top-1 right-2">3</span><button type="button" data-goto="e1" class="next-step flex h-control w-full items-center justify-center gap-2 rounded-control bg-primary font-medium text-on-primary"><i data-lucide="check" class="size-4"></i>Résoudre</button></div>
         </div>
       </div>
     </div>
@@ -334,7 +341,7 @@
       <div class="flex items-center gap-2 px-2 pb-5"><span class="grid size-7 place-items-center rounded-control bg-primary font-display text-sm font-bold text-on-primary">O</span><span class="font-display text-[15px] font-semibold text-nav-ink">Orbe</span><i data-lucide="chevrons-up-down" class="ml-auto size-4"></i></div>
       <nav class="flex flex-col gap-0.5">
         <a data-nav="accueil" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="house" class="size-4"></i>Accueil</a>
-        <a data-nav="demandes" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="inbox" class="size-4"></i>Demandes<span class="ml-auto font-mono text-xs">24</span></a>
+        <a data-nav="demandes" data-goto="e1" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="inbox" class="size-4"></i>Demandes<span class="ml-auto font-mono text-xs">24</span></a>
         <a data-nav="mes-demandes" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="user-round" class="size-4"></i>Mes demandes<span class="ml-auto font-mono text-xs">6</span></a>
         <a data-nav="clients" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="users" class="size-4"></i>Clients</a>
         <a data-nav="rapports" class="flex h-9 items-center gap-3 rounded-control px-2.5 aria-[current=page]:bg-nav-active aria-[current=page]:font-medium aria-[current=page]:text-nav-ink"><i data-lucide="chart-column" class="size-4"></i>Rapports</a>
@@ -360,7 +367,7 @@
     <main data-slot="content" class="relative min-h-0 flex-1 overflow-hidden"></main>
     <nav class="grid h-16 shrink-0 grid-cols-4 border-t border-line bg-nav text-[11px] text-nav-muted">
       <a data-nav="accueil" class="flex flex-col items-center justify-center gap-1 aria-[current=page]:font-medium aria-[current=page]:text-primary"><i data-lucide="house" class="size-5"></i>Accueil</a>
-      <a data-nav="demandes" class="flex flex-col items-center justify-center gap-1 aria-[current=page]:font-medium aria-[current=page]:text-primary"><i data-lucide="inbox" class="size-5"></i>Demandes</a>
+      <a data-nav="demandes" data-goto="e1" class="flex flex-col items-center justify-center gap-1 aria-[current=page]:font-medium aria-[current=page]:text-primary"><i data-lucide="inbox" class="size-5"></i>Demandes</a>
       <a data-nav="clients" class="flex flex-col items-center justify-center gap-1 aria-[current=page]:font-medium aria-[current=page]:text-primary"><i data-lucide="users" class="size-5"></i>Clients</a>
       <a data-nav="reglages" class="flex flex-col items-center justify-center gap-1 aria-[current=page]:font-medium aria-[current=page]:text-primary"><i data-lucide="settings" class="size-5"></i>Réglages</a>
     </nav>
@@ -463,6 +470,99 @@ function checkFrames() {
     if (issues) frame.dataset.annoIssues = String(issues); else delete frame.dataset.annoIssues;
   });
 }
+/*
+ * Parcours cliquable (parcours.html, construit par build.mjs) : un cadre à la fois, réduit à la fenêtre. Un clic sur un
+ * élément data-goto="e2b" affiche cet état, dans le même format quand il existe (desktop, mobile) ; une cible d'une autre
+ * fonctionnalité ouvre sa page de parcours (data-external). L'adresse #e2-mobile ou #e2 choisit le premier cadre ; sans
+ * adresse, le premier état, dans le format du produit (data-size : mobile pour une application mobile, sinon desktop).
+ */
+function flow(root) {
+  const steps = [...root.querySelectorAll('[data-step]')];
+  const stage = root.querySelector('[data-flow-stage]');
+  const back = root.querySelector('[data-flow-back]');
+  const zones = root.querySelector('[data-flow-zones]');
+  const spec = root.querySelector('[data-flow-spec]');
+  const external = JSON.parse(root.dataset.external || '{}');
+  const trail = [];
+  let current = null;
+  let hintTimer;
+  // Cadre d'un état, ou du premier état d'un écran, dans le format voulu s'il existe (la variante principale d'abord)
+  const find = (id, size) => {
+    const own = steps.filter((s) => s.dataset.state === id);
+    const list = own.length ? own : steps.filter((s) => s.dataset.screen === id);
+    return list.find((s) => s.dataset.size === size && !s.dataset.variant) ?? list.find((s) => s.dataset.size === size) ?? list[0];
+  };
+  // Un lien cliqué plutôt qu'une adresse affectée : la version autonome (bundle.mjs) intercepte les liens
+  const open = (href) => {
+    const link = Object.assign(document.createElement('a'), { href });
+    root.append(link);
+    link.click();
+    link.remove();
+  };
+  const fit = () => {
+    if (!current) return;
+    const frame = current.querySelector('[data-flow-frame]');
+    const w = Number(current.dataset.w) || frame.offsetWidth;
+    const h = Number(current.dataset.h) || frame.offsetHeight;
+    const scale = Math.min(1, (stage.clientWidth - 32) / w, (stage.clientHeight - 32) / h);
+    current.style.setProperty('--flow-scale', String(scale));
+    current.style.width = `${w * scale}px`;
+    current.style.height = `${h * scale}px`;
+  };
+  function show(step, remember = true) {
+    if (!step) return;
+    if (remember && current && step !== current) trail.push(current);
+    steps.forEach((s) => (s.hidden = s !== step));
+    current = step;
+    root.querySelector('[data-flow-title]').textContent = step.dataset.title;
+    spec.href = step.dataset.spec;
+    // Les autres cadres du même état (mobile, variante) : un bouton chacun
+    const siblings = steps.filter((s) => s.dataset.state === step.dataset.state);
+    root.querySelector('[data-flow-frames]').replaceChildren(
+      ...(siblings.length > 1 ? siblings : []).map((s) => {
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: back.className, textContent: s.dataset.label });
+        button.setAttribute('aria-pressed', String(s === step));
+        button.addEventListener('click', () => show(s, false));
+        return button;
+      }),
+    );
+    back.disabled = !trail.length;
+    try { history.replaceState(null, '', `#${step.dataset.step}`); } catch (e) { /* adresse figée (srcdoc) */ }
+    fit();
+  }
+  stage.addEventListener('click', (event) => {
+    if (!current?.contains(event.target)) return;
+    event.preventDefault();
+    const link = event.target.closest('[data-goto]');
+    if (link) {
+      const id = link.dataset.goto;
+      const next = find(id, current.dataset.size);
+      if (next) show(next);
+      else if (external[id]) open(`${external[id]}#${id}:${current.dataset.size}`);
+      return;
+    }
+    root.dataset.hint = '';
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(() => delete root.dataset.hint, 900);
+  });
+  back.addEventListener('click', () => show(trail.pop(), false));
+  zones.addEventListener('click', () => {
+    const on = zones.getAttribute('aria-pressed') !== 'true';
+    zones.setAttribute('aria-pressed', String(on));
+    if (on) root.dataset.zones = ''; else delete root.dataset.zones;
+  });
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') spec.click();
+    if ((event.key === 'Backspace' || (event.altKey && event.key === 'ArrowLeft')) && trail.length) {
+      event.preventDefault();
+      show(trail.pop(), false);
+    }
+  });
+  // La taille de la scène n'est connue qu'une fois Tailwind compilé, puis change avec la fenêtre
+  new ResizeObserver(fit).observe(stage);
+  const [name, size] = decodeURIComponent(location.hash.slice(1)).split(':');
+  show(steps.find((s) => s.dataset.step === name) ?? find(name, size || root.dataset.size) ?? find(steps[0]?.dataset.state, root.dataset.size), false);
+}
 const params = new URLSearchParams(location.search);
 // ?themes=c,a,b : thème de chaque proposition, dans l'ordre (sert à capturer les combinaisons)
 params.get('themes')?.split(',').forEach((theme, i) => { const section = document.querySelectorAll('section[data-product-theme]')[i]; if (section && theme) section.dataset.productTheme = theme; });
@@ -471,6 +571,7 @@ const only = params.get('only');
 if (only) document.querySelectorAll('#page > header, #page > nav, #page > section').forEach((el) => { if (el.id !== only) el.hidden = true; });
 assemble();
 lucide.createIcons();
+document.querySelectorAll('[data-flow]').forEach(flow);
 const frameName = params.get('frame');
 if (frameName) {
   const el = document.querySelector(`[data-frame="${frameName}"]`);

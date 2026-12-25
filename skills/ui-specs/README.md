@@ -7,7 +7,7 @@ Skill pour agents IA (Claude Code, Cursor, Codex…) qui produit des **spécific
 1. **Cadre** le projet : où vivent les specs, comment elles se lisent, d'où vient l'identité, quelle est la cible. Le besoin se résume dans un **brief** d'une page (contexte, objectifs, périmètre, contraintes), sur l'accueil du site.
 2. **Part d'une identité** : celle choisie avec [`ui-directions`](../ui-directions/README.md), une charte fournie, ou un produit existant reproduit en écran « E0 · Existant ».
 3. **Inventorie** les écrans et les parcours, par fonctionnalités, et les fait valider avant de dessiner.
-4. **Rédige les specs** par écran : le texte en MDX, chaque maquette dans son fichier HTML, aux formats de la cible. `build.mjs` en construit un site, une page par écran.
+4. **Rédige les specs** par écran : le texte en MDX, chaque maquette dans son fichier HTML, aux formats de la cible. `build.mjs` en construit un site, une page par écran, et un parcours cliquable par fonctionnalité, qui enchaîne les maquettes au clic (`data-goto`) pour un test utilisateur ou une démo.
 5. **Itère** sur les retours (commentaires de l'artifact ou de la PR, ou conversation) sans toucher aux écrans déjà validés.
 6. **Publie** le site comme artifact claude.ai ou sur un site statique, avec une preview par PR et une **vue des changements** qui ne montre que les états d'écran ajoutés, modifiés ou retirés. Le build signale aussi un écran ou une fonctionnalité trop longs pour se valider d'un coup.
 7. **Prépare les tickets** pour n'importe quel outil de suivi : un parent par fonctionnalité, un ticket court par écran, avec captures et critères d'acceptation. Le skill [`tickets`](../tickets/README.md) les envoie.
@@ -21,6 +21,7 @@ Avec le site, il livre une **référence design** (`site/design-system/`) : l'id
 - « Voici notre charte (bleu #003b71, police Marianne) : maquette le parcours de dépôt de dossier, desktop et mobile. »
 - « Maquette l'application mobile de suivi des livraisons, pour iOS et Android. »
 - « Sur E3, remplace la modale par un panneau latéral et ajoute un filtre par auteur. »
+- « Rends le parcours "traiter une demande" cliquable pour le test utilisateur de jeudi. »
 - « Traite les commentaires laissés sur la PR de specs. »
 - « E5 est livré ; sur E3 le code n'affiche pas Codex, note l'écart. »
 - « Prépare le lot de tickets des écrans modifiés sur cette branche. »

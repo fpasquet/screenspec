@@ -265,6 +265,7 @@ export function compileSite(root, options = {}) {
       const doc = parseMdx(read(join(dir, headerFile)), `${name}/${headerFile}`);
       feature.header = withSource(renderMdx(doc), `${name}/${headerFile}`);
       feature.headerMdx = partsOf(doc);
+      feature.journeys = doc.journeys;
     }
     let stateSeen = false;
     feature.sections = files.filter((f) => !/^0+-/.test(f)).map((f) => {
@@ -284,7 +285,7 @@ export function compileSite(root, options = {}) {
         if (!stateSeen) section = section.replace(/^(<section\b[^>]*\bclass=")mt-16\b/, '$1mt-10');
         stateSeen = true;
         const html = withSource(section, `${name}/${f}`);
-        return { file: f, id: doc.data.id, screen: doc.data.id.match(/^e\d+/)[0], html, mdx: partsOf(doc, frames), doc };
+        return { file: f, id: doc.data.id, screen: doc.data.id.match(/^e\d+/)[0], html, mdx: partsOf(doc, frames), doc, frames };
       }
       // Section libre en HTML (écarts…). La source de chaque section est inscrite dans la page (data-source) : un
       // retour de relecture la cite.
@@ -318,6 +319,8 @@ export function compileSite(root, options = {}) {
       for (const id of Object.keys(feature.status ?? {}))
         if (!feature.pages.some((p) => p.screen === id || p.sections.some((s) => s.id === id))) orphanStatuses.add(`${name}/${id}`);
     feature.indexPath = `${name}/index.html`;
+    // Parcours cliquable : une page qui enchaîne les maquettes de la fonctionnalité (data-goto)
+    feature.flowPath = feature.sections.some((s) => s.frames?.length) ? `${name}/parcours.html` : null;
     return feature;
   });
   if (htmlSources.length) {
@@ -343,6 +346,27 @@ export function compileSite(root, options = {}) {
     // Renvoi vers un écran entier (« #e9 ») : sa page, quand aucun état ne porte déjà cet identifiant
     for (const p of feature.pages) if (!anchorPage.has(p.screen)) anchorPage.set(p.screen, p.path);
   }
+  // ---------- Parcours cliquable ----------
+  // data-goto="e2b" sur un élément de maquette : l'état affiché au clic dans parcours.html. La cible est un état, ou un
+  // écran (son premier état), de la fonctionnalité ou d'une autre ; une cible inconnue est signalée.
+  const flowTarget = new Map(); // identifiant d'état ou d'écran → fonctionnalité
+  for (const feature of features)
+    for (const p of feature.pages) for (const id of [p.screen, ...p.sections.filter((s) => s.frames?.length).map((s) => s.id)]) if (!flowTarget.has(id)) flowTarget.set(id, feature);
+  const unknownGoto = new Set();
+  for (const feature of features) {
+    feature.flowExternal = {}; // cible d'une autre fonctionnalité → sa page de parcours
+    const sources = [
+      ...feature.sections.flatMap((s) => (s.frames ?? []).map((f) => ({ where: `${feature.name}/${f.src}`, html: f.html }))),
+      ...feature.allTemplates.map((t) => ({ where: `<template id="${t.id}">`, html: t.html })),
+    ];
+    for (const { where, html } of sources)
+      for (const [, id] of html.matchAll(/\bdata-goto="([^"]*)"/g)) {
+        const target = flowTarget.get(id);
+        if (!target?.flowPath) unknownGoto.add(`${id || '(empty)'} (${where})`);
+        else if (target !== feature) feature.flowExternal[id] = relativeTo(`${feature.name}/parcours.html`, target.flowPath);
+      }
+  }
+
   // Ancre d'écran ou d'état (« #e13 », « #e13b ») : un lien vers un écran qui n'existe pas (retiré, renuméroté) est signalé
   const screenAnchor = (anchor) => /^#e\d+[a-z]?$/i.test(anchor ?? '');
   const hasPropositions = existsSync(join(root, 'propositions.html'));
@@ -449,8 +473,60 @@ ${finalScript}
     return `<nav aria-label="Écrans de la fonctionnalité" class="sticky top-[env(safe-area-inset-top,0px)] z-40 -mx-4 mb-6 flex flex-wrap items-center gap-2 bg-doc-bg/95 px-4 py-2.5 backdrop-blur sm:-mx-6 sm:px-6">
   <a href="${rel('index.html')}" class="text-sm text-doc-muted hover:text-doc-accent">${site.title}</a><span class="text-doc-muted">/</span>
   ${chip(rel(feature.indexPath), feature.label ?? feature.name, pagePath === feature.indexPath)}
-  ${feature.pages.map((p) => chip(rel(p.path), `${p.status ? `${statusDot(p.status)} ` : ''}${p.screen.toUpperCase()} · ${p.title}`, pagePath === p.path)).join('\n  ')}
+  ${feature.pages.map((p) => chip(rel(p.path), `${p.status ? `${statusDot(p.status)} ` : ''}${p.screen.toUpperCase()} · ${p.title}`, pagePath === p.path)).join('\n  ')}${feature.flowPath ? `\n  <span class="ml-auto">${chip(rel(feature.flowPath), '▶ Parcours')}</span>` : ''}
 </nav>`;
+  }
+  // Liens « Parcourir » vers parcours.html : au bout de chaque parcours de l'en-tête (sa première étape), et dans le
+  // titre de chaque état maquetté (son premier cadre)
+  const PARCOURIR = 'text-sm font-semibold text-doc-accent hover:underline';
+  function withJourneyLinks(feature, html) {
+    if (!feature.flowPath || !feature.journeys?.length) return html;
+    let i = 0;
+    return html.replace(/(<div class="flex flex-wrap items-center gap-1\.5"><span class="w-40 text-sm text-doc-muted">[\s\S]*?)(<\/div>)/g, (row, start, end) => {
+      const id = feature.journeys[i++]?.steps.find((step) => step.href)?.href.match(/^#(e\d+[\w-]*)$/)?.[1];
+      return id && flowTarget.get(id) === feature ? `${start}<a href="${relativeTo(feature.indexPath, feature.flowPath)}#${id}" class="ml-2 ${PARCOURIR}">▶ Parcourir</a>${end}` : row;
+    });
+  }
+  // Format montré d'abord : le téléphone pour une application mobile, sinon le desktop (ou le premier cadre)
+  const flowSize = site.platform === 'mobile' ? 'mobile' : 'desktop';
+  const firstFrame = (s) => s.frames.find((f) => f.size === flowSize && !f.variant) ?? s.frames[0];
+  const withFlowLink = (feature, s, html) =>
+    feature.flowPath && s.frames?.length ? html.replace('</h2>', `<a href="parcours.html#${s.id}-${firstFrame(s).key}" class="ml-auto font-doc font-normal ${PARCOURIR.replace('font-semibold ', '')}">▶ Parcourir</a></h2>`) : html;
+  // Page de parcours : un cadre à la fois, réduit à la fenêtre ; le script du gabarit suit les data-goto au clic
+  const SIZE_LABELS = { desktop: 'Desktop', tablet: 'Tablette', mobile: 'Mobile' };
+  const attr = (text) => esc(text).replace(/"/g, '&quot;');
+  const stateLabel = (id) => id.replace(/^e/, 'E').replace(/-[a-z0-9]+/g, (x) => x.toUpperCase());
+  function flowBody(feature) {
+    const steps = feature.pages.flatMap((p) =>
+      p.sections.flatMap((s) =>
+        (s.frames ?? []).map((f) => {
+          const label = [SIZE_LABELS[f.size], f.label ?? f.variant].filter(Boolean).join(' · ');
+          const title = `${stateLabel(s.id)} · ${p.states.find((x) => x.id === s.id)?.title ?? p.title}`;
+          const data = { step: `${s.id}-${f.key}`, state: s.id, screen: p.screen, size: f.size, variant: f.variant, label, title, spec: `${relativeTo(feature.flowPath, p.path)}#${s.id}`, w: f.width, h: f.height };
+          const attrs = Object.entries(data).filter(([, v]) => v).map(([k, v]) => ` data-${k}="${attr(v)}"`).join('');
+          return `    <div${attrs} hidden>\n${f.html.replace(/\bdata-frame="/, 'data-flow-frame="').replace(/^(?=.)/gm, '      ')}\n    </div>`;
+        }),
+      ),
+    );
+    const button = 'rounded-full border border-doc-line bg-doc-card px-3 py-1 text-sm hover:border-doc-accent disabled:opacity-40 disabled:hover:border-doc-line aria-pressed:border-doc-accent aria-pressed:font-semibold aria-pressed:text-doc-accent';
+    return `<div data-flow data-size="${flowSize}" data-external="${attr(JSON.stringify(feature.flowExternal))}" class="fixed inset-0 z-50 flex flex-col bg-doc-bg">
+  <nav aria-label="Parcours" class="flex flex-wrap items-center gap-2 border-b border-doc-line bg-doc-card px-4 py-2">
+    <a href="${relativeTo(feature.flowPath, 'index.html')}" class="text-sm text-doc-muted hover:text-doc-accent">${site.title}</a><span class="text-doc-muted">/</span>
+    <a href="${relativeTo(feature.flowPath, feature.indexPath)}" class="text-sm text-doc-muted hover:text-doc-accent">${feature.label ?? feature.name}</a><span class="text-doc-muted">/</span>
+    <span class="text-sm font-semibold">Parcours</span>
+    <span data-flow-title class="ml-2 text-sm"></span>
+    <span class="ml-auto flex flex-wrap items-center gap-2">
+      <button type="button" data-flow-back class="${button}" disabled>← Retour</button>
+      <span data-flow-frames class="flex flex-wrap gap-2"></span>
+      <button type="button" data-flow-zones aria-pressed="false" class="${button}">Zones cliquables</button>
+      <a data-flow-spec href="${relativeTo(feature.flowPath, feature.indexPath)}" class="${button}">Voir la spec</a>
+    </span>
+  </nav>
+  <div data-flow-stage class="grid min-h-0 flex-1 place-items-center overflow-hidden p-4">
+${steps.join('\n')}
+  </div>
+  <p class="border-t border-doc-line px-4 py-1.5 text-xs text-doc-muted">Un clic dans l'écran suit l'élément cliqué ; un clic à côté montre les zones cliquables. Retour arrière : écran précédent. Échap : la spec de l'écran.</p>
+</div>`;
   }
 
   // ---------- Génération ----------
@@ -466,7 +542,7 @@ ${finalScript}
   </ol>
 </section>`;
     // Seul le contenu issu des sources est réécrit ; la navigation générée a déjà des liens relatifs
-    const indexBody = [featureNav(feature, feature.indexPath), rewriteLinks(feature.header, feature.indexPath), screenList, ...feature.sections.filter((s) => !s.screen).map((s) => rewriteLinks(s.html, feature.indexPath))].join('\n\n');
+    const indexBody = [featureNav(feature, feature.indexPath), withJourneyLinks(feature, rewriteLinks(feature.header, feature.indexPath)), screenList, ...feature.sections.filter((s) => !s.screen).map((s) => rewriteLinks(s.html, feature.indexPath))].join('\n\n');
     checkStructure(feature.indexPath, indexBody);
     pages.set(feature.indexPath, renderPage({ title: `${feature.title ?? feature.label}`, fonts: feature.fonts, featureStyle: feature.style, templates: usedTemplates(indexBody, feature.allTemplates), body: indexBody }));
     // Une page par écran
@@ -474,10 +550,15 @@ ${finalScript}
       const prev = feature.pages[i - 1];
       const next = feature.pages[i + 1];
       const pager = `<div class="mt-16 flex justify-between gap-4 border-t border-doc-line pt-4 text-sm">${prev ? `<a href="${relativeTo(p.path, prev.path)}" class="hover:text-doc-accent">← ${prev.screen.toUpperCase()} · ${prev.title}</a>` : '<span></span>'}${next ? `<a href="${relativeTo(p.path, next.path)}" class="hover:text-doc-accent">${next.screen.toUpperCase()} · ${next.title} →</a>` : '<span></span>'}</div>`;
-      const body = [featureNav(feature, p.path), statusNote(p.status), ...p.sections.map((s) => withStatus(rewriteLinks(s.html, p.path), s.status)), pager].filter(Boolean).join('\n\n');
+      const body = [featureNav(feature, p.path), statusNote(p.status), ...p.sections.map((s) => withFlowLink(feature, s, withStatus(rewriteLinks(s.html, p.path), s.status))), pager].filter(Boolean).join('\n\n');
       checkStructure(p.path, body);
       pages.set(p.path, renderPage({ title: `${p.screen.toUpperCase()} · ${p.title} · ${site.title}`, fonts: feature.fonts, featureStyle: feature.style, templates: usedTemplates(body, feature.allTemplates), body }));
     });
+    if (feature.flowPath) {
+      const body = flowBody(feature);
+      checkStructure(feature.flowPath, body);
+      pages.set(feature.flowPath, renderPage({ title: `Parcours · ${feature.label ?? feature.name} · ${site.title}`, fonts: feature.fonts, featureStyle: feature.style, templates: usedTemplates(body, feature.allTemplates), body }));
+    }
   }
   // Changements à venir, sur l'accueil : ce que les specs annoncent et que l'application n'a pas encore. Avec le statut
   // d'implémentation, les écrans et les états non livrés (statut, note) ; sans lui, les états marqués Nouveau ou Modifié.
@@ -550,7 +631,7 @@ ${brief ? `${rewriteLinks(renderMdx(brief), 'index.html')}
     root, site, tracking, theme, brief, features, pages, reference, referenceSources, daisyui, daisyuiOverrides, hasPropositions, assetsDir, usedAssets, sharedTemplates,
     rewriteAssets, rewriteLinks, usedTemplates, renderPage, checkStructure,
     budgets: checkBudgets(features, budgets),
-    warnings: { unresolved, unbalanced, duplicates, invalidStatuses, orphanStatuses, invalidBudgets, contrast: contrastWarnings(reference.contrast) },
+    warnings: { unresolved, unknownGoto, unbalanced, duplicates, invalidStatuses, orphanStatuses, invalidBudgets, contrast: contrastWarnings(reference.contrast) },
   };
 }
 

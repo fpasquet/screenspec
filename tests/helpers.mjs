@@ -35,10 +35,10 @@ export function tempDir(t, prefix = 'specfirst-test-') {
 }
 
 /** Copie de l'exemple (sources seules) dans un dossier temporaire ; renvoie le dossier du projet. */
-export function copyExample(t) {
-  const project = join(tempDir(t), 'orbe');
+export function copyExample(t, name = 'orbe') {
+  const project = join(tempDir(t), name);
   const skip = new Set(['site', '.check', '.build-tmp', 'node_modules']);
-  cpSync(EXAMPLE, project, { recursive: true, filter: (src) => !skip.has(basename(src)) });
+  cpSync(join(ROOT, 'examples', name), project, { recursive: true, filter: (src) => !skip.has(basename(src)) });
   return project;
 }
 
