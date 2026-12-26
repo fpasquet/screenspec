@@ -17,7 +17,7 @@ Une réponse qui change les specs s'y reporte dans la même PR (skill `ui-specs`
 
 ## 2. Développer
 
-Les critères forment la liste de travail. Un test par règle, écrit avant le code, qui cite l'identifiant de la règle dans son nom (`RF-DEMA-03 · rouvre une demande résolue`). Une décision prise en codant s'écrit proposée dans le registre (`decisions.mjs --new`) ; un piège découvert, en apprentissage (`learnings.mjs --new`), dans la même PR.
+Les critères forment la liste de travail. Un test par règle, écrit avant le code, qui cite l'identifiant de la règle dans son nom (`RF-DEMA-03 · rouvre une demande résolue`). Une règle qui a des exemples (« Étant donné …, quand …, alors … ») a un test par exemple ; si l'équipe écrit ses tests d'acceptation en Gherkin, `scenarios.mjs` du skill `ui-specs` en tire les scénarios, étiquetés par la règle. Une décision prise en codant s'écrit proposée dans le registre (`decisions.mjs --new`) ; un piège découvert, en apprentissage (`learnings.mjs --new`), dans la même PR.
 
 ## 3. Vérifier
 

@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 9.0.1 · 26/12/2026
+
+- Les exemples d'une règle (« Étant donné … », skill `ui-specs`) suivent la règle en sous-puces dans le cahier des charges, sans se mêler à son texte ; le parseur MDX partagé les lit.
+
 ## 9.0.0 · 26/12/2026
 
 - Décisions d'architecture **ADR** : un fichier par décision dans `decisions/` (`ADR-003-<sujet>.md`, modèle `templates/decision.md`), proposée, acceptée, remplacée ou abandonnée, jamais supprimée. Elles remplacent les décisions **DT-xx** rédigées en 6.7 : `check.mjs` signale les identifiants `DT-` restants, à reprendre au même numéro (`references/decisions.md` §6).

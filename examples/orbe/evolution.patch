@@ -22,11 +22,13 @@ index 9d9c33c..ca16c99 100644
  ---
  
 diff --git a/ui/sources/demandes/010-regles.mdx b/ui/sources/demandes/010-regles.mdx
-index b8c2a67..dc8b14a 100644
+index 3954c9f..94a4510 100644
 --- a/ui/sources/demandes/010-regles.mdx
 +++ b/ui/sources/demandes/010-regles.mdx
-@@ -5,3 +5,4 @@ title: Règles fonctionnelles
+@@ -5,5 +5,6 @@ title: Règles fonctionnelles
  - **Une demande a un seul statut** : à traiter, en cours, en attente client, résolue. Seule une demande résolue peut être rouverte.
+   - Étant donné une demande en cours, quand l'agent la résout, alors elle passe en « Résolue » et quitte l'onglet « En cours ».
+   - Étant donné une demande résolue, quand l'agent la rouvre, alors elle repasse « En cours ».
  - **Une réponse part par e-mail au client** ; une note interne n'est visible que de l'équipe.
  - **Toute modification est tracée** dans l'historique de la demande (qui, quoi, quand).
 +- **Une demande se résout après confirmation**, jamais avec une réponse en brouillon.

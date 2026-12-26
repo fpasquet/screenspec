@@ -78,8 +78,16 @@ function md(html) {
 // e13a → E13a (écran en capitales, état en minuscule, comme dans les specs) ; variante de disposition : e5-a → E5-A
 const label = (id) => id.replace(/^e/i, 'E').replace(/-[a-z0-9]+/gi, (s) => s.toUpperCase());
 const items = (html) => [...html.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)].map((m) => md(m[1].replace(/^\s*<b\b[^>]*>\d+<\/b>/, '')));
-// Règles : texte et identifiant posé dans les specs (data-rf), s'il y en a un
-const ruleItems = (html) => [...html.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/gi)].map((m) => ({ mark: m[1].match(/\bdata-rf="([^"]+)"/)?.[1] ?? null, text: md(m[2].replace(/^\s*<b\b[^>]*>\d+<\/b>/, '')) }));
+// Règles : texte, identifiant posé dans les specs (data-rf) s'il y en a un, et exemples (« Étant donné … »)
+const ruleItems = (html) =>
+  [...html.matchAll(/<li\b([^>]*)>([\s\S]*?)<\/li>/gi)].map((m) => {
+    const [text, ...examples] = m[2].split(/<span\b[^>]*\bdata-example\b[^>]*>/);
+    return {
+      mark: m[1].match(/\bdata-rf="([^"]+)"/)?.[1] ?? null,
+      text: md(text.replace(/^\s*<b\b[^>]*>\d+<\/b>/, '').replace(/<span\b[^>]*\bdata-examples\b[^>]*>$/, '')),
+      examples: examples.map((e) => md(e.replace(/^<span\b[^>]*>Exemple<\/span>\s*·\s*/, ''))),
+    };
+  });
 
 // Source MDX (état d'écran, en-tête, section d'index) : le HTML qu'en tire le build des specs (skill ui-specs), et
 // les maquettes d'un état
@@ -193,7 +201,7 @@ for (const feature of features) {
   let out = header(feature.name);
   if (feature.rules.length) {
     const ids = ruleIds(feature.rules.map((r) => r.mark), feature.name);
-    out += `#### Règles fonctionnelles de la fonctionnalité\n\n${feature.rules.map((r, i) => `- **${ids[i]}** · ${r.text}`).join('\n')}\n\n`;
+    out += `#### Règles fonctionnelles de la fonctionnalité\n\n${feature.rules.map((r, i) => [`- **${ids[i]}** · ${r.text}`, ...r.examples.map((e) => `  - *Exemple* · ${e}`)].join('\n')).join('\n')}\n\n`;
   }
   let currentScreen = null;
   for (const s of feature.states) {

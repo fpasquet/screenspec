@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.9.0 · 26/12/2026
+
+- Exemples des règles : sous une règle, des sous-puces « Étant donné …, quand …, alors … » (ou « Given …, when …, then … »), contrôlées au build, affichées sous la règle et reprises sous son critère dans le ticket parent (`redaction-specs.md` §2). Nouveau script `scenarios.mjs` : un fichier Gherkin `.feature` par fonctionnalité, un scénario par exemple, étiqueté par sa règle (`@RF-DEMA-01`). `trace.mjs` compte un scénario comme un test, et `--screen` dit combien de tests citent une règle pour combien d'exemples (`developpements.md` §4).
+
 ## 7.8.0 · 26/12/2026
 
 - Les modèles de CI de l'application (`templates/ci/`) lancent `audit.mjs --strict` du skill `governance` quand il est installé : une constitution `AGENTS.md` au gabarit non rempli ou aux liens cassés, ou un apprentissage cité dans le code mais absent du registre, arrête la CI. `developpements.md` §4 à jour.

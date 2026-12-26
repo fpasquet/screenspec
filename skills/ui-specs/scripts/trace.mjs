@@ -6,8 +6,9 @@
  * Usage : node trace.mjs <projet>/ui [--code apps,packages] [--screen e2,e3] [--json] [--strict]
  *
  * Convention : un test cite la règle qu'il vérifie, dans son nom ou en commentaire
- * (« it('RF-DEMA-01 · rouvre une demande résolue', …) »). Une règle citée hors des tests compte comme « référencée »
- * (implémentée, pas encore prouvée par un test).
+ * (« it('RF-DEMA-01 · rouvre une demande résolue', …) »). Un scénario Gherkin (fichier .feature, tiré des exemples de la
+ * règle par scenarios.mjs) la cite par une étiquette (@RF-DEMA-01) ou dans son titre : il compte comme un test. Une
+ * règle citée hors des tests compte comme « référencée » (implémentée, pas encore prouvée par un test).
  *
  * Code analysé : --code (chemins depuis le dossier courant, séparés par des virgules), sinon, quand les specs sont dans
  * l'application (specs/ui à la racine de son dépôt), tout ce dépôt. Depuis un dépôt de specs à part, passer --code
@@ -21,8 +22,8 @@
  *   - avec le statut d'implémentation (site.json → implementation), les règles livrées sans test : une règle qui cite
  *     des écrans ([E2](#e2)) est livrée quand ils le sont tous ; une règle qui n'en cite aucun, quand toute sa
  *     fonctionnalité l'est.
- * --screen : seulement les règles qui citent ces écrans (celles du ticket d'un écran), chacune avec sa couverture et où
- * elle est citée. Une règle qui ne cite aucun écran se livre avec toute sa fonctionnalité (ticket parent).
+ * --screen : seulement les règles qui citent ces écrans (celles du ticket d'un écran), chacune avec sa couverture, où
+ * elle est citée et, si elle a des exemples (« Étant donné … »), combien de tests la citent pour combien d'exemples. Une règle qui ne cite aucun écran se livre avec toute sa fonctionnalité (ticket parent).
  * --strict : code de sortie 1 s'il y a des identifiants inconnus ou retirés, ou des règles livrées sans test (CI) ; avec
  * --screen, aussi si une règle de ces écrans n'a pas de test.
  */
@@ -53,7 +54,7 @@ const repoOf = (dir) => {
 // ---------- Règles, écrans et statuts des specs ----------
 const site = readJson(join(root, 'sources', 'site.json'));
 const tracking = site.implementation === true;
-const rules = new Map(); // RF-DEMA-01 → { feature, retired, screens, text }
+const rules = new Map(); // RF-DEMA-01 → { feature, retired, screens, text, examples }
 const screensOf = new Map(); // fonctionnalité → écrans
 const statusOf = new Map(); // e1 → done…
 for (const name of site.features ?? []) {
@@ -71,7 +72,7 @@ for (const name of site.features ?? []) {
   for (const rule of withRuleIds(doc.rules, name)) {
     const screens = [...new Set([...rule.text.matchAll(/\]\([^)\s]*#(e\d+)[a-z-]*\)/gi)].map((m) => m[1].toLowerCase()))];
     const text = rule.text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*/g, '');
-    rules.set(rule.ref, { feature: name, retired: /~~|\bRetirée?\b/.test(rule.text), screens, text: text.slice(0, 120) });
+    rules.set(rule.ref, { feature: name, retired: /~~|\bRetirée?\b/.test(rule.text), screens, text: text.slice(0, 120), examples: rule.examples?.length ?? 0 });
   }
 }
 
@@ -85,7 +86,8 @@ if (!codeRoots.length) note('NOTE: no code traced: the specs are not in the appl
 
 const SKIP = new Set(['node_modules', '.git', 'dist', 'build', 'out', 'coverage', '.next', '.turbo', '.cache', '.agents', '.claude', 'vendor']);
 const EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts', '.vue', '.svelte', '.py', '.go', '.rb', '.php', '.java', '.kt', '.swift', '.dart', '.cs', '.rs', '.feature', '.sql', '.prisma', '.graphql', '.yml', '.yaml']);
-const isTest = (path) => /(?:^|[\\/])(?:__tests__|tests?|e2e|cypress|playwright)[\\/]|[.\-_](?:test|spec|e2e)\.[a-z]+$/i.test(path);
+// Un scénario Gherkin (.feature) est un test, où qu'il soit
+const isTest = (path) => /(?:^|[\\/])(?:__tests__|tests?|e2e|cypress|playwright)[\\/]|[.\-_](?:test|spec|e2e)\.[a-z]+$|\.feature$/i.test(path);
 const listFiles = (dir) =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const path = join(dir, e.name);
@@ -145,7 +147,7 @@ const coverageOf = (id) => {
   const c = citations.get(id);
   return c?.tests.length ? 'tested' : c?.code.length ? 'referenced' : 'uncovered';
 };
-const selected = active.map(([id, r]) => ({ id, feature: r.feature, coverage: coverageOf(id), where: citations.has(id) ? where(citations.get(id)) : [], text: r.text }));
+const selected = active.map(([id, r]) => ({ id, feature: r.feature, coverage: coverageOf(id), where: citations.has(id) ? where(citations.get(id)) : [], text: r.text, examples: r.examples, tests: citations.get(id)?.tests.length ?? 0 }));
 const byFeature = new Map();
 for (const [id, r] of active) {
   const counts = byFeature.get(r.feature) ?? { tested: 0, referenced: 0, uncovered: 0, total: 0 };
@@ -171,7 +173,7 @@ if (args.includes('--json')) {
   if (byFeature.size) console.log(`\n${'Feature'.padEnd(16)} tested  referenced  uncovered  total  tested %`);
   for (const [feature, n] of byFeature) console.log(`${feature.padEnd(16)} ${String(n.tested).padStart(6)}  ${String(n.referenced).padStart(10)}  ${String(n.uncovered).padStart(9)}  ${String(n.total).padStart(5)}  ${pct(n.tested, n.total).padStart(8)}`);
   if (only) {
-    for (const r of selected) console.log(`  ${r.id} · ${r.coverage} · ${r.where.length ? r.where.join(', ') : r.text}`);
+    for (const r of selected) console.log(`  ${r.id} · ${r.coverage} · ${r.where.length ? r.where.join(', ') : r.text}${r.examples ? ` · ${r.tests} test citation(s) for ${r.examples} example(s)` : ''}`);
     if (!selected.length) console.log(`  No rule cites ${only.map((s) => s.toUpperCase()).join(', ')}: a rule that cites no screen is delivered with its whole feature (parent ticket).`);
   }
   if (unknown.length) console.log(`\nWARNING: rule identifiers cited in the code but defined nowhere (${unknown.length}): ${unknown.map((u) => `${u.id} (${u.where.join(', ')})`).join('; ')}`);

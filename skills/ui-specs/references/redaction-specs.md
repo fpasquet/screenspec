@@ -47,6 +47,15 @@ Celle de `templates/specs.html`, dans cet ordre :
 
 1. **En-tête** : produit, titre de la fonctionnalité, badge d'itération et date, identité utilisée (lien `#identite`, qui mène à la page d'identité), contexte en deux ou trois phrases avec un **exemple fil rouge** (un cas concret suivi d'écran en écran : la demande #4821, l'article « … », le client « … »).
 2. **Règles fonctionnelles** : encadré de règles courtes, chacune avec son point clé en gras. Uniquement les règles qui structurent l'interface (unicité, droits, limites, statuts, synchronisme). Citer les références (tickets, documents) quand la personne en donne. Le site numérote chaque règle par sa place (`RF-DEMA-01`), et les tests du code citent ce numéro : une nouvelle règle va à la fin de la liste, une règle abandonnée reste, marquée « Retirée ».
+
+   **Exemples d'une règle**, facultatifs : quand une règle a des cas qui se discutent (statut, droit, limite, calcul), un à trois exemples en sous-puces, sous son texte, chacun d'une phrase « Étant donné …, quand …, alors … » (« Given …, when …, then … » pour des specs en anglais). Un exemple dit une situation, une action et un résultat visible, sans élément de code :
+
+   ```markdown
+   - **Une demande a un seul statut** : à traiter, en cours, en attente client, résolue. Seule une demande résolue peut être rouverte.
+     - Étant donné une demande résolue, quand l'agent la rouvre, alors elle repasse « En cours ».
+   ```
+
+   Le métier les valide avec la règle ; les tickets les reprennent sous son critère, et `scenarios.mjs` en tire des scénarios Gherkin (`developpements.md` §4). Une règle évidente n'en a pas besoin.
 3. **Parcours** : une ligne par parcours, écrans en pastilles cliquables reliées par des flèches. Le site ajoute au bout de chaque ligne un lien « Parcourir » vers le parcours cliquable, qui suit les `data-goto` des maquettes (`tailwind.md` §5).
 4. **Navigation collante** : un lien par écran, puis Points ouverts et Journal.
 5. **Écrans**, dans l'ordre du parcours principal.

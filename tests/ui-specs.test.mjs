@@ -484,6 +484,7 @@ test("source MDX : l'en-tête, les règles, les points ouverts et le journal ren
   assert.match(index, /<a href="e2\.html#e2" class="rounded-full [^"]*">E2 Détail<\/a><span class="text-doc-muted">→<\/span>/, "parcours : liens réécrits vers la page de l'écran");
   assert.match(index, /<section data-source="demandes\/010-regles\.mdx" id="regles" class="mt-6 /);
   assert.match(index, /<li><code class="[^"]*">RF-DEMA-01<\/code><b>Une demande a un seul statut<\/b>/, 'identifiant affiché, point clé en gras sans classe, comme dans le gabarit');
+  assert.match(index, /<span class="block" data-example><span class="font-medium">Exemple<\/span> · Étant donné une demande en cours, quand l'agent la résout/, 'exemples sous leur règle, dans le même <li>');
   assert.match(index, /<li><code class="[^"]*">RF-DEMA-03<\/code><b>Toute modification est tracée<\/b>/, 'règles numérotées par leur place');
   assert.match(index, /<section data-source="demandes\/040-ouverts\.mdx" id="ouverts" /);
   assert.match(index, /<td class="px-4 py-2\.5 text-doc-muted">Support<\/td><td class="px-4 py-2\.5"><a href="e2\.html#e2" /, '« À trancher par » en retrait');
@@ -849,7 +850,9 @@ test('parseTokens : groupes par commentaire, commentaire sur plusieurs lignes, t
 test("source MDX d'index : un écart au format arrête le build, avec le fichier et la ligne", (t) => {
   const cases = [
     ['000-header.mdx', (s) => s.replace('title: Traitement', 'title: Traitement :'), /000-header\.mdx:3: quote the value of "title"/],
-    ['010-regles.mdx', (s) => s.replace('\n- **Une réponse', '\n\n- **Une réponse'), /010-regles\.mdx:7: the rules are one bullet list/],
+    ['010-regles.mdx', (s) => s.replace('\n- **Une réponse', '\n\n- **Une réponse'), /010-regles\.mdx:9: the rules are one bullet list/],
+    ['010-regles.mdx', (s) => s.replace(", quand l'agent la rouvre", " et l'agent la rouvre"), /010-regles\.mdx:7: an example reads "Étant donné …, quand …, alors …"/],
+    ['010-regles.mdx', (s) => s.replace('\n- **Une réponse', '\n  rouverte dans les 30 jours.\n- **Une réponse'), /010-regles\.mdx:8: the text of a rule comes before its examples/],
     ['040-ouverts.mdx', (s) => s.replace('| À trancher par |', '| Qui |'), /040-ouverts\.mdx:5: the columns are \| Question \| Recommandé \| À trancher par \| Écrans \|/],
     ['050-journal.mdx', (s) => s.replace('## Itération 1', '### Itération 1'), /050-journal\.mdx:5: expected an entry title/],
   ];
@@ -1104,6 +1107,7 @@ test('tickets : un parent par fonctionnalité et un ticket court par écran, ave
   assert.match(parent, /^\*\*Specs\*\* : \[Demandes\]\(https:\/\/specs\.orbe\.dev\/main\/ui\/demandes\/index\.html\) · source `orbe\/ui\/sources\/demandes`, hors d'un dépôt git\./);
   assert.match(parent, /## Écrans\n\nUn ticket par écran, à prendre dans cet ordre :\n\n- E1 · Liste des demandes\n- E2 · Détail d'une demande \(après E1\)\n/);
   assert.match(parent, /## Règles fonctionnelles\n\n- \[ \] `RF-DEMA-01` \*\*Une demande a un seul statut\*\*/, 'règles avec leur identifiant, que citent les tests');
+  assert.match(parent, /^ {2}- \*Exemple\* · Étant donné une demande résolue, quand l'agent la rouvre, alors elle repasse « En cours »\.$/m, 'les exemples sous leur règle');
   assert.doesNotMatch(parent, /Critères d'acceptation|Parcours|Faut-il confirmer/);
   // Écran : sa source, son objectif, comment l'atteindre pour le tester, ses critères, ses points ouverts
   const e2 = readFileSync(join(lot(ui), 'demandes-e2.md'), 'utf8');
@@ -1356,6 +1360,39 @@ test("trace --screen : les règles du ticket d'un écran, chacune avec sa couver
   assert.equal(report.code.length, 1, "specs dans l'application : tout son dépôt");
   assert.deepEqual(report.rules.map((r) => [r.id, r.coverage, r.where]), [['RF-DEMA-02', 'tested', [`${relative(process.cwd(), join(app, 'tests', 'reply.test.js'))}:1`]]]);
   assert.equal(run(script('trace'), [ui, '--screen', 'e9']).code, 2, 'écran inconnu');
+});
+
+test('scénarios : les exemples d\'une règle deviennent des scénarios Gherkin, que trace compte comme des tests', async (t) => {
+  const { app, ui } = appWithSpecs(t);
+  rmSync(join(app, 'tests', 'demandes.test.js'));
+  const rules = join(ui, 'sources', 'demandes', '010-regles.mdx');
+  writeFileSync(rules, readFileSync(rules, 'utf8').replace('peut être rouverte.', 'peut être rouverte ([E2](#e2)).'));
+
+  const printed = run(script('scenarios'), [ui]);
+  assert.equal(printed.code, 0, printed.output);
+  for (const line of [
+    /^# language: fr\nFonctionnalité: Demandes$/m,
+    /^ {2}@RF-DEMA-01\n {2}Scénario: Une demande a un seul statut \(exemple 1\)\n {4}Étant donné une demande en cours\n {4}Quand l'agent la résout\n {4}Alors elle passe en « Résolue » et quitte l'onglet « En cours »$/m,
+    /^ {4}Alors elle repasse « En cours »$/m,
+    /^NOTE: rules without an example, their tests are written by hand \(2\): RF-DEMA-02, RF-DEMA-03$/m,
+  ]) assert.match(printed.output, line);
+  assert.match(run(script('scenarios'), [ui, '--screen', 'e1']).output, /No rule example for E1/);
+
+  const features = join(app, 'features');
+  const wrote = run(script('scenarios'), [ui, '--screen', 'e2', '--out', features]);
+  assert.match(wrote.output, /^Wrote .*demandes\.feature: 2 scenario\(s\)\.$/m);
+  assert.doesNotMatch(wrote.output, /rules without an example/, '--screen : seulement les règles de E2');
+  writeFileSync(join(features, 'demandes.feature'), `${readFileSync(join(features, 'demandes.feature'), 'utf8')}\n  # complété à la main\n`);
+  assert.match(run(script('scenarios'), [ui, '--out', features]).output, /demandes\.feature exists, left as is .*--force to replace it/);
+  assert.match(readFileSync(join(features, 'demandes.feature'), 'utf8'), /complété à la main/);
+
+  const traced = JSON.parse(run(script('trace'), [ui, '--screen', 'e2', '--json']).output);
+  assert.deepEqual(traced.rules.map((r) => [r.id, r.coverage, r.tests, r.examples]), [['RF-DEMA-01', 'tested', 2, 2]], 'un scénario étiqueté compte comme un test');
+  assert.match(run(script('trace'), [ui, '--screen', 'e2']).output, /RF-DEMA-01 · tested · .*demandes\.feature:4.* · 2 test citation\(s\) for 2 example\(s\)/);
+
+  const { exampleSteps } = await import('../skills/ui-specs/scripts/mdx.mjs');
+  assert.deepEqual(exampleSteps('Given a resolved request, when the agent reopens it, then it is in progress, and the history says so.').map((s) => s.keyword), ['given', 'when', 'then', 'and']);
+  assert.equal(exampleSteps('Étant donné une demande résolue, alors rien.'), null, 'sans « quand », pas de scénario');
 });
 
 test('status : écrans, points ouverts bloquants, tickets, couverture, puis la prochaine étape', (t) => {

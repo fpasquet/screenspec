@@ -28,7 +28,7 @@ Les liens vers les écrans deviennent absolus avec l'adresse du site publié (`s
 
 **Des tickets courts.** Un ticket doit se lire, se valider et se tester seul, en quelques minutes. Par défaut, le lot découpe donc chaque fonctionnalité :
 
-- un **ticket parent** : l'objectif de la fonctionnalité, ses écrans dans l'ordre où les prendre, ses règles fonctionnelles avec leur identifiant (à vérifier sur l'ensemble, et que les tests citent : `RF-DEMA-01`) et les points ouverts qui ne visent aucun écran ;
+- un **ticket parent** : l'objectif de la fonctionnalité, ses écrans dans l'ordre où les prendre, ses règles fonctionnelles avec leur identifiant (à vérifier sur l'ensemble, et que les tests citent : `RF-DEMA-01`), chacune suivie de ses exemples « Étant donné … » s'il y en a, et les points ouverts qui ne visent aucun écran ;
 - un **ticket par écran**, sous-ticket du parent : l'objectif de l'écran (le premier paragraphe de sa note), comment l'atteindre pour le tester (« Pour tester : depuis E1, au clic sur une ligne »), ses captures, ses annotations en critères d'acceptation et ses points ouverts. Le reste de la note et la suite du parcours restent dans les specs, que le ticket cite par sa page et sa source.
 
 Un ticket d'écran **dépend** (`depends`) des écrans de la même fonctionnalité qui y mènent (`from`, ou `next` d'un autre écran) et le précèdent dans la liste : E2, qu'on atteint depuis E1, se prend après E1. Une fonctionnalité d'un seul écran tient en un ticket, sans parent. `--by feature` garde un ticket par fonctionnalité.

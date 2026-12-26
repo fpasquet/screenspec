@@ -29,6 +29,8 @@ test('init extrait des specs la cible, les écrans et les règles, sans lire leu
   assert.match(inventory, /\| Demandes \| E2 \| Détail d'une demande \| \[E2\]\(#e2\) \| Écart/, 'statut et écart des specs');
   const feature = readFileSync(join(generated, 'feature-demandes.md'), 'utf8');
   assert.match(feature, /\*\*RF-DEMA-01\*\* · \*\*Une demande a un seul statut\*\*/, 'identifiant de règle tiré du MDX');
+  assert.match(feature, /^ {2}- \*Exemple\* · Étant donné une demande en cours, quand l'agent la résout, alors elle passe en « Résolue »/m, 'exemples de la règle, en sous-puces');
+  assert.doesNotMatch(feature, /seul statut\*\*[^\n]*Étant donné/, 'les exemples ne se mêlent pas au texte de la règle');
   // La partie 3 reprend les specs sans critères à rédiger
   assert.equal(readFileSync(join(out, 'sources', '30-specs.md'), 'utf8').match(/<!-- include: [^>]+ -->/g).join('\n'), '<!-- include: generated/feature-demandes.md -->');
   assert.ok(!existsSync(join(out, 'sources', 'features')), 'aucun fichier de critères');

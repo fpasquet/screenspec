@@ -3,5 +3,7 @@ title: Règles fonctionnelles
 ---
 
 - **Une demande a un seul statut** : à traiter, en cours, en attente client, résolue. Seule une demande résolue peut être rouverte.
+  - Étant donné une demande en cours, quand l'agent la résout, alors elle passe en « Résolue » et quitte l'onglet « En cours ».
+  - Étant donné une demande résolue, quand l'agent la rouvre, alors elle repasse « En cours ».
 - **Une réponse part par e-mail au client** ; une note interne n'est visible que de l'équipe.
 - **Toute modification est tracée** dans l'historique de la demande (qui, quoi, quand).
