@@ -1,0 +1,100 @@
+---
+title: "Gouvernance"
+description: "Des règles courtes que les agents suivent, la mémoire de ce que l'équipe a appris, et un audit mensuel pour que l'ensemble reste vrai."
+---
+
+Quand des agents développent à partir des specs, trois choses décident de la qualité du code autant que les specs elles-mêmes : les règles qu'ils lisent à chaque session, ce que l'équipe a appris et qu'ils doivent savoir, et le soin mis à garder les deux à jour. Le skill [`governance`](/docs/skills/governance) les met en place dans le dépôt de l'application, et les relie aux identifiants des specs.
+
+| Fichier | Contenu |
+|---|---|
+| `AGENTS.md` | **Constitution**, lue à chaque session : specs, commandes, règles, prêt et terminé. 100 lignes au plus |
+| `<dossier>/AGENTS.md` | Règles d'un dossier (API, base de données, interface), lues quand l'agent y travaille |
+| `CLAUDE.md`, `GEMINI.md`… | Un lien vers l'`AGENTS.md` du même dossier, jamais une deuxième version des règles |
+| `docs/learnings/LRN-007-<sujet>.md` | Un **apprentissage** : piège découvert, bug surprenant, erreur d'un agent |
+| `docs/gouvernance.md` | Le guide de l'équipe et la date du dernier audit |
+
+Les décisions d'architecture (`ADR-003`) complètent les apprentissages ; elles vivent dans le cahier des charges ([Décisions d'architecture](/docs/methode/decisions)).
+
+## Une constitution courte
+
+Chaque ligne d'`AGENTS.md` coûte du contexte à chaque session, et une règle noyée parmi cent autres n'est plus suivie. La constitution dit seulement ce qu'aucun outil ne peut dire :
+
+- où sont les specs et comment le code les cite (`RF-DEMA-03` dans un test, `ADR-003` là où une décision ne se devine pas) ;
+- les commandes pour installer, lancer et contrôler ;
+- les règles qui ne se devinent pas du code, chacune avec sa raison ;
+- quand un ticket est prêt, et quand il est terminé.
+
+Ce qu'un linter, les types ou la CI font déjà respecter ne s'y écrit pas : la configuration de l'outil fait foi. Une règle propre à un dossier va dans l'`AGENTS.md` de ce dossier.
+
+## Prêt et terminé
+
+Les deux définitions reprennent les identifiants des specs et les contrôles qui les vérifient. Le skill `tickets` les lit pour prendre et finir un ticket.
+
+```mermaid
+flowchart LR
+  accTitle: Prêt, puis terminé
+  subgraph Pret["Prêt"]
+    direction TB
+    P1["Écran E2 et règles RF cités"]
+    P2["Aucun point ouvert bloquant"]
+    P3["Décisions ADR acceptées"]
+    P4["Apprentissages du domaine lus"]
+    P1 ~~~ P2 ~~~ P3 ~~~ P4
+  end
+  subgraph Termine["Terminé"]
+    direction TB
+    T1["Contrôles du dépôt"]
+    T2["Une règle, un test<br/>trace.mjs --strict"]
+    T3["Aucune décision proposée<br/>decisions.mjs --strict"]
+    T4["ADR et LRN dans la PR"]
+    T5["Statut des écrans<br/>status.mjs"]
+    T1 ~~~ T2 ~~~ T3 ~~~ T4 ~~~ T5
+  end
+  Pret --> D["Développement"] --> Termine --> R["Revue par une personne"]
+```
+
+Chaque équipe adapte ces listes : sans specs UI, pas de `trace.mjs` ; une relecture de sécurité pour l'authentification, si l'équipe l'exige déjà. Le skill n'ajoute rien que l'équipe ne fera pas.
+
+## Les apprentissages
+
+Un apprentissage s'écrit dans la PR qui le découvre, avec son contexte, sa leçon et l'endroit du code où la vérifier :
+
+```bash
+node <skill>/scripts/learnings.mjs --new "Le total des remises s'arrondit ligne par ligne" --domain Paiement
+```
+
+Le registre a un index, réécrit par le script, que l'on lit avant de reprendre un sujet. Un numéro ne sert qu'une fois : un apprentissage devenu faux se retire à l'audit, sans que son numéro soit réattribué.
+
+## La règle des deux erreurs
+
+Une constitution gonfle vite quand chaque incident ajoute une règle. La règle des deux erreurs l'en empêche : une règle ne s'ajoute que si la même erreur est arrivée deux fois.
+
+```mermaid
+flowchart TD
+  accTitle: La règle des deux erreurs
+  E["Une erreur<br/>d'un agent ou d'une personne"] --> Q{"Un apprentissage<br/>existe déjà ?"}
+  Q -->|non| R{"Peut-elle<br/>revenir ?"}
+  R -->|non| X["On corrige,<br/>rien ne s'écrit"]
+  R -->|oui| L["Apprentissage LRN-007<br/>dans la PR"]
+  Q -->|oui| REP["learnings.mjs --repeat LRN-007"]
+  REP --> O{"Un outil peut-il<br/>la faire respecter ?"}
+  O -->|oui| T["Test, linter, CI<br/>ou hook de l'agent"]
+  O -->|non| RG["Règle d'une ligne<br/>dans l'AGENTS.md du dossier<br/>« … (LRN-007) »"]
+  T --> PR["PR relue :<br/>aucune règle contredite"]
+  RG --> PR
+```
+
+L'apprentissage garde la trace du chemin : `Répétée le` à la deuxième fois, puis `Règle` avec le fichier qui le cite. Un apprentissage répété qui n'est pas encore devenu une règle est signalé par les scripts.
+
+## L'audit mensuel
+
+Trente minutes en équipe, une fois par mois. `audit.mjs` fait la partie mécanique :
+
+| Niveau | Exemples |
+|---|---|
+| Problème | aucune constitution, gabarit non rempli, lien cassé, apprentissage cité mais inconnu |
+| Signal d'alarme | constitution de plus de 150 lignes, prêt ou terminé absents, `CLAUDE.md` qui diverge d'`AGENTS.md`, apprentissage répété sans règle, registre sans nouvelle entrée depuis deux mois, dernier audit il y a plus de 35 jours |
+
+L'équipe relit ensuite ce qu'aucun script ne voit : les règles qui ne correspondent plus au code, celles qui se contredisent, celles qu'un outil fait déjà respecter, les apprentissages devenus faux. Les changements passent par une PR relue ; `audit.mjs --record` date l'audit.
+
+Dans la CI de l'application, les modèles de [`ui-specs`](https://github.com/fpasquet/specfirst/tree/main/skills/ui-specs/templates/ci) lancent `audit.mjs --strict` quand le skill est installé : seuls les problèmes arrêtent la PR, les signaux d'alarme attendent l'audit ([Des specs au code](/docs/methode/des-specs-au-code#en-ci)).
