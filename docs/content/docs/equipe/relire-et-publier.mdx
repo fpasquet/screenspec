@@ -7,6 +7,17 @@ description: "Une PR qui porte les specs, relues avec leur preview et la vue de 
 
 Quand les specs vivent dans l'application (`specs/`), une évolution passe par **une seule PR** : les specs d'abord, puis le code qui les livre. Une fois la PR fusionnée, l'écran est livré et les specs décrivent ce que fait l'application.
 
+```mermaid
+flowchart LR
+  accTitle: Une évolution dans une seule PR
+  A["Commits de specs<br/>écrans en todo ou change"] --> B["PR en brouillon<br/>preview et vue des changements"]
+  B -->|retours| A
+  B -->|specs validées| C["Commits de code<br/>tests qui citent les règles"]
+  C --> D["Écarts tranchés<br/>commits de specs"]
+  D --> E["Écrans livrés en done"]
+  E --> F["Fusion"]
+```
+
 1. **Les specs d'abord**, dans leurs propres commits (`docs(specs): …`). Un écran ajouté ou retouché prend le statut `todo` ou `change`.
 2. **La relecture des specs** : la PR s'ouvre en brouillon dès ce commit. Le métier lit sa **vue des changements** sur la preview, pas le diff, et commente la PR. Le code commence une fois les specs validées et sans point ouvert bloquant.
 3. **Le code ensuite**, dans ses propres commits : le code, ses tests (qui citent les règles des specs qu'ils vérifient) et, si l'identité change, la copie des tokens. Les développeurs relisent le code sans les maquettes (`git diff origin/main... -- . ':!specs'`, ou le filtre de fichiers de la forge). Le skill `tickets` prépare la PR depuis le ticket de l'écran : critères vérifiés, contrôles lancés, PR en brouillon qui cite le ticket ([Travailler par tickets](/docs/equipe/travailler-par-tickets)).
@@ -34,6 +45,15 @@ Les livrables se déploient sur n'importe quel hébergement de fichiers (Cloudfl
 - **`stage.mjs`** assemble l'accueil, les livrables, les vues et `changes.md`, le résumé à publier en commentaire de la PR.
 
 ## La CI
+
+```mermaid
+flowchart LR
+  accTitle: Ce que la CI des specs construit
+  P["Push sur la branche principale"] --> M["Site principal"]
+  R["PR qui touche les specs"] --> V["Preview pr-n"]
+  R --> C["Commentaire : résumé des changements"]
+  R --> L["Artefact : lot de tickets d'évolution"]
+```
 
 À chaque push sur la branche principale, la CI déploie le site principal ; pour chaque PR qui touche les specs, une preview (`pr-<n>`) et le résumé des changements en commentaire, avec le lot de tickets d'évolution en artefact : le découpage en tickets se relit avec les specs, avant tout envoi. Les skills y sont installés aux versions de `skills-lock.json` ([Installation](/docs/demarrage/installation#versions-épinglées-et-ci)). Le workflow complet, avec Cloudflare Pages, est dans [`publication.md`](https://github.com/fpasquet/specfirst/blob/main/shared/references/publication.md#cloudflare-pages).
 

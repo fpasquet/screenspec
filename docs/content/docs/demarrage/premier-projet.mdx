@@ -5,6 +5,19 @@ description: "D'un brief à une première fonctionnalité spécifiée et publié
 
 Ce parcours suit l'exemple de la [galerie](/docs/galerie) : Orbe, un outil de traitement des demandes clients pour une équipe de support. Les phrases citées sont des demandes adressées à l'agent ; les skills se déclenchent d'eux-mêmes.
 
+```mermaid
+flowchart LR
+  accTitle: Les étapes d'un premier projet
+  A["1. Cadrer"] --> B["2. Identité"]
+  B --> C["3. Maquetter"]
+  C --> D["4. Publier"]
+  D -->|retours| C
+  D --> E["5. Tester"]
+  E --> F["6. Tickets"]
+  F --> G["7. Développer"]
+  G -.->|statuts et écarts| C
+```
+
 ## 1. Cadrer
 
 > « On démarre Orbe, un outil pour que notre équipe de support traite les demandes des clients. Je voudrais des maquettes avant de lancer le développement. »

@@ -18,6 +18,19 @@ Le skill [`tickets`](/docs/skills/tickets) prend en charge les gestes répétés
 
 ## Des specs aux tickets
 
+```mermaid
+flowchart TD
+  accTitle: La vie d'un ticket tiré des specs
+  L["Lot tiré des specs"] --> E["Envoi dans l'outil<br/>références dans feature.json"]
+  E --> P{"Prêt ?<br/>aucun point bloquant,<br/>aucun préalable ouvert"}
+  P -->|non| W["Attend : point à trancher<br/>dans les specs"]
+  W --> P
+  P -->|oui| B["Pris : branche,<br/>critères en liste de travail"]
+  B --> F["Fini : critères vérifiés,<br/>trace.mjs, contrôles"]
+  F --> R["PR en brouillon<br/>qui cite le ticket"]
+  R --> D["Fusion : écran en done"]
+```
+
 `tickets.mjs` d'`ui-specs` tire des specs un **lot** de tickets, qui ne dépend d'aucun outil. Il se range dans `ui/site/_tickets/`, sans être versionné :
 
 - un **ticket parent** par fonctionnalité : objectif, écrans dans l'ordre, règles ;

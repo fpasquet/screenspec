@@ -21,6 +21,20 @@ specfirst réunit des skills d'agents qui produisent les documents d'un projet *
 | 3. Rédiger le cahier des charges | [`requirements-doc`](/docs/skills/requirements-doc) | le document technique de l'équipe de développement, en Markdown et en page HTML : exigences non fonctionnelles, architecture et stack validées, infrastructure, risques |
 | 4. Créer et suivre les tickets | [`tickets`](/docs/skills/tickets) | les tickets des specs dans l'outil de l'équipe (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), avec captures, critères d'acceptation et dépendances, rangés en vagues ; puis leur prise, leur livraison en PR et leur tri, ainsi que les bugs et les tâches techniques, selon les conventions de l'outil |
 
+```mermaid
+flowchart LR
+  accTitle: Les skills et ce qu'ils se passent
+  D["ui-directions<br/>brief, identité, tokens.css"] --> S["ui-specs<br/>écrans, règles RF, parcours"]
+  S --> R["requirements-doc<br/>exigences NF, décisions DT"]
+  S --> T["tickets<br/>un ticket par écran, en vagues"]
+  T --> C["Code et tests<br/>qui citent les règles"]
+  R -.-> C
+  S -.->|tokens| DS["design-system<br/>tokens, composants"]
+  DS --> C
+  C --> A["ui-audit<br/>conformité, parcours, tests utilisateurs"]
+  A -.->|statuts et écarts| S
+```
+
 Chaque étape lit ce que la précédente a écrit : les specs partent de `tokens.css`, et leur parcours cliquable enchaîne leurs propres maquettes, sans autre rendu à tenir à jour ; le cahier des charges extrait les règles et les écrans des specs, sans les réécrire ; les tickets partent d'un lot tiré des specs, et leur référence y revient, si bien qu'une spec modifiée complète son ticket au lieu d'en créer un autre. On peut s'arrêter après n'importe quelle étape : des specs seules forment un livrable complet, et `ui-specs` peut aussi partir d'une charte fournie ou d'un site existant.
 
 Les specs servent un site ou une application web responsive, une application mobile (iOS, Android) ou une application desktop (macOS, Windows, Linux) : la cible se décide au cadrage et fixe les formats de maquette et les conventions à suivre.

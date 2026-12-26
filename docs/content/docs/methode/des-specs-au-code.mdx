@@ -5,6 +5,20 @@ description: "Ce que le cahier des charges, les tickets et le design system tire
 
 Les specs sont la référence : tout ce qui sert au développement en est tiré, sans les réécrire. Un changement se fait d'abord dans les specs, puis se reporte en aval ; les identifiants ne bougeant pas ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants)), les tickets et les tests qui les citent restent valables.
 
+```mermaid
+flowchart TD
+  accTitle: Ce qui est tiré des specs, et ce qui y revient
+  S["Specs<br/>écrans E2, états E2b<br/>règles RF-DEMA-03"]
+  S -->|extract.mjs| R["Cahier des charges"]
+  S -->|tickets.mjs| L["Lot de tickets"]
+  L -->|skill tickets| O["Outil de l'équipe"]
+  S -->|tokens.mjs| K["Tokens de l'application"]
+  O --> P["PR : code et tests"]
+  K --> P
+  P -->|"trace.mjs : règles testées"| S
+  P -->|"status.mjs : écrans livrés, écarts"| S
+```
+
 ## Le cahier des charges
 
 [`requirements-doc`](/docs/skills/requirements-doc) reprend des specs leurs écrans, leurs règles et leurs points ouverts, sans les réécrire, puis rédige la partie technique qu'elles ne disent pas : exigences non fonctionnelles (`NF-04`), architecture et décisions techniques (`DT-02`), stack, infrastructure, risques. Il ne chiffre pas et ne planifie pas.
