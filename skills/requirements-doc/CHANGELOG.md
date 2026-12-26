@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 8.0.2 · 26/12/2026
+
+- Les changements du cahier des charges passent par la PR de l'évolution, avant son code, et non plus par une PR de specs à part.
+
 ## 8.0.1 · 25/12/2026
 
 - Les modèles de CI de l'application (`templates/ci/` du skill `ui-specs`) lancent `export.mjs --verify`. Copie commune à jour : `publication.md` (lot de tickets d'évolution joint à chaque PR de specs).

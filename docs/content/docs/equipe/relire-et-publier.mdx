@@ -1,26 +1,35 @@
 ---
 title: "Relire et publier"
-description: "Une PR de specs relue avec sa preview et la vue de ses changements, puis une PR de code ; un site statique déployé par la CI."
+description: "Une PR qui porte les specs, relues avec leur preview et la vue de leurs changements, puis le code qui les livre ; un site statique déployé par la CI."
 ---
 
-## Une PR de specs, puis une PR de code
+## Une PR pour les specs et le code
 
-Une PR qui mêle specs et code se relit mal : le HTML des maquettes noie le code, et le métier ne relit pas de code. Quand les specs vivent dans l'application (`specs/`), elles passent donc par **deux PR**.
+Quand les specs vivent dans l'application (`specs/`), une évolution passe par **une seule PR** : les specs d'abord, puis le code qui les livre. Une fois la PR fusionnée, l'écran est livré et les specs décrivent ce que fait l'application.
 
-1. **PR de specs** (`docs/specs-<sujet>`, titre `docs(specs): …`) : elle ne touche que `specs/`. Un écran ajouté ou retouché prend le statut `todo` ou `change`. Les relecteurs lisent sa **vue des changements** et commentent les lignes des sources.
-2. **PR de code** (`feat/<sujet>`) : branche créée depuis la branche de specs, PR qui la vise ; elle ne touche pas `specs/`. Elle contient le code, ses tests (qui citent les règles des specs qu'ils vérifient) et, si l'identité change, la copie des tokens. Le skill `tickets` la prépare depuis le ticket de l'écran : critères vérifiés, contrôles lancés, PR en brouillon qui cite le ticket ([Travailler par tickets](/docs/equipe/travailler-par-tickets)).
-3. La PR de specs est fusionnée en premier. Après une fusion squash, rebaser la branche de code : `git rebase --onto origin/main docs/specs-<sujet> feat/<sujet>`.
+```mermaid
+flowchart LR
+  accTitle: Une évolution dans une seule PR
+  A["Commits de specs<br/>écrans en todo ou change"] --> B["PR en brouillon<br/>preview et vue des changements"]
+  B -->|retours| A
+  B -->|specs validées| C["Commits de code<br/>tests qui citent les règles"]
+  C --> D["Écarts tranchés<br/>commits de specs"]
+  D --> E["Écrans livrés en done"]
+  E --> F["Fusion"]
+```
 
-Un écart ou un statut ne passe jamais par la PR de code :
+1. **Les specs d'abord**, dans leurs propres commits (`docs(specs): …`). Un écran ajouté ou retouché prend le statut `todo` ou `change`.
+2. **La relecture des specs** : la PR s'ouvre en brouillon dès ce commit. Le métier lit sa **vue des changements** sur la preview, pas le diff, et commente la PR. Le code commence une fois les specs validées et sans point ouvert bloquant.
+3. **Le code ensuite**, dans ses propres commits : le code, ses tests (qui citent les règles des specs qu'ils vérifient) et, si l'identité change, la copie des tokens. Les développeurs relisent le code sans les maquettes (`git diff origin/main... -- . ':!specs'`, ou le filtre de fichiers de la forge). Le skill `tickets` prépare la PR depuis le ticket de l'écran : critères vérifiés, contrôles lancés, PR en brouillon qui cite le ticket ([Travailler par tickets](/docs/equipe/travailler-par-tickets)).
+4. **Statuts et écarts dans la même PR** : un écart tranché devient un commit de specs, et l'écran livré passe en `done` avant la fusion.
 
-- PR de specs encore ouverte : il va sur la branche de specs ;
-- PR de specs déjà fusionnée : il va dans une petite PR de specs qui cite la PR de code.
-
-Un écart se tranche avant d'être reporté :
+Un écart se tranche avant d'être reporté, par une personne : un agent propose la décision, il ne la prend pas.
 
 - **le code a raison** : les specs s'alignent sur lui, en gardant leurs identifiants ;
 - **les specs ont raison** : l'écran passe en `gap` jusqu'à la correction du code ;
 - **la question reste ouverte** : elle devient un point ouvert, qui bloque les tickets de ses écrans, sauf si sa réponse recommandée finit par « (non bloquant) ».
+
+Une PR qui ne touche que les specs reste naturelle quand aucun code ne suit tout de suite : cadrage d'une fonctionnalité, réorganisation, correction de texte. Les tickets de ses écrans livrent ensuite chacun leur code et leur statut. Une équipe qui préfère séparer specs et code ajoute `--strict` à `pr-scope.mjs`, qui refuse alors une PR qui touche les deux.
 
 ## Le site statique
 
@@ -37,15 +46,24 @@ Les livrables se déploient sur n'importe quel hébergement de fichiers (Cloudfl
 
 ## La CI
 
-À chaque push sur la branche principale, la CI déploie le site principal ; pour chaque PR de specs, une preview (`pr-<n>`) et le résumé des changements en commentaire, avec le lot de tickets d'évolution en artefact : le découpage en tickets se relit avec les specs, avant tout envoi. Les skills y sont installés aux versions de `skills-lock.json` ([Installation](/docs/demarrage/installation#versions-épinglées-et-ci)). Le workflow complet, avec Cloudflare Pages, est dans [`publication.md`](https://github.com/fpasquet/specfirst/blob/main/shared/references/publication.md#cloudflare-pages).
+```mermaid
+flowchart LR
+  accTitle: Ce que la CI des specs construit
+  P["Push sur la branche principale"] --> M["Site principal"]
+  R["PR qui touche les specs"] --> V["Preview pr-n"]
+  R --> C["Commentaire : résumé des changements"]
+  R --> L["Artefact : lot de tickets d'évolution"]
+```
 
-Dans l'application, `pr-scope.mjs` refuse une PR qui mêle specs et code, et dit si la preview doit être déployée :
+À chaque push sur la branche principale, la CI déploie le site principal ; pour chaque PR qui touche les specs, une preview (`pr-<n>`) et le résumé des changements en commentaire, avec le lot de tickets d'évolution en artefact : le découpage en tickets se relit avec les specs, avant tout envoi. Les skills y sont installés aux versions de `skills-lock.json` ([Installation](/docs/demarrage/installation#versions-épinglées-et-ci)). Le workflow complet, avec Cloudflare Pages, est dans [`publication.md`](https://github.com/fpasquet/specfirst/blob/main/shared/references/publication.md#cloudflare-pages).
+
+Dans l'application, `pr-scope.mjs` dit si la PR touche les specs, et donc si la preview doit être déployée :
 
 ```yaml
 - id: scope
   if: github.event_name == 'pull_request'
-  run: node .claude/skills/ui-specs/scripts/pr-scope.mjs specs --base origin/${{ github.base_ref }} --strict
-- if: steps.scope.outputs.scope == 'specs'
+  run: node .claude/skills/ui-specs/scripts/pr-scope.mjs specs --base origin/${{ github.base_ref }}
+- if: steps.scope.outputs.specs == 'true'
   run: echo "Construire et déployer la preview"
 ```
 

@@ -1,6 +1,7 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 import { GalerieLink, GaleriePreview } from './galerie';
+import { Mermaid } from './mermaid';
 import { TicketLot, TicketPreview } from './tickets';
 
 export function getMDXComponents(components?: MDXComponents) {
@@ -8,6 +9,7 @@ export function getMDXComponents(components?: MDXComponents) {
     ...defaultMdxComponents,
     GalerieLink,
     GaleriePreview,
+    Mermaid,
     TicketLot,
     TicketPreview,
     ...components,

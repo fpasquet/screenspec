@@ -6,7 +6,7 @@ Une fois les développements lancés, les specs restent **la référence** : ell
 
 1. Statut d'implémentation
 2. Écarts constatés pendant le développement
-3. Specs dans l'application : une PR de specs, puis une PR de code
+3. Specs dans l'application : une PR pour les specs et le code
 4. Ce que reçoit le code
 5. Préparer les développements
 
@@ -28,7 +28,7 @@ L'activer dans `sources/site.json` (`"implementation": true`), puis le tenir à 
 
 **Pour repérer les écarts**, la recette de conformité du skill `ui-audit` (`conform.mjs`) met chaque écran livré face à sa maquette, au même format, avec les libellés absents de part et d'autre.
 
-**Un écart constaté pendant le développement** est tranché, puis reporté dans les specs, jamais dans la PR de code : sur la branche de specs si sa PR est ouverte, sinon dans une PR de specs (specs dans l'application, §3), ou dans le dépôt de specs ; le commit cite la PR de code :
+**Un écart constaté pendant le développement** est tranché par une personne (un agent propose la décision, il ne la prend pas), puis reporté dans les specs : dans la PR qui livre le code quand les specs sont dans l'application (§3), sinon dans le dépôt de specs, avec un commit qui cite la PR de code :
 
 1. **Le code a raison** (contrainte technique, meilleure idée validée) : modifier les sources de l'écran, incrémenter l'itération et noter au journal de la fonctionnalité « aligné sur l'implémentation », avec la raison. Garder les identifiants (écrans, états, numéros de règles) : le code et les tests les citent.
 2. **Les specs ont raison** : le code est corrigé ; d'ici là, statut `gap` avec une note.
@@ -42,47 +42,35 @@ Puis, dans l'ordre :
 - versionner les sources et les `.published.json` dans le même commit (un livrable pas encore publié n'en a pas) ;
 - dans le code, régénérer l'export du cahier des charges s'il y en a un (`export.mjs`) et, si l'identité a changé, la copie des tokens (`tokens.mjs`), dans la PR de code si elle est encore ouverte (la demander si elle n'est pas connue), sinon dans une PR suivante.
 
-Le code ne modifie jamais les specs : l'ordre est specs, cahier des charges, publication, puis code, export et tokens.
+Le code suit les specs, jamais l'inverse : dans une PR comme d'une PR à l'autre, l'ordre est specs, cahier des charges, publication, puis code, export et tokens.
 
 **Numérotation stable.** Une règle fonctionnelle garde son numéro : une nouvelle règle va à la fin de la liste, une règle abandonnée reste avec la mention « Retirée ». Un écran ou un état retiré garde son identifiant réservé. Le site affiche l'identifiant de chaque règle (`RF-DEMA-01`, tiré de sa place ; `data-rf` après un regroupement), que citent le code, les tests, les tickets et le cahier des charges.
 
-## 3. Specs dans l'application : une PR de specs, puis une PR de code
+## 3. Specs dans l'application : une PR pour les specs et le code
 
-Une PR qui mélange specs et code se relit mal : des centaines de lignes de HTML de maquettes noient le code, et le métier ne relit pas de code. Specs et code passent donc par **deux PR**, la seconde empilée sur la première.
+Une évolution passe par **une seule PR**, qui porte les specs puis le code qui les livre. Une fois la PR fusionnée, l'écran est livré et les specs décrivent ce que fait l'application : ni branches empilées, ni rebase, ni PR de statut à part.
 
-**PR de specs** : ne touche que `specs/`.
+1. **Les specs d'abord.** Créer la branche depuis la branche principale à jour, nommée selon la convention du dépôt (`feat/<sujet>`). Modifier les specs (skills de specfirst), reconstruire, vérifier, puis les commiter à part (`docs(specs): …`). Un écran ajouté ou retouché prend le statut `todo` ou `change` (§1).
+2. **La relecture des specs.** Ouvrir la PR en brouillon dès ce commit. Sa description donne le lien de la preview et le résumé des changements (`site/_changes/summary.md`, ou `changes.md` de `stage.mjs`), que la CI peut publier elle-même (`publication.md` §3). Le métier lit la **vue des changements**, pas le diff : `build.mjs specs/ui --changes` ne montre que les états d'écran ajoutés, modifiés ou retirés, avec leur version d'avant et les textes modifiés, et `build.mjs specs/requirements --changes` (skill `requirements-doc`) les changements du cahier des charges, s'il y en a un. Les retours passent par les commentaires de la PR. Le code commence une fois les specs validées et sans point ouvert bloquant.
+3. **Le code ensuite**, dans ses propres commits sur la même branche : le code, les tests qui citent les règles qu'ils vérifient (§4), la copie des tokens si l'identité change (`tokens.mjs` du skill `design-system`) et, s'il y en a un, l'export du cahier des charges (§4). Les développeurs relisent le code sans les maquettes : `git diff origin/main... -- . ':!specs'`, ou le filtre de fichiers de la forge.
+4. **Statuts et écarts dans la même PR.** Un écart tranché (§2) devient un commit de specs sur la branche. Avant la fusion, l'écran livré passe en `done` (`status.mjs --set`, §1).
 
-1. Créer la branche depuis la branche principale à jour, en la nommant selon la convention du dépôt (`docs/specs-<sujet>`, ou `specs/<sujet>`) ; titre de PR en Conventional Commits (`docs(specs): …`). Le nom n'a pas d'effet sur la CI : la portée se lit dans les fichiers (`pr-scope.mjs`), et une preview porte le numéro de la PR (`pr-<n>/`).
-2. Modifier les specs (skills de specfirst), reconstruire, vérifier. Un écran ajouté ou retouché prend le statut `todo` ou `change` (§1) : la PR indique ainsi ce qui reste à développer.
-3. Avant d'ouvrir la PR : `node <skill>/scripts/pr-scope.mjs specs --strict` (skill `ui-specs`) doit répondre `specs`. La description de la PR donne le lien de la preview et le résumé des changements (`site/_changes/summary.md`, ou `changes.md` de `stage.mjs`), que la CI peut publier elle-même (`publication.md` §3).
-4. Les relecteurs lisent la **vue des changements** (`build.mjs specs/ui --changes`), qui ne montre que les états d'écran ajoutés, modifiés ou retirés, avec leur version d'avant et les textes modifiés, ainsi que les changements du cahier des charges (`build.mjs specs/requirements --changes` du skill `requirements-doc`, s'il y en a un). Leurs retours passent par les commentaires de la PR, sur les lignes des sources.
+**Une PR qui ne touche que les specs** reste naturelle quand aucun code ne suit tout de suite : cadrage d'une fonctionnalité, réorganisation (`regroup.mjs`), correction de texte. Les tickets de ses écrans livrent ensuite chacun leur code et leur statut, dans leur propre PR.
 
-**PR de code** : ne touche pas `specs/`.
+**Une équipe qui préfère séparer** specs et code (relecture métier longue, plusieurs PR de code pour une même spec) ajoute `--strict` à `pr-scope.mjs`, qui refuse alors une PR qui touche les deux. Les statuts et les écarts passent dans ce cas par une PR de specs qui cite la PR de code.
 
-1. Créer la branche **depuis la branche de specs** (`git switch -c feat/<sujet> docs/specs-<sujet>`), et ouvrir la PR **vers la branche de specs** : son diff ne montre que le code. `pr-scope.mjs specs --base docs/specs-<sujet>` répond `code`.
-2. Elle contient le code, les tests (qui citent les règles qu'ils vérifient, §4), la copie des tokens si l'identité change (`tokens.mjs` du skill `design-system`) et, s'il y en a un, l'export du cahier des charges (§4).
-3. La PR de specs est fusionnée en premier. Si la branche de specs est supprimée à la fusion (réglage « Automatically delete head branches »), GitHub redirige la PR de code vers la branche principale ; sinon, changer sa base à la main. Après une fusion **squash** de la PR de specs, rebaser la branche de code pour en retirer les commits de specs qu'elle contient encore : `git rebase --onto origin/main docs/specs-<sujet> feat/<sujet>` (avec la branche de specs locale, d'avant sa suppression), puis `git push --force-with-lease`, avec l'accord de la personne.
+**Dans la CI de l'application** : `pr-scope.mjs specs --base origin/<base de la PR>` dit si la PR touche les specs (`specs=true`), ce qui décide du déploiement de la preview (`publication.md` §3).
 
-**Statuts et écarts pendant l'implémentation** : jamais dans la PR de code.
-
-- PR de specs encore ouverte : faire un commit sur la branche de specs (écart tranché, statut `doing`), puis rebaser la branche de code dessus (`git rebase docs/specs-<sujet>` depuis la branche de code).
-- Le statut s'écrit avec `status.mjs --set` (§1), qui rappelle où le commiter.
-- PR de specs déjà fusionnée : ouvrir une petite PR de specs qui cite la PR de code (« E5 livré, orbe-app#123 » ; « aligné sur l'implémentation, orbe-app#123 »). Les statuts `done` de plusieurs PR de code se regroupent volontiers dans une seule.
-
-**Branche mélangée** (une PR qui touche les deux) : la séparer avant d'ouvrir la PR. Depuis la branche principale, `git switch -c docs/specs-<sujet>`, `git checkout <branche> -- specs`, puis un commit ; ensuite, créer la branche de code depuis la branche de specs, `git checkout <branche> -- . ':!specs'`, puis un commit. Vérifier les deux avec `pr-scope.mjs`.
-
-**Dans la CI de l'application** : `pr-scope.mjs specs --base origin/<base de la PR> --strict` refuse une PR mélangée, et sa sortie (`scope=specs`) décide du déploiement de la preview (`publication.md` §3).
-
-L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : « Specs et cahier des charges : `specs/` (voir `specs/README.md`), la référence fonctionnelle. Une PR de specs ne touche que `specs/`. Le code se développe sur une branche créée depuis la branche de specs, dans sa propre PR qui vise cette branche, et ne touche jamais `specs/`. Un écart ou un statut se reporte sur la branche de specs, ou dans une PR de specs ultérieure. »
+L'`AGENTS.md` (ou `CLAUDE.md`) de l'application le résume en quelques lignes : « Specs et cahier des charges : `specs/` (voir `specs/README.md`), la référence fonctionnelle. Une évolution passe par une PR : les specs d'abord, relues sur la preview, puis le code, ses tests et le statut des écrans livrés. Un écart entre le code et les specs se tranche avec la personne, puis se reporte dans les specs de la même PR. »
 
 ## 4. Ce que reçoit le code
 
 | Dans le code | D'où | Commande |
 |---|---|---|
-| `<styles>/tokens.css` : copie des tokens, avec sa provenance | `<projet>/ui/tokens.css` | `tokens.mjs` du skill `design-system`, dans la PR de code |
+| `<styles>/tokens.css` : copie des tokens, avec sa provenance | `<projet>/ui/tokens.css` | `tokens.mjs` du skill `design-system`, dans la PR qui change le code |
 | `docs/requirements/` : règles par fonctionnalité, exigences non fonctionnelles, architecture, stack | cahier des charges | `export.mjs` du skill `requirements-doc` : nécessaire depuis un dépôt de specs, **facultatif** dans l'application |
 
-- **Specs dans l'application** : le code et les agents lisent les specs et le cahier des charges sur place (`specs/ui/sources/`, `specs/requirements/sources/`), sans export. Un export reste possible pour donner aux agents un dossier court (`export.mjs specs/requirements --to docs/requirements`), dans la PR de code. La copie des tokens reste une copie : l'identité modifiée dans la PR de specs ne change l'application qu'avec la PR de code.
+- **Specs dans l'application** : le code et les agents lisent les specs et le cahier des charges sur place (`specs/ui/sources/`, `specs/requirements/sources/`), sans export. Un export reste possible pour donner aux agents un dossier court (`export.mjs specs/requirements --to docs/requirements`). La copie des tokens reste une copie : une identité modifiée dans les specs ne change l'application qu'à la copie suivante (`tokens.mjs`).
 - Des specs qui déclarent daisyUI (`sources/site.json` → `daisyui`) ne donnent rien de plus à copier : `scaffold.mjs --specs` du skill `design-system` en déduit les classes et la version de daisyUI.
 - Rien d'autre : pas de maquettes dans le code. L'export et la copie sont générés et ne se modifient jamais à la main : `export.mjs --verify docs/requirements` (skill `requirements-doc`, dans la CI de l'application) et l'audit du design system (sur les tokens) le signalent.
 - **Traçabilité** : un test cite la règle qu'il vérifie dans son nom (« RF-DEMA-01 · rouvre une demande résolue »). `node <skill>/scripts/trace.mjs <projet>/ui` donne, par fonctionnalité, les règles testées, seulement référencées dans le code, ou non couvertes ; il signale les identifiants cités mais définis nulle part ou retirés et, avec le statut d'implémentation, les règles livrées sans test (une règle qui cite des écrans est livrée avec eux, les autres avec toute leur fonctionnalité). Specs dans l'application : tout son dépôt est tracé, hors `specs/`. Depuis un dépôt de specs : `--code` vers un clone de l'application, ou, dans la CI de l'application, le script lancé sur un clone du dépôt de specs avec `--code .`. `--strict` sert à la CI. `--screen e2` se limite aux règles qui citent ces écrans, celles du ticket d'un écran, chacune avec sa couverture ; avec `--strict`, une règle de ces écrans sans test fait échouer la commande : c'est le contrôle de fin de ticket.

@@ -2,6 +2,7 @@ import { llms, loader } from 'fumadocs-core/source';
 import { basePath, docsRoute, siteUrl } from './shared';
 import { defineDocs } from 'fumadocs-mdx/macro';
 import { applyMdxPreset } from 'fumadocs-mdx/config';
+import { remarkMdxMermaid } from 'fumadocs-core/mdx-plugins';
 import { metaSchema, pageSchema } from 'fumadocs-core/source/schema';
 import { z } from 'zod';
 
@@ -13,6 +14,8 @@ const docs = defineDocs({
     // Options par défaut, sauf les blocs de code dans un langage inconnu de Shiki (gitignore…) : du texte brut,
     // plutôt qu'un build qui échoue sur un README de skill
     mdxOptions: applyMdxPreset({
+      // Blocs ```mermaid rendus en schémas (components/mermaid.tsx)
+      remarkPlugins: [remarkMdxMermaid],
       // Thème clair à contraste renforcé : le rouge de github-light tombe à 4:1 sur le fond des blocs de code
       rehypeCodeOptions: { fallbackLanguage: 'text', themes: { light: 'github-light-high-contrast', dark: 'github-dark' } },
     }),

@@ -18,6 +18,19 @@ Le skill [`tickets`](/docs/skills/tickets) prend en charge les gestes répétés
 
 ## Des specs aux tickets
 
+```mermaid
+flowchart TD
+  accTitle: La vie d'un ticket tiré des specs
+  L["Lot tiré des specs"] --> E["Envoi dans l'outil<br/>références dans feature.json"]
+  E --> P{"Prêt ?<br/>aucun point bloquant,<br/>aucun préalable ouvert"}
+  P -->|non| W["Attend : point à trancher<br/>dans les specs"]
+  W --> P
+  P -->|oui| B["Pris : branche,<br/>critères en liste de travail"]
+  B --> F["Fini : critères vérifiés,<br/>trace.mjs, contrôles"]
+  F --> R["PR en brouillon<br/>qui cite le ticket"]
+  R --> D["Fusion : écran en done"]
+```
+
 `tickets.mjs` d'`ui-specs` tire des specs un **lot** de tickets, qui ne dépend d'aucun outil. Il se range dans `ui/site/_tickets/`, sans être versionné :
 
 - un **ticket parent** par fonctionnalité : objectif, écrans dans l'ordre, règles ;
@@ -55,7 +68,7 @@ Le skill vérifie d'abord que le ticket peut être pris :
 
 Il s'assigne ensuite le ticket et le passe en cours. Il crée la branche selon les règles du dépôt, sinon celles de l'outil (Jira et Linear relient une branche qui porte la clé du ticket), sinon `<type>/<sujet>`. Les critères deviennent sa liste de travail. Un bug commence par un test qui le reproduit et échoue.
 
-Un ticket tiré des specs renvoie à ses écrans : les specs restent la référence. Un écart avec elles se tranche dans les specs, jamais dans la PR de code ([Relire et publier](/docs/equipe/relire-et-publier)).
+Un ticket tiré des specs renvoie à ses écrans : les specs restent la référence. Un écart avec elles se tranche avec la personne, puis se reporte dans les specs, dans la même PR ([Relire et publier](/docs/equipe/relire-et-publier)) : l'agent propose la décision, il ne la prend pas.
 
 ### Plusieurs personnes ou agents
 
@@ -71,7 +84,7 @@ Un agent lancé par une plateforme, sans personne au clavier, s'arrête aux comm
 4. **Il rédige la PR** à partir du modèle du dépôt, en citant le ticket de façon à le fermer à la fusion s'il est entièrement traité.
 5. **Avec l'accord de la personne**, il pousse, ouvre la PR en brouillon et passe le ticket en revue.
 
-Le statut de l'écran dans les specs (`doing`, `done`) s'écrit avec `status.mjs --set e2=done` d'`ui-specs`, et suit par une PR de specs, non par la PR de code ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants#statuts-dimplémentation)).
+Le statut de l'écran dans les specs s'écrit avec `status.mjs --set e2=done` d'`ui-specs`, dans la même PR que le code ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants#statuts-dimplémentation)).
 
 ## Les tickets hors des specs
 

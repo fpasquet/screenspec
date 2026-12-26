@@ -61,7 +61,7 @@ node <skill>/scripts/tickets.mjs <projet>/ui --record <id> --ticket <référence
 
 Le skill `tickets` fait de même avec son `lot.mjs`. La référence est celle que l'outil donne : `ACME-12`, `owner/app#42`, l'identifiant d'une carte. Elle va dans `sources/<feature>/feature.json` → `tickets`, ou dans `sources/site.json` pour les tickets `identite` et `composants`, avec leur sujet (`topic`). Le commit courant et les écrans d'un ticket d'écran l'accompagnent, et le lot la note envoyée (`sent`). Le lot suivant rappelle à chaque ticket ceux de sa portée : au parent, ceux de la fonctionnalité ; à un ticket d'écran, ceux de cet écran.
 
-Commiter ce fichier avec les specs : dans l'application, dans la PR de specs (`developpements.md` §3). Le suivi des tickets ne change que l'accueil du site, qui donne le ticket de chaque écran à venir : aucune page d'écran ni d'index.
+Commiter ce fichier avec les specs : dans l'application, dans la PR en cours ou une PR à part (`developpements.md` §3). Le suivi des tickets ne change que l'accueil du site, qui donne le ticket de chaque écran à venir : aucune page d'écran ni d'index.
 
 ## 5. Specs qui évoluent
 

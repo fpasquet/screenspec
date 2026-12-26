@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.0.4 · 26/12/2026
+
+- Une identité modifiée dans les specs se recopie dans la PR qui livre le code, sans PR de specs à part.
+
 ## 2.0.3 · 25/12/2026
 
 - `setup.md` : la copie des tokens se contrôle avec les modèles de CI de l'application (`templates/ci/` du skill `ui-specs`).

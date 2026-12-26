@@ -1,19 +1,20 @@
 #!/usr/bin/env node
 /**
- * Portée d'une branche quand les specs vivent dans le dépôt de l'application (dossier specs/) : une PR de specs ne
- * touche que le dossier du projet, une PR de code n'y touche pas. Sert à la CI (déployer la preview des specs, refuser
- * une PR mélangée) et à l'agent avant d'ouvrir une PR.
+ * Portée d'une branche quand les specs vivent dans le dépôt de l'application (dossier specs/) : touche-t-elle les
+ * specs, le code ou les deux ? Une évolution porte ses specs et son code dans la même PR (references/developpements.md
+ * §3) : la CI s'en sert pour déployer la preview des specs dès qu'une PR les touche. Une équipe qui sépare specs et
+ * code ajoute --strict, qui refuse une PR mélangée.
  *
  * Usage : node pr-scope.mjs <projet> [--base <ref>] [--strict] [--allow <chemin>,<chemin>]
  *
  *   <projet>   dossier des specs dans le dépôt (specs, ou le dossier du projet)
  *   --base     branche de destination de la PR (défaut : la branche par défaut, origin/HEAD) ; la comparaison part du
  *              point de départ de la branche (merge-base), comme le diff d'une PR, et porte sur les commits
- *   --strict   code de sortie 1 si la branche mélange specs et code
+ *   --strict   code de sortie 1 si la branche mélange specs et code (équipe qui les sépare)
  *   --allow    chemins neutres, comptés ni specs ni code (ex. --allow skills-lock.json,.gitignore)
  *
  * Affiche les fichiers par portée, puis « Scope: specs | code | mixed | none ». Dans GitHub Actions, écrit aussi
- * scope=<portée> dans $GITHUB_OUTPUT.
+ * scope=<portée> et specs=true|false (la branche touche les specs) dans $GITHUB_OUTPUT.
  */
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync } from 'node:fs';
@@ -54,7 +55,8 @@ console.log(`Compared with ${base.ref} (${base.short}).`);
 if (specs.length) console.log(`Specs (${prefix}/): ${specs.length} file(s)`);
 if (code.length) console.log(`Code: ${code.length} file(s): ${list(code)}`);
 if (neutral.length) console.log(`Neutral: ${list(neutral)}`);
-if (scope === 'mixed') console.log(`This branch mixes specs and code. Specs go in their own pull request (only ${prefix}/), and the code in a pull request based on the specs branch.`);
+const strict = args.includes('--strict');
+if (scope === 'mixed' && strict) console.log(`This branch mixes specs and code, and --strict keeps them apart: specs go in their own pull request (only ${prefix}/), and the code in a pull request based on the specs branch.`);
 console.log(`Scope: ${scope}`);
-if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `scope=${scope}\n`);
-process.exit(scope === 'mixed' && args.includes('--strict') ? 1 : 0);
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `scope=${scope}\nspecs=${specs.length > 0}\n`);
+process.exit(scope === 'mixed' && strict ? 1 : 0);

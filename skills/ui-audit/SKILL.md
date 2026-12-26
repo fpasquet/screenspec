@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "0.7.0"
+  version: "0.7.1"
 ---
 
 # Audit d'interface : UX et accessibilité
@@ -172,7 +172,7 @@ node <skill>/scripts/conform.mjs <projet>/ui/site --map <projet>/audit/conformit
 1. **Les correspondances** : pour chaque écran livré, son état par défaut (`e2`) et l'adresse de l'application qui le montre ; un autre état (`e2b`) seulement si une adresse y mène directement. Les garder dans `<projet>/audit/conformite.json` (`{ "app": …, "states": { "e1": "/demandes" } }`) pour les passages suivants. Les formats sont ceux de la cible (`sources/site.json` → `platform`).
 2. **Les données** : une application qui montre les données du fil rouge des specs (`CONTEXTE.md`) se compare bien mieux. Sinon, les données diffèrent forcément : seuls la disposition et les libellés se jugent.
 3. **Lire `conformite.md`, puis chaque planche** (`captures/<fonctionnalité>-<état>-<format>.png`) : maquette, application et différences en couleur. La part qui diffère et les libellés absents orientent la lecture : ils ne tranchent pas. Un libellé de la maquette absent de l'application est un oubli ou un renommage ; un libellé en plus, un ajout à faire valider.
-4. **Chaque écart confirmé** se corrige dans le code, ou s'inscrit dans les specs : statut `gap` et sa note (`status.mjs <projet>/ui --set e2=gap --note "…"`, skill `ui-specs`), à trancher ensuite. Un écran conforme peut passer en `done` de la même façon. Le statut se commite côté specs, jamais dans la PR de code.
+4. **Chaque écart confirmé** se corrige dans le code, ou s'inscrit dans les specs : statut `gap` et sa note (`status.mjs <projet>/ui --set e2=gap --note "…"`, skill `ui-specs`), à trancher ensuite. Un écran conforme peut passer en `done` de la même façon. Le statut se commite dans la PR qui livre l'écran, ou dans le dépôt de specs (skill `ui-specs`, `developpements.md` §3).
 
 Les écarts entrent dans le rapport comme les autres constats (`AUD-NN`, famille « Conformité aux specs »), la planche en preuve.
 

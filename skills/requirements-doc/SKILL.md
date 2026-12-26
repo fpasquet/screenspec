@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "8.0.1"
+  version: "8.0.2"
 ---
 
 # Cahier des charges à partir des specs
@@ -51,7 +51,7 @@ Les specs construites d'un produit pèsent souvent plus d'1 Mo ; le cahier des c
 | Architecture, stack, infrastructure | `references/architecture.md` |
 | Réflexion, dossier technique, calculateur | `references/dossiers.md` |
 | Emplacement des specs, export vers l'application | `references/emplacement.md`, puis l'étape 6 |
-| PR de specs et PR de code | `developpements.md` §3 du skill `ui-specs` |
+| Une PR pour les specs et le code | `developpements.md` §3 du skill `ui-specs` |
 | Publication hors artifact, preview de PR | `references/publication.md` |
 | Chat claude.ai | `references/claude-ai.md` |
 
@@ -112,7 +112,7 @@ Le build écrit trois fichiers :
 
 On versionne les sources, `requirements.md`, `sources/generated/` et `.published.json` ; `requirements.html`, `publish/` et `changes.*` restent hors du dépôt (`.gitignore` donné dans `references/emplacement.md` §2).
 
-**Changements sur une branche** (revue d'une PR de specs, ou ce qui reste à développer) :
+**Changements sur une branche** (revue des specs d'une PR, ou ce qui reste à développer) :
 
 ```sh
 node <skill>/scripts/build.mjs <projet>/requirements --changes [<ref>]   # défaut : la branche par défaut (origin/HEAD)
@@ -128,7 +128,7 @@ Dans le chat claude.ai, publier la version autonome de `requirements.html` et li
 
 ## Étape 6 · Exporter vers le dépôt de l'application
 
-Depuis un **dépôt de specs**, l'export est la seule partie du cahier des charges que voit le code : ses risques et ses annexes n'ont rien à y faire. Quand les specs sont dans l'application, il est facultatif : le code et les agents lisent le cahier des charges sur place (`sources/`, dont `sources/generated/feature-<feature>.md`), à côté des specs. Un export y sert encore à donner un dossier court (`--to docs/requirements`, accepté dans le même dépôt hors de `specs/`), et se versionne dans la PR de code. L'application reçoit ce dont le code et ses tests ont besoin, en Markdown généré, un fichier par partie et par fonctionnalité :
+Depuis un **dépôt de specs**, l'export est la seule partie du cahier des charges que voit le code : ses risques et ses annexes n'ont rien à y faire. Quand les specs sont dans l'application, il est facultatif : le code et les agents lisent le cahier des charges sur place (`sources/`, dont `sources/generated/feature-<feature>.md`), à côté des specs. Un export y sert encore à donner un dossier court (`--to docs/requirements`, accepté dans le même dépôt hors de `specs/`), et se versionne avec le code qu'il accompagne. L'application reçoit ce dont le code et ses tests ont besoin, en Markdown généré, un fichier par partie et par fonctionnalité :
 
 ```sh
 node <skill>/scripts/export.mjs <projet>/requirements --to ../<app>/docs/requirements   # la première fois
@@ -169,7 +169,7 @@ Trois livrables facultatifs, à côté du cahier des charges, qui préparent ou 
 
 ## Maintenir pendant les développements
 
-Le cahier des charges vit dans `<projet>/requirements/`, dans l'application ou dans un dépôt de specs, dont l'application reçoit alors l'export (étape 6). Il suit les specs, qui suivent l'implémentation (skill `ui-specs`, étape 7) ; dans l'application, ses changements passent par la PR de specs, jamais par la PR de code (`developpements.md` §3 du skill `ui-specs`). Un dossier suit le code de la même façon (`references/dossiers.md` §2). Les développeurs et le client lisent le document complet dans l'artifact ou sur le site statique.
+Le cahier des charges vit dans `<projet>/requirements/`, dans l'application ou dans un dépôt de specs, dont l'application reçoit alors l'export (étape 6). Il suit les specs, qui suivent l'implémentation (skill `ui-specs`, étape 7) ; dans l'application, ses changements passent par la PR de l'évolution, avant son code (`developpements.md` §3 du skill `ui-specs`). Un dossier suit le code de la même façon (`references/dossiers.md` §2). Les développeurs et le client lisent le document complet dans l'artifact ou sur le site statique.
 
 **Identifiants stables.** Le code et les tests citent les identifiants **RF-…** (règles des specs), **NF-…** et **DT-…** : un identifiant ne change jamais de sens et n'est jamais réutilisé.
 
@@ -182,4 +182,4 @@ Le cahier des charges vit dans `<projet>/requirements/`, dans l'application ou d
 
 **Tickets.** Ils viennent des specs (`tickets.mjs` du skill `ui-specs`), et le skill `tickets` les envoie. Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket : ce sont des conditions de « terminé », que l'équipe rappelle dans ses tickets.
 
-**À chaque évolution** : réextraire, mettre à jour les exigences et les risques touchés, `build` (`--changes` pour la relire), `check`, monter la version dans `00-titre.md`, publier, versionner avec les specs (sources, Markdown construit, `.published.json`), puis, s'il y a un export, lancer `export.mjs` et versionner le résultat avec le code concerné (dans la PR de code, quand les specs sont dans l'application).
+**À chaque évolution** : réextraire, mettre à jour les exigences et les risques touchés, `build` (`--changes` pour la relire), `check`, monter la version dans `00-titre.md`, publier, versionner avec les specs (sources, Markdown construit, `.published.json`), puis, s'il y a un export, lancer `export.mjs` et versionner le résultat avec le code concerné (dans la même PR, quand les specs sont dans l'application).

@@ -1,7 +1,7 @@
 /**
  * Vues partielles du site de specs, construites par build.mjs à côté du site complet, dans un sous-dossier :
  *
- *   site/_changes/   changements depuis une référence git (revue d'une PR de specs) : seuls les états d'écran
+ *   site/_changes/   changements depuis une référence git (revue des specs d'une PR) : seuls les états d'écran
  *                    ajoutés, modifiés, déplacés ou retirés, avec leur version d'avant (<écran>.before.html), et les
  *                    sections des index des fonctionnalités (règles, points ouverts, journal) qui ont changé ; une
  *                    maquette modifiée s'y montre avant et après, côte à côte, zones changées encadrées (frame-diff.mjs) ;
