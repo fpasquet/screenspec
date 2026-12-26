@@ -11,7 +11,7 @@ Skills d'agents qui produisent les documents d'un projet à partir de ses specs 
 | `ui-directions` | Trois propositions (disposition et thème), ou identité reprise d'un site existant ; produit `tokens.css` |
 | `ui-specs` | Specs maquettées : écrans desktop et mobile annotés, parcours cliquables, règles, site de specs |
 | `requirements-doc` | Cahier des charges technique à partir des specs : exigences non fonctionnelles, architecture et stack, infrastructure, risques, export vers l'application |
-| `tickets` | Tickets dans tout outil de suivi, selon ses conventions : créer, envoyer le lot tiré des specs, prendre, finir, trier ; garde sa mémoire dans `CONTEXTE.md` ou `TICKETS.md` |
+| `tickets` | Tickets dans tout outil de suivi, selon ses conventions : créer, envoyer le lot tiré des specs, prendre, finir, faire la rétro d'une PR, trier ; garde sa mémoire dans `CONTEXTE.md` ou `TICKETS.md` |
 | `design-system` | Design system de l'application (tokens copiés des specs, classes sémantiques, shadcn/ui ou daisyUI, Storybook) ; travaille dans le code de l'application, avec ou sans specs |
 | `ui-audit` | Audit UX et accessibilité d'une interface existante |
 | `governance` | Gouvernance du dépôt de l'application : constitution `AGENTS.md`, règles des dossiers, prêt et terminé reliés aux specs, apprentissages (`docs/learnings/`), règle des deux erreurs, audit mensuel |

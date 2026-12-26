@@ -1,10 +1,10 @@
 // Scripts du skill tickets sur une copie de l'exemple : résumé d'un lot tiré des specs, inscription du ticket créé
 // (dans les specs et dans le lot), reprise d'un envoi interrompu, garde-fous, et script GitHub sans réseau.
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { copyExample, readJson, run, schema, tempDir, validate } from './helpers.mjs';
+import { copyExample, git, readJson, run, schema, tempDir, validate } from './helpers.mjs';
 import { lotWaves } from '../skills/tickets/scripts/ticket-lot.mjs';
 
 const script = (name) => `skills/tickets/scripts/${name}.mjs`;
@@ -97,4 +97,51 @@ test('vagues du lot : en parallèle ce qui ne s\'attend pas, sans les parents, e
   index.tickets.find((x) => x.id === 'demandes-e1').depends = ['demandes-e2'];
   writeFileSync(join(dir, 'tickets.json'), `${JSON.stringify(index, null, 2)}\n`);
   assert.match(run(script('lot'), [ui]).output, /^ {2}WARNING: dependency cycle, no wave can take demandes-e1, demandes-e2: fix their depends\.$/m);
+});
+
+test('verify.mjs : tests affaiblis, erreurs masquées ou avalées, TODO, depuis le point de départ de la branche', (t) => {
+  const repo = tempDir(t);
+  const write = (path, text) => {
+    mkdirSync(join(repo, path, '..'), { recursive: true });
+    writeFileSync(join(repo, path), text);
+  };
+  git(repo, 'init', '-q', '-b', 'main');
+  write('src/total.ts', 'export function total(lignes: number[]) {\n  return lignes.reduce((a, b) => a + b, 0);\n}\n');
+  write('src/total.test.ts', "it('RF-1 · additionne', () => {\n  expect(total([1, 2])).toBe(3);\n  expect(total([])).toBe(0);\n});\nit('RF-2 · ignore les négatifs', () => {\n  expect(total([-1])).toBe(0);\n});\n");
+  git(repo, 'add', '-A');
+  git(repo, 'commit', '-qm', 'base');
+  git(repo, 'checkout', '-qb', 'ticket');
+  const cwd = { cwd: repo };
+
+  write('src/remise.ts', 'export const remise = (x: number) => x * 0.9;\n');
+  git(repo, 'add', '-A');
+  git(repo, 'commit', '-qm', 'remise');
+  const clean = run(script('verify'), ['--strict'], cwd);
+  assert.equal(clean.code, 0, clean.output);
+  assert.match(clean.output, /^Changes since main \([0-9a-f]{7}\): 1 file\(s\), 0 test file\(s\)\.$/m);
+  assert.match(clean.output, /No test weakened, no error hidden, no TODO added\./);
+
+  write('src/total.test.ts', "it.skip('RF-1 · additionne', () => {\n  expect(total([1, 2])).toBe(3);\n});\n");
+  write('src/total.ts', 'export function total(lignes: number[]) {\n  // TODO: arrondir\n  try { journal(); } catch {}\n  // @ts-expect-error\n  return lignes.reduce((a, b) => a + b, 0);\n}\n');
+  write('src/neuf.test.ts', "it.only('seul', () => {});\n");
+  write('src/__snapshots__/total.test.ts.snap', 'exports[`total`] = `3`;\n');
+  const weak = run(script('verify'), ['--strict', '--base', 'main'], cwd);
+  assert.equal(weak.code, 1, weak.output);
+  for (const line of [
+    /^ {2}- skip: src\/total\.test\.ts:1: test disabled or left to do · it\.skip\('RF-1 · additionne'/m,
+    /^ {2}- removed: src\/total\.test\.ts: test removed · RF-2 · ignore les négatifs$/m,
+    /^ {2}- asserts: src\/total\.test\.ts: 2 assertion\(s\) fewer than before$/m,
+    /^ {2}- only: src\/neuf\.test\.ts:1: test isolated: the others no longer run/m,
+    /^ {2}- todo: src\/total\.ts:2: TODO left in the code/m,
+    /^ {2}- swallowed: src\/total\.ts:3: error swallowed/m,
+    /^ {2}- suppressed: src\/total\.ts:4: type or lint error hidden/m,
+    /^NOTE: src\/__snapshots__\/total\.test\.ts\.snap: snapshot changed/m,
+  ]) assert.match(weak.output, line);
+  assert.doesNotMatch(weak.output, /removed: .*RF-1/, 'un test renommé en .skip est signalé comme désactivé, pas comme supprimé');
+  const json = JSON.parse(run(script('verify'), ['--json'], cwd).output);
+  assert.equal(json.findings.length, 7);
+  assert.equal(run(script('verify'), [], cwd).code, 0, 'sans --strict, le rapport ne bloque pas');
+
+  const outside = tempDir(t);
+  assert.equal(run(script('verify'), [], { cwd: outside }).code, 2);
 });

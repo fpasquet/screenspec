@@ -46,7 +46,8 @@ Avant de demander une revue :
 - `{{commande de contrôle}}` passe ;
 - chaque règle des écrans du ticket a un test qui la cite (`trace.mjs --strict`, skill `ui-specs`) ;
 - le code ne suit aucune décision proposée, remplacée ou abandonnée (`decisions.mjs --strict`, skill `requirements-doc`) ;
-- ni test désactivé, ni `TODO`, ni erreur masquée dans ce qui est livré ;
+- ni test désactivé ou supprimé, ni `TODO`, ni erreur masquée dans ce qui est livré (`verify.mjs --strict`, skill `tickets`) ;
+- les specs des écrans relues face au code dans un contexte neuf, et chaque écart corrigé ou tranché ;
 - une décision prise en codant est une ADR proposée dans la PR ; un piège découvert, un apprentissage (`LRN`) dans la PR ;
 - le statut des écrans livrés est proposé dans les specs (`status.mjs --set e2=done`), dans la même PR.
 
