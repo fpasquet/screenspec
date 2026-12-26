@@ -4,7 +4,7 @@ Instructions pour les agents qui modifient ce dépôt. La documentation destiné
 
 ## Nature du dépôt
 
-Skills d'agents qui produisent les documents d'un projet à partir de ses specs (identité, specs UI, cahier des charges, tickets, design system, audit), installés avec le CLI [`skills`](https://github.com/vercel-labs/skills) (`npx skills add`). Les skills suivent la [spécification Agent Skills](https://agentskills.io/specification) et ne dépendent d'aucun agent en particulier.
+Skills d'agents qui produisent les documents d'un projet à partir de ses specs (identité, specs UI, cahier des charges, tickets, design system, audit, gouvernance), installés avec le CLI [`skills`](https://github.com/vercel-labs/skills) (`npx skills add`). Les skills suivent la [spécification Agent Skills](https://agentskills.io/specification) et ne dépendent d'aucun agent en particulier.
 
 | Skill | Rôle |
 |---|---|
@@ -14,8 +14,9 @@ Skills d'agents qui produisent les documents d'un projet à partir de ses specs 
 | `tickets` | Tickets dans tout outil de suivi, selon ses conventions : créer, envoyer le lot tiré des specs, prendre, finir, trier ; garde sa mémoire dans `CONTEXTE.md` ou `TICKETS.md` |
 | `design-system` | Design system de l'application (tokens copiés des specs, classes sémantiques, shadcn/ui ou daisyUI, Storybook) ; travaille dans le code de l'application, avec ou sans specs |
 | `ui-audit` | Audit UX et accessibilité d'une interface existante |
+| `governance` | Gouvernance du dépôt de l'application : constitution `AGENTS.md`, règles des dossiers, prêt et terminé reliés aux specs, apprentissages (`docs/learnings/`), règle des deux erreurs, audit mensuel |
 
-Les livrables d'un projet vivent dans `<projet>/` : le dossier `specs/` d'une application, ou un dépôt de specs. On y trouve `ui/` (directions et specs), `requirements/` et `audit/`. Ils se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI : aucun des deux ne doit devenir obligatoire. `design-system`, lui, écrit dans le code de l'application (styles, composants, Storybook) et garde sa mémoire dans `DESIGN-SYSTEM.md`.
+Les livrables d'un projet vivent dans `<projet>/` : le dossier `specs/` d'une application, ou un dépôt de specs. On y trouve `ui/` (directions et specs), `requirements/` et `audit/`. Ils se lisent dans un artifact claude.ai ou sur un site statique déployé par la CI : aucun des deux ne doit devenir obligatoire. `design-system`, lui, écrit dans le code de l'application (styles, composants, Storybook) et garde sa mémoire dans `DESIGN-SYSTEM.md` ; `governance` écrit à la racine de l'application (`AGENTS.md`, `docs/learnings/`, `docs/gouvernance.md`).
 
 **Le format des projets est un contrat.** `design-system`, `requirements-doc` et `tickets` le lisent (`tokens.css`, `sources/site.json` → `daisyui`, sources MDX, lot de tickets de `ui-specs` et `feature.json` → `tickets`), et les projets déjà produits en dépendent. Ne jamais renommer ni changer le sens de :
 
@@ -42,7 +43,7 @@ Les schémas JSON de `schemas/` (format 2) décrivent ce contrat ; `examples/orb
    - documentation, instructions, gabarits et textes produits en français, avec guillemets « » ;
    - code des scripts en anglais (identifiants, options, noms de fichiers générés), commentaires en français.
 7. **Aucune dépendance pour les scripts des skills** : Node 18+ suffit. Les dépendances éventuelles (Tailwind, Alpine…) s'installent dans le projet de la personne, jamais dans ce dépôt. Le site de documentation a les siennes, dans `docs/package.json`.
-8. **Économie de tokens** : chaque skill commence par sa section « Économiser… », garde une mémoire de projet courte (`CONTEXTE.md`, `REQUIREMENTS.md`, `AUDIT.md`, `DESIGN-SYSTEM.md`, `TICKETS.md`), fournit des résumés avant lecture et publie de façon incrémentale. Tout ajout doit respecter ces règles.
+8. **Économie de tokens** : chaque skill commence par sa section « Économiser… », garde une mémoire de projet courte (`CONTEXTE.md`, `REQUIREMENTS.md`, `AUDIT.md`, `DESIGN-SYSTEM.md`, `TICKETS.md`, `docs/gouvernance.md`), fournit des résumés avant lecture et publie de façon incrémentale. Tout ajout doit respecter ces règles.
 9. **Code partagé** : `shared/` est la seule source du code, des références et des gabarits communs à plusieurs skills. `npx skills add` ne copie que le dossier d'un skill : `scripts/sync-shared.mjs` recopie chaque fichier de `shared/` dans les skills que désigne `shared/manifest.json`, au même chemin relatif. Ne jamais modifier une copie : modifier `shared/`, lancer `npm run sync`, puis monter la version de chaque skill qui la reçoit.
 
 ## Piège YAML
