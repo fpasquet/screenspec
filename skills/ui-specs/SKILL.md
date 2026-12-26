@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "7.7.0"
+  version: "7.8.0"
 ---
 
 # Specs UI maquettées en Tailwind
