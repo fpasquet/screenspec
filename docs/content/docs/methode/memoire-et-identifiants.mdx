@@ -14,6 +14,7 @@ Un projet de specs grossit vite. Plutôt que de tout relire à chaque demande, l
 | `audit/AUDIT.md` | audit | `ui-audit` |
 | section « Tickets » de `ui/CONTEXTE.md`, sinon `TICKETS.md` à la racine du dépôt | conventions de l'outil de suivi | `tickets` |
 | `DESIGN-SYSTEM.md`, dans l'application (en général `src/design-system/`) | design system | `design-system` |
+| `docs/gouvernance.md`, dans l'application | guide de l'équipe et date du dernier audit | `governance` |
 
 `CONTEXTE.md` tient en 200 lignes et renvoie aux sources au lieu de les recopier :
 
@@ -32,6 +33,7 @@ On cite les specs partout : dans une demande à l'agent (« sur E4, ajoute un é
 - **État** : une lettre après le numéro (`E2b`, `E2c`) ; le premier état porte l'identifiant de l'écran.
 - **Règle** : `RF-` suivi du préfixe de la fonctionnalité et d'un numéro (`RF-DEMA-03`), affiché par le site devant chaque règle et repris par les tickets et le cahier des charges. Il vient de la place de la règle ; une règle qui change de fonctionnalité garde le sien, inscrit en tête de sa puce dans la source MDX (`` `DEMA-03` ``, posé par `regroup.mjs`). Une nouvelle règle s'ajoute en fin de liste ; une règle abandonnée reste, marquée « Retirée ». Un test cite la règle qu'il vérifie (« RF-DEMA-03 · trace le changement de statut »), et `trace.mjs` du skill `ui-specs` en mesure la couverture.
 - **Décision d'architecture** : `ADR-` suivi de trois chiffres (`ADR-003`), un fichier par décision dans `requirements/decisions/`. Une décision qui ne tient plus est remplacée ou abandonnée, jamais supprimée ni renumérotée. Le code cite celle qu'il applique (« ADR-003 : la file vit dans PostgreSQL ») ; voir [Décisions d'architecture](/docs/methode/decisions).
+- **Apprentissage** : `LRN-` suivi de trois chiffres (`LRN-007`), un fichier par piège découvert dans `docs/learnings/` de l'application. Il n'est jamais renuméroté ; une règle née d'une erreur répétée le cite comme raison ; voir [Gouvernance](/docs/equipe/gouvernance).
 - **Ticket** : la référence que donne l'outil de suivi (`ACME-12`, `owner/app#42`), inscrite dans `feature.json` → `tickets` à l'envoi. Un ticket d'écran cite ses écrans, et une spec modifiée complète son ticket au lieu d'en créer un autre.
 
 ```mermaid
@@ -42,6 +44,7 @@ flowchart LR
   RF --> CDC["Cahier des charges"]
   RF -.->|justifie| ADR["Décision ADR-003"]
   ADR --> C["Code<br/>« ADR-003 : … »"]
+  LRN["Apprentissage LRN-007"] --> RG["Règle d'AGENTS.md<br/>« … (LRN-007) »"]
   E --> TK["Ticket ACME-12"]
   TK --> PR["PR"]
   PR --> T

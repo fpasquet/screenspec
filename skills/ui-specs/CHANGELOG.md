@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.8.0 · 26/12/2026
+
+- Les modèles de CI de l'application (`templates/ci/`) lancent `audit.mjs --strict` du skill `governance` quand il est installé : une constitution `AGENTS.md` au gabarit non rempli ou aux liens cassés, ou un apprentissage cité dans le code mais absent du registre, arrête la CI. `developpements.md` §4 à jour.
+
 ## 7.7.0 · 26/12/2026
 
 - Les modèles de CI de l'application (`templates/ci/`) lancent `decisions.mjs --strict` du skill `requirements-doc` quand le cahier des charges a un registre de décisions : une décision citée dans le code mais inconnue, remplacée, abandonnée ou encore proposée arrête la CI. `developpements.md` §4 : une décision prise pendant les développements s'écrit dans ce registre, proposée, dans la PR qui l'applique. Copie commune à jour : `publication.md`.

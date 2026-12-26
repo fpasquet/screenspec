@@ -33,6 +33,7 @@ flowchart LR
   DS --> C
   C --> A["ui-audit<br/>conformité, parcours, tests utilisateurs"]
   A -.->|statuts et écarts| S
+  G["governance<br/>AGENTS.md, apprentissages LRN"] -.->|prêt et terminé| C
 ```
 
 Chaque étape lit ce que la précédente a écrit : les specs partent de `tokens.css`, et leur parcours cliquable enchaîne leurs propres maquettes, sans autre rendu à tenir à jour ; le cahier des charges extrait les règles et les écrans des specs, sans les réécrire ; les tickets partent d'un lot tiré des specs, et leur référence y revient, si bien qu'une spec modifiée complète son ticket au lieu d'en créer un autre. On peut s'arrêter après n'importe quelle étape : des specs seules forment un livrable complet, et `ui-specs` peut aussi partir d'une charte fournie ou d'un site existant.
@@ -44,6 +45,8 @@ Les specs servent un site ou une application web responsive, une application mob
 Le développement avance par tickets ([Travailler par tickets](/docs/equipe/travailler-par-tickets)) : le skill `tickets` vérifie qu'un ticket est prêt (aucun point ouvert bloquant, aucun préalable ouvert), crée sa branche et fait de ses critères la liste de travail, puis vérifie chaque critère et ouvre la PR en brouillon qui cite le ticket. Les tickets d'une même vague se prennent en parallèle, par plusieurs personnes ou agents.
 
 [`design-system`](/docs/skills/design-system) travaille dans l'application React : il y copie les tokens des specs, avec leur provenance, et en tire les classes sémantiques, les composants (shadcn/ui ou daisyUI) et Storybook. Une identité modifiée dans les specs ne change le code qu'à la copie suivante ([Des specs au code](/docs/methode/des-specs-au-code)). Il fonctionne aussi sans specs, à partir de l'application existante. Une application native (SwiftUI, Jetpack Compose, Flutter…) reprend les tokens par le fichier `tokens.json`, au format DTCG, de la référence design que les specs publient.
+
+La façon dont les agents travaillent dans l'application relève de [`governance`](/docs/skills/governance) : une constitution `AGENTS.md` courte, dont les définitions de prêt et de terminé reprennent les identifiants des specs et leurs contrôles, un registre des apprentissages, et un audit mensuel des règles ([Gouvernance](/docs/equipe/gouvernance)).
 
 ## Auditer une interface existante
 

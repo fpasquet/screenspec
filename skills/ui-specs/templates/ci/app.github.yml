@@ -4,9 +4,11 @@
 #   - export du cahier des charges modifié à la main ou supprimé (export.mjs du skill requirements-doc), s'il y en a un ;
 #   - décisions d'architecture citées dans le code mais inconnues, remplacées, abandonnées ou encore proposées
 #     (decisions.mjs du skill requirements-doc), si le cahier des charges a un registre (requirements/decisions/) ;
-#   - copie des tokens modifiée à la main (tokens.mjs du skill design-system), si ce skill est installé.
+#   - copie des tokens modifiée à la main (tokens.mjs du skill design-system), si ce skill est installé ;
+#   - gouvernance : constitution sans gabarit ni lien cassé, apprentissages cités mais inconnus (audit.mjs du skill
+#     governance), si ce skill est installé.
 # Les skills s'installent aux versions de skills-lock.json (scripts/install-skills.mjs, page Installation de specfirst) :
-# ui-specs, et requirements-doc ou design-system pour leur contrôle.
+# ui-specs, et requirements-doc, design-system ou governance pour leur contrôle.
 # Specs dans l'application (specs/ui) : rien à changer. Specs dans un dépôt à part : renseigner SPECS_REPO
 # (organisation/dépôt) et le secret SPECS_TOKEN, un jeton qui lit ce dépôt.
 name: Specs check
@@ -54,3 +56,6 @@ jobs:
       - name: Copie des tokens
         run: |
           if [ -d "$SKILLS/design-system" ]; then node "$SKILLS/design-system/scripts/tokens.mjs" "$APP" --check --strict; fi
+      - name: Gouvernance
+        run: |
+          if [ -d "$SKILLS/governance" ]; then node "$SKILLS/governance/scripts/audit.mjs" --strict; fi

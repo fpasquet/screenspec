@@ -1,6 +1,6 @@
 # specfirst
 
-> Skills d'agents qui produisent les documents d'un projet **à partir de ses specs** : directions d'identité, specs UI maquettées et cliquables, cahier des charges et tickets, puis le design system de l'application et l'audit une fois l'interface en ligne. Les specs restent la source : chaque document en est tiré, et suit leurs changements pendant les développements.
+> Skills d'agents qui produisent les documents d'un projet **à partir de ses specs** : directions d'identité, specs UI maquettées et cliquables, cahier des charges et tickets, puis le design system de l'application, l'audit une fois l'interface en ligne, et la gouvernance des agents qui développent. Les specs restent la source : chaque document en est tiré, et suit leurs changements pendant les développements.
 
 Anciennement `screenspec` : l'ancienne adresse du dépôt redirige vers celle-ci.
 
@@ -13,11 +13,12 @@ Anciennement `screenspec` : l'ancienne adresse du dépôt redirige vers celle-ci
 | Skill | Rôle | État |
 |---|---|---|
 | [`ui-directions`](skills/ui-directions/README.md) | Brief du projet, puis trois propositions qui diffèrent par la disposition et le thème, à choisir ou combiner ; pour un site, une application mobile ou desktop ; ou l'identité d'un site existant | 2.1.5 |
-| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind pour un site responsive, une application mobile ou desktop : brief du projet, écrans annotés, parcours cliquables pour les tests utilisateurs et les démos, règles, points ouverts, publiées comme un site dont l'accueil résume les changements à venir | 7.7.0 |
+| [`ui-specs`](skills/ui-specs/README.md) | Specs maquettées en HTML + Tailwind pour un site responsive, une application mobile ou desktop : brief du projet, écrans annotés, parcours cliquables pour les tests utilisateurs et les démos, règles, points ouverts, publiées comme un site dont l'accueil résume les changements à venir | 7.8.0 |
 | [`requirements-doc`](skills/requirements-doc/README.md) | Cahier des charges technique de l'équipe de développement, à partir des specs, qui restent la référence fonctionnelle : exigences non fonctionnelles, architecture et stack validées, infrastructure, risques, registre des décisions d'architecture (ADR) cité par le code, export vers l'application | 9.0.0 |
 | [`tickets`](skills/tickets/README.md) | Tickets dans n'importe quel outil de suivi (GitHub, GitLab, Jira, Linear, Trello, fichiers Markdown), selon ses conventions : créer, envoyer ceux que donnent les specs, prendre, finir, trier | 3.1.1 |
 | [`design-system`](skills/design-system/README.md) | Design system de l'application React avec Tailwind CSS v4 : copie des tokens des specs, classes sémantiques, composants shadcn/ui ou daisyUI, Storybook | 2.0.4 |
 | [`ui-audit`](skills/ui-audit/README.md) | Audit UX et accessibilité d'une interface existante : contrôles automatiques aux formats de la cible (site, application mobile ou desktop), captures, grille de qualité, rapport priorisé ; recette de conformité aux maquettes, parcours à blanc, tests utilisateurs | 0.7.1 |
+| [`governance`](skills/governance/README.md) | Gouvernance d'un dépôt où des agents développent à partir des specs : constitution `AGENTS.md` et règles des dossiers, prêt et terminé reliés aux identifiants des specs, registre des apprentissages (LRN), règle des deux erreurs, audit mensuel | 0.1.0 |
 
 Un _skill_ est un ensemble d'instructions réutilisables qui étend les capacités d'un agent : un dossier, un fichier `SKILL.md`, et au besoin des références, des gabarits et des scripts. Ces skills suivent la [spécification Agent Skills](https://agentskills.io) et s'installent avec le CLI [`skills`](https://github.com/vercel-labs/skills) vers la plupart des agents de code (Claude Code, Cursor, Codex, opencode…).
 
@@ -44,6 +45,9 @@ npx skills add fpasquet/specfirst --skill design-system
 
 # Auditer une interface existante (site, application, maquettes des specs)
 npx skills add fpasquet/specfirst --skill ui-audit
+
+# Dans l'application : constitution des agents, apprentissages, audit des règles
+npx skills add fpasquet/specfirst --skill governance
 
 # Mettre à jour les skills installés
 npx skills update

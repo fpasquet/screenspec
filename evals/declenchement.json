@@ -1,6 +1,6 @@
 {
   "description": "Demandes de personnes et skill qui doit se déclencher (null : aucun skill de specfirst). Les cas proches vérifient qu'une description ne prend pas la demande d'un voisin.",
-  "skills": ["ui-directions", "ui-specs", "requirements-doc", "tickets", "design-system", "ui-audit"],
+  "skills": ["ui-directions", "ui-specs", "requirements-doc", "tickets", "design-system", "ui-audit", "governance"],
   "cases": [
     { "prompt": "Propose-moi trois directions graphiques pour notre outil de gestion des stocks avant de maquetter.", "expected": "ui-directions" },
     { "prompt": "On n'a pas encore de charte : quelles couleurs et quelle typo pour l'appli de réservation ?", "expected": "ui-directions" },
@@ -62,6 +62,15 @@
     { "prompt": "Le ticket #57 signale que le code d'E3 n'affiche pas le compteur : note l'écart dans les specs.", "expected": "ui-specs", "note": "proche de tickets : un écart se tranche dans les specs" },
     { "prompt": "Écris le brief du projet de facturation : contexte, objectifs, ce qui est dans le périmètre et ce qui n'y est pas.", "expected": "ui-specs", "note": "brief des specs (sources/brief.mdx)" },
     { "prompt": "Qu'est-ce qui va changer dans l'application d'après les specs ? Je veux voir les changements à venir.", "expected": "ui-specs", "note": "accueil des specs : changements à venir" },
+
+    { "prompt": "Mets en place la gouvernance du dépôt pour qu'on travaille avec des agents.", "expected": "governance" },
+    { "prompt": "Notre CLAUDE.md fait 300 lignes et l'agent n'en suit plus la moitié, fais-le maigrir.", "expected": "governance" },
+    { "prompt": "Note ce piège pour l'équipe : le total des remises s'arrondit ligne par ligne, pas sur la somme.", "expected": "governance", "note": "apprentissage (learnings.mjs)" },
+    { "prompt": "L'agent a encore oublié de lancer les migrations avant les tests, c'est la deuxième fois.", "expected": "governance", "note": "règle des deux erreurs" },
+    { "prompt": "Écris notre definition of done pour que les agents sachent quand une tâche est finie.", "expected": "governance" },
+    { "prompt": "Fais l'audit mensuel de nos règles d'agents et de nos apprentissages.", "expected": "governance" },
+    { "prompt": "J'ai fini le #58 : vérifie qu'il est terminé selon nos règles et ouvre la PR.", "expected": "tickets", "note": "proche de governance : finir un ticket revient à tickets, qui lit la définition de terminé" },
+    { "prompt": "Écris l'ADR du passage de Redis à une file dans PostgreSQL.", "expected": "requirements-doc", "note": "proche de governance : les décisions d'architecture sont tenues par requirements-doc" },
 
     { "prompt": "Implémente l'écran de connexion en React avec notre API.", "expected": null, "note": "code de production" },
     { "prompt": "Crée un logo pour notre startup.", "expected": null },
