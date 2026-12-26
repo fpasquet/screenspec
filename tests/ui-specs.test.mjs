@@ -484,6 +484,7 @@ test("source MDX : l'en-tête, les règles, les points ouverts et le journal ren
   assert.match(index, /<a href="e2\.html#e2" class="rounded-full [^"]*">E2 Détail<\/a><span class="text-doc-muted">→<\/span>/, "parcours : liens réécrits vers la page de l'écran");
   assert.match(index, /<section data-source="demandes\/010-regles\.mdx" id="regles" class="mt-6 /);
   assert.match(index, /<li><code class="[^"]*">RF-DEMA-01<\/code><b>Une demande a un seul statut<\/b>/, 'identifiant affiché, point clé en gras sans classe, comme dans le gabarit');
+  assert.match(index, /<span class="block" data-example><span class="font-medium">Exemple<\/span> · Étant donné une demande en cours, quand l'agent la résout/, 'exemples sous leur règle, dans le même <li>');
   assert.match(index, /<li><code class="[^"]*">RF-DEMA-03<\/code><b>Toute modification est tracée<\/b>/, 'règles numérotées par leur place');
   assert.match(index, /<section data-source="demandes\/040-ouverts\.mdx" id="ouverts" /);
   assert.match(index, /<td class="px-4 py-2\.5 text-doc-muted">Support<\/td><td class="px-4 py-2\.5"><a href="e2\.html#e2" /, '« À trancher par » en retrait');
@@ -849,7 +850,9 @@ test('parseTokens : groupes par commentaire, commentaire sur plusieurs lignes, t
 test("source MDX d'index : un écart au format arrête le build, avec le fichier et la ligne", (t) => {
   const cases = [
     ['000-header.mdx', (s) => s.replace('title: Traitement', 'title: Traitement :'), /000-header\.mdx:3: quote the value of "title"/],
-    ['010-regles.mdx', (s) => s.replace('\n- **Une réponse', '\n\n- **Une réponse'), /010-regles\.mdx:7: the rules are one bullet list/],
+    ['010-regles.mdx', (s) => s.replace('\n- **Une réponse', '\n\n- **Une réponse'), /010-regles\.mdx:9: the rules are one bullet list/],
+    ['010-regles.mdx', (s) => s.replace(", quand l'agent la rouvre", " et l'agent la rouvre"), /010-regles\.mdx:7: an example reads "Étant donné …, quand …, alors …"/],
+    ['010-regles.mdx', (s) => s.replace('\n- **Une réponse', '\n  rouverte dans les 30 jours.\n- **Une réponse'), /010-regles\.mdx:8: the text of a rule comes before its examples/],
     ['040-ouverts.mdx', (s) => s.replace('| À trancher par |', '| Qui |'), /040-ouverts\.mdx:5: the columns are \| Question \| Recommandé \| À trancher par \| Écrans \|/],
     ['050-journal.mdx', (s) => s.replace('## Itération 1', '### Itération 1'), /050-journal\.mdx:5: expected an entry title/],
   ];

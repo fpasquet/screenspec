@@ -79,7 +79,9 @@
  *   - règles : une liste à puces sans ligne vide, une règle par puce, son point clé en gras ; une ligne de suite
  *     s'indente de deux espaces. Chaque règle est numérotée par sa place (ruleIds : RF-DEMA-01) ; une règle qui a
  *     changé de fonctionnalité garde son identifiant d'origine, qui ouvre la puce entre accents graves (data-rf, posé
- *     par regroup.mjs) : « - `DEMA-01` **Une demande a un seul statut** : … » ;
+ *     par regroup.mjs) : « - `DEMA-01` **Une demande a un seul statut** : … ». Une règle peut avoir des exemples,
+ *     en sous-puces indentées de deux espaces après son texte, chacun de la forme « Étant donné …, quand …, alors … »
+ *     (ou « Given …, when …, then … ») ; une ligne de suite d'un exemple s'indente de quatre espaces ;
  *   - points ouverts : un tableau aux colonnes Question, Recommandé, À trancher par, Écrans, dans cet ordre ; une
  *     barre verticale dans une cellule s'écrit \| ;
  *   - journal : une entrée par titre de niveau 2 (« ## Itération 2 · 3 nov. 2026 »), suivi d'un ou plusieurs paragraphes.
@@ -149,7 +151,7 @@ const plainOk = (v) => Boolean(v) && v === v.trim() && !/^[[\]{}'"#>|&*!%@`,]|^[
 /**
  * Lit une source MDX ; file est son chemin (<feature>/<fichier>.mdx), dont le nom dit le genre. Rend { kind, data, … } :
  * état : intro, frames [{ src, line }], annotations [{ n, text }], notes ; en-tête : intro, journeys
- * [{ label, steps: [{ text, href }] }] ; règles : rules [{ id, text }] ; points ouverts : rows [[cellules]] ; journal :
+ * [{ label, steps: [{ text, href }] }] ; règles : rules [{ id, text, examples? }] ; points ouverts : rows [[cellules]] ; journal :
  * entries [{ title, date, paragraphs }] ; brief (sources/brief.mdx) : parts [{ title, paragraphs, items }].
  */
 export function parseMdx(text, file) {
@@ -343,6 +345,26 @@ function parseBrief(blocks, { fail, checkText, paragraph, end }) {
 
 // Identifiant d'une règle (data-rf) : « DEMA-01 », « CONN-12 »
 const RULE_ID = /^`([A-Z0-9][A-Z0-9-]*-\d+)` (.+)$/;
+// Exemple d'une règle : « Étant donné …, quand …, alors … » ou « Given …, when …, then … »
+const EXAMPLE = /^(?:[ÉE]tant donn[ée]e?s?|Given)\s.+?,\s*(?:quand|when)\s.+?,\s*(?:alors|then)\s.+/i;
+
+/**
+ * Étapes d'un exemple de règle, pour un scénario Gherkin : [{ keyword: 'given' | 'when' | 'then' | 'and', text }].
+ * Coupe aux virgules qui précèdent « quand », « alors » et « et » (« when », « then », « and ») ; le point final tombe.
+ */
+export function exampleSteps(example) {
+  const text = example.trim().replace(/\.$/, '');
+  const head = text.match(/^([ÉE]tant donn[ée]e?s?|Given)\s+/i);
+  if (!head) return null;
+  const steps = [{ keyword: 'given', text: '' }];
+  const words = { quand: 'when', when: 'when', alors: 'then', then: 'then', et: 'and', and: 'and' };
+  for (const part of text.slice(head[0].length).split(/,\s*(?=(?:quand|when|alors|then|et|and)\s)/i)) {
+    const m = steps[0].text && part.match(/^(quand|when|alors|then|et|and)\s+(.+)$/i);
+    if (m) steps.push({ keyword: words[m[1].toLowerCase()], text: m[2].trim() });
+    else steps[steps.length - 1].text += (steps[steps.length - 1].text ? ', ' : '') + part.trim();
+  }
+  return steps.some((s) => s.keyword === 'when') && steps.some((s) => s.keyword === 'then') ? steps : null;
+}
 
 /**
  * Identifiants des règles d'une fonctionnalité, dans l'ordre (« RF-DEMA-01 ») : ceux que le site affiche, que citent le
@@ -382,10 +404,19 @@ function parseRules(blocks, { fail, checkText, end }) {
       if (id && rules.some((r) => r.id === id)) fail(block.line + k, `rule id ${id} given twice.`);
       checkText(m[1], block.line + k);
       rules.push((item = { id, text: (marked?.[2] ?? m[1]).trim() }));
+    } else if (/^ {2}- /.test(line) && item) {
+      const example = line.slice(4).trim();
+      if (!EXAMPLE.test(example)) fail(block.line + k, `an example reads "Étant donné …, quand …, alors …" (or "Given …, when …, then …"), got "${example}".`);
+      checkText(example, block.line + k);
+      (item.examples ??= []).push(example);
+    } else if (/^ {4}\S/.test(line) && item?.examples) {
+      checkText(line, block.line + k);
+      item.examples[item.examples.length - 1] += ` ${line.trim()}`;
     } else if (/^ {2}\S/.test(line) && item) {
+      if (item.examples) fail(block.line + k, 'the text of a rule comes before its examples.');
       checkText(line, block.line + k);
       item.text += ` ${line.trim()}`;
-    } else fail(block.line + k, `expected "- rule" or a continuation indented by two spaces, got "${line}".`);
+    } else fail(block.line + k, `expected "- rule", a continuation indented by two spaces or an example ("  - Étant donné …"), got "${line}".`);
   });
   return { rules };
 }
@@ -568,12 +599,16 @@ function renderBrief({ data, parts }) {
   return out.join('\n');
 }
 
+// Exemples d'une règle, sous son texte : des paragraphes, pas une liste, pour qu'une règle reste un seul <li>
+const examplesHtml = (examples) =>
+  examples?.length ? `<span class="mt-1 block space-y-0.5 text-[14px] text-doc-muted" data-examples>${examples.map((e) => `<span class="block" data-example><span class="font-medium">Exemple</span> · ${inline(e, { bold: '' })}</span>`).join('')}</span>` : '';
+
 function renderRules({ data, rules }) {
   return [
     '<section id="regles" class="mt-6 max-w-[100ch] rounded-xl border border-doc-line border-l-4 border-l-doc-accent bg-doc-card px-5 py-4">',
     `  <h2 class="text-base font-semibold">${inline(data.title)}</h2>`,
     '  <ul class="mt-2 list-disc space-y-1 pl-5 text-[15px]">',
-    ...rules.map((r) => `    <li${r.id ? ` data-rf="${r.id}"` : ''}>${r.ref ? `<code class="mr-1.5 rounded border border-doc-line px-1 font-mono text-[12px] text-doc-muted">${r.ref}</code>` : ''}${inline(r.text, { bold: '' })}</li>`),
+    ...rules.map((r) => `    <li${r.id ? ` data-rf="${r.id}"` : ''}>${r.ref ? `<code class="mr-1.5 rounded border border-doc-line px-1 font-mono text-[12px] text-doc-muted">${r.ref}</code>` : ''}${inline(r.text, { bold: '' })}${examplesHtml(r.examples)}</li>`),
     '  </ul>',
     '</section>',
   ].join('\n');
@@ -628,7 +663,11 @@ export function partsOf(doc, frames = []) {
       ...doc.journeys.map((j, i) => [`journey${i}`, `Parcours : ${j.label} : ${j.steps.map((s) => s.text).join(' → ')}`]),
     ],
     // Une règle sans identifiant se compare sans son rang : en insérer une ne change pas les suivantes
-    regles: () => [['title', `Titre : ${data.title}`], ...doc.rules.map((r, i) => [`rule${r.id ?? i}`, `Règle${r.id ? ` ${r.id}` : ''} : ${r.text}`])],
+    // Un exemple se compare à part : en retoucher un ne marque pas sa règle comme modifiée
+    regles: () => [
+      ['title', `Titre : ${data.title}`],
+      ...doc.rules.flatMap((r, i) => [[`rule${r.id ?? i}`, `Règle${r.id ? ` ${r.id}` : ''} : ${r.text}`], ...(r.examples ?? []).map((e, j) => [`rule${r.id ?? i}:example${j}`, `Exemple : ${e}`])]),
+    ],
     ouverts: () => [['title', `Titre : ${data.title}`], ...doc.rows.map((cells, i) => [`open${i}`, `Point ouvert : ${cells.join(' | ')}`])],
     journal: () => [['title', `Titre : ${data.title}`], ...doc.entries.map((e, i) => [`entry${i}`, `${e.title}${e.date ? ` · ${e.date}` : ''} : ${e.paragraphs.join(' ')}`])],
     // Une partie se compare en entier : un objectif ajouté change la partie, pas les suivantes
@@ -760,7 +799,7 @@ export function stringifyMdx(doc) {
       ...doc.notes,
     ],
     header: () => [...doc.intro, ...(doc.journeys.length ? ['## Parcours', doc.journeys.map((j) => `- **${j.label}** : ${j.steps.map(step).join(' → ')}`).join('\n')] : [])],
-    regles: () => [doc.rules.map((r) => `- ${r.id ? `\`${r.id}\` ` : ''}${r.text}`).join('\n')],
+    regles: () => [doc.rules.map((r) => [`- ${r.id ? `\`${r.id}\` ` : ''}${r.text}`, ...(r.examples ?? []).map((e) => `  - ${e}`)].join('\n')).join('\n')],
     ouverts: () => {
       const row = (cells) => `| ${cells.map((c) => c.replace(/\|/g, '\\|')).join(' | ')} |`;
       return [[row(OPEN_COLUMNS), row(OPEN_COLUMNS.map(() => '---')), ...doc.rows.map(row)].join('\n')];
@@ -813,8 +852,14 @@ export function htmlToMdx(html, file) {
     const values = [doc.data.kicker, title, ...pills, ...doc.intro, ...journeys.flatMap((j) => [j.label, ...j.steps.map((s) => s.text)])];
     if (values.some((v) => !v)) return null;
   } else if (kind === 'regles') {
-    doc = { kind, data: { title }, rules: all(src, /<li\b(?: data-rf="([^"]+)")?>([\s\S]*?)<\/li>/g).map((m) => ({ id: m[1] ?? null, text: text(m[2]) })) };
-    if (!title || doc.rules.some((r) => !r.text)) return null;
+    // Une règle et ses exemples (examplesHtml) : le texte avant le bloc des exemples, puis un exemple par data-example
+    const rule = (id, html) => {
+      const [body, block] = html.split(/<span class="[^"]*" data-examples>/);
+      const examples = block === undefined ? [] : all(block, /<span class="block" data-example><span class="font-medium">Exemple<\/span> · ([\s\S]*?)<\/span>(?=<span class="block" data-example>|<\/span>\s*$)/g).map((m) => text(m[1]));
+      return { id, text: text(body), ...(examples.length ? { examples } : {}) };
+    };
+    doc = { kind, data: { title }, rules: all(src, /<li\b(?: data-rf="([^"]+)")?>([\s\S]*?)<\/li>/g).map((m) => rule(m[1] ?? null, m[2])) };
+    if (!title || doc.rules.some((r) => !r.text || r.examples?.some((e) => !e))) return null;
   } else if (kind === 'ouverts') {
     const columns = all(src.match(/<thead\b[\s\S]*?<\/thead>/)?.[0] ?? '', /<th\b[^>]*>([\s\S]*?)<\/th>/g).map((m) => text(m[1]));
     if (!title || columns.join('|') !== OPEN_COLUMNS.join('|')) return null;
