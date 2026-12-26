@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 0.7.1 · 26/12/2026
+
+- Un écart ou un statut de la recette de conformité se commite dans la PR qui livre l'écran.
+
 ## 0.7.0 · 25/12/2026
 
 - Tests avec des utilisateurs : le skill prépare la séance et en dépouille les notes. Il fournit la référence `tests-utilisateurs.md` (supports, participants sous pseudonyme et consentement, tâches, animation, notes, SUS, synthèse, retour aux specs) et des modèles (protocole avec questionnaire SUS, grille `observations.csv`, `sus.csv`, synthèse `UT-NN`). `results.mjs` en tire la réussite par tâche (« 3/5 »), les temps et la facilité médians, les écrans où l'on bloque et le score SUS.

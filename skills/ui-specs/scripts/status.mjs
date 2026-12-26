@@ -18,8 +18,8 @@
  *              Refusé tant que le statut d'implémentation n'est pas activé (site.json → implementation).
  *   --note     note du statut, avec un seul --set
  *
- * Le statut suit le code mais vit dans les specs : feature.json se commite sur la branche de specs, ou dans une petite
- * PR de specs qui cite la PR de code, jamais dans la PR de code (references/developpements.md §3).
+ * Le statut suit le code mais vit dans les specs : specs dans l'application, feature.json se commite dans la PR qui
+ * livre l'écran (references/developpements.md §3) ; depuis un dépôt de specs, dans une PR qui cite la PR de code.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -108,7 +108,7 @@ if (args.includes('--set')) {
   }
   for (const feature of changed) writeFileSync(feature.file, `${JSON.stringify(feature.data, null, 2)}\n`);
   console.log(lines.join('\n'));
-  console.log(`Commit ${[...changed].map((f) => show(f.file)).join(', ')} on the specs branch, or in a small specs PR that cites the code PR, never in the code PR (references/developpements.md §3).`);
+  console.log(`Commit ${[...changed].map((f) => show(f.file)).join(', ')} in the pull request that delivers the code, or, from a specs repository, in a pull request that cites it (references/developpements.md §3).`);
   process.exit(0);
 }
 

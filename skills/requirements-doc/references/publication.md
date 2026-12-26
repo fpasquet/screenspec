@@ -26,7 +26,7 @@ Sans outil Artifact (autre agent que Claude, CI), le site statique est la seule 
 | Usage | Commandes (depuis la racine du dépôt, `<projet>` = `specs` dans l'application) |
 |---|---|
 | Site principal (branche par défaut) | `build.mjs <projet>/ui --status`, `build.mjs <projet>/requirements` s'il existe, puis `stage.mjs` |
-| Preview d'une PR de specs | `build.mjs <projet>/ui --changes origin/<base> --status`, `build.mjs <projet>/requirements --changes origin/<base>` s'il existe, puis `stage.mjs … --url <adresse de la preview> --changes origin/<base>` |
+| Preview d'une PR qui touche les specs | `build.mjs <projet>/ui --changes origin/<base> --status`, `build.mjs <projet>/requirements --changes origin/<base>` s'il existe, puis `stage.mjs … --url <adresse de la preview> --changes origin/<base>` |
 | Ce qui reste à développer | `build.mjs <projet>/ui --status` (défaut `gap,change,doing,todo` ; `--status gap` pour les seuls écarts) |
 
 - **Vues de revue** (skill `ui-specs`, `build.mjs`) : `site/_changes/` montre seulement les états d'écran ajoutés, modifiés (maquette, composant partagé, statut), déplacés ou retirés, chacun avec sa version d'avant et la liste des textes retirés et ajoutés, puis les sections modifiées des index des fonctionnalités (règles, points ouverts, journal). Une maquette modifiée s'y montre avant et après, côte à côte, les zones changées encadrées. `site/_status/` montre les états non livrés, par statut. Ces vues renvoient au site complet, publié à côté d'elles, et ne sont jamais publiées dans l'artifact.
@@ -37,10 +37,10 @@ Sans outil Artifact (autre agent que Claude, CI), le site statique est la seule 
 
 ## 3. CI : déployer le site et les previews
 
-La CI construit les livrables et assemble le site à chaque push sur la branche principale (dossier `main`) et pour chaque PR de specs (preview `pr-<n>`), puis publie le résumé `changes.md` en commentaire de la PR. Elle y joint le lot de tickets d'évolution (`tickets.mjs --changes` du skill `ui-specs`), en artefact de la CI : le découpage en tickets se relit avec les specs, et le skill `tickets` l'envoie après la fusion. Elle récupère tout l'historique (`fetch-depth: 0`) : les vues de revue comparent avec la branche de base. Les sites construits ne sont jamais versionnés : la CI les reconstruit en quelques secondes.
+La CI construit les livrables et assemble le site à chaque push sur la branche principale (dossier `main`) et pour chaque PR qui touche les specs (preview `pr-<n>`), puis publie le résumé `changes.md` en commentaire de la PR. Elle y joint le lot de tickets d'évolution (`tickets.mjs --changes` du skill `ui-specs`), en artefact de la CI : le découpage en tickets se relit avec les specs, et le skill `tickets` l'envoie après la fusion. Elle récupère tout l'historique (`fetch-depth: 0`) : les vues de revue comparent avec la branche de base. Les sites construits ne sont jamais versionnés : la CI les reconstruit en quelques secondes.
 
 - **Skills** : la CI les installe aux versions de `skills-lock.json` (script `install-skills.mjs`, README de specfirst).
-- **Portée** (specs dans l'application) : `pr-scope.mjs` du skill `ui-specs` refuse une PR qui mêle specs et code, et seule une PR de specs a une preview (`developpements.md` §3 du skill `ui-specs`). Dans un dépôt de specs, retirer cette étape.
+- **Portée** (specs dans l'application) : `pr-scope.mjs` du skill `ui-specs` dit si la PR touche les specs (`specs=true`) ; seule une telle PR a une preview. Une évolution porte ses specs et son code dans la même PR (`developpements.md` §3 du skill `ui-specs`) ; une équipe qui les sépare ajoute `--strict`, qui refuse une PR mélangée. Dans un dépôt de specs, retirer cette étape.
 - **Hébergement** : n'importe quel hébergement de fichiers statiques, derrière une authentification s'il le faut. L'exemple ci-dessous utilise Cloudflare Pages. Le skill ne crée aucune infrastructure.
 
 ### Cloudflare Pages
@@ -83,12 +83,12 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node scripts/install-skills.mjs
-      - id: scope                  # PR mélangée refusée ; seule une PR de specs a une preview
+      - id: scope                  # seule une PR qui touche les specs a une preview
         if: github.event_name == 'pull_request'
-        run: node $SKILLS/ui-specs/scripts/pr-scope.mjs specs --base origin/${{ github.base_ref }} --strict
+        run: node $SKILLS/ui-specs/scripts/pr-scope.mjs specs --base origin/${{ github.base_ref }}
       - name: Cloudflare           # secrets présents ? le projet se crée au premier passage
         id: cf
-        if: github.event_name != 'pull_request' || steps.scope.outputs.scope == 'specs'
+        if: github.event_name != 'pull_request' || steps.scope.outputs.specs == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

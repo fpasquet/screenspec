@@ -10,12 +10,12 @@ description: >-
   avec écrans, écrans ou parcours à maquetter, prototype ou maquette cliquable, démo ou test
   utilisateur, ou nouvelle fonctionnalité à spécifier sur un produit existant, même sans
   prononcer le mot « specs ». Aussi pendant les développements : changements à venir, statut des
-  écrans, écarts avec l'implémentation, PR de specs relue par ses changements, preview par PR,
+  écrans, écarts avec l'implémentation, specs relues par leurs changements, preview par PR,
   tickets d'une spec nouvelle ou modifiée, règles couvertes par les tests.
 license: MIT
 metadata:
   author: fpasquet
-  version: "7.5.0"
+  version: "7.6.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -59,7 +59,7 @@ Le modèle principal conçoit et décide (cadrage, inventaire, **fiches d'écran
 | Chat claude.ai | `claude-ai.md` |
 | Nouveau projet, emplacement des specs | `emplacement.md` |
 | Publication hors artifact, site statique, preview de PR, CI | `publication.md` |
-| Passage aux développements, statuts, écarts, PR de specs et PR de code | `developpements.md` |
+| Passage aux développements, statuts, écarts, une PR pour les specs et le code | `developpements.md` |
 | Lot de tickets d'une spec nouvelle ou modifiée, que le skill `tickets` envoie | `tickets.md` |
 | Référence design publiée dans claude.ai (type d'artifact « Design System »), sur demande | `claude-design-system.md` |
 
@@ -184,7 +184,7 @@ Le script signale la version du template, les icônes inconnues, les blocs non a
 
 **Publier** selon `CONTEXTE.md` → « Publication » (`publication.md` §1) ; les fichiers locaux font foi.
 
-- **Site statique** : la CI construit et déploie après le push (`publication.md` §3) ; il suffit de versionner les sources. Pour vérifier en local ce qui sera déployé : `stage.mjs <projet> <tmp>/site`. Une PR de specs donne sa preview et sa vue des changements (`developpements.md` §3).
+- **Site statique** : la CI construit et déploie après le push (`publication.md` §3) ; il suffit de versionner les sources. Pour vérifier en local ce qui sera déployé : `stage.mjs <projet> <tmp>/site`. Une PR qui touche les specs donne sa preview et sa vue des changements (`developpements.md` §3).
 - **Artifact** (outil Artifact s'il existe ; dans le chat claude.ai, version autonome : `claude-ai.md` §3) : ci-dessous.
 
 Tout le projet est **un seul artifact multi-pages** :
@@ -227,7 +227,7 @@ Pour faire tester les parcours ou les montrer avant de développer, chaque fonct
 
 ## Étape 7 · Maintenir pendant les développements
 
-Une fois les développements lancés, les specs restent **la référence** et suivent l'implémentation (`developpements.md`) : statut par écran et par état (§1), que l'accueil du site résume en « Changements à venir » ; écart tranché puis reporté dans les specs, jamais dans la PR de code (§2) ; specs dans l'application, une PR de specs puis une PR de code (§3) ; tickets complétés quand une spec change (`tickets.md` §5). Les tests citent la règle qu'ils vérifient (`RF-DEMA-01`, affiché par le site) : `trace.mjs` en mesure la couverture et signale les règles livrées sans test (§4).
+Une fois les développements lancés, les specs restent **la référence** et suivent l'implémentation (`developpements.md`) : statut par écran et par état (§1), que l'accueil du site résume en « Changements à venir » ; écart tranché par une personne, puis reporté dans les specs (§2) ; specs dans l'application, une PR qui porte les specs puis le code, ses statuts et ses écarts (§3) ; tickets complétés quand une spec change (`tickets.md` §5). Les tests citent la règle qu'ils vérifient (`RF-DEMA-01`, affiché par le site) : `trace.mjs` en mesure la couverture et signale les règles livrées sans test (§4).
 
 ## Ce que ce skill ne fait pas
 

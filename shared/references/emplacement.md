@@ -2,7 +2,7 @@
 
 Consignes communes aux skills de specfirst (`ui-directions`, `ui-specs`, `requirements-doc`) sur l'endroit où vivent les livrables. `design-system`, qui travaille dans le code de l'application, lit le même format. Deux emplacements sont possibles, au choix de la personne, et les skills fonctionnent de la même façon dans l'un comme dans l'autre :
 
-- **dans l'application** : un dossier `specs/` à la racine de son dépôt (monorepo). Les specs se relisent dans leur propre PR, avec une preview et la vue des seuls changements, et le code suit dans une PR à part (`developpements.md` §3 du skill `ui-specs`) ;
+- **dans l'application** : un dossier `specs/` à la racine de son dépôt (monorepo). Une évolution passe par une PR qui porte ses specs, relues avec une preview et la vue des seuls changements, puis le code qui les livre (`developpements.md` §3 du skill `ui-specs`) ;
 - **dans un dépôt de specs**, séparé du code : dédié à un projet, ou partagé entre plusieurs. L'application reçoit une copie des tokens et, s'il y a un cahier des charges, son export (§3).
 
 Dans les deux cas, les livrables se lisent dans un **artifact** claude.ai, sur un **site statique** déployé par la CI, ou les deux : `publication.md`.
@@ -11,7 +11,7 @@ Dans les deux cas, les livrables se lisent dans un **artifact** claude.ai, sur u
 
 | | Dans l'application (`specs/`) | Dépôt de specs |
 |---|---|---|
-| Revue | PR de specs dans le dépôt de l'application, preview et vue des changements ; PR de code empilée dessus | PR dans le dépôt de specs ; l'application reçoit ensuite l'export |
+| Revue | une PR porte les specs, relues avec la preview et la vue des changements, puis le code qui les livre | PR dans le dépôt de specs ; l'application reçoit ensuite l'export |
 | Agents de code | lisent `specs/` directement, sans clone voisin | clone voisin, ou export (`docs/requirements/`) |
 | Droits de lecture | ceux du code : quiconque lit le code lit aussi les specs et le cahier des charges | gérés à part : pour un client ou une autre équipe sans accès au code |
 | Projet | une application | pas encore de code, ou plusieurs projets dans un dépôt partagé |

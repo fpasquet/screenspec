@@ -2,8 +2,8 @@
 /**
  * Copie dans l'application les tokens des specs (skill ui-specs), avec leur provenance, et dit si la copie est à jour.
  * Que les specs vivent dans specs/ de l'application ou dans un dépôt de specs à part, l'application en garde une copie
- * qu'on ne modifie jamais à la main : un changement d'identité passe par la PR de specs, puis la copie par la PR de
- * code. Une couleur, une police ou un rayon se change dans les specs, puis ce script recopie le fichier.
+ * qu'on ne modifie jamais à la main : un changement d'identité passe par les specs, puis par la copie. Une couleur,
+ * une police ou un rayon se change dans les specs, puis ce script recopie le fichier.
  *
  * Usage : node tokens.mjs <app-dir> --from <projet>/ui [--check] [--strict] [--force] [--dry-run] [--styles <dir>]
  *   --from     dossier des specs (celui de tokens.css) ou fichier de tokens, depuis le dossier courant

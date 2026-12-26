@@ -1393,7 +1393,7 @@ test('status --set écrit le statut dans feature.json, sans toucher aux sources'
   const change = set('--set', 'e2=change', '--note', 'E2b : réponse avec modèle.');
   assert.equal(change.code, 0, change.output);
   assert.match(change.output, /^demandes · E2: gap → change \(E2b : réponse avec modèle\.\)$/m);
-  assert.match(change.output, /on the specs branch, or in a small specs PR that cites the code PR, never in the code PR/);
+  assert.match(change.output, /in the pull request that delivers the code, or, from a specs repository, in a pull request that cites it/);
   const state = set('--set', 'e2b=todo');
   assert.equal(state.code, 0, state.output);
   assert.deepEqual(readJson(feature).status, { e1: 'done', e2: { status: 'change', note: 'E2b : réponse avec modèle.' }, e2b: 'todo' });
@@ -1417,4 +1417,41 @@ test('status --set écrit le statut dans feature.json, sans toucher aux sources'
   assert.equal(off.code, 1);
   assert.match(off.output, /Implementation tracking is off/);
   assert.match(run(script('status'), [ui]).output, /implementation tracking off[\s\S]*E2 Détail d'une demande · 1 blocking open point/);
+});
+
+test('pr-scope.mjs : specs et code dans la même PR, --strict pour une équipe qui les sépare', (t) => {
+  const repo = tempDir(t);
+  mkdirSync(join(repo, 'specs/ui'), { recursive: true });
+  mkdirSync(join(repo, 'src'));
+  writeFileSync(join(repo, 'specs/ui/CONTEXTE.md'), '# Contexte\n');
+  writeFileSync(join(repo, 'src/app.js'), 'export {};\n');
+  git(repo, 'init', '-q', '-b', 'main');
+  git(repo, 'add', '-A');
+  git(repo, 'commit', '-qm', 'init');
+  git(repo, 'checkout', '-qb', 'feat');
+  const scope = (...a) => {
+    const output = join(repo, '.output');
+    rmSync(output, { force: true });
+    const result = run(script('pr-scope'), [join(repo, 'specs'), '--base', 'main', ...a], { env: { ...process.env, GITHUB_OUTPUT: output } });
+    return { ...result, github: existsSync(output) ? readFileSync(output, 'utf8') : '' };
+  };
+
+  writeFileSync(join(repo, 'src/app.js'), 'export const a = 1;\n');
+  git(repo, 'commit', '-qam', 'code');
+  const code = scope();
+  assert.equal(code.code, 0, code.output);
+  assert.match(code.output, /Scope: code/);
+  assert.equal(code.github, 'scope=code\nspecs=false\n');
+
+  writeFileSync(join(repo, 'specs/ui/CONTEXTE.md'), '# Contexte\n\nE1 livré.\n');
+  git(repo, 'commit', '-qam', 'specs');
+  const mixed = scope();
+  assert.equal(mixed.code, 0, mixed.output);
+  assert.match(mixed.output, /Scope: mixed/);
+  assert.doesNotMatch(mixed.output, /own pull request/);
+  assert.equal(mixed.github, 'scope=mixed\nspecs=true\n');
+
+  const strict = scope('--strict');
+  assert.equal(strict.code, 1, strict.output);
+  assert.match(strict.output, /--strict keeps them apart/);
 });

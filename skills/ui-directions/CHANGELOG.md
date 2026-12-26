@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 2.1.4 · 26/12/2026
+
+- Références communes : une évolution porte ses specs puis son code dans la même PR, et la preview se déploie pour toute PR qui touche les specs.
+
 ## 2.1.3 · 25/12/2026
 
 - Copie commune à jour : `publication.md` (lot de tickets d'évolution joint à chaque PR de specs).

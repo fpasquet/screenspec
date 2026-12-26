@@ -21,7 +21,7 @@ Une page HTML autonome, avec son style et ses schémas. Un dossier :
 
 - est **écrit à partir du code**, lu à des commits nommés, et précise ce qu'il ne couvre pas ;
 - **cite les identifiants** qu'il éclaire (règles RF, exigences NF, décisions DT) ; le cahier des charges et `REQUIREMENTS.md` renvoient à lui (`../dossiers/<sujet>.html` depuis `requirements/`) ;
-- **suit le code** : quand une PR change ce qu'il décrit, il est relu et corrigé dans la PR de specs suivante, avec ses commits et sa date. Un écart entre le dossier et le code se tranche comme un écart des specs ; un écart entre le dossier et le cahier des charges se corrige dans le même temps.
+- **suit le code** : quand une PR change ce qu'il décrit, il est relu et corrigé dans la même PR, ou la suivante, avec ses commits et sa date. Un écart entre le dossier et le code se tranche comme un écart des specs ; un écart entre le dossier et le cahier des charges se corrige dans le même temps.
 
 ## 3. Calculateur
 

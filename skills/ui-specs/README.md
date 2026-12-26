@@ -22,7 +22,7 @@ Avec le site, il livre une **référence design** (`site/design-system/`) : l'id
 - « Maquette l'application mobile de suivi des livraisons, pour iOS et Android. »
 - « Sur E3, remplace la modale par un panneau latéral et ajoute un filtre par auteur. »
 - « Rends le parcours "traiter une demande" cliquable pour le test utilisateur de jeudi. »
-- « Traite les commentaires laissés sur la PR de specs. »
+- « Traite les commentaires laissés sur les specs de la PR. »
 - « E5 est livré ; sur E3 le code n'affiche pas Codex, note l'écart. »
 - « Prépare le lot de tickets des écrans modifiés sur cette branche. »
 

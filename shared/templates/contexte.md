@@ -7,7 +7,7 @@ Moins de 200 lignes : renvoyer vers les sources plutôt que de recopier. Derniè
 
 Site construit dans `site/`, publié {{comme un seul artifact : URL | sur un site statique : URL | les deux}} (aussi dans `sources/site.json` → `artifact`, `url`).
 
-- **Emplacement** : {{`specs/` de l'application <dépôt> (PR de specs, puis PR de code empilée) | dépôt de specs <dépôt>, dossier <projet>}}
+- **Emplacement** : {{`specs/` de l'application <dépôt> (specs puis code dans la même PR) | dépôt de specs <dépôt>, dossier <projet>}}
 - **Publication** : {{artifact | site statique, déployé par la CI (preview par PR) | les deux}}
 - **Cible** : {{site ou application web responsive | application mobile (iOS, Android) | application desktop (macOS, Windows, Linux)}} (`sources/site.json` → `platform` ; formats et conventions : `plateformes.md` du skill `ui-specs`)
 - **Brief** : `sources/brief.mdx` (contexte, objectifs, périmètre, contraintes), sur l'accueil du site : ne pas le recopier ici

@@ -5,14 +5,14 @@ description: "Dans l'application ou dans un dépôt de specs : comment choisir, 
 
 Les livrables d'un projet vivent dans un dossier du dépôt, appelé `<projet>` dans les consignes des skills. Deux emplacements sont possibles, et les skills fonctionnent de la même façon dans l'un comme dans l'autre :
 
-- **dans l'application** : un dossier `specs/` à la racine de son dépôt. Les specs se relisent dans leur propre PR, et le code suit dans une PR à part ([Relire et publier](/docs/equipe/relire-et-publier)) ;
+- **dans l'application** : un dossier `specs/` à la racine de son dépôt. Une évolution passe par une PR qui porte ses specs, puis le code qui les livre ([Relire et publier](/docs/equipe/relire-et-publier)) ;
 - **dans un dépôt de specs**, séparé du code : dédié à un projet, ou partagé entre plusieurs. L'application reçoit une copie des tokens et, s'il y a un cahier des charges, son export.
 
 ## Choisir
 
 | | Dans l'application (`specs/`) | Dépôt de specs |
 |---|---|---|
-| Revue | PR de specs dans le dépôt de l'application, preview et vue des changements ; PR de code empilée dessus | PR dans le dépôt de specs ; l'application reçoit ensuite l'export |
+| Revue | une PR porte les specs, relues avec la preview et la vue des changements, puis le code qui les livre | PR dans le dépôt de specs ; l'application reçoit ensuite l'export |
 | Agents de code | lisent `specs/` directement | clone voisin, ou export (`docs/requirements/`) |
 | Droits de lecture | ceux du code | gérés à part : pour un client ou une autre équipe sans accès au code |
 | Projet | une application | pas encore de code, ou plusieurs projets dans un dépôt partagé |

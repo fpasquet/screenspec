@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.1.1 · 26/12/2026
+
+- Un écart avec les specs se tranche avec la personne et se reporte dans la même PR, comme le statut `done` des écrans livrés.
+
 ## 3.1.0 · 25/12/2026
 
 - Finir un ticket tiré des specs : `trace.mjs --screen <écrans> --strict` vérifie que chaque règle de ses écrans a un test, puis le skill propose leur statut `done` (`status.mjs --set`), commité côté specs ; prendre le ticket propose `doing`.

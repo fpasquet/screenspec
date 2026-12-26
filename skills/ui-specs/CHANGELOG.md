@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.6.0 · 26/12/2026
+
+- Une évolution porte ses specs puis son code dans la même PR, avec ses statuts et ses écarts : plus de PR de specs et de PR de code empilées. `pr-scope.mjs` écrit `specs=true|false`, qui décide de la preview ; `--strict` reste pour une équipe qui sépare specs et code.
+
 ## 7.5.0 · 25/12/2026
 
 - Le cadre seul du parcours (`parcours.html?step=e2-mobile`) suit les clics, d'adresse en adresse (`?goto=e3` pour une cible d'une autre fonctionnalité) : le parcours à blanc d'`ui-audit` s'y joue sans rien d'autre à l'écran.
