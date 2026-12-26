@@ -2,6 +2,8 @@
 # Contrôle l'application contre ses specs, à chaque merge request et sur la branche par défaut :
 #   - règles et tests : identifiants de règles cités mais inconnus ou retirés, règles livrées sans test (trace.mjs) ;
 #   - export du cahier des charges modifié à la main ou supprimé (export.mjs du skill requirements-doc), s'il y en a un ;
+#   - décisions d'architecture citées dans le code mais inconnues, remplacées, abandonnées ou encore proposées
+#     (decisions.mjs du skill requirements-doc), si le cahier des charges a un registre (requirements/decisions/) ;
 #   - copie des tokens modifiée à la main (tokens.mjs du skill design-system), si ce skill est installé.
 # Les skills s'installent aux versions de skills-lock.json (scripts/install-skills.mjs, page Installation de specfirst) :
 # ui-specs, et requirements-doc ou design-system pour leur contrôle.
@@ -19,8 +21,9 @@ specs-check:
     APP: .                           # dossier de l'application dans le dépôt (celui de sa feuille de styles)
   script:
     - node scripts/install-skills.mjs
-    - ui=specs/ui
-    - if [ -n "$SPECS_REPO" ]; then git clone --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${SPECS_REPO}.git" .specs; ui=.specs/ui; fi
+    - ui=specs/ui; requirements=specs/requirements
+    - if [ -n "$SPECS_REPO" ]; then git clone --depth 1 "https://gitlab-ci-token:${CI_JOB_TOKEN}@${CI_SERVER_HOST}/${SPECS_REPO}.git" .specs; ui=.specs/ui; requirements=.specs/requirements; fi
     - node "$SKILLS/ui-specs/scripts/trace.mjs" "$ui" --code . --strict
     - if [ -f "$REQUIREMENTS/export.json" ]; then node "$SKILLS/requirements-doc/scripts/export.mjs" --verify "$REQUIREMENTS"; fi
+    - if [ -d "$requirements/decisions" ] && [ -d "$SKILLS/requirements-doc" ]; then node "$SKILLS/requirements-doc/scripts/decisions.mjs" "$requirements" --code . --strict; fi
     - if [ -d "$SKILLS/design-system" ]; then node "$SKILLS/design-system/scripts/tokens.mjs" "$APP" --check --strict; fi

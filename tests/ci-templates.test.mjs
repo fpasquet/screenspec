@@ -46,14 +46,25 @@ function githubChecks(app, overrides = {}) {
   return Object.fromEntries(steps.filter((s) => s.run && s.name !== 'Skills').map((s) => [s.name, bash(s.run, app, { ...env, SKILLS, ...overrides })]));
 }
 
-/** Application d'essai : specs dans specs/, export du cahier des charges, copie des tokens et un test qui cite une règle. */
+/** Décision d'architecture du registre (specs/requirements/decisions/). */
+function decision(app, id, slug, status) {
+  const dir = join(app, 'specs', 'requirements', 'decisions');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${id}-${slug}.md`), `# ${id} · File dans PostgreSQL\n\n- **Statut** : ${status}\n- **Date** : 14/10/2026\n\n## Contexte\n\nUn envoi lent ne bloque pas.\n\n## Décision\n\nLa file vit dans PostgreSQL.\n\n## Options écartées\n\n- Redis : un service de plus.\n\n## Conséquences\n\nLa base porte les envois.\n`);
+}
+
+/**
+ * Application d'essai : specs dans specs/, export du cahier des charges, une décision d'architecture acceptée, copie des
+ * tokens, et un test qui cite une règle et la décision.
+ */
 function application(t) {
   const app = join(tempDir(t), 'app');
   mkdirSync(app);
   git(app, 'init', '-q');
   cpSync(EXAMPLE, join(app, 'specs'), { recursive: true, filter: (src) => basename(src) !== 'site' });
   mkdirSync(join(app, 'src'));
-  writeFileSync(join(app, 'src', 'demandes.test.ts'), "it('RF-DEMA-01 · rouvre une demande résolue', () => {});\n");
+  writeFileSync(join(app, 'src', 'demandes.test.ts'), "// File : ADR-001\nit('RF-DEMA-01 · rouvre une demande résolue', () => {});\n");
+  decision(app, 'ADR-001', 'file-postgres', 'acceptée');
   const requirements = join(app, 'specs', 'requirements');
   for (const [script, args] of [
     ['skills/requirements-doc/scripts/init.mjs', ['--specs', join(app, 'specs', 'ui'), '--out', requirements]],
@@ -70,16 +81,18 @@ function application(t) {
 test('modèle GitHub : les contrôles passent sur une application en ordre, specs dans specs/', (t) => {
   const app = application(t);
   const { steps } = githubJob();
-  assert.deepEqual(steps.map((s) => s.name ?? s.uses), ['actions/checkout@v4', 'Specs à part', 'actions/setup-node@v4', 'Skills', 'Règles et tests', 'Export du cahier des charges', 'Copie des tokens']);
+  assert.deepEqual(steps.map((s) => s.name ?? s.uses), ['actions/checkout@v4', 'Specs à part', 'actions/setup-node@v4', 'Skills', 'Règles et tests', 'Export du cahier des charges', "Décisions d'architecture", 'Copie des tokens']);
   const checks = githubChecks(app);
   for (const [name, result] of Object.entries(checks)) assert.equal(result.code, 0, `${name} : ${result.output}`);
   assert.match(checks['Règles et tests'].output, /demandes +1 +0 +2 +3/);
   assert.match(checks['Export du cahier des charges'].output, /is intact/);
+  assert.match(checks["Décisions d'architecture"].output, /1 decision\(s\) cited \(ADR-001\)[\s\S]*No problem found/);
   assert.match(checks['Copie des tokens'].output, /is up to date/);
 });
 
-test('modèle GitHub : identifiant de règle inconnu, export ou copie des tokens modifiés à la main', (t) => {
+test('modèle GitHub : identifiant de règle inconnu, export ou copie des tokens modifiés à la main, décision proposée', (t) => {
   const app = application(t);
+  decision(app, 'ADR-001', 'file-postgres', 'proposée');
   appendFileSync(join(app, 'src', 'demandes.test.ts'), "it('RF-DEMA-09 · règle qui n’existe pas', () => {});\n");
   appendFileSync(join(app, 'docs', 'requirements', 'features', 'demandes.md'), '\nAjout à la main.\n');
   appendFileSync(join(app, 'src', 'styles', 'tokens.css'), '/* retouche */\n');
@@ -88,6 +101,8 @@ test('modèle GitHub : identifiant de règle inconnu, export ou copie des tokens
   assert.match(checks['Règles et tests'].output, /defined nowhere \(1\): RF-DEMA-09/);
   assert.equal(checks['Export du cahier des charges'].code, 1);
   assert.match(checks['Export du cahier des charges'].output, /edited or removed since the export:\n {2}- features\/demandes\.md/);
+  assert.equal(checks["Décisions d'architecture"].code, 1);
+  assert.match(checks["Décisions d'architecture"].output, /ADR-001 is still proposed/);
   assert.equal(checks['Copie des tokens'].code, 1);
   assert.match(checks['Copie des tokens'].output, /edited by hand/);
 });
@@ -106,6 +121,7 @@ test('modèle GitHub : sans export ni skill design-system, leurs contrôles ne f
   for (const [name, result] of Object.entries(checks)) assert.equal(result.code, 0, `${name} : ${result.output}`);
   assert.equal(checks['Export du cahier des charges'].output, '');
   assert.equal(checks['Copie des tokens'].output, '');
+  assert.equal(checks["Décisions d'architecture"].output, '', 'sans le skill requirements-doc');
   assert.match(checks['Règles et tests'].output, /demandes +1 +0 +2 +3/, 'les règles viennent de .specs/ui, le code du dépôt');
 });
 
@@ -116,7 +132,7 @@ test('modèle GitLab : mêmes contrôles, specs dans specs/ puis dans un projet 
   const checks = script.slice(1).join('\n');
   const passed = bash(checks, app, { ...variables, SKILLS });
   assert.equal(passed.code, 0, passed.output);
-  assert.match(passed.output, /demandes +1 +0 +2 +3[\s\S]*is intact[\s\S]*is up to date/);
+  assert.match(passed.output, /demandes +1 +0 +2 +3[\s\S]*is intact[\s\S]*1 decision\(s\) cited[\s\S]*is up to date/);
 
   appendFileSync(join(app, 'docs', 'requirements', 'features', 'demandes.md'), '\nAjout à la main.\n');
   assert.equal(bash(checks, app, { ...variables, SKILLS }).code, 1, "l'export modifié à la main arrête le job");
@@ -127,5 +143,5 @@ test('modèle GitLab : mêmes contrôles, specs dans specs/ puis dans un projet 
   assert.match(checks, /git clone --depth 1 "[^"]+" \.specs;/);
   const apart = bash(checks.replace(/git clone --depth 1 "[^"]+" \.specs;/, ':;'), app, { ...variables, SKILLS, SPECS_REPO: 'acme/specs' });
   assert.equal(apart.code, 0, apart.output);
-  assert.match(apart.output, /demandes +1 +0 +2 +3/);
+  assert.match(apart.output, /demandes +1 +0 +2 +3[\s\S]*Decisions in \.specs\/requirements\/decisions: 1[\s\S]*1 decision\(s\) cited/);
 });
