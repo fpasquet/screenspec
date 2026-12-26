@@ -17,7 +17,7 @@ compatibility: >-
   vivent dans AGENTS.md, que les autres noms de fichier (CLAUDE.md…) importent ou relient.
 metadata:
   author: fpasquet
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Gouvernance d'un dépôt développé avec des agents

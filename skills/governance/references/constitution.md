@@ -35,7 +35,8 @@ Les deux définitions s'écrivent dans la constitution, reliées aux identifiant
 | Chaque règle des écrans du ticket a un test qui la cite | `trace.mjs --strict` (`ui-specs`) |
 | Le code ne suit aucune décision proposée, remplacée ou abandonnée | `decisions.mjs --strict` (`requirements-doc`) |
 | Aucun apprentissage cité n'est inconnu | `learnings.mjs --strict` |
-| Ni test désactivé, ni `TODO`, ni erreur masquée | relecture du diff |
+| Ni test désactivé ou supprimé, ni assertion perdue, ni `TODO`, ni erreur masquée | `verify.mjs --strict` (`tickets`) |
+| Les specs des écrans relues face au code, dans un contexte neuf | tableau de la relecture (`tickets`, `livraison.md` §4) |
 | Décision prise en codant → ADR proposée ; piège découvert → apprentissage | relecture de la PR |
 | Statut des écrans livrés proposé dans les specs | `status.mjs --set e2=done` (`ui-specs`) |
 
