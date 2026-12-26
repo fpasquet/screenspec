@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 3.2.0 · 26/12/2026
+
+- Cycle de livraison (`references/livraison.md`) : préparer avant de coder (définition de prêt, sources des écrans, décisions, apprentissages du domaine, questions avant le plan) ; vérifier avant la revue avec `verify.mjs` (test désactivé, isolé ou supprimé, assertions perdues, erreur masquée ou avalée, `TODO` ajouté), les registres et la définition de terminé ; relire les specs face au code dans un contexte neuf, qui donne le statut proposé des écrans ; nouveau mode Rétro, qui tire de la revue d'une PR des apprentissages, règles, contrôles ou précisions des specs, sans rien appliquer.
+
 ## 3.1.1 · 26/12/2026
 
 - Un écart avec les specs se tranche avec la personne et se reporte dans la même PR, comme le statut `done` des écrans livrés.
