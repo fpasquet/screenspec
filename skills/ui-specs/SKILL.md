@@ -15,7 +15,7 @@ description: >-
 license: MIT
 metadata:
   author: fpasquet
-  version: "7.8.0"
+  version: "7.9.0"
 ---
 
 # Specs UI maquettées en Tailwind
@@ -100,7 +100,7 @@ Les captures de vérification vont dans un dossier temporaire (le scratchpad de 
 
 ## Ressources du skill
 
-Les références sont dans la table ci-dessus. Chaque script décrit son usage et ses options dans son en-tête : le lire avant une option que ce document ne cite pas. Les étapes citent `build.mjs` (et ses modules), `split.mjs`, `capture.mjs`, `prepare-publish.mjs`, `stage.mjs`, `regroup.mjs`, `tickets.mjs` et `pr-scope.mjs` ; `status.mjs` et `trace.mjs` suivent les développements (`developpements.md`) ; `check-contrast.mjs` contrôle les tokens (`tokens.md`), `bundle.mjs` et `pack.mjs` servent dans le chat claude.ai (`claude-ai.md`).
+Les références sont dans la table ci-dessus. Chaque script décrit son usage et ses options dans son en-tête : le lire avant une option que ce document ne cite pas. Les étapes citent `build.mjs` (et ses modules), `split.mjs`, `capture.mjs`, `prepare-publish.mjs`, `stage.mjs`, `regroup.mjs`, `tickets.mjs` et `pr-scope.mjs` ; `status.mjs`, `trace.mjs` et `scenarios.mjs` suivent les développements (`developpements.md`) ; `check-contrast.mjs` contrôle les tokens (`tokens.md`), `bundle.mjs` et `pack.mjs` servent dans le chat claude.ai (`claude-ai.md`).
 
 `templates/specs.html` est le squelette d'un document de specs ; `templates/tokens.css` et `templates/contexte.md`, l'identité et la mémoire ; `templates/ci/`, les modèles de CI de l'application (`developpements.md` §4). Les templates contiennent un produit fictif (« Orbe », demandes clients) qui ne sert qu'à montrer le format : en remplacer tout le contenu. Les fichiers qui portent en tête « Copie de shared/… » sont partagés avec d'autres skills de specfirst : ne pas les modifier ici.
 
@@ -227,7 +227,7 @@ Pour faire tester les parcours ou les montrer avant de développer, chaque fonct
 
 ## Étape 7 · Maintenir pendant les développements
 
-Une fois les développements lancés, les specs restent **la référence** et suivent l'implémentation (`developpements.md`) : statut par écran et par état (§1), que l'accueil du site résume en « Changements à venir » ; écart tranché par une personne, puis reporté dans les specs (§2) ; specs dans l'application, une PR qui porte les specs puis le code, ses statuts et ses écarts (§3) ; tickets complétés quand une spec change (`tickets.md` §5). Les tests citent la règle qu'ils vérifient (`RF-DEMA-01`, affiché par le site) : `trace.mjs` en mesure la couverture et signale les règles livrées sans test (§4).
+Une fois les développements lancés, les specs restent **la référence** et suivent l'implémentation (`developpements.md`) : statut par écran et par état (§1), que l'accueil du site résume en « Changements à venir » ; écart tranché par une personne, puis reporté dans les specs (§2) ; specs dans l'application, une PR qui porte les specs puis le code, ses statuts et ses écarts (§3) ; tickets complétés quand une spec change (`tickets.md` §5). Les tests citent la règle qu'ils vérifient (`RF-DEMA-01`, affiché par le site) : `trace.mjs` en mesure la couverture et signale les règles livrées sans test (§4). Une règle qui a des exemples « Étant donné …, quand …, alors … » (`redaction-specs.md` §2) donne ses scénarios Gherkin avec `scenarios.mjs`, étiquetés par la règle, que `trace.mjs` compte comme des tests (§4).
 
 ## Ce que ce skill ne fait pas
 

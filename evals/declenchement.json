@@ -65,6 +65,7 @@
     { "prompt": "Le ticket #57 signale que le code d'E3 n'affiche pas le compteur : note l'écart dans les specs.", "expected": "ui-specs", "note": "proche de tickets : un écart se tranche dans les specs" },
     { "prompt": "Écris le brief du projet de facturation : contexte, objectifs, ce qui est dans le périmètre et ce qui n'y est pas.", "expected": "ui-specs", "note": "brief des specs (sources/brief.mdx)" },
     { "prompt": "Qu'est-ce qui va changer dans l'application d'après les specs ? Je veux voir les changements à venir.", "expected": "ui-specs", "note": "accueil des specs : changements à venir" },
+    { "prompt": "Ajoute des exemples Étant donné / Quand / Alors à la règle de réouverture, puis sors-moi les scénarios Gherkin.", "expected": "ui-specs", "note": "exemples des règles et scenarios.mjs" },
 
     { "prompt": "Mets en place la gouvernance du dépôt pour qu'on travaille avec des agents.", "expected": "governance" },
     { "prompt": "Notre CLAUDE.md fait 300 lignes et l'agent n'en suit plus la moitié, fais-le maigrir.", "expected": "governance" },

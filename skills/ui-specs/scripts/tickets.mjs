@@ -211,7 +211,7 @@ function stateBlock(feature, page, doc, { heading = '##', link = true } = {}) {
   return lines;
 }
 const rulesBlock = (feature, doc) =>
-  doc?.rules.length ? [`## ${doc.data.title}`, '', ...withRuleIds(doc.rules, feature.name).map((r) => `- [ ] \`${r.ref}\` ${md(r.text, feature)}`), ''] : [];
+  doc?.rules.length ? [`## ${doc.data.title}`, '', ...withRuleIds(doc.rules, feature.name).flatMap((r) => [`- [ ] \`${r.ref}\` ${md(r.text, feature)}`, ...(r.examples ?? []).map((e) => `  - *Exemple* · ${md(e, feature)}`)]), ''] : [];
 const openBlock = (feature, doc, rows = doc?.rows ?? []) =>
   rows.length ? [`## ${doc.data.title}`, '', `| ${OPEN_COLUMNS.join(' | ')} |`, `|${OPEN_COLUMNS.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map((c) => cell(md(c, feature))).join(' | ')} |`), ''] : [];
 // Objectif de la fonctionnalité : le premier paragraphe de son en-tête
