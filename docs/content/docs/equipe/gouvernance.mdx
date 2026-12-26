@@ -46,14 +46,16 @@ flowchart LR
     T1["Contrôles du dépôt"]
     T2["Une règle, un test<br/>trace.mjs --strict"]
     T3["Aucune décision proposée<br/>decisions.mjs --strict"]
-    T4["ADR et LRN dans la PR"]
-    T5["Statut des écrans<br/>status.mjs"]
-    T1 ~~~ T2 ~~~ T3 ~~~ T4 ~~~ T5
+    T4["Aucun test affaibli<br/>verify.mjs --strict"]
+    T5["Specs relues face au code<br/>contexte neuf"]
+    T6["ADR et LRN dans la PR"]
+    T7["Statut des écrans<br/>status.mjs"]
+    T1 ~~~ T2 ~~~ T3 ~~~ T4 ~~~ T5 ~~~ T6 ~~~ T7
   end
   Pret --> D["Développement"] --> Termine --> R["Revue par une personne"]
 ```
 
-Chaque équipe adapte ces listes : sans specs UI, pas de `trace.mjs` ; une relecture de sécurité pour l'authentification, si l'équipe l'exige déjà. Le skill n'ajoute rien que l'équipe ne fera pas.
+Le skill `tickets` suit ces deux listes pour prendre et finir un ticket ([Travailler par tickets](/docs/equipe/travailler-par-tickets#préparer-avant-de-coder)). Chaque équipe les adapte : sans specs UI, pas de `trace.mjs` ; une relecture de sécurité pour l'authentification, si l'équipe l'exige déjà. Le skill n'ajoute rien que l'équipe ne fera pas.
 
 ## Les apprentissages
 

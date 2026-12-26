@@ -68,6 +68,39 @@ Le skill vérifie d'abord que le ticket peut être pris :
 
 Il s'assigne ensuite le ticket et le passe en cours. Il crée la branche selon les règles du dépôt, sinon celles de l'outil (Jira et Linear relient une branche qui porte la clé du ticket), sinon `<type>/<sujet>`. Les critères deviennent sa liste de travail. Un bug commence par un test qui le reproduit et échoue.
 
+### Préparer avant de coder
+
+Le ticket résume les specs ; l'agent lit la suite avant d'écrire du code :
+
+- la définition de prêt de la constitution, si le dépôt en a une ([Gouvernance](/docs/equipe/gouvernance)) ;
+- la source MDX de chaque écran du ticket, avec ses règles, ses états et ses annotations ;
+- les décisions d'architecture qu'il applique ([Décisions d'architecture](/docs/methode/decisions)) ;
+- les apprentissages de son domaine.
+
+Il pose ensuite **ses questions avant le plan**, en une fois, chacune avec une réponse par défaut : un état dont le contenu manque, une règle ambiguë, un cas limite non décrit. Une question de produit va aux personnes qui tiennent les specs. Le plan vient après les réponses (fichiers touchés, un test par règle écrit d'abord, cas limites), et le code après l'accord.
+
+```mermaid
+flowchart LR
+  subgraph Prendre["Prendre"]
+    direction TB
+    T["Ticket pris"] --> L["Lire specs, ADR,<br/>apprentissages"]
+    L --> Q["Questions,<br/>réponses par défaut"]
+    Q --> P["Plan"]
+  end
+  subgraph Finir["Finir"]
+    direction TB
+    D["Tests puis code"] --> V["Vérifier<br/>verify.mjs, registres"]
+    V --> R["Relire les specs<br/>dans un contexte neuf"]
+    R --> PR["PR en brouillon"]
+  end
+  subgraph Apres["Après la revue"]
+    direction TB
+    RV["Revue d'une personne"] --> RT["Rétro"]
+    RT --> N["Apprentissage, règle,<br/>contrôle ou spec,<br/>lus au prochain ticket"]
+  end
+  Prendre -->|accord| Finir --> Apres
+```
+
 Un ticket tiré des specs renvoie à ses écrans : les specs restent la référence. Un écart avec elles se tranche avec la personne, puis se reporte dans les specs, dans la même PR ([Relire et publier](/docs/equipe/relire-et-publier)) : l'agent propose la décision, il ne la prend pas.
 
 ### Plusieurs personnes ou agents
@@ -79,12 +112,27 @@ Un agent lancé par une plateforme, sans personne au clavier, s'arrête aux comm
 ## Finir un ticket
 
 1. **Critère par critère**, le skill indique où il est rempli (fichier, test), et signale celui qui ne l'est pas.
-2. **Il lance les contrôles du dépôt**, ceux qu'il demande avant une PR (`check`, liste de `CONTRIBUTING.md`, commitlint), et la relecture qu'il déclare.
-3. **Pour un ticket tiré des specs**, `trace.mjs --screen e2 --strict` d'`ui-specs` vérifie que chaque règle de ses écrans a un test qui la cite.
-4. **Il rédige la PR** à partir du modèle du dépôt, en citant le ticket de façon à le fermer à la fusion s'il est entièrement traité.
-5. **Avec l'accord de la personne**, il pousse, ouvre la PR en brouillon et passe le ticket en revue.
+2. **Il lance les contrôles du dépôt**, ceux qu'il demande avant une PR (section « Terminé » de la constitution, `check`, liste de `CONTRIBUTING.md`, commitlint).
+3. **Il repère ce que les changements affaiblissent** avec `verify.mjs` : test désactivé, isolé ou supprimé, fichier de test qui perd des assertions, erreur de type ou de lint masquée, erreur avalée, `TODO` ajouté. Chaque ligne se corrige, ou se justifie dans la PR. Puis les registres qui existent : `decisions.mjs --strict` et `learnings.mjs --strict`.
+4. **Pour un ticket tiré des specs**, `trace.mjs --screen e2 --strict` d'`ui-specs` vérifie que chaque règle de ses écrans a un test qui la cite.
+5. **Il fait relire les specs face au code dans un contexte neuf** : un sous-agent, sinon une nouvelle session, qui ne reçoit que le ticket, les sources des écrans, le diff et une consigne fixe. Il rend un tableau, règle par règle et état par état : conforme, partiel, absent, différent ou hors specs, avec la preuve. L'agent qui a écrit le code ne relit pas avec ses propres hypothèses.
+6. **Il rédige la PR** à partir du modèle du dépôt, en citant le ticket de façon à le fermer à la fusion s'il est entièrement traité.
+7. **Avec l'accord de la personne**, il pousse, ouvre la PR en brouillon et passe le ticket en revue.
 
-Le statut de l'écran dans les specs s'écrit avec `status.mjs --set e2=done` d'`ui-specs`, dans la même PR que le code ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants#statuts-dimplémentation)).
+D'après le tableau de la relecture, il propose le statut de chaque écran : `done`, `change` s'il reste des états à développer, ou `gap` avec une note pour un écart accepté. Il s'écrit avec `status.mjs` d'`ui-specs`, dans la même PR que le code ([Mémoire et identifiants](/docs/methode/memoire-et-identifiants#statuts-dimplémentation)).
+
+```text
+$ node skills/tickets/scripts/verify.mjs
+Changes since origin/main (3f2a91c): 6 file(s), 2 test file(s).
+
+To fix or justify in the pull request (2):
+  - skip: src/demandes/demandes.test.ts:41: test disabled or left to do · it.skip('RF-DEMA-03 · rouvre une demande résolue', () => {
+  - suppressed: src/demandes/rouvrir.ts:12: type or lint error hidden · // @ts-expect-error
+```
+
+## La rétro d'une PR
+
+Quand une personne a relu la PR et que ses remarques ont changé le code, elles disent ce que la préparation et la vérification n'ont pas vu. Sur demande, le skill cherche pour chacune la cause : une règle des specs ambiguë, un apprentissage qui n'a pas été lu ou qui n'existait pas, un contrôle qui aurait pu la voir, une règle de la constitution ignorée. Il vérifie chaque cause sur sa source, puis propose un tableau : un apprentissage, une règle si l'apprentissage existait déjà ([la règle des deux erreurs](/docs/equipe/gouvernance#la-règle-des-deux-erreurs)), un contrôle automatique de préférence à une règle écrite, ou une précision des specs. Il n'applique rien : la personne choisit, et chaque changement passe par sa propre PR.
 
 ## Les tickets hors des specs
 
