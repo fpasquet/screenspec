@@ -4,7 +4,7 @@
  * Couvre ce que produisent les sources et l'extraction : titres (avec <a id> explicite), paragraphes,
  * listes imbriquées (puces et numéros, paragraphes de suite indentés), tableaux (\| échappé), blocs de
  * code (```mermaid → <pre class="mermaid">), citations, gras, italique, code, liens, commentaires HTML.
- * Les identifiants en gras (RF-…, NF-…, DT-…, RQ-…) deviennent des pastilles.
+ * Les identifiants en gras (RF-…, NF-…, ADR-…, RQ-…) deviennent des pastilles.
  */
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -21,10 +21,10 @@ export function inline(text) {
   s = s
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, href) => `<a href="${href.replace(/"/g, '%22')}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`)
     .replace(/\*\*([^*]+?)\*\*/g, (_, t) => {
-      // « **DT-02 · Sandboxes…** » : pastille pour l'identifiant, le reste en gras
-      const titled = t.match(/^((RF|NF|DT|RQ)-[A-Z0-9-]+?)\s+·\s+([\s\S]+)$/);
+      // « **ADR-002 · Sandboxes…** » : pastille pour l'identifiant, le reste en gras
+      const titled = t.match(/^((RF|NF|ADR|RQ)-[A-Z0-9-]+?)\s+·\s+([\s\S]+)$/);
       if (titled) return `<strong class="id id-${titled[2].toLowerCase()}" id="${titled[1].toLowerCase()}">${titled[1]}</strong> <strong>${titled[3]}</strong>`;
-      const id = t.match(/^(RF|NF|DT|RQ)-[A-Z0-9-]+$/);
+      const id = t.match(/^(RF|NF|ADR|RQ)-[A-Z0-9-]+$/);
       return id ? `<strong class="id id-${id[1].toLowerCase()}" id="${t.toLowerCase()}">${t}</strong>` : `<strong>${t}</strong>`;
     })
     .replace(/~~([^~]+?)~~/g, '<del>$1</del>')
@@ -48,7 +48,7 @@ function linkIds(html) {
         else if (/^<\/(a|strong|code)>/.test(part) && skip) skip--;
         return part;
       }
-      return skip ? part : part.replace(/(?<![\w-])((?:RF|NF|DT|RQ)-[A-Z]{0,4}-?\d{2})(?![\w-])/g, (id) => `<a class="ref" href="#${id.toLowerCase()}">${id}</a>`);
+      return skip ? part : part.replace(/(?<![\w-])((?:RF|NF|ADR|RQ)-[A-Z]{0,4}-?\d{2,3})(?![\w-])/g, (id) => `<a class="ref" href="#${id.toLowerCase()}">${id}</a>`);
     })
     .join('');
 }

@@ -1,5 +1,12 @@
 # Journal des versions
 
+## 9.0.0 · 26/12/2026
+
+- Décisions d'architecture **ADR** : un fichier par décision dans `decisions/` (`ADR-003-<sujet>.md`, modèle `templates/decision.md`), proposée, acceptée, remplacée ou abandonnée, jamais supprimée. Elles remplacent les décisions **DT-xx** rédigées en 6.7 : `check.mjs` signale les identifiants `DT-` restants, à reprendre au même numéro (`references/decisions.md` §6).
+- `build.mjs` écrit l'index du registre (`sources/generated/decisions.md`) que la partie 6.7 inclut : un tableau des statuts, puis chaque décision entière. Le gabarit de `60-architecture.md` l'inclut ; un cahier des charges existant ajoute `<!-- include: generated/decisions.md -->` sous 6.7.
+- `decisions.mjs` : `--new "Titre"` crée la décision suivante, au statut « proposée » ; sans option, il contrôle le registre (nom et numéro, statut, date, remplacement, sections, gabarit) et signale les décisions citées dans le code mais inconnues, remplacées, abandonnées ou encore proposées. `--strict` pour la CI. `check.mjs` contrôle aussi le registre.
+- Pastilles, légende, recherche, `build.mjs --changes` (une décision remplacée ou abandonnée compte comme retirée) et README de l'export passent de DT à ADR. `REQUIREMENTS.md` ne recopie plus les décisions. Nouvelle référence `references/decisions.md` ; `architecture.md`, `plan.md` et `dossiers.md` à jour.
+
 ## 8.0.2 · 26/12/2026
 
 - Les changements du cahier des charges passent par la PR de l'évolution, avant son code, et non plus par une PR de specs à part.

@@ -12,7 +12,10 @@
  *   - les états d'écran de l'inventaire absents du document ;
  *   - les blocs de code non refermés, et les diagrammes mermaid de type inconnu ou dont la syntaxe empêche le rendu
  *     (libellé sans guillemets qui contient des parenthèses, état ou entité mal nommé… : diagrams.mjs) ;
- *   - les identifiants d'exigences ou de décisions en double (RF-, NF-, DT-, RQ-).
+ *   - les identifiants d'exigences ou de décisions en double (RF-, NF-, ADR-, RQ-), et les identifiants DT- d'avant la
+ *     9.0.0 (une décision par fichier depuis : references/decisions.md) ;
+ *   - le registre des décisions (decisions/, adr.mjs) : nom de fichier, numéro en double, statut, date, remplacement,
+ *     sections, et un registre que le document n'inclut pas.
  * Code de sortie 1 si un problème est trouvé.
  */
 import { readFileSync, existsSync } from 'node:fs';
@@ -21,6 +24,7 @@ import { CODE_BLOCKS } from './assemble.mjs';
 import { loadConfig, specsDirOf } from './config.mjs';
 import { lintMermaid, mermaidBlocks } from './diagrams.mjs';
 import { readSpecs } from './specs.mjs';
+import { indexIncluded, readDecisions, registerProblems } from './adr.mjs';
 
 const root = process.argv[2] && resolve(process.argv[2]);
 const config = root ? loadConfig(root) : {};
@@ -74,13 +78,13 @@ if (/\*\*Fichier manquant\*\*/.test(doc)) problems.push('an included file is mis
 // Liens internes
 const anchors = new Set([...prose.matchAll(/<a id="([^"]+)"><\/a>/g)].map((m) => m[1]));
 for (const m of prose.matchAll(/^#{1,6} (.+)$/gm)) anchors.add(slug(m[1]));
-for (const m of prose.matchAll(/\*\*((?:RF|NF|DT|RQ)-[A-Z0-9-]+?)(?:\*\*|\s+·)/g)) anchors.add(m[1].toLowerCase());
+for (const m of prose.matchAll(/\*\*((?:RF|NF|ADR|RQ)-[A-Z0-9-]+?)(?:\*\*|\s+·)/g)) anchors.add(m[1].toLowerCase());
 const broken = [...new Set([...prose.matchAll(/\]\(#([^)]+)\)/g)].map((m) => m[1]).filter((a) => !anchors.has(a)))];
 if (broken.length) problems.push(`internal links to missing anchors (${broken.length}): ${broken.slice(0, 10).join(', ')}${broken.length > 10 ? ', …' : ''}`);
 
-// Identifiants cités sans définition (la définition est en gras : **NF-04** ou **DT-02 · …**)
-const defined = new Set([...prose.matchAll(/\*\*((?:RF|NF|DT|RQ)-[A-Z0-9-]+?)(?:\*\*|\s+·)/g)].map((m) => m[1]));
-const cited = [...new Set([...prose.matchAll(/(?<![\w-])((?:RF|NF|DT|RQ)-[A-Z]{0,4}-?\d{2})(?![\w-])/g)].map((m) => m[1]))];
+// Identifiants cités sans définition (la définition est en gras : **NF-04** ou **ADR-002 · …**)
+const defined = new Set([...prose.matchAll(/\*\*((?:RF|NF|ADR|RQ)-[A-Z0-9-]+?)(?:\*\*|\s+·)/g)].map((m) => m[1]));
+const cited = [...new Set([...prose.matchAll(/(?<![\w-])((?:RF|NF|ADR|RQ)-[A-Z]{0,4}-?\d{2,3})(?![\w-])/g)].map((m) => m[1]))];
 const undefinedIds = cited.filter((id) => !defined.has(id));
 if (undefinedIds.length) problems.push(`identifiers cited but never defined (${undefinedIds.length}): ${undefinedIds.slice(0, 12).join(', ')}`);
 
@@ -94,17 +98,27 @@ const states = [...new Set([...inventory.matchAll(/\]\(#(e\d+[a-z-]*)\)/g)].map(
 const uncovered = states.filter((id) => !anchors.has(id));
 if (uncovered.length) problems.push(`screen states of the inventory missing from the document (${uncovered.length}): ${uncovered.slice(0, 10).join(', ')}`);
 
-// Identifiants en double
-for (const prefix of ['RF', 'NF', 'DT', 'RQ']) {
-  const ids = [...prose.matchAll(new RegExp(`\\*\\*(${prefix}-[A-Z0-9-]+)\\*\\*`, 'g'))].map((m) => m[1]);
+// Identifiants en double (définition seule, **NF-04**, ou titrée, **ADR-002 · …**)
+for (const prefix of ['RF', 'NF', 'ADR', 'RQ']) {
+  const ids = [...prose.matchAll(new RegExp(`\\*\\*(${prefix}-[A-Z0-9-]+?)(?:\\*\\*|\\s+·)`, 'g'))].map((m) => m[1]);
   const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
   if (dup.length) problems.push(`duplicate ${prefix} identifiers: ${[...new Set(dup)].join(', ')}`);
   if (ids.length) notes.push(`${ids.length} ${prefix}-…`);
 }
+
+// Décisions d'architecture : registre cohérent, inclus dans le document ; plus d'identifiants DT- (avant la 9.0.0)
+const decisions = readDecisions(root);
+const register = registerProblems(decisions);
+problems.push(...register.problems);
+if (decisions.length && !indexIncluded(root)) problems.push(`decisions/ holds ${decisions.length} decision(s), but no source includes them: put <!-- include: generated/decisions.md --> in 6.7 of 60-architecture.md`);
+const legacy = [...new Set(prose.match(/(?<![\w-])DT-\d{2,3}(?![\w-])/g) ?? [])];
+if (legacy.length) problems.push(`decision identifiers from before requirements-doc 9.0.0 (${legacy.length}): ${legacy.slice(0, 8).join(', ')}; each becomes decisions/ADR-0nn-<subject>.md, same number (references/decisions.md)`);
+if (decisions.length) notes.push(`${decisions.length} decision(s) in decisions/`);
 
 console.log(`Checked ${file}: ${Math.round(doc.length / 1024)} Ko, ${h2.length} parts, ${states.length} screen states, ${diagrams.length} diagram(s)${diagramTypes.length ? ` (${diagramTypes.join(', ')})` : ''}${notes.length ? `, identifiers: ${notes.join(', ')}` : ''}.`);
 if (problems.length) {
   console.log(`\nProblems (${problems.length}):`);
   problems.forEach((p) => console.log(`  - ${p}`));
 } else console.log('No problem found.');
+for (const note of register.notes) console.log(`NOTE: ${note}`);
 process.exit(problems.length ? 1 : 0);

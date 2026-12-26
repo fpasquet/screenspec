@@ -1,5 +1,9 @@
 # Journal des versions
 
+## 7.7.0 · 26/12/2026
+
+- Les modèles de CI de l'application (`templates/ci/`) lancent `decisions.mjs --strict` du skill `requirements-doc` quand le cahier des charges a un registre de décisions : une décision citée dans le code mais inconnue, remplacée, abandonnée ou encore proposée arrête la CI. `developpements.md` §4 : une décision prise pendant les développements s'écrit dans ce registre, proposée, dans la PR qui l'applique. Copie commune à jour : `publication.md`.
+
 ## 7.6.0 · 26/12/2026
 
 - Une évolution porte ses specs puis son code dans la même PR, avec ses statuts et ses écarts : plus de PR de specs et de PR de code empilées. `pr-scope.mjs` écrit `specs=true|false`, qui décide de la preview ; `--strict` reste pour une équipe qui sépare specs et code.

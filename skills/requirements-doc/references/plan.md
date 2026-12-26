@@ -12,9 +12,9 @@ Ce que contient chaque partie, d'où vient sa matière et comment l'écrire. Lec
 | `30-specs.md` | 3. Spécifications fonctionnelles et UI | **généré** (`generated/feature-*.md`) : règles, écrans et statuts des specs, qui restent la référence | extraction | oui, un fichier par fonctionnalité |
 | `40-interface.md` | 4. Interface et identité visuelle | décision d'identité (CONTEXTE.md), tokens (**généré**), composants partagés | modèle principal | oui |
 | `50-exigences-non-fonctionnelles.md` | 5. Exigences non fonctionnelles | règles des specs (délais, conservation, sécurité) + standards | modèle principal | oui |
-| `60-architecture.md` | 6. Architecture | `references/architecture.md` | modèle principal | oui |
-| `70-stack.md` | 7. Stack technique | décisions DT validées | modèle principal | oui |
-| `80-infrastructure.md` | 8. Infrastructure et exploitation | décisions DT validées | modèle principal | oui, sauf les coûts (`export:skip`) |
+| `60-architecture.md` | 6. Architecture | `references/architecture.md` ; décisions incluses depuis `decisions/` (**généré**, `references/decisions.md`) | modèle principal | oui |
+| `70-stack.md` | 7. Stack technique | décisions acceptées (ADR) | modèle principal | oui |
+| `80-infrastructure.md` | 8. Infrastructure et exploitation | décisions acceptées (ADR) | modèle principal | oui, sauf les coûts (`export:skip`) |
 | `95-risques.md` | 9. Risques et points ouverts | risques (rédigés) + points ouverts (**généré**) | modèle principal | non |
 | `99-annexes.md` | 10. Annexes | inventaire (**généré**), décisions datées de CONTEXTE.md | modèle principal | non |
 
@@ -26,16 +26,16 @@ Les fichiers de `sources/generated/` sont régénérés par `extract.mjs` : ne j
 
 - **RF-FONC-nn** : règles fonctionnelles d'une fonctionnalité, numérotées dans les specs et affichées par leur site ; une règle qui a changé de fonctionnalité garde son identifiant (`data-rf` dans les specs). Les tests du code les citent.
 - **NF-nn** : exigences non fonctionnelles.
-- **DT-nn** : décisions techniques (architecture, stack, infrastructure).
+- **ADR-nnn** : décisions d'architecture (architecture, stack, infrastructure), un fichier par décision dans `decisions/` (`references/decisions.md`).
 - **RQ-nn** : risques.
 
-Les écrire en gras là où ils sont définis (`**NF-03**`), en texte simple dans les renvois. `check.mjs` signale les doublons.
+Les écrire en gras là où ils sont définis (`**NF-03**`), en texte simple dans les renvois ; une décision se définit dans son fichier, et le build la reprend. `check.mjs` signale les doublons.
 
 ## Écrire
 
 - **Concret et vérifiable** : chaque exigence énonce ce qui doit être vrai et comment on le vérifie. Pas d'adjectifs vagues (« rapide », « intuitif ») sans chiffre ou critère.
 - **Fidèle aux specs** : mêmes mots que l'interface, mêmes valeurs que le fil rouge, renvoi à l'écran (`[E13a](#e13a)`) plutôt que paraphrase. Les parties 1 à 5 restent fonctionnelles, et la technique commence à la partie 6.
-- **Décidé ou supposé, toujours précisé** : une décision porte sa date ou son identifiant DT ; une hypothèse est écrite « hypothèse » et se retrouve dans « À valider » de `REQUIREMENTS.md`.
+- **Décidé ou supposé, toujours précisé** : une décision porte sa date ou son identifiant ADR ; une hypothèse est écrite « hypothèse » et se retrouve dans « À valider » de `REQUIREMENTS.md`.
 - **Exigences non fonctionnelles** : les chiffrer. Par exemple :
   - p95 d'affichage d'un écran < 1 s ;
   - événement externe traité en < 30 s ;

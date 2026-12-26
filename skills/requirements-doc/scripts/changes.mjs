@@ -70,13 +70,14 @@ export function withSourcesAt(sourcesDir, sha, fn) {
 const assembleAt = (sourcesDir, sha) => withSourcesAt(sourcesDir, sha, (dir, exists) => ({ exists, markdown: assembleSources(dir) }));
 
 // ---------- Analyse du document assemblé ----------
-const ID = '(?:RF|NF|DT|RQ)-(?:[A-Z]{2,5}-)?\\d{2,3}';
+const ID = '(?:RF|NF|ADR|RQ)-(?:[A-Z]{2,5}-)?\\d{2,3}';
 // Élément de liste ou paragraphe : indentation, marqueur, ~~, **ID** ou **ID · titre**, ~~, suite de la ligne
 const ITEM_DEF = new RegExp(`^( *)(?:[-*+]|\\d+[.)]) +(~~)?\\*\\*(${ID})(?:\\s+·\\s+([^*]+?))?\\*\\*(~~)?(.*)$`);
 const PARA_DEF = new RegExp(`^()(~~)?\\*\\*(${ID})(?:\\s+·\\s+([^*]+?))?\\*\\*(~~)?(.*)$`);
 const ROW_DEF = new RegExp(`^\\s*\\|\\s*(~~)?\\*\\*(${ID})\\*\\*(~~)?\\s*\\|(.*)$`);
 const MARKER = /^(?:[-*+]|\d+[.)])\s+/;
-const RETIRED = /^Retirée?(?!\p{L})/u;
+// Retirée (règle, exigence, risque), remplacée ou abandonnée (décision d'architecture)
+const RETIRED = /^(?:Retirée?|Remplacée?|Abandonnée?)(?!\p{L})/u;
 
 const indentOf = (line) => line.match(/^ */)[0].length;
 const clean = (line) => line.replace(/<a id="[^"]*"><\/a>/g, '').replace(/\s+/g, ' ').trim();
@@ -164,7 +165,7 @@ export function parse(markdown) {
         else
           definitions.set(def.id, {
             id: def.id,
-            retired: def.struck || RETIRED.test(clean(def.first).replace(/^[^·]*·\s*(?=Retiré)/, '')),
+            retired: def.struck || RETIRED.test(clean(def.first).replace(/^[^·]*·\s*(?=Retiré|Remplacé|Abandonné)/, '')),
             lines: block,
             text: block.join('\n'),
             section,
@@ -335,7 +336,7 @@ function toMarkdown({ product, base, exists, changes, texts, order, output }) {
 const STYLE = `<style>
   .kind { display: inline-block; padding: 0 6px; border-radius: 4px; font-size: 0.8em; font-weight: 500; line-height: 1.7; white-space: nowrap; vertical-align: 1px; }
   .kind-added { color: var(--added); background: var(--added-soft); }
-  .kind-modified { color: var(--dt); background: var(--dt-soft); }
+  .kind-modified { color: var(--adr); background: var(--adr-soft); }
   .kind-retired { color: var(--muted); background: var(--surface-alt); }
   .kind-restored { color: var(--rf); background: var(--rf-soft); }
   .kind-removed { color: var(--rq); background: var(--rq-soft); }

@@ -31,6 +31,7 @@
     { "prompt": "Quelles règles de la fonctionnalité Connexion ne sont couvertes par aucun test ?", "expected": "ui-specs", "note": "proche de requirements-doc : les règles et leur couverture viennent des specs (trace.mjs)" },
     { "prompt": "Qu'est-ce qui change dans le CDC sur cette branche ?", "expected": "requirements-doc" },
     { "prompt": "Avant de choisir l'hébergement, compare les coûts des deux options dans une réflexion.", "expected": "requirements-doc", "note": "réflexion qui prépare une décision technique" },
+    { "prompt": "On a remplacé Redis par une file dans PostgreSQL : écris l'ADR et vérifie que le code ne cite plus l'ancienne décision.", "expected": "requirements-doc", "note": "registre des décisions d'architecture (decisions.mjs)" },
     { "prompt": "Les écrans ont changé dans les specs : mets à jour les règles et les maquettes de l'écran E5.", "expected": "ui-specs", "note": "proche de requirements-doc : la source est la spec, pas le cahier des charges" },
 
     { "prompt": "Mets en place le design system de l'application : tokens, composants shadcn et Storybook.", "expected": "design-system" },

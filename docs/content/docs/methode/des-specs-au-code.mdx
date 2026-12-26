@@ -21,7 +21,7 @@ flowchart TD
 
 ## Le cahier des charges
 
-[`requirements-doc`](/docs/skills/requirements-doc) reprend des specs leurs écrans, leurs règles et leurs points ouverts, sans les réécrire, puis rédige la partie technique qu'elles ne disent pas : exigences non fonctionnelles (`NF-04`), architecture et décisions techniques (`DT-02`), stack, infrastructure, risques. Il ne chiffre pas et ne planifie pas.
+[`requirements-doc`](/docs/skills/requirements-doc) reprend des specs leurs écrans, leurs règles et leurs points ouverts, sans les réécrire, puis rédige la partie technique qu'elles ne disent pas : exigences non fonctionnelles (`NF-04`), architecture, stack, infrastructure, risques. Il tient le registre des [décisions d'architecture](/docs/methode/decisions) (`ADR-003`), un fichier chacune, que le code cite. Il ne chiffre pas et ne planifie pas.
 
 - Les tests du code citent les règles des specs (`RF-DEMA-03`) et les exigences qu'ils vérifient ; `trace.mjs` d'`ui-specs` mesure la couverture des règles.
 - Depuis un dépôt de specs, l'application en reçoit un export (`docs/requirements/`), que sa CI vérifie (`export.mjs --verify`).
@@ -67,6 +67,7 @@ Les modèles de CI de l'application, dans [`templates/ci/`](https://github.com/f
 
 - un identifiant de règle cité dans le code mais inconnu ou retiré, et une règle livrée sans test (`trace.mjs --strict`) ;
 - un export du cahier des charges modifié à la main ou supprimé (`export.mjs --verify`), s'il y en a un ;
+- une décision d'architecture citée dans le code mais inconnue, remplacée, abandonnée ou encore proposée (`decisions.mjs --strict`), si le cahier des charges a un registre ;
 - une copie des tokens retouchée (`tokens.mjs --check --strict`), si le skill `design-system` est installé.
 
 Specs dans un dépôt à part : renseigner ce dépôt et un jeton qui le lit, dans les variables du modèle. Côté specs, la CI qui déploie le site joint à chaque PR son lot de tickets d'évolution ([Relire et publier](/docs/equipe/relire-et-publier#la-ci)).
