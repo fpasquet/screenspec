@@ -1,0 +1,82 @@
+---
+title: "Décisions d'architecture"
+description: "Un fichier par décision, proposée puis acceptée par une personne, reprise par le cahier des charges et citée par le code."
+---
+
+Une décision d'architecture (ADR, pour *Architecture Decision Record*) dit ce qui a été choisi, pourquoi, et ce qui a été écarté : la base de données, la file de messages, l'hébergement. Écrite une fois et citée par le code, elle évite de rouvrir la question à chaque PR, et d'y répondre autrement.
+
+## Un fichier par décision
+
+[`requirements-doc`](/docs/skills/requirements-doc) tient le registre dans `requirements/decisions/`, à côté du cahier des charges :
+
+```markdown title="requirements/decisions/ADR-003-file-postgres.md"
+# ADR-003 · File dans PostgreSQL
+
+- **Statut** : acceptée
+- **Date** : 20/11/2026
+- **Justifiée par** : RF-DEMA-01, [E2](#e2)
+- **Remplace** : ADR-001
+
+## Contexte
+
+Redis ne sert qu'à la file des courriels ; l'équipe veut un service de moins.
+
+## Décision
+
+La file passe dans PostgreSQL (SKIP LOCKED), les workers restent.
+
+## Options écartées
+
+- Garder Redis : un service de plus à exploiter pour une seule file.
+
+## Conséquences
+
+La base porte la charge des envois, 40 par minute au plus.
+```
+
+`decisions.mjs --new "Titre"` crée le fichier au numéro suivant, au statut « proposée ». Le build du cahier des charges reprend toutes les décisions dans sa partie 6.7, avec un tableau de leurs statuts, et l'export les envoie à l'application avec l'architecture.
+
+## Statuts
+
+```mermaid
+stateDiagram-v2
+  accTitle: Les statuts d'une décision
+  state "Proposée" as Proposee
+  state "Acceptée" as Acceptee
+  state "Remplacée" as Remplacee
+  state "Abandonnée" as Abandonnee
+  [*] --> Proposee: écrite
+  Proposee --> Acceptee: une personne valide
+  Proposee --> Abandonnee: écartée
+  Acceptee --> Remplacee: une décision acceptée la remplace
+  Acceptee --> Abandonnee: retirée sans remplaçante
+```
+
+Une décision ne se supprime jamais et son numéro ne sert qu'une fois : celle qui ne tient plus est remplacée (`remplacée par ADR-003`) ou abandonnée. L'historique reste lisible, et le code qui cite une décision remplacée se repère.
+
+## Au cadrage, puis pendant les développements
+
+```mermaid
+flowchart TD
+  accTitle: D'où vient une décision
+  Q["Question technique<br/>tirée des règles et des écrans"] --> O["Options proposées<br/>avec une recommandation"]
+  O --> P{"La personne<br/>tranche ?"}
+  P -->|oui| A["ADR acceptée"]
+  P -->|"pas encore"| PR["ADR proposée"]
+  D["Choix fait en codant"] --> PR
+  PR -->|"relue dans la PR"| A
+  A --> C["Code<br/>« ADR-003 : … »"]
+```
+
+- **Au cadrage**, l'agent propose deux ou trois options par question, et la personne choisit : son choix devient une décision acceptée.
+- **Pendant les développements**, une décision prise en codant s'écrit proposée, dans la même PR que le code qui l'applique ([Relire et publier](/docs/equipe/relire-et-publier)). La personne qui relit l'accepte ou la refuse : un agent propose une décision, il ne l'accepte jamais lui-même.
+
+## Le code cite ses décisions
+
+Là où il applique une décision qui ne se devine pas, le code la cite en commentaire : `// ADR-003 : la file vit dans PostgreSQL`. `decisions.mjs` signale :
+
+- une décision citée qui n'existe pas ;
+- une décision remplacée ou abandonnée que le code suit encore ;
+- une décision encore proposée : avec `--strict`, dans les modèles de CI de l'application, la PR ne passe pas tant qu'une personne ne l'a pas acceptée.
+
+Le registre lui-même est contrôlé par `decisions.mjs` et `check.mjs` : nom et numéro, statut et date, remplaçante qui existe et qui est acceptée, sections remplies. Détail du format : [`references/decisions.md`](https://github.com/fpasquet/specfirst/blob/main/skills/requirements-doc/references/decisions.md).
