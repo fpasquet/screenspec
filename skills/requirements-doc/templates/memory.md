@@ -19,9 +19,11 @@ Mémoire du cahier des charges. À lire en premier à chaque reprise, à mettre 
 
 - {{hébergement imposé, compétences de l'équipe, budget, sécurité, délais… ; celles du brief des specs sont déjà dans la présentation (1.5)}}
 
-## Décisions techniques (DT-xx)
+## Décisions d'architecture
 
-- {{DT-01 · couche · choix retenu (date) · options écartées}}
+Une décision par fichier dans `decisions/` (`decisions.mjs --new`), proposée tant que la personne ne l'a pas acceptée : ne pas les recopier ici.
+
+- {{ADR-00n proposée · ce qu'il reste à trancher}}
 
 ## À valider
 

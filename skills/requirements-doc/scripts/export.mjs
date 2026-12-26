@@ -183,10 +183,10 @@ for (const doc of docs) readme += `| [${doc.path}](${doc.path}) | ${doc.title} |
 const inventory = join(sourcesDir, 'generated', 'inventaire.md');
 if (existsSync(inventory)) readme += `\n## Écrans\n\n${readFileSync(inventory, 'utf8').replace(/^<!--[\s\S]*?-->\s*/, '').trim()}\n`;
 readme += `\n## Identifiants\n\n`;
-readme += `- **RF-…** règles fonctionnelles (celles des specs), **NF-…** exigences non fonctionnelles, **DT-…** décisions techniques.\n`;
+readme += `- **RF-…** règles fonctionnelles (celles des specs), **NF-…** exigences non fonctionnelles, **ADR-…** décisions d'architecture.\n`;
 readme += `- Un identifiant ne change jamais de sens et n'est jamais réutilisé : une règle ou une exigence abandonnée reste, barrée et marquée « Retirée ».\n`;
 readme += `- Un test cite la règle ou l'exigence qu'il vérifie dans son nom (« RF-CONN-03 · refuse une clé d'API »). La couverture des règles se mesure sur les specs, avec \`trace.mjs\` du skill \`ui-specs\`.\n`;
-readme += `- Les décisions **DT-…** viennent du cahier des charges. Une décision prise pendant les développements (ADR de l'équipe, hors de ce dossier) qui en remplace une se reporte dans le cahier des charges, qui marque la DT « Remplacée ».\n`;
+readme += `- Les décisions **ADR-…** sont toutes dans \`architecture.md\`, avec leur statut. Une décision prise pendant les développements s'écrit dans le registre du cahier des charges (\`decisions/\`, skill \`requirements-doc\`), jamais ici ; le code cite celle qu'il applique (« ADR-003 : … »).\n`;
 readme += `- Ces fichiers ne se modifient pas ici. Un écart entre le code et ces exigences se reporte dans les specs ou le cahier des charges, puis l'export suivant met ce dossier à jour. En CI : \`node <skill>/scripts/export.mjs --verify ${destFromApp}\` (skill \`requirements-doc\`).\n`;
 docs.unshift({ path: 'README.md', text: readme.trim() });
 

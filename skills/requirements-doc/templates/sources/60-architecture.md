@@ -30,4 +30,5 @@
 
 ### 6.7 Décisions d'architecture
 
-{{Une entrée **DT-xx** par choix structurant : contexte, décision, options écartées, conséquences.}}
+<!-- Une décision par fichier dans decisions/ (decisions.mjs --new) : le build les reprend ici, ne rien rédiger sous ce titre. -->
+<!-- include: generated/decisions.md -->

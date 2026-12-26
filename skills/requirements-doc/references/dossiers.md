@@ -12,7 +12,7 @@ Trois livrables facultatifs du projet, à côté du cahier des charges. Ils pré
 
 Elle porte sa date et son statut (brouillon, tranchée), la question posée, ce qui existe déjà (écrans, règles, parties du cahier des charges), les pistes avec leurs conséquences, et une recommandation.
 
-- Une piste technique retenue devient une décision **DT-xx** (étape 2) ; une piste produit, une décision datée de `99-annexes.md`, ou une évolution des specs (skill `ui-specs`).
+- Une piste technique retenue devient une décision d'architecture, un fichier **ADR-nnn** qui cite la réflexion (`references/decisions.md`) ; une piste produit, une décision datée de `99-annexes.md`, ou une évolution des specs (skill `ui-specs`).
 - Une fois tranchée, son en-tête renvoie aux décisions, écrans, règles et itération qui la portent. Elle reste comme trace du raisonnement, citée par `REQUIREMENTS.md`, et par `CONTEXTE.md` des specs si elle a changé des écrans.
 
 ## 2. Dossier
@@ -20,7 +20,7 @@ Elle porte sa date et son statut (brouillon, tranchée), la question posée, ce 
 Une page HTML autonome, avec son style et ses schémas. Un dossier :
 
 - est **écrit à partir du code**, lu à des commits nommés, et précise ce qu'il ne couvre pas ;
-- **cite les identifiants** qu'il éclaire (règles RF, exigences NF, décisions DT) ; le cahier des charges et `REQUIREMENTS.md` renvoient à lui (`../dossiers/<sujet>.html` depuis `requirements/`) ;
+- **cite les identifiants** qu'il éclaire (règles RF, exigences NF, décisions ADR) ; le cahier des charges et `REQUIREMENTS.md` renvoient à lui (`../dossiers/<sujet>.html` depuis `requirements/`) ;
 - **suit le code** : quand une PR change ce qu'il décrit, il est relu et corrigé dans la même PR, ou la suivante, avec ses commits et sa date. Un écart entre le dossier et le code se tranche comme un écart des specs ; un écart entre le dossier et le cahier des charges se corrige dans le même temps.
 
 ## 3. Calculateur

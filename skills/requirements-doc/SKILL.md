@@ -8,14 +8,15 @@ description: >-
   fonctionnelles, architecture, stack, infrastructure, risques. L'architecture est déduite des
   specs, proposée en options puis validée. Utiliser dès que la personne parle de cahier des
   charges, CDC, spécifications techniques, dossier de conception, document pour les devs,
-  architecture ou stack à partir des specs, exigences non fonctionnelles, fonctionnalités
-  réorganisées dans les specs, export des exigences vers l'application, changements du cahier
-  des charges sur une branche, réflexion avant de trancher, dossier technique lu dans le code ou
-  calculateur, même sans prononcer le mot « cahier des charges ».
+  architecture ou stack à partir des specs, décision d'architecture (ADR) citée par le code,
+  exigences non fonctionnelles, fonctionnalités réorganisées dans les specs, export des exigences
+  vers l'application, changements du cahier des charges sur une branche, réflexion avant de
+  trancher, dossier technique lu dans le code ou calculateur, même sans prononcer le mot « cahier
+  des charges ».
 license: MIT
 metadata:
   author: fpasquet
-  version: "8.0.2"
+  version: "9.0.0"
 ---
 
 # Cahier des charges à partir des specs
@@ -23,7 +24,7 @@ metadata:
 Ce skill part d'un projet de specs (skill `ui-specs`) et produit le **cahier des charges** de l'équipe de développement. Les sources sont en Markdown, une par partie. Le build les assemble en deux formats :
 
 - un document **Markdown**, pour un outil de documentation, et dont la partie utile au code s'**exporte** vers le dépôt de l'application (étape 6) ;
-- une **page HTML**, publiée comme artifact ou sur un site statique : sommaire qui suit la lecture, recherche par identifiant, pastilles RF / NF / DT / RQ, diagrammes, thème clair et sombre, boutons « Copier le Markdown », pour le document entier ou une partie. La partie fonctionnelle et UI vient des specs **par extraction**, sans réécriture ni critères d'acceptation : les specs restent la référence, et les tests du code citent leurs règles. La partie technique (architecture, stack, infrastructure) est **proposée puis validée** avec la personne. Le cahier des charges ne découpe pas en lots, ne chiffre pas et ne planifie pas les développements : ces décisions se prennent ailleurs, avec l'équipe.
+- une **page HTML**, publiée comme artifact ou sur un site statique : sommaire qui suit la lecture, recherche par identifiant, pastilles RF / NF / ADR / RQ, diagrammes, thème clair et sombre, boutons « Copier le Markdown », pour le document entier ou une partie. La partie fonctionnelle et UI vient des specs **par extraction**, sans réécriture ni critères d'acceptation : les specs restent la référence, et les tests du code citent leurs règles. La partie technique (architecture, stack, infrastructure) est **proposée puis validée** avec la personne. Le cahier des charges ne découpe pas en lots, ne chiffre pas et ne planifie pas les développements : ces décisions se prennent ailleurs, avec l'équipe.
 
 Document et échanges en français. Code des scripts en anglais ; commentaires en français. `<skill>` désigne le dossier de ce skill. `<projet>` désigne le dossier du projet : `specs` quand les specs vivent dans l'application, ou son dossier dans un dépôt de specs (`references/emplacement.md`) ; les scripts se lancent depuis la racine du dépôt. Aucune dépendance : Node suffit.
 
@@ -33,7 +34,7 @@ Document et échanges en français. Code des scripts en anglais ; commentaires e
 
 Les specs construites d'un produit pèsent souvent plus d'1 Mo ; le cahier des charges, 150 à 300 Ko de Markdown. Règles :
 
-1. **`<projet>/requirements/REQUIREMENTS.md` est la mémoire** : à lire en premier en reprise, en s'en contentant autant que possible. Elle contient l'avancement par source, les contraintes, les **décisions techniques DT** et ce qui reste à valider. La tenir à jour à la fin de chaque étape, sous 150 lignes.
+1. **`<projet>/requirements/REQUIREMENTS.md` est la mémoire** : à lire en premier en reprise, en s'en contentant autant que possible. Elle contient l'avancement par source, les contraintes, les décisions encore proposées et ce qui reste à valider ; les décisions elles-mêmes sont dans `decisions/`, un fichier chacune. La tenir à jour à la fin de chaque étape, sous 150 lignes.
 2. **Ne jamais lire les sources des specs** (HTML ou MDX) : `extract.mjs` en tire la matière en Markdown dans `<projet>/requirements/sources/generated/` (environ 7 fois plus court). Le modèle principal lit `generated/inventaire.md` et `<projet>/ui/CONTEXTE.md`, puis seulement les extraits utiles des fonctionnalités (par morceaux).
 3. **Ne jamais lire les documents assemblés** (`<projet>/requirements/requirements.md` et `.html`, nommés par `requirements.json` → `output`), ni `<projet>/requirements/publish/`, ni l'export de l'application (`export.mjs --check` indique s'il est à jour). Pour savoir ce qui a changé sur une branche, lire l'en-tête de `changes.md` (`build.mjs --changes`, étape 5) et la sortie du script, pas le détail. Travailler dans `<projet>/requirements/sources/` (une source par partie), puis lancer `build.mjs` et `check.mjs`.
 4. **Un fichier par partie** : modifier une partie, c'est modifier sa source, pas relire le document.
@@ -49,6 +50,7 @@ Les specs construites d'un produit pèsent souvent plus d'1 Mo ; le cahier des c
 | Toute étape | `REQUIREMENTS.md` |
 | Plan, identifiants, style | `references/plan.md` |
 | Architecture, stack, infrastructure | `references/architecture.md` |
+| Décisions d'architecture (ADR) | `references/decisions.md` |
 | Réflexion, dossier technique, calculateur | `references/dossiers.md` |
 | Emplacement des specs, export vers l'application | `references/emplacement.md`, puis l'étape 6 |
 | Une PR pour les specs et le code | `developpements.md` §3 du skill `ui-specs` |
@@ -77,7 +79,7 @@ Suivre `references/architecture.md` :
 
 1. lire les **besoins techniques** dans les règles RF et les écrans (temps réel, événements externes, traitements longs, exécution isolée, secrets, multi-tenant…), chacun rattaché à sa règle ;
 2. proposer **2 ou 3 options** par décision structurante, avec une recommandation, par AskUserQuestion (4 questions par série, 2 séries au plus) ;
-3. noter chaque décision **DT-xx** dans `REQUIREMENTS.md`, puis rédiger `60-architecture.md`, `70-stack.md` et `80-infrastructure.md` (hébergement, environnements, réseau, conteneurs, CI/CD, IaC et secrets, observabilité, sauvegardes, sécurité, coûts) ;
+3. écrire chaque décision dans son fichier, `decisions/ADR-NNN-<sujet>.md` (`decisions.mjs --new`, `references/decisions.md`), puis rédiger `60-architecture.md`, `70-stack.md` et `80-infrastructure.md` (hébergement, environnements, réseau, conteneurs, CI/CD, IaC et secrets, observabilité, sauvegardes, sécurité, coûts) ;
 4. y dessiner les diagrammes mermaid qui concernent le produit (`references/architecture.md` §7) : contexte, conteneurs, flux, données, cycle de vie des objets à statuts, déploiement, pipeline.
 
 Rien de technique ne s'écrit comme décidé sans validation : une recommandation non tranchée est notée « à valider ». Une question qui demande une analyse avant de trancher (coûts, faisabilité, plusieurs pistes) passe d'abord par une réflexion, et un sujet à expliquer en détail par un dossier (`references/dossiers.md`).
@@ -102,7 +104,7 @@ node <skill>/scripts/build.mjs <projet>/requirements
 node <skill>/scripts/check.mjs <projet>/requirements
 ```
 
-`check.mjs` signale ce qui manque ou casse : parties, gabarits `{{…}}`, liens internes, identifiants non définis ou en double, fonctionnalités et écrans des specs non couverts, diagrammes que mermaid ne sait pas rendre. Corriger jusqu'à ce qu'il ne reste aucun problème.
+`check.mjs` signale ce qui manque ou casse : parties, gabarits `{{…}}`, liens internes, identifiants non définis ou en double, fonctionnalités et écrans des specs non couverts, diagrammes que mermaid ne sait pas rendre, registre des décisions incohérent. Corriger jusqu'à ce qu'il ne reste aucun problème.
 
 Le build écrit trois fichiers :
 
@@ -110,7 +112,7 @@ Le build écrit trois fichiers :
 - `<projet>/requirements/requirements.html` : la page complète, ouvrable en local, avec les diagrammes rendus ;
 - `<projet>/requirements/publish/requirements.html` : la même page sans enveloppe, pour l'outil Artifact (hors du dépôt git : elle se régénère).
 
-On versionne les sources, `requirements.md`, `sources/generated/` et `.published.json` ; `requirements.html`, `publish/` et `changes.*` restent hors du dépôt (`.gitignore` donné dans `references/emplacement.md` §2).
+On versionne les sources, `decisions/`, `requirements.md`, `sources/generated/` et `.published.json` ; `requirements.html`, `publish/` et `changes.*` restent hors du dépôt (`.gitignore` donné dans `references/emplacement.md` §2).
 
 **Changements sur une branche** (revue des specs d'une PR, ou ce qui reste à développer) :
 
@@ -118,7 +120,7 @@ On versionne les sources, `requirements.md`, `sources/generated/` et `.published
 node <skill>/scripts/build.mjs <projet>/requirements --changes [<ref>]   # défaut : la branche par défaut (origin/HEAD)
 ```
 
-Le build écrit aussi `changes.md` et `changes.html` : identifiant par identifiant (RF, NF, DT, RQ), ce qui est ajouté, modifié (avant et après, mots changés surlignés dans la page), retiré ou supprimé depuis le point de départ de la branche, y compris les modifications qui ne sont pas encore dans un commit, puis le texte modifié hors identifiants, par section. Un identifiant supprimé est signalé : il ne doit jamais disparaître. `stage.mjs` du skill `ui-specs` reprend la page dans le site statique et l'en-tête dans le résumé de la PR.
+Le build écrit aussi `changes.md` et `changes.html` : identifiant par identifiant (RF, NF, ADR, RQ), ce qui est ajouté, modifié (avant et après, mots changés surlignés dans la page), retiré ou supprimé depuis le point de départ de la branche, y compris les modifications qui ne sont pas encore dans un commit, puis le texte modifié hors identifiants, par section. Un identifiant supprimé est signalé : il ne doit jamais disparaître. `stage.mjs` du skill `ui-specs` reprend la page dans le site statique et l'en-tête dans le résumé de la PR.
 
 **Publier.** Selon la publication choisie (`references/publication.md`) : sur un **site statique**, la CI construit et déploie (`requirements.json` → `url` note l'adresse) ; dans un **artifact**, ci-dessous.
 
@@ -161,6 +163,8 @@ node <skill>/scripts/regroup.mjs <projet>/requirements
 
 Un cahier des charges d'avant la version 4.0.0 (lots, estimations, planning) se reprend avec requirements-doc 4.x (`regroup.mjs` : [9ce88a5](https://github.com/fpasquet/specfirst/tree/9ce88a5/skills/requirements-doc)).
 
+Un cahier des charges d'avant la version 9.0.0 (décisions **DT** rédigées dans la partie 6.7) : chacune devient un fichier du registre, au même numéro (`references/decisions.md` §6) ; `check.mjs` signale les identifiants `DT-` restants.
+
 Un cahier des charges d'avant la version 8.0.0 (critères d'acceptation **CA**) : `regroup.mjs` retire de `30-specs.md` les inclusions des critères, puis `sources/features/` se supprime. Un test qui citait un critère cite la règle qu'il vérifie.
 
 ## Réflexions, dossiers et calculateurs
@@ -171,15 +175,15 @@ Trois livrables facultatifs, à côté du cahier des charges, qui préparent ou 
 
 Le cahier des charges vit dans `<projet>/requirements/`, dans l'application ou dans un dépôt de specs, dont l'application reçoit alors l'export (étape 6). Il suit les specs, qui suivent l'implémentation (skill `ui-specs`, étape 7) ; dans l'application, ses changements passent par la PR de l'évolution, avant son code (`developpements.md` §3 du skill `ui-specs`). Un dossier suit le code de la même façon (`references/dossiers.md` §2). Les développeurs et le client lisent le document complet dans l'artifact ou sur le site statique.
 
-**Identifiants stables.** Le code et les tests citent les identifiants **RF-…** (règles des specs), **NF-…** et **DT-…** : un identifiant ne change jamais de sens et n'est jamais réutilisé.
+**Identifiants stables.** Le code et les tests citent les identifiants **RF-…** (règles des specs), **NF-…** et **ADR-…** : un identifiant ne change jamais de sens et n'est jamais réutilisé.
 
 - Les règles **RF** sont numérotées dans les specs (skill `ui-specs`) : une nouvelle règle va à la fin, une règle abandonnée reste, barrée et marquée « Retirée ».
 - Une exigence **NF** ou un risque **RQ** abandonné reste, barré et marqué « Retiré (date, raison) ». Une exigence modifiée garde son numéro si la vérification reste la même ; sinon elle est retirée et remplacée.
 
-**Décisions techniques et ADR de l'équipe.** Les décisions **DT-…** se prennent dans le cahier des charges (`60-architecture.md`, 6.7) et arrivent toutes dans un seul fichier de l'export, `architecture.md`. Une décision prise pendant les développements peut s'écrire en ADR dans l'application (par exemple `docs/adr/`, un fichier par décision, écrit à la main), jamais dans le dossier de l'export. Un ADR qui remplace une DT se reporte dans le cahier des charges : la DT reste, marquée « Remplacée par ADR-… (date) », et l'export suivant le montre. Sans cela, l'export contredit le code.
+**Décisions d'architecture.** Les décisions **ADR-…** forment un registre, un fichier par décision dans `<projet>/requirements/decisions/` (`references/decisions.md`) : le cahier des charges les reprend en 6.7, l'export dans `architecture.md`. Une décision prise pendant les développements s'y écrit aussi, au statut « proposée », dans la PR qui l'applique, et une personne l'accepte : un agent ne l'accepte jamais lui-même. Une décision qui ne tient plus est remplacée ou abandonnée, jamais supprimée. Le code cite celle qu'il applique (« ADR-003 : … ») ; `decisions.mjs --strict`, dans les modèles de CI de l'application, signale une citation inconnue, remplacée, abandonnée ou encore proposée.
 
 **Traçabilité avec le code.** Un test cite la règle qu'il vérifie dans son nom (« RF-CONN-03 · refuse une clé d'API »), ou l'exigence (« NF-04 · … »). La couverture des règles se mesure sur les specs, avec `trace.mjs` du skill `ui-specs` (`developpements.md` §4) : règles testées, seulement référencées ou non couvertes, identifiants inconnus ou retirés, règles livrées sans test.
 
-**Tickets.** Ils viennent des specs (`tickets.mjs` du skill `ui-specs`), et le skill `tickets` les envoie. Les exigences non fonctionnelles et les décisions techniques ne font pas de ticket : ce sont des conditions de « terminé », que l'équipe rappelle dans ses tickets.
+**Tickets.** Ils viennent des specs (`tickets.mjs` du skill `ui-specs`), et le skill `tickets` les envoie. Les exigences non fonctionnelles et les décisions d'architecture ne font pas de ticket : ce sont des conditions de « terminé », que l'équipe rappelle dans ses tickets.
 
-**À chaque évolution** : réextraire, mettre à jour les exigences et les risques touchés, `build` (`--changes` pour la relire), `check`, monter la version dans `00-titre.md`, publier, versionner avec les specs (sources, Markdown construit, `.published.json`), puis, s'il y a un export, lancer `export.mjs` et versionner le résultat avec le code concerné (dans la même PR, quand les specs sont dans l'application).
+**À chaque évolution** : réextraire, mettre à jour les exigences, les décisions et les risques touchés, `build` (`--changes` pour la relire), `check`, monter la version dans `00-titre.md`, publier, versionner avec les specs (sources, Markdown construit, `.published.json`), puis, s'il y a un export, lancer `export.mjs` et versionner le résultat avec le code concerné (dans la même PR, quand les specs sont dans l'application).

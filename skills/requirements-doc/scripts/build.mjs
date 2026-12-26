@@ -9,11 +9,13 @@
  * génère la table des matières à l'emplacement <!-- toc --> (titres de niveau 2 et 3) et écrit
  * <projet>/requirements/<output> (requirements.json → output, par défaut requirements.md). Les titres inclus sont décalés pour rester sous le titre qui les inclut :
  * <!-- include: generated/feature-sessions.md shift=0 --> pour ne pas décaler.
+ * Avant d'assembler, écrit l'index des décisions d'architecture (sources/generated/decisions.md, inclus en 6.7) depuis
+ * decisions/, un fichier par décision (adr.mjs).
  * Ne pas lire le fichier produit : travailler dans les sources, puis lancer check.mjs.
  *
  * --changes [<ref>] : fait le build, puis écrit changes.md et changes.html dans <projet>/requirements/ : ce qui a
  * changé dans le cahier des charges entre une référence git et l'arbre de travail (y compris les modifications
- * pas encore dans un commit), identifiant par identifiant (RF, NF, DT, RQ : ajouté, modifié, retiré, restauré, supprimé), plus
+ * pas encore dans un commit), identifiant par identifiant (RF, NF, ADR, RQ : ajouté, modifié, retiré, restauré, supprimé), plus
  * les sections dont le texte a changé hors identifiants. Pour la revue d'une pull request de specs, ou pour savoir
  * ce qu'il reste à développer. Comparaison avec la base commune de <ref> et de HEAD, comme une pull request
  * GitHub ; sans <ref>, la branche par défaut du dépôt (origin/HEAD, sinon origin/main, sinon main). Ces deux
@@ -23,6 +25,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { loadConfig } from './config.mjs';
 import { anchorHeadings, assembleSources, sourceFiles } from './assemble.mjs';
+import { writeDecisionsIndex } from './adr.mjs';
 import { buildPage } from './page.mjs';
 import { writeChanges } from './changes.mjs';
 
@@ -47,6 +50,10 @@ const sourcesDir = join(root, 'sources');
 const config = loadConfig(root);
 const files = sourceFiles(sourcesDir);
 const missing = [];
+
+// Décisions d'architecture : index régénéré depuis decisions/ avant l'assemblage
+const register = writeDecisionsIndex(root);
+if (register.written && register.decisions.length) console.log(`Decisions: ${register.decisions.length} in decisions/, index written to sources/generated/decisions.md.`);
 
 // Titres de niveau 2 et 3 : ancre explicite <a id> devant le texte, puis table des matières vers ces ancres
 const source = assembleSources(sourcesDir, missing);

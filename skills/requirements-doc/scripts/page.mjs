@@ -9,7 +9,7 @@ import { render, inline } from './render.mjs';
 
 const skillDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-export const ID_LEGEND = `<p class="legend"><span><strong class="id id-rf">RF</strong> règle fonctionnelle</span><span><strong class="id id-nf">NF</strong> exigence non fonctionnelle</span><span><strong class="id id-dt">DT</strong> décision technique</span><span><strong class="id id-rq">RQ</strong> risque</span></p>`;
+export const ID_LEGEND = `<p class="legend"><span><strong class="id id-rf">RF</strong> règle fonctionnelle</span><span><strong class="id id-nf">NF</strong> exigence non fonctionnelle</span><span><strong class="id id-adr">ADR</strong> décision d'architecture</span><span><strong class="id id-rq">RQ</strong> risque</span></p>`;
 
 /**
  * markdown : document complet (bouton « Copier le Markdown complet ») ; body : le même sans sommaire, découpé en

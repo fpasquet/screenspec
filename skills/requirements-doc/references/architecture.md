@@ -29,7 +29,7 @@ Noter aussi les **volumes** (nombre d'utilisateurs, de projets, de tâches par j
 
 ## 2. Les décisions à prendre
 
-Chaque décision structurante devient une entrée **DT-xx**. Liste de contrôle, à adapter (ignorer ce qui ne concerne pas le produit) :
+Chaque décision structurante devient une décision d'architecture, un fichier **ADR-NNN** dans `decisions/` (`references/decisions.md`). Liste de contrôle, à adapter (ignorer ce qui ne concerne pas le produit) :
 
 - **Application** : monolithe modulaire ou services, rendu (SPA, SSR), style d'API (REST, GraphQL, RPC), temps réel.
 - **Données** : base principale, cache, recherche, stockage objet, migrations, multi-tenant (schéma partagé avec clé d'organisation, ou base par client).
@@ -48,7 +48,7 @@ Chaque décision structurante devient une entrée **DT-xx**. Liste de contrôle,
 1. Demander d'abord les **contraintes** (AskUserQuestion, une seule série) : hébergement imposé ou souhaité, langages et frameworks maîtrisés par l'équipe, contraintes de sécurité et de conformité, volumes attendus, budget d'infrastructure. Toujours proposer une option « pas de contrainte ».
 2. Pour chaque décision structurante, préparer **2 ou 3 options réalistes** compatibles avec ces contraintes, avec une recommandation. Les présenter par AskUserQuestion, **4 questions au plus par série** et 2 séries au plus. Les décisions secondaires (outillage, bibliothèques) se tranchent par défaut, avec une recommandation notée « à valider » dans `REQUIREMENTS.md`.
 3. Chaque option tient en une ligne : ce que c'est, pour quoi elle est bonne, son coût principal. Recommander la plus simple qui couvre les besoins de la partie 1 : pas de microservices ni de Kubernetes sans besoin démontré.
-4. Noter chaque décision dans `REQUIREMENTS.md` (« Décisions techniques ») avant de rédiger : `DT-03 · Asynchrone · file X + workers (14/10) · écartés : Y (raison), Z (raison)`.
+4. Écrire chaque décision avant de rédiger : `decisions.mjs <projet>/requirements --new "File X et workers"` crée le fichier, rempli avec le contexte, la décision, les options écartées et leur raison, et les conséquences. Un choix de la personne est `acceptée` ; une recommandation qu'elle n'a pas tranchée reste `proposée` (`references/decisions.md` §3).
 
 ## 4. Rédiger l'architecture (partie 6)
 
@@ -59,7 +59,7 @@ Chaque décision structurante devient une entrée **DT-xx**. Liste de contrôle,
 - **Cycles de vie** : pour chaque objet dont les règles RF décrivent des statuts (demande, commande, tâche), un diagramme d'états : statuts, transitions permises, action ou écran qui déclenche chacune, règle qui l'autorise. Une transition que les specs ne disent pas est une question pour la personne, pas une invention.
 - **Intégrations** : tableau par service (usage, mode, limites d'appels, erreurs, renouvellement des accès).
 - **Sécurité applicative** : authentification, autorisations (matrice de la partie 2), isolement des organisations, secrets, audit.
-- **Décisions** : les entrées **DT-xx**, une par paragraphe court (contexte, décision, options écartées, conséquences).
+- **Décisions** : la partie 6.7 inclut le registre (`generated/decisions.md`, écrit par `build.mjs` depuis `decisions/`) ; rien ne s'y rédige à la main. Les autres parties citent la décision qui fonde un choix (« file dans PostgreSQL, ADR-003 »).
 
 ## 5. Rédiger la stack (partie 7)
 
